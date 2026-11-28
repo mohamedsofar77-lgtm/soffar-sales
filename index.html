@@ -897,7 +897,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128141445";
+const APP_VERSION = "20261128141914";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1089,27 +1089,42 @@ async function playIntro(force){
 }
 
 /* ============ boot / auth ============ */
-async function boot(){
-  playIntro();
-  if (window.claude && window.claude.use) { try { MCP = await window.claude.use("mcp"); } catch(e){ MCP = null; } }
+/* who am I — retried, so a passing network/connector hiccup never drops anyone on a login screen */
+async function whoamiRetry(){ let last; for(let t=0;t<3;t++){ try{ return await rpc("fx_whoami"); }catch(e){ last=e; if(/not_allowed|preview_only/.test(e.message||"")) throw e; await new Promise(r=>setTimeout(r,1200*(t+1))); } } throw last; }
+const isDenied = e => /not_allowed/.test((e&&e.message)||"");
+function renderOffline(e){
+  const inC=IN_CLAUDE(), m=(e&&e.message)||"";
+  app.innerHTML=`<div class="login"><div class="card pad stack" style="width:min(380px,100%)">
+    <div><div class="brand">صفار جروب</div><div class="sub">رصيد الخام والمجهز والحجوزات</div></div>
+    <div class="msg err"><b>مش قادر أوصل لقاعدة البيانات دلوقتي.</b><div class="sub" style="margin-top:4px">${inC?(/Reconnect|Connectors|متوصل/.test(m)?esc(m):"الاتصال بقاعدة البيانات من جوه Claude وقف لحظيًا."):"اتأكد إن النت شغال."} دوس «جرّب تاني».</div></div>
+    <button class="btn primary" id="rty">جرّب تاني</button>
+    ${inC&&APP_URL?`<a class="btn" href="${APP_URL}" target="_blank" rel="noopener">افتح التطبيق في المتصفح</a><div class="sub">نسخة المتصفح شغالة على الموبايل واللابتوب لأي حد معاه اللينك.</div>`:""}
+  </div></div>`;
+  $("#rty").onclick=()=>{ app.innerHTML=`<div class="login"><div class="state">بيحاول يوصل…</div></div>`; boot(true); };
+}
+async function boot(retry){
+  if(!retry) playIntro();
+  if (window.claude && window.claude.use && !MCP) { try { MCP = await window.claude.use("mcp"); } catch(e){ MCP = null; } }
   if (KEY) {
-    try{ const w=await rpc("fx_whoami");
+    try{ const w=await whoamiRetry();
       S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.department_name, email:"", dev:true, preview:w.role==="viewer", owner: KEY===DEV_KEY };
       return renderShell();
-    }catch(e){ try{ localStorage.removeItem("soffar_key"); }catch(x){}
+    }catch(e){
+      if(!isDenied(e)) return renderOffline(e);   // connection problem: keep the link, offer retry
+      try{ localStorage.removeItem("soffar_key"); }catch(x){}
       // a dead link shouldn't block anyone while the app is open for training: drop it and come back in without a key (once)
       let again=false; try{ again=sessionStorage.getItem("soffar_rekey")==="1"; sessionStorage.setItem("soffar_rekey","1"); }catch(x){ again=true; }
-      if(!again&&/not_allowed/.test(e.message||"")){ location.replace(location.pathname); return; }
-      return renderLogin(/not_allowed/.test(e.message||"")?"الرابط ده مش شغال أو اتقفل. اطلب رابط جديد من الإدارة.":errText(e)); }
+      if(!again&&KEY!==DEV_KEY){ location.replace(location.pathname); return; }
+      return renderLogin("الرابط ده مش شغال أو اتقفل. اطلب رابط جديد من الإدارة."); }
   }
-  const { data:{ session } } = await sb.auth.getSession();
+  let session=null; try{ if(sb) session=(await sb.auth.getSession()).data.session; }catch(e){}
   if (!session) {
-    // وضع التدريب المفتوح: لو الإدارة فاتحاه، التطبيق بيفتح على طول (قراءة بس)
     // open training: the app opens straight on the home screen, no user name or password (read-only, or full data entry while the owner has it open)
-    try{ const w=await rpc("fx_whoami"); if(w&&w.role){
+    try{ const w=await whoamiRetry(); if(w&&w.role){
       const ro=w.role==="viewer";
       S.me={ role:ro?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:"متدرب", email:"", dev:true, preview:ro, openTraining:true };
-      return renderShell(); } }catch(e){}
+      return renderShell(); } }
+    catch(e){ if(!isDenied(e)) return renderOffline(e); }
     return renderLogin();
   }
   try { S.me = await rpc("fx_me"); } catch(e){ S.me = null; }
