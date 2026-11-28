@@ -924,7 +924,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128150624";
+const APP_VERSION = "20261128151010";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1485,24 +1485,22 @@ const canAssign = () => !S.me.preview && (S.me.role==="admin" || !!S.me.sales_ma
 const deskChips = ds => (ds||[]).length?(ds||[]).map(k=>`<span class="chip s">${DESK_AR[k]||k}</span>`).join(""):`<span class="sub">مكاتب مش متحددة</span>`;
 async function salesTeam(force){ if(!S.team||force) S.team=await rpc("fx_sales_team"); return S.team; }
 async function custSalesBlock(code){ const el=$("#ccsales"); if(!el) return; let c; try{ c=await rpc("fx_customer_sales",{p_customer:code}); }catch(e){ return; } if(!c||!$("#ccsales")) return;
-  el.innerHTML=`<div class="dsec">مسؤول المبيعات</div><div class="row tm-cust"><span class="logo sm">${esc(c.sales_code||"—")}</span><div class="grow"><b>${esc(c.sales_name||"مش متوزع لسه")}</b><div class="kv">${deskChips(c.desks)}</div></div>${canAssign()?`<button class="btn sm" id="ccasg">غيّر</button>`:""}</div>`;
+  el.innerHTML=`<div class="dsec">مسؤول المبيعات</div><div class="row tm-cust"><span class="logo sm">${esc(c.sales_code||"—")}</span><div class="grow"><b>${esc(c.sales_name||"مش متوزع لسه")}</b><div class="sub">العميل يقدر يشتري غزل وخام ومجهز</div></div>${canAssign()?`<button class="btn sm" id="ccasg">غيّر</button>`:""}</div>`;
   if($("#ccasg")) $("#ccasg").onclick=()=>assignSheet(c,()=>custCard(code)); }
-async function assignSheet(c, after){ const t=await salesTeam(); const st={sc:c.sales_code||"", ds:new Set(c.desks||[])};
+async function assignSheet(c, after){ const t=await salesTeam(); const st={sc:c.sales_code||""};
   const draw=()=>{ sheet(`<div class="sheet-h"><h3>توزيع ${esc(c.name||c.code)}</h3></div><div class="sub num">${esc(c.code)}</div>
     <div class="flabel">مسؤول المبيعات</div><div class="seg wrap" id="asp">${t.people.filter(p=>p.active).map(p=>`<button type="button" data-sc="${p.code}" aria-pressed="${st.sc===p.code}">${esc(p.name)}</button>`).join("")}<button type="button" data-sc="" aria-pressed="${!st.sc}">من غير مسؤول</button></div>
-    <div class="flabel">بيشتري من أنهي مكتب؟ (ممكن أكتر من واحد)</div><div class="seg wrap" id="asd">${Object.entries(DESK_AR).map(([k,l])=>`<button type="button" data-d="${k}" aria-pressed="${st.ds.has(k)}">${l}</button>`).join("")}</div>
     <div id="asm"></div><div class="row"><button class="btn primary grow" id="asok">احفظ</button><button class="btn" id="asx">رجوع</button></div>`);
     $("#asp").onclick=e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; st.sc=b.dataset.sc; draw(); };
-    $("#asd").onclick=e=>{ const b=e.target.closest("[data-d]"); if(!b) return; const k=b.dataset.d; st.ds.has(k)?st.ds.delete(k):st.ds.add(k); draw(); };
     $("#asx").onclick=()=>after?after():closeAllSheets();
-    $("#asok").onclick=async()=>{ $("#asok").disabled=true; try{ await rpc("fx_customer_assign",{p_customer:c.code,p_sales_code:st.sc||null,p_desks:[...st.ds]}); S.team=null; toast("اتحفظ التوزيع"); if(after) after(); else closeAllSheets(); if(S.tab==="team") viewTeam(); }catch(e){ $("#asm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#asok").disabled=false; } }; };
+    $("#asok").onclick=async()=>{ $("#asok").disabled=true; try{ await rpc("fx_customer_assign",{p_customer:c.code,p_sales_code:st.sc||null,p_desks:null}); S.team=null; toast("اتحفظ التوزيع"); if(after) after(); else closeAllSheets(); if(S.tab==="team") viewTeam(); }catch(e){ $("#asm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#asok").disabled=false; } }; };
   draw(); }
 async function viewTeam(){ const v=$("#view"); v.innerHTML=header("فريق المبيعات",refreshBtn())+`<div id="tmb"><div class="state">بيحمّل الفريق…</div></div>`; bindHeader();
   if($("#rf")) $("#rf").onclick=()=>{ S.team=null; viewTeam(); };
   let t; try{ t=await salesTeam(); }catch(e){ $("#tmb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const tot=t.people.reduce((a,p)=>a+p.customers,0), me=S.me.sales_code;
-  $("#tmb").innerHTML=`<section class="card pad stack"><div class="sub">قسم المبيعات: مدير و${t.people.filter(p=>!p.manager).length} مسؤولين، وكل مسؤول بيبيع من المكاتب التلاتة (غزل · خام · مجهز). الطلبيات والحجوزات بتتسجل باسم المسؤول لوحدها لما يدخل برابطه.</div>
-     <div class="dstats"><div><span>عملاء متوزعين</span><b class="num">${fmt(tot)}</b></div><div class="${t.unassigned?"badc-b":""}"><span>مش متوزعين</span><b class="num">${fmt(t.unassigned)}</b></div><div><span>عملاء غزل</span><b class="num">${fmt(t.desks.yarn)}</b></div><div><span>عملاء خام / مجهز</span><b class="num">${fmt(t.desks.greige)} / ${fmt(t.desks.finished)}</b></div></div>
+  $("#tmb").innerHTML=`<section class="card pad stack"><div class="sub">قسم المبيعات: مدير و${t.people.filter(p=>!p.manager).length} مسؤولين، وكل مسؤول بيبيع الغزل والخام والمجهز، وأي عميل يقدر يشتري التلاتة. الطلبيات والحجوزات بتتسجل باسم المسؤول لوحدها لما يدخل برابطه.</div>
+     <div class="dstats"><div><span>عملاء متوزعين</span><b class="num">${fmt(tot)}</b></div><div class="${t.unassigned?"badc-b":""}"><span>مش متوزعين</span><b class="num">${fmt(t.unassigned)}</b></div></div>
      ${S.me.role==="admin"&&!S.me.preview?`<div class="row"><button class="btn" id="tmimp">${ICONS.new} استورد توزيعة العملاء</button></div><div class="sub">لما توزيعة العملاء الحقيقية تبقى جاهزة: الصقها من الإكسل هنا وهتتوزع كلها مرة واحدة.</div>`:""}</section>
    <div class="tm-grid">${t.people.map(p=>`<button type="button" class="card tm-p ${p.code===me?"me":""}" data-p="${p.code}"><span class="logo">${esc(p.code)}</span><span class="mid"><b>${esc(p.name)}</b>${p.manager?`<span class="chip f">مدير المبيعات</span>`:""}${p.code===me?`<span class="chip s">ده إنت</span>`:""}<span class="kv"><span>عملاء <b class="num">${fmt(p.customers)}</b></span><span>طلبيات <b class="num">${fmt(p.orders)}</b></span><span>حجوزات <b class="num">${fmt(p.res)}</b>${p.res_kg?` · <b class="num">${fmt(p.res_kg)}</b> كجم`:""}</span></span></span></button>`).join("")}
      <button type="button" class="card tm-p none" data-p="none"><span class="logo">—</span><span class="mid"><b>عملاء مش متوزعين</b><span class="kv"><span><b class="num">${fmt(t.unassigned)}</b> عميل</span></span></span></button></div>`;
@@ -1512,7 +1510,7 @@ async function teamPerson(code, q){ const t=await salesTeam(), p=t.people.find(x
   sheet(`<div class="state">بيحمّل العملاء…</div>`);
   let rows; try{ rows=await rpc("fx_sales_customers",{p_code:code})||[]; }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
   q=q||""; const draw=()=>{ const n=norm(q), f=rows.filter(r=>!n||norm(r[0]+" "+r[1]).includes(n));
-    $("#tpl").innerHTML=f.slice(0,150).map(r=>`<div class="row-i" data-c="${esc(r[0])}"><div class="mid"><div class="t">${esc(r[1])}</div><div class="m"><span class="num">${esc(r[0])}</span> · ${deskChips(r[3])}</div></div>${canAssign()?`<button class="btn sm" data-asg>${code==="none"?"وزّع":"غيّر"}</button>`:""}<button class="btn sm" data-card>الكارت</button></div>`).join("")||`<div class="state"><strong>${rows.length?"مفيش نتايج":"مفيش عملاء هنا لسه"}</strong></div>`;
+    $("#tpl").innerHTML=f.slice(0,150).map(r=>`<div class="row-i" data-c="${esc(r[0])}"><div class="mid"><div class="t">${esc(r[1])}</div><div class="m"><span class="num">${esc(r[0])}</span></div></div>${canAssign()?`<button class="btn sm" data-asg>${code==="none"?"وزّع":"غيّر"}</button>`:""}<button class="btn sm" data-card>الكارت</button></div>`).join("")||`<div class="state"><strong>${rows.length?"مفيش نتايج":"مفيش عملاء هنا لسه"}</strong></div>`;
     $("#tpc").textContent=`${fmt(f.length)} عميل${f.length>150?" · ظاهر أول 150، دوّر بالاسم":""}`; };
   sheet(`<div class="sheet-h"><h3>${esc(p.name)}</h3>${p.code!=="none"?`<span class="chip s num">${esc(p.code)}</span>`:""}</div>
     ${p.code!=="none"&&S.me.role==="admin"&&!isTraining()&&!S.me.preview?`<div class="row"><button class="btn sm" id="tpren">تعديل الاسم والتليفون</button></div>`:""}
@@ -1526,10 +1524,10 @@ async function teamPerson(code, q){ const t=await salesTeam(), p=t.people.find(x
 }
 function importDist(){
   sheet(`<div class="sheet-h"><h3>استيراد توزيعة العملاء</h3></div>
-   <div class="sub">انسخ من الإكسل تلات عواميد والصقهم هنا: <b>العميل</b> (الكود أو الاسم) · <b>المسؤول</b> (S1 لحد S5 أو M أو الاسم) · <b>المكاتب</b> (غزل، خام، مجهز، اختياري). كل عميل في سطر.</div>
-   <textarea id="imt" rows="8" placeholder="C0123	S1	خام، مجهز"></textarea><div id="imm"></div>
+   <div class="sub">انسخ من الإكسل عمودين والصقهم هنا: <b>العميل</b> (الكود أو الاسم) · <b>المسؤول</b> (S1 لحد S5 أو M أو الاسم). كل عميل في سطر.</div>
+   <textarea id="imt" rows="8" placeholder="C0123	S1"></textarea><div id="imm"></div>
    <div class="row"><button class="btn primary grow" id="imchk">راجع قبل الحفظ</button></div>`);
-  const parse=()=>$("#imt").value.split(/\r?\n/).map(l=>l.split(/\t|;|,(?=\s*(?:S\d|M\b))/).map(x=>x.trim())).filter(a=>a[0]).map(([c,s,d])=>({customer:c,sales:s||"",desks:(d||"").replace(/غزل/g,"yarn").replace(/خام/g,"greige").replace(/مجهز/g,"finished").split(/[،,\s]+/).filter(Boolean).join(",")}));
+  const parse=()=>$("#imt").value.split(/\r?\n/).map(l=>l.split(/\t|;|,(?=\s*(?:S\d|M\b))/).map(x=>x.trim())).filter(a=>a[0]).map(([c,s])=>({customer:c,sales:s||"",desks:""}));
   $("#imchk").onclick=async()=>{ const rows=parse(); if(!rows.length) return $("#imm").innerHTML=`<div class="msg err">الصق السطور الأول.</div>`;
     try{ const r=await rpc("fx_customer_assign_bulk",{p_rows:rows,p_apply:false});
       $("#imm").innerHTML=`<div class="msg ${r.missing.length?"":"ok"}">جاهز للتوزيع: <b class="num">${r.ok}</b> عميل${r.missing.length?` · مش لاقي <b class="num">${r.missing.length}</b>: ${r.missing.slice(0,8).map(m=>esc(m.customer+" / "+m.sales)).join("، ")}${r.missing.length>8?"…":""}`:""}</div>${r.ok?`<button class="btn primary" id="imgo">وزّع ${r.ok} عميل</button>`:""}`;
