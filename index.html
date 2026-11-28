@@ -897,7 +897,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128140814";
+const APP_VERSION = "20261128141445";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2510,7 +2510,7 @@ async function openAREntry(o){ // o: {kind, customer:{code,name}, vat, edit:draf
        <div class="row" id="echq" ${method==="cheque"?"":"hidden"}><label class="grow"><span>رقم الشيك</span><input type="text" id="eno"></label><label class="grow"><span>البنك</span><input type="text" id="ebank"></label><label class="grow"><span>تاريخ الاستحقاق</span><input type="date" id="edue"></label></div>`:""}
      <label><span>ملاحظة</span><input type="text" id="enote" value="${esc(ed&&ed.note||"")}"></label>
      ${!ed?`<div class="flabel">📎 ${kind==="payment"?"صورة الشيك أو إيصال التحويل":"المستند (صورة أو PDF)"}</div><div id="eatt"></div>`:""}
-     ${!acc?`<div class="sub">التحصيل هيتسجل تحت المراجعة لحد ما الحسابات تأكده.</div>`:`<div class="sub">${["discount","adjust"].includes(kind)?"الخصم والتسوية محتاجين اعتماد المالك.":"الحركة هتتسجل تحت المراجعة لحد ما تتعتمد."}</div>`}
+     ${isTraining()||(S.me&&S.me.openTraining&&!S.me.preview)?`<div class="sub">فترة التدريب: الحركة هتتسجل وتتعتمد على طول وتأثر على رصيد العميل.</div>`:!acc?`<div class="sub">التحصيل هيتسجل تحت المراجعة لحد ما الحسابات تأكده.</div>`:`<div class="sub">${["discount","adjust"].includes(kind)?"الخصم والتسوية محتاجين اعتماد المالك.":"الحركة هتتسجل تحت المراجعة لحد ما تتعتمد."}</div>`}
      <div id="em2"></div><div class="row"><button class="btn primary grow" id="ego">احفظ</button><button class="btn" id="ex2">إلغاء</button></div>`);
     $("#ex2").onclick=closeSheet;
     const att=$("#eatt")?imgPicker($("#eatt"),"ارفع ملف",{pdf:true,store:attStore}):null;
@@ -2541,9 +2541,9 @@ async function openAREntry(o){ // o: {kind, customer:{code,name}, vat, edit:draf
       else { const a=parseFloat($("#eamt").value); if(!a) return m.innerHTML=`<div class="msg err">اكتب المبلغ.</div>`; if(a<0&&!["adjust","opening"].includes(kind)) return m.innerHTML=`<div class="msg err">المبلغ لازم يبقى موجب.</div>`; p.amount=a; }
       if(kind==="payment"){ p.method=method; if(method==="cheque"){ p.cheque_no=$("#eno").value; p.bank=$("#ebank").value; p.due_date=$("#edue").value; if(!p.cheque_no||!p.due_date) return m.innerHTML=`<div class="msg err">اكتب رقم الشيك وتاريخ الاستحقاق.</div>`; } }
       $("#ego").disabled=true;
-      try{ if(ed) await rpc("fx_ar_invoice_update",{p_id:ed.id,p_lines:p.lines,p_vat:p.vat,p_note:p.note}); else { const r=await rpc("fx_ar_entry_add",{p_data:p});
+      let posted=false; try{ if(ed) await rpc("fx_ar_invoice_update",{p_id:ed.id,p_lines:p.lines,p_vat:p.vat,p_note:p.note}); else { const r=await rpc("fx_ar_entry_add",{p_data:p}); posted=!!(r&&r.posted);
           if(attStore.length&&r&&r.id){ try{ await uploadImages("ar",r.id,attStore,AR_K[kind]); }catch(er){ toast("الحركة اتسجلت بس المرفق ما اترفعش: "+errText(er),true); } } }
-        closeSheet(); toast(ed?"اتعدّلت":"اتسجلت تحت المراجعة"); S.arSum=null; if(S.arCust) viewARStatement(); else if(S.tab==="ar") viewAR(); }
+        closeSheet(); toast(ed?"اتعدّلت":posted?"اتسجلت واتعتمدت على طول (فترة التدريب)":"اتسجلت تحت المراجعة"); S.arSum=null; if(S.arCust) viewARStatement(); else if(S.tab==="ar") viewAR(); }
       catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#ego").disabled=false; } };
   };
   render();
