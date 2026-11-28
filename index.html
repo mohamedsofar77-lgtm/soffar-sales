@@ -486,6 +486,10 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 .pp-tl .chip{align-self:flex-start;margin-top:2px}
 .pp-real{width:76px;flex:none;display:flex;align-items:flex-end;padding:8px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);font-size:.7rem;border-inline-end:2px solid var(--surface)}
 @media (max-width:820px){input,select,textarea{font-size:16px}}
+.ccard .tsw{position:relative}
+.ccard .tsw.split{padding:0}.ccard .tsw.split i{flex:1;align-self:stretch}
+.ccard .tsw.split b{position:absolute;left:8px;bottom:6px}.ccard .tsw.split em{position:absolute;right:8px;bottom:6px;font-style:normal}
+.ccard .tsw.approx{box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 6px,transparent 6px 14px)}
 .sheet-h{display:flex;justify-content:space-between;align-items:center}
 .sheet-h h3{margin:0;font-size:1.05rem}
 .seg.sm button{padding:6px 6px;font-size:.85rem}
@@ -912,7 +916,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128142419";
+const APP_VERSION = "20261128143458";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3015,7 +3019,7 @@ async function viewBasics(){
   const subs=[["customers","العملاء"],["suppliers","الموردين"],["specs","الأصناف"],["materials","الخامات"],["colors","الألوان"],["pantone","كتالوج Pantone"],["dyecodes","أكواد المصابغ"],["guide","دليل التكويد"]];
   if(canBasics()&&!S.me.preview) subs.push(["depts","الأقسام والروابط"],["feedback","ملاحظات المراجعة"],["users","المستخدمين"]);
   if(isTraining()&&["depts","feedback","users"].includes(S.bTab)) S.bTab="customers";
-  v.innerHTML = header("الأساسيات والتكويد") + (isTraining()?`<div class="msg">وضع التدريب: الأساسيات والتكويد هنا <b>قراءة بس</b>. تقدر تحدد Pantone للألوان، لكن إضافة أو تعديل العملاء والموردين والأصناف والخامات والألوان للإدارة.</div>`:"") + `
+  v.innerHTML = header("الأساسيات والتكويد") + (isTraining()&&!S.me.openTraining?`<div class="msg">وضع التدريب: الأساسيات والتكويد هنا <b>قراءة بس</b>، وتقدر تحدد Pantone للألوان.</div>`:"") + `
   <div class="bsubs" id="bsubs">${subs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.bTab===k}">${l}</button>`).join("")}</div>
   <div class="stack" id="bview"><div class="state">بيحمّل…</div></div>`;
   bindHeader();
@@ -4176,7 +4180,15 @@ function tpPaper(img){ const W=img.width,H=img.height,d=img.data, cs=Math.max(8,
   const med=a=>{ a=a.slice().sort((x,y)=>x-y); return a[Math.floor(a.length/2)]; };
   const pl=[med(paper.map(c=>CM.lin(c.mr))),med(paper.map(c=>CM.lin(c.mg))),med(paper.map(c=>CM.lin(c.mb)))];
   const gain=pl.map(v=>0.86/Math.max(v,0.02));
-  let far=null,fd=-1; rest.forEach(c=>{ let m=1e9; for(const q of paper){ const dd=(q.i-c.i)**2+(q.j-c.j)**2; if(dd<m) m=dd; } if(m>fd){ fd=m; far=c; } });
+  const restSet=new Set(rest), at=(i,j)=>cells[j*gx+i], comps=[], seen=new Set();
+  rest.forEach(c=>{ if(seen.has(c)) return; const q=[c], g=[]; seen.add(c); let edge=false, touch=0;
+    while(q.length){ const x=q.pop(); g.push(x); if(x.i===0||x.j===0||x.i===gx-1||x.j===gy-1) edge=true;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([di,dj])=>{ const ni=x.i+di,nj=x.j+dj; if(ni<0||nj<0||ni>=gx||nj>=gy) return; const y=at(ni,nj); if(ps.has(y)) touch++; else if(restSet.has(y)&&!seen.has(y)){ seen.add(y); q.push(y); } }); }
+    comps.push({g,edge,touch}); });
+  const inner=comps.filter(k=>!k.edge&&k.g.length>=Math.max(2,N*0.004));
+  const pick=(inner.length?inner:comps).slice().sort((a,b)=>inner.length?b.g.length-a.g.length:(b.touch/b.g.length)-(a.touch/a.g.length))[0];
+  const inSet=new Set(pick.g); let far=null,fd=-1;
+  pick.g.forEach(c=>{ let m=1e9; cells.forEach(q=>{ if(inSet.has(q)) return; const dd=(q.i-c.i)**2+(q.j-c.j)**2; if(dd<m) m=dd; }); if(m>fd){ fd=m; far=c; } });
   return {ok:true,gain,cs,gx,gy,paper,isPaper:(x,y)=>{ const i=Math.floor(x/cs), j=Math.floor(y/cs); return ps.has(cells[j*gx+i]); },pt:[Math.round((far.i+0.5)*cs),Math.round((far.j+0.5)*cs)]}; }
 async function tcxLabs(){ if(S.tcxLab&&S.tcxLab.length) return S.tcxLab; const l=await loadTCX();
   S.tcxLab=l.filter(x=>/^\d{2}-\d{4}$/.test(x[0])&&x[3]!=="soffar").map(x=>({x,lab:CM.hexLab(x[2])})).filter(y=>y.lab); return S.tcxLab; }
@@ -4297,8 +4309,15 @@ async function bDyeCodes(box){
   if($("#dyadd")) $("#dyadd").onclick=()=>newForm();
   if(S.dyHouse) load(); else $("#dylist").innerHTML=`<div class="state"><strong>مفيش مصابغ</strong></div>`;
 }
+/* colour card picture: measured colour from a photo + Pantone card; otherwise an approximation from the name */
+function colorTile(r){ const pr=S.prints&&S.prints[r.code], real=pr?CM.hex(pr.lab):null, nl=!real&&!r.tcx?nameLab(r.name):null;
+  if(real&&r.tcx) return `<span class="tsw split" title="يمين: اللون الحقيقي من الصورة · شمال: كارتلة Pantone"><i style="background:${real}"></i><i style="background:${r.hex}"></i><b class="num" dir="ltr">${esc(r.tcx)} TCX</b><em>حقيقي</em></span>`;
+  if(r.tcx) return `<span class="tsw" style="background:${r.hex}"><b class="num" dir="ltr">${esc(r.tcx)} TCX</b></span>`;
+  if(real) return `<span class="tsw" style="background:${real}"><b>حقيقي · من صورة</b></span>`;
+  if(nl) return `<span class="tsw approx" style="background:${CM.hex(nl)}" title="لون تقريبي من اسم اللون لحد ما يتحدد Pantone"><b>تقريبي من الاسم</b></span>`;
+  return `<span class="noimg" title="لسه مالوش Pantone">${ICONS.camera}</span>`; }
 async function bColors(box){
-  const list=await master("colors_lib");
+  const [list]=await Promise.all([master("colors_lib"), loadPrints().catch(()=>null)]);
   const rows=list.map(([code,name,dc,dn,note,thumb,kg,tcx,hex,tname,src,de,by,at])=>({code,name,dc,dn,note,kg:+kg||0,tcx,hex,tname,src,de,by,at,key:norm(code+" "+name+" "+(dn||"")+" "+(tcx||"")+" "+(tname||""))}));
   const noImg=rows.filter(r=>!r.tcx).length;
   box.innerHTML = toolbar("ابحث بكود اللون أو اسمه أو المصبغة", (S.me.role==="admin"||S.me.role==="warehouse")?"لون جديد":"",
@@ -4308,7 +4327,7 @@ async function bColors(box){
     const f=rows.filter(r=>(!S.bFlag||!r.tcx)&&t.every(w=>r.key.includes(w))).sort((a,b)=>b.kg-a.kg);
     $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} لون`;
     $("#blist").innerHTML=f.length?f.slice(0,S.bLimit).map(r=>`<button class="ccard" data-code="${esc(r.code)}">
-      ${r.tcx?`<span class="tsw" style="background:${r.hex}"><b class="num" dir="ltr">${esc(r.tcx)} TCX</b></span>`:`<span class="noimg" title="لسه مالوش Pantone">${ICONS.camera}</span>`}
+      ${colorTile(r)}
       <span class="cn">${esc(r.name||"")}</span><span class="cc num">${esc(r.code)}</span><span class="cm">${r.dn?esc(r.dn):""}${r.kg?` · <span class="num">${fmt(r.kg)}</span> كجم`:""}</span></button>`).join(""):`<div class="state"><strong>مفيش نتايج</strong></div>`;
     $("#bmore").innerHTML=moreBtn(f.length-S.bLimit);
   };
