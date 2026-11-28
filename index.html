@@ -897,7 +897,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128133225";
+const APP_VERSION = "20261128135021";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1676,10 +1676,13 @@ async function openTCXPicker(r){
   const cur=S.stock.tcx[r.ck];
   sheet(`<div class="sheet-h"><h3>كود Pantone TCX</h3><button class="linkbtn" id="tcx_back">رجوع</button></div>
    <div class="kv">${swatch(r)}<b>${esc(r.cn||"بدون لون")}</b>${!r.ck.startsWith("N:")?cd(r.ck):""}${swKey(r)}</div>
+   ${S.me.preview?"":`<button type="button" class="btn primary" id="tcx_photo">${ICONS.camera} حدد من صورة (العينة على ورقة بيضا)</button><div class="sub">أو اختار من الكتالوج:</div>`}
    <div class="search">${ICONS.search}<input type="search" id="tcxq" placeholder="اكتب الكود (19-4052) أو اسم اللون بالإنجليزي (Navy)" value=""></div>
    <div class="sub" id="tcxs"></div><div class="card tcxl" id="tcxl"><div class="state">بيحمّل كتالوج Pantone…</div></div>
    ${cur?`<button class="btn danger" id="tcxdel">شيل الكود من اللون ده</button>`:""}<div id="tcxm"></div>`);
   $("#tcx_back").onclick=()=>openStockDetail(r);
+  if($("#tcx_photo")) $("#tcx_photo").onclick=()=>openPantonePhoto({sub:`<div class="kv">${swatch(r)}<b>${esc(r.cn||"بدون لون")}</b>${!r.ck.startsWith("N:")?cd(r.ck):""}</div>`,hint:r.cn,current:cur?[cur[0],cur[1],cur[2]]:null,onBack:()=>openTCXPicker(r),
+    onPick:async(x,meta)=>{ await pantSave(r.ck,x,meta); S.stock.tcx[r.ck]=[x[0],x[2],x[1]]; delete S.m.colors_lib; await loadPrints(true); toast(`اتربط ${x[0]} ${x[1]}`); openStockDetail(r); }});
   const list=await loadTCX(); if(!list.length){ $("#tcxl").innerHTML=`<div class="msg err">مش قادر أحمّل كتالوج Pantone دلوقتي.</div>`; return; }
   const words=norm(r.cn).split(" ").filter(w=>/^[a-z]{3,}$/.test(w));
   const draw=()=>{ const q=norm($("#tcxq").value), code=tcxQuery($("#tcxq").value);
@@ -4092,17 +4095,19 @@ function editSoffarColor(x){
 async function openTCXChooser(o){ // o:{title, head, current:[code,hex,name], hint, onPick(x), onBack, onRemove}
   sheet(`<div class="sheet-h"><h3>${esc(o.title||"اختار لون Pantone")}</h3>${o.onBack?`<button class="linkbtn" id="tc_back">رجوع</button>`:""}</div>${o.head||""}
    ${o.current?`<div class="msg">مربوط دلوقتي بـ <b class="num">${esc(o.current[0])}</b> ${esc(o.current[2]||"")}. لو اخترت لون تاني هيتغيّر، لأن الكود ده مايتربطش غير بلون واحد.</div>`:""}
+   ${o.onPhoto?`<button type="button" class="btn primary" id="tc_photo">${ICONS.camera} حدد من صورة (العينة على ورقة بيضا)</button><div class="sub">أو اختار من الكتالوج:</div>`:""}
    <div class="search">${ICONS.search}<input type="search" id="tcq" placeholder="اكتب كود Pantone (19-4052) أو الاسم (Navy)"></div>
    <div class="sub" id="tcs"></div><div class="card tcxl" id="tcl"><div class="state">بيحمّل الكتالوج…</div></div>
    ${o.current&&o.onRemove?`<button class="btn danger" id="tc_rm">شيل الربط</button>`:""}<div id="tcm"></div>`);
   if($("#tc_back")) $("#tc_back").onclick=o.onBack;
+  if($("#tc_photo")) $("#tc_photo").onclick=o.onPhoto;
   const list=await loadTCX(); if(!$("#tcl")) return;
   const words=norm(o.hint||"").split(" ").filter(w=>/^[a-z]{3,}$/.test(w));
   const draw=()=>{ const q=norm($("#tcq").value), code=tcxQuery($("#tcq").value);
     let hits=code?list.filter(x=>x[0]===code):q?list.filter(x=>x[0].toLowerCase().includes(q)||norm(x[1]).includes(q)):(words.length?list.filter(x=>words.some(w=>norm(x[1]).split(" ").includes(w))):[]);
     $("#tcs").textContent=q?`${hits.length} لون`:(hits.length?`اقتراحات من الاسم "${o.hint}"`:"اكتب الكود اللي على الكتالوج أو الاسم");
     $("#tcl").innerHTML=hits.slice(0,40).map(x=>`<button type="button" class="row-i tcxi" data-t="${esc(x[0])}"><span class="tcxsw" style="background:${x[2]}"></span><div class="mid"><div class="t"><span class="num">${esc(x[0])}</span>${x[3]==="soffar"?" · لون صفار":" TCX"}</div><div class="m">${esc(x[1])}</div></div>${o.current&&o.current[0]===x[0]?`<span class="chip f">الحالي</span>`:""}</button>`).join("")||(q?`<div class="state"><strong>مفيش كود كده</strong></div>`:""); };
-  let t; $("#tcq").oninput=()=>{clearTimeout(t);t=setTimeout(draw,150)}; draw(); $("#tcq").focus();
+  let t; $("#tcq").oninput=()=>{clearTimeout(t);t=setTimeout(draw,150)}; draw(); if(!o.onPhoto&&matchMedia("(hover:hover)").matches) $("#tcq").focus();
   $("#tcl").onclick=async e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const x=list.find(y=>y[0]===b.dataset.t);
     try{ await o.onPick(x); }catch(err){ $("#tcm").innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; } };
   if($("#tc_rm")) $("#tc_rm").onclick=async()=>{ try{ await o.onRemove(); }catch(err){ $("#tcm").innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; } };
@@ -4201,11 +4206,15 @@ async function bDyeCodes(box){
       <div class="m">${c.tcx?`Pantone <b class="num">${esc(c.tcx)}</b> ${esc(c.tcx_name||"")}${c.by?` · ${esc(c.by)}`:""}`:`<span class="badc">مش متربط</span>`}${c.kg?` · في المخزن ${fmt(c.kg)} كجم`:""}</div></div>
       <button class="linkbtn attb" data-att="${esc(S.dyHouse+"|"+c.code)}" aria-label="لاب ديب ومرفقات">📎 <b></b></button>
       ${canEdit?`<button class="btn sm ${c.tcx?"":"primary"}" data-link>${c.tcx?"غيّر":"اربط"}</button>`:""}</div>`).join("")||`<div class="state"><strong>مفيش أكواد هنا</strong></div>`; attBadges($("#dylist"),"dyecode"); };
+  const printAdd=(code,meta)=>{ if(meta&&meta.lab) return rpc("fx_color_print_add",{p_ckey:code,p_l:meta.lab[0],p_a:meta.lab[1],p_b:meta.lab[2],p_source:"photo",p_wb:true}).catch(()=>null); };
   const linkCode=(c,isNew)=>{ const d=dyes.find(x=>x.code===S.dyHouse)||{};
-    openTCXChooser({title:`ربط كود ${c.code}`, head:`<div class="kv"><b>${esc(d.name||"")}</b><span>كود المصبغة <b class="num">${esc(c.code)}</b></span>${c.name?`<span>${esc(c.name)}</span>`:""}</div>`,
+    const head=`<div class="kv"><b>${esc(d.name||"")}</b><span>كود المصبغة <b class="num">${esc(c.code)}</b></span>${c.name?`<span>${esc(c.name)}</span>`:""}</div>`;
+    const save=async(x,meta)=>{ await rpc("fx_dye_tcx_set",{p_dyehouse:S.dyHouse,p_code:c.code,p_tcx:x[0],p_hex:x[2],p_tcx_name:x[1],p_color_name:c.name||null,p_note:null}); await printAdd(c.code,meta);
+        closeAllSheets(); toast(`\u2066${c.code}\u2069 اتربط بـ \u2066${x[0]} ${x[1]}\u2069`); S.stock=null; S.prints=null; S.tcxList=null; S.tcxLab=null; delete S.m.colors_lib; dyes.forEach(z=>{ if(z.code===S.dyHouse&&!c.tcx) z.mapped++; }); drawDyes(); load(); };
+    openTCXChooser({title:`ربط كود ${c.code}`, head,
       current:c.tcx?[c.tcx,c.hex,c.tcx_name]:null, hint:c.name, onBack:()=>{ closeSheet(); },
-      onPick:async x=>{ await rpc("fx_dye_tcx_set",{p_dyehouse:S.dyHouse,p_code:c.code,p_tcx:x[0],p_hex:x[2],p_tcx_name:x[1],p_color_name:c.name||null,p_note:null});
-        closeSheet(); toast(`${c.code} اتربط بـ ${x[0]} ${x[1]}`); S.stock=null; S.tcxList=null; dyes.forEach(z=>{ if(z.code===S.dyHouse&&!c.tcx) z.mapped++; }); drawDyes(); load(); },
+      onPhoto:()=>openPantonePhoto({sub:head,hint:c.name,current:c.tcx?[c.tcx,c.hex,c.tcx_name]:null,onBack:()=>linkCode(c),onPick:save}),
+      onPick:x=>save(x,{src:"manual"}),
       onRemove:async()=>{ await rpc("fx_dye_tcx_set",{p_dyehouse:S.dyHouse,p_code:c.code,p_tcx:null,p_hex:null,p_tcx_name:null,p_color_name:null,p_note:null}); closeSheet(); toast("اتشال الربط"); dyes.forEach(z=>{ if(z.code===S.dyHouse) z.mapped=Math.max(0,z.mapped-1); }); drawDyes(); load(); } }); };
   $("#dyl").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;S.dyHouse=b.dataset.k;drawDyes();load()};
   $("#dyf").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.dyF=b.dataset.k;$("#dyf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
@@ -4218,19 +4227,21 @@ async function bDyeCodes(box){
      <div class="sub">التلات خانات إجباري: مايتحفظش غير لما يتكتبوا كلهم.</div>
      <label><span>كود اللون عند المصبغة *</span><input type="text" id="ncode" value="${esc(v.code)}" placeholder="زي ما مكتوب على أمر المصبغة"></label>
      <label><span>اسم اللون *</span><input type="text" id="nname" value="${esc(v.name)}" placeholder="مثلاً: كحلي غامق"></label>
-     <div><div class="flabel">لون Pantone *</div>${v.x?`<div class="row tcxcur"><span class="tcxsw lg" style="background:${v.x[2]}"></span><div class="grow"><b class="num">${esc(v.x[0])}</b><div class="sub">${esc(v.x[1])}</div></div><button type="button" class="btn sm" id="npick">غيّر</button></div>`:`<button type="button" class="btn" id="npick">اختار لون Pantone</button>`}</div>
+     <div><div class="flabel">لون Pantone *</div>${v.x?`<div class="row tcxcur"><span class="tcxsw lg" style="background:${v.x[2]}"></span><div class="grow"><b class="num">${esc(v.x[0])}</b><div class="sub">${esc(v.x[1])}</div></div><button type="button" class="btn sm" id="npick">غيّر</button></div>`:`<button type="button" class="btn" id="npick">${ICONS.camera} حدد لون Pantone (صورة أو كتالوج)</button>`}</div>
      <div id="nm"></div><div class="row"><button class="btn primary grow" id="nsave" ${v.code&&v.name&&v.x?"":"disabled"}>احفظ الكود</button><button class="btn" id="nx">إلغاء</button></div>`);
     const sync=()=>{ v.code=$("#ncode").value.trim(); v.name=$("#nname").value.trim(); $("#nsave").disabled=!(v.code&&v.name&&v.x); };
     $("#ncode").oninput=sync; $("#nname").oninput=sync; $("#nx").onclick=closeSheet;
-    $("#npick").onclick=()=>{ sync(); openTCXChooser({title:"اختار لون Pantone", head:`<div class="kv"><b>${esc(d.name||"")}</b>${v.code?`<span>كود <b class="num">${esc(v.code)}</b></span>`:""}${v.name?`<span>${esc(v.name)}</span>`:""}</div>`,
-      hint:v.name, onBack:()=>newForm(v), onPick:async x=>{ v.x=x; newForm(v); } }); };
+    $("#npick").onclick=()=>{ sync(); const head=`<div class="kv"><b>${esc(d.name||"")}</b>${v.code?`<span>كود <b class="num">${esc(v.code)}</b></span>`:""}${v.name?`<span>${esc(v.name)}</span>`:""}</div>`;
+      openTCXChooser({title:"اختار لون Pantone", head, hint:v.name, onBack:()=>newForm(v),
+        onPhoto:()=>openPantonePhoto({sub:head,hint:v.name,onBack:()=>newForm(v),onPick:async(x,meta)=>{ v.x=x; v.meta=meta; newForm(v); }}),
+        onPick:async x=>{ v.x=x; v.meta=null; newForm(v); } }); };
     $("#nsave").onclick=async()=>{ sync(); const miss=[!v.code&&"كود اللون عند المصبغة",!v.name&&"اسم اللون",!v.x&&"لون Pantone"].filter(Boolean);
       if(miss.length) return $("#nm").innerHTML=`<div class="msg err">لازم تكتب: ${miss.join("، ")}.</div>`;
       const ex=codes.find(c=>c.code===v.code);
       if(ex&&ex.tcx&&!v.confirm){ v.confirm=true; return $("#nm").innerHTML=`<div class="msg">الكود ${esc(v.code)} مربوط قبل كده بـ <b class="num">${esc(ex.tcx)}</b> ${esc(ex.tcx_name||"")}. الكود مايتربطش غير بلون واحد، فلو حفظت هيتغيّر للون الجديد. دوس "احفظ الكود" تاني للتأكيد.</div>`; }
       $("#nsave").disabled=true;
-      try{ await rpc("fx_dye_tcx_set",{p_dyehouse:S.dyHouse,p_code:v.code,p_tcx:v.x[0],p_hex:v.x[2],p_tcx_name:v.x[1],p_color_name:v.name,p_note:null});
-        closeSheet(); toast(`${v.code} · ${v.name} اتحفظ واتربط بـ ${v.x[0]}`); S.stock=null; if(!(ex&&ex.tcx)) dyes.forEach(z=>{ if(z.code===S.dyHouse){ z.mapped++; if(!ex) z.codes++; } }); drawDyes(); load(); }
+      try{ await rpc("fx_dye_tcx_set",{p_dyehouse:S.dyHouse,p_code:v.code,p_tcx:v.x[0],p_hex:v.x[2],p_tcx_name:v.x[1],p_color_name:v.name,p_note:null}); await printAdd(v.code,v.meta);
+        closeAllSheets(); toast(`${v.code} · ${v.name} اتحفظ واتربط بـ ${v.x[0]}`); S.stock=null; if(!(ex&&ex.tcx)) dyes.forEach(z=>{ if(z.code===S.dyHouse){ z.mapped++; if(!ex) z.codes++; } }); drawDyes(); load(); }
       catch(e){ $("#nm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#nsave").disabled=false; } };
     if(!v.code) $("#ncode").focus(); };
   if($("#dyadd")) $("#dyadd").onclick=()=>newForm();
