@@ -897,7 +897,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128135021";
+const APP_VERSION = "20261128140511";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -921,7 +921,7 @@ const ERR_AR = {
   no_stock:"الصنف ده مش موجود في مخزون صفار.", not_found:"الحركة دي مش موجودة.", not_open:"الحجز ده مش مفتوح خلاص.",
   bad_spec:"اختار الصنف من القائمة.", cannot_demote_self:"مينفعش تشيل صلاحية المدير من نفسك.",
   duplicate_name:"الاسم ده متسجل قبل كده.", bad_name:"اكتب الاسم.", bad_type:"اختار النوع.", no_yarns:"ضيف خيط واحد على الأقل.",
-  ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
+  ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
   pct_not_100:"مجموع النسب لازم يبقى 100%.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب."
@@ -2967,6 +2967,8 @@ async function openSupplierDetail(code){
 /* ============ basics (master data & coding) ============ */
 S.m = {}; S.bTab = "customers"; S.bQ = ""; S.bFlag = false; S.bLimit = 60; S.bMat = "";
 const isAdmin = () => S.me && S.me.role === "admin";
+const isTraining = () => !!(S.me && S.me.department === "training");
+const canBasics = () => isAdmin() && !isTraining(); // trainees: read + data entry, no changes to master data
 const NEEDS_FIX = n => /راجع|تصحيح|حذف|مراجعة/.test(n||"");
 async function master(kind, force){ if(force||!S.m[kind]) S.m[kind]= kind==="colors_lib" ? await rpc("fx_colors") : await rpc("fx_master",{p_kind:kind}); return S.m[kind]; }
 function dropMaster(...k){ k.forEach(x=>delete S.m[x]); delete S.m.guide; S.customers=null; S.specs=null; }
@@ -2974,8 +2976,9 @@ function dropMaster(...k){ k.forEach(x=>delete S.m[x]); delete S.m.guide; S.cust
 async function viewBasics(){
   navRecord(); const v=$("#view");
   const subs=[["customers","العملاء"],["suppliers","الموردين"],["specs","الأصناف"],["materials","الخامات"],["colors","الألوان"],["pantone","كتالوج Pantone"],["dyecodes","أكواد المصابغ"],["guide","دليل التكويد"]];
-  if(isAdmin()&&!S.me.preview) subs.push(["depts","الأقسام والروابط"],["feedback","ملاحظات المراجعة"],["users","المستخدمين"]);
-  v.innerHTML = header("الأساسيات والتكويد") + `
+  if(canBasics()&&!S.me.preview) subs.push(["depts","الأقسام والروابط"],["feedback","ملاحظات المراجعة"],["users","المستخدمين"]);
+  if(isTraining()&&["depts","feedback","users"].includes(S.bTab)) S.bTab="customers";
+  v.innerHTML = header("الأساسيات والتكويد") + (isTraining()?`<div class="msg">وضع التدريب: الأساسيات والتكويد هنا <b>قراءة بس</b>. تقدر تحدد Pantone للألوان، لكن إضافة أو تعديل العملاء والموردين والأصناف والخامات والألوان للإدارة.</div>`:"") + `
   <div class="bsubs" id="bsubs">${subs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.bTab===k}">${l}</button>`).join("")}</div>
   <div class="stack" id="bview"><div class="state">بيحمّل…</div></div>`;
   bindHeader();
@@ -2987,7 +2990,7 @@ async function viewBasics(){
 
 function toolbar(placeholder, addLabel, extra=""){
   return `<div class="btools"><div class="search grow">${ICONS.search}<input type="search" id="bq" placeholder="${esc(placeholder)}" value="${esc(S.bQ)}"></div>
-    ${isAdmin()&&addLabel?`<button class="btn primary" id="badd">+ ${esc(addLabel)}</button>`:""}</div>
+    ${canBasics()&&addLabel?`<button class="btn primary" id="badd">+ ${esc(addLabel)}</button>`:""}</div>
     <div class="row">${extra}<span class="sub" id="bcnt"></span></div>`;
 }
 function bindToolbar(draw){
@@ -4268,7 +4271,7 @@ async function bColors(box){
   $("#blist").onclick=e=>{const b=e.target.closest(".ccard"); if(b) openColor(rows.find(r=>r.code===b.dataset.code));};
 }
 async function openColor(r, v){
-  const can=S.me.role==="admin"||S.me.role==="warehouse";
+  const can=(S.me.role==="admin"||S.me.role==="warehouse")&&!isTraining();
   const canP=!S.me.preview&&(S.me.realRole||S.me.role)!=="viewer"; // TEMPORARY: any department may set a Pantone until roles are defined
   const sups=(await master("suppliers")).filter(s=>/مصابغ/.test(s[2]||""));
   v=v||{code:r?r.code:"",name:r?r.name||"":"",dc:r?r.dc||"":"",note:r?r.note||"":"",x:null};
@@ -4717,10 +4720,13 @@ async function bFeedback(box){
 const appBase = () => APP_URL || (IN_CLAUDE()? "" : location.origin+location.pathname);
 async function bDepts(box){
   const [ds, keys, tr]=await Promise.all([rpc("fx_departments"), rpc("fx_keys"), rpc("fx_training")]); S.depts=ds;
+  const fullOpen=tr&&tr.full_until&&new Date(tr.full_until)>new Date();
   const base=appBase(); const trOpen=tr&&tr.open_until&&new Date(tr.open_until)>new Date();
   box.innerHTML=`<section class="card pad stack"><h2>وضع التدريب</h2>
     <div class="msg ${trOpen?"ok":"err"}">${trOpen?`التدريب مفتوح لحد ${dt(tr.open_until)}. أي حد بيفتح رابط التطبيق بيدخل على طول ويشوف البيانات (قراءة بس).`:"التدريب مقفول. الدخول بالإيميل أو بروابط الأقسام بس."}</div>
     <div class="sub">بعد التدريب اقفله، وابعت لكل موظف الإيميل وكلمة السر بتوعه.</div>
+    <div class="msg ${fullOpen?"ok":""}">${fullOpen?`<b>تدريب بصلاحيات كاملة مؤقتة لحد ${dt(tr.full_until)}</b>: أي حد بيفتح التطبيق بيقرا ويدخل بيانات الشغل كلها. الأساسيات والتكويد والروابط والمستخدمين قراءة بس ليهم. بعد التاريخ ده بيرجع لوحده للوضع العادي.`:"التدريب بالصلاحيات الكاملة مقفول."}</div>
+    <div class="row">${fullOpen?`<button class="btn danger grow" data-full="0">اقفل الصلاحيات الكاملة دلوقتي</button>`:""}<button class="btn grow" data-full="7">${fullOpen?"مدّها 7 أيام من النهارده":"افتح صلاحيات كاملة 7 أيام"}</button></div>
     <div class="row"><button class="btn grow" data-tr="7">افتح 7 أيام</button><button class="btn grow" data-tr="14">افتح 14 يوم</button>${trOpen?`<button class="btn danger grow" data-tr="0">اقفل التدريب</button>`:""}</div></section>
    <section class="card pad stack"><h2>الأقسام وأرقام الواتساب</h2><div class="sub">الرقم بالكود الدولي من غير +، مثلاً 2010xxxxxxxx. التحويلات والتنبيهات بتتبعت للقسم على الرقم ده.</div>
     ${ds.filter(d=>d.role!=="viewer").map(d=>`<div class="row dline" data-code="${d.code}"><label class="grow"><span>اسم القسم</span><input type="text" data-f="name" value="${esc(d.name)}"></label><label class="grow"><span>واتساب</span><input type="tel" data-f="wa" value="${esc(d.whatsapp||"")}" inputmode="tel"></label><button class="btn sm" data-save style="align-self:flex-end">حفظ</button></div>`).join("")}</section>
@@ -4735,6 +4741,7 @@ async function bDepts(box){
    </section>`;
   const link=k=>`${base}#k=${k}`;
   box.onclick=async e=>{
+    const fb=e.target.closest("[data-full]"); if(fb){ const d=+fb.dataset.full; try{ await rpc("fx_set_full_training",{p_until:d?new Date(Date.now()+d*864e5).toISOString():null}); toast(d?"الصلاحيات الكاملة اتمدّت":"الصلاحيات الكاملة اتقفلت"); bDepts(box); }catch(err){ toast(errText(err),true); } return; }
     const tb=e.target.closest("[data-tr]"); if(tb){ try{ await rpc("fx_set_training",{p_days:+tb.dataset.tr}); toast(+tb.dataset.tr?"التدريب اتفتح":"التدريب اتقفل"); bDepts(box); }catch(err){ toast(errText(err),true); } return; }
     const sv=e.target.closest("[data-save]"); if(sv){ const r=sv.closest(".dline"); try{ await rpc("fx_dept_save",{p_code:r.dataset.code,p_name:r.querySelector('[data-f="name"]').value,p_whatsapp:r.querySelector('[data-f="wa"]').value}); S.depts=null; toast("اتحفظ"); }catch(err){ toast(errText(err),true); } return; }
     const it=e.target.closest("[data-key]"); if(!it) return; const key=it.dataset.key;
