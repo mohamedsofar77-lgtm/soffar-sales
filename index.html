@@ -490,6 +490,14 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 .ccard .tsw.split{padding:0}.ccard .tsw.split i{flex:1;align-self:stretch}
 .ccard .tsw.split b{position:absolute;left:8px;bottom:6px}.ccard .tsw.split em{position:absolute;right:8px;bottom:6px;font-style:normal}
 .ccard .tsw.approx{box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 6px,transparent 6px 14px)}
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tm-p{display:flex;gap:12px;align-items:flex-start;text-align:right;border:1px solid var(--line);padding:14px;color:inherit;font:inherit;cursor:pointer}
+.tm-p .mid{display:flex;flex-direction:column;gap:4px;min-width:0}.tm-p .chip{align-self:flex-start}
+.tm-p.me{border-color:var(--indigo);box-shadow:0 0 0 2px var(--indigo-soft)}.tm-p.none .logo{background:var(--muted)}
+.tm-cust{align-items:center;gap:10px}.logo.sm{width:34px;height:34px;font-size:.8rem}
+.seg.wrap{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;background:none!important;padding:0!important;width:auto!important}
+.seg.wrap button{flex:0 0 auto!important;width:auto!important;border:1px solid var(--line)!important;border-radius:99px!important;padding:8px 14px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important}
+.seg.wrap button[aria-pressed="true"]{background:var(--indigo-soft)!important;border-color:var(--indigo)!important;color:var(--indigo)!important;font-weight:600}
 .sheet-h{display:flex;justify-content:space-between;align-items:center}
 .sheet-h h3{margin:0;font-size:1.05rem}
 .seg.sm button{padding:6px 6px;font-size:.85rem}
@@ -916,7 +924,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128143458";
+const APP_VERSION = "20261128150624";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -940,7 +948,7 @@ const ERR_AR = {
   no_stock:"الصنف ده مش موجود في مخزون صفار.", not_found:"الحركة دي مش موجودة.", not_open:"الحجز ده مش مفتوح خلاص.",
   bad_spec:"اختار الصنف من القائمة.", cannot_demote_self:"مينفعش تشيل صلاحية المدير من نفسك.",
   duplicate_name:"الاسم ده متسجل قبل كده.", bad_name:"اكتب الاسم.", bad_type:"اختار النوع.", no_yarns:"ضيف خيط واحد على الأقل.",
-  ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
+  ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
   pct_not_100:"مجموع النسب لازم يبقى 100%.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب."
@@ -1126,7 +1134,7 @@ async function boot(retry){
   if (window.claude && window.claude.use && !MCP) { try { MCP = await window.claude.use("mcp"); } catch(e){ MCP = null; } }
   if (KEY) {
     try{ const w=await whoamiRetry();
-      S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.department_name, email:"", dev:true, preview:w.role==="viewer", owner: KEY===DEV_KEY };
+      S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.department_name, email:"", dev:true, preview:w.role==="viewer", owner: KEY===DEV_KEY, sales_code:w.sales_code||null, sales_name:w.sales_name||null, sales_manager:!!w.sales_manager };
       return renderShell();
     }catch(e){
       if(!isDenied(e)) return renderOffline(e);   // connection problem: keep the link, offer retry
@@ -1141,14 +1149,14 @@ async function boot(retry){
     // open training: the app opens straight on the home screen, no user name or password (read-only, or full data entry while the owner has it open)
     try{ const w=await whoamiRetry(); if(w&&w.role){
       const ro=w.role==="viewer";
-      S.me={ role:ro?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:"متدرب", email:"", dev:true, preview:ro, openTraining:true };
+      S.me={ role:ro?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:"متدرب", email:"", dev:true, preview:ro, openTraining:true, sales_code:w.sales_code||null, sales_name:w.sales_name||null, sales_manager:!!w.sales_manager };
       return renderShell(); } }
     catch(e){ if(!isDenied(e)) return renderOffline(e); }
     return renderLogin();
   }
   try { S.me = await rpc("fx_me"); } catch(e){ S.me = null; }
   if (!S.me) return renderNoAccess(session.user.email);
-  try{ const w=await rpc("fx_whoami"); S.me.department=w.department; S.me.department_name=w.department_name; S.me.realRole=w.role; if(w.role==="viewer"){ S.me.preview=true; S.me.role="admin"; } }catch(e){}
+  try{ const w=await rpc("fx_whoami"); S.me.department=w.department; S.me.department_name=w.department_name; S.me.realRole=w.role; S.me.sales_code=w.sales_code||null; S.me.sales_name=w.sales_name||null; S.me.sales_manager=!!w.sales_manager; if(w.role==="viewer"){ S.me.preview=true; S.me.role="admin"; } }catch(e){}
   renderShell();
 }
 
@@ -1194,6 +1202,7 @@ function tabsFor(role){
 function allSections(role){
   const L=[], canSell=["sales","admin","planning"].includes(role);
   L.push(["find","البحث (صنف · خامة · لون · أوردر · عميل)",ICONS.search,"المبيعات"],["cfind","البحث بالصورة",ICONS.camera,"المبيعات"],["order","حجز طلبية",ICONS.new,"المبيعات"],["res","الحجوزات",ICONS.res,"المبيعات"]);
+  if(canSell||S.me.sales_code) L.push(["team","فريق المبيعات وتوزيع العملاء",ICONS.user,"المبيعات"]);
   if(["accounts","admin"].includes(role)) L.push(["ar","حسابات العملاء",ICONS.chart,"الحسابات"]);
   if(canSell) L.push(["new","طلب تشغيل جديد",ICONS.new,"الإنتاج"]);
   L.push(["wo","أوامر التشغيل",ICONS.wo,"الإنتاج"],["plan","تقرير المتابعة",ICONS.wo,"الإنتاج"]);
@@ -1216,7 +1225,7 @@ function renderShell(){
   const SL=allSections(S.me.role), SG=[...new Set(SL.map(x=>x[3]))];
   app.innerHTML = `<aside class="side" aria-label="القائمة الرئيسية"><div class="side-brand"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>صفار جروب</b><small dir="ltr">SOFFAR GROUP</small></span></div>
   <div class="side-sc"><button type="button" class="sb" data-tab="home">${ICONS.home}<span>لوحة المتابعة</span></button>${SG.map(g=>`<div class="sg">${g}</div>${SL.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}">${i}<span>${l}</span></button>`).join("")}`).join("")}</div>
-  <div class="side-ft"><span class="mic">${ICONS.user}</span><span><b>${esc(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</b><small>${S.me.preview?"مراجعة وتدريب":"نظام المبيعات والإنتاج"}</small></span></div></aside>
+  <div class="side-ft"><span class="mic">${ICONS.user}</span><span><b>${esc(S.me.sales_name||S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</b><small>${S.me.preview?"مراجعة وتدريب":"نظام المبيعات والإنتاج"}</small></span></div></aside>
   <div class="wrap" id="view"></div>
   <nav class="tabs"><div class="in">${tabsFor(S.me.role).map(([k,l,i])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':""}>${i}<span>${l}</span></button>`).join("")}</div></nav>
   <div id="sheet"></div>`;
@@ -1247,7 +1256,7 @@ function header(title, extra=""){
     <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>صفار جروب</b><small dir="ltr">SOFFAR GROUP</small></span></div>
     <div class="row">${extra}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
-    <span class="role">${ICONS.user}${esc(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
+    <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
   ${(S.me.openTraining||isTraining())&&!S.me.preview?`<div class="dev">فترة التدريب: أي حاجة بتدخلها <b>بتتحفظ فعلًا</b> في بيانات المصنع وبتظهر عند الكل. الأساسيات والتكويد قراءة بس. عندك ملاحظة؟ دوس زرار الملاحظة فوق. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.openTraining?`<div class="dev">نسخة التدريب: بتشوف بيانات المصنع الحقيقية وتقدر تجرب كل الشاشات، لكن مفيش حاجة بتتحفظ. عندك ملاحظة؟ دوس زرار الملاحظة فوق. ولو معاك حساب، دوس زرار الخروج وادخل بالإيميل. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.preview?`<div class="dev">نسخة مراجعة وتدريب: تقدر تشوف كل الشاشات والبيانات الحقيقية وتجرب، لكن مفيش حاجة بتتحفظ. لو لقيت حاجة ناقصة دوس على زرار الملاحظة فوق.</div>`:S.me.owner&&S.tab==="home"?`<div class="dev">دخول برابط الإدارة الكامل. متبعتوش لحد، وابعت للموظفين روابط أقسامهم من الأساسيات ← الأقسام والروابط.</div>`:""}`;
 }
@@ -1277,7 +1286,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, wo:viewWO, basics:viewBasics}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -1470,6 +1479,63 @@ function bindFindList(R){ const el=$("#flist"); if(!el) return; const remember=(
   el.querySelectorAll("[data-cust]").forEach(b=>b.onclick=()=>{ remember(); custCard(b.dataset.cust); });
   el.querySelectorAll("[role=button]").forEach(b=>b.onkeydown=e=>{ if(e.key==="Enter") b.click(); });
 }
+/* ============ sales team & customer distribution ============ */
+const DESK_AR={yarn:"غزل",greige:"خام",finished:"مجهز"};
+const canAssign = () => !S.me.preview && (S.me.role==="admin" || !!S.me.sales_manager);
+const deskChips = ds => (ds||[]).length?(ds||[]).map(k=>`<span class="chip s">${DESK_AR[k]||k}</span>`).join(""):`<span class="sub">مكاتب مش متحددة</span>`;
+async function salesTeam(force){ if(!S.team||force) S.team=await rpc("fx_sales_team"); return S.team; }
+async function custSalesBlock(code){ const el=$("#ccsales"); if(!el) return; let c; try{ c=await rpc("fx_customer_sales",{p_customer:code}); }catch(e){ return; } if(!c||!$("#ccsales")) return;
+  el.innerHTML=`<div class="dsec">مسؤول المبيعات</div><div class="row tm-cust"><span class="logo sm">${esc(c.sales_code||"—")}</span><div class="grow"><b>${esc(c.sales_name||"مش متوزع لسه")}</b><div class="kv">${deskChips(c.desks)}</div></div>${canAssign()?`<button class="btn sm" id="ccasg">غيّر</button>`:""}</div>`;
+  if($("#ccasg")) $("#ccasg").onclick=()=>assignSheet(c,()=>custCard(code)); }
+async function assignSheet(c, after){ const t=await salesTeam(); const st={sc:c.sales_code||"", ds:new Set(c.desks||[])};
+  const draw=()=>{ sheet(`<div class="sheet-h"><h3>توزيع ${esc(c.name||c.code)}</h3></div><div class="sub num">${esc(c.code)}</div>
+    <div class="flabel">مسؤول المبيعات</div><div class="seg wrap" id="asp">${t.people.filter(p=>p.active).map(p=>`<button type="button" data-sc="${p.code}" aria-pressed="${st.sc===p.code}">${esc(p.name)}</button>`).join("")}<button type="button" data-sc="" aria-pressed="${!st.sc}">من غير مسؤول</button></div>
+    <div class="flabel">بيشتري من أنهي مكتب؟ (ممكن أكتر من واحد)</div><div class="seg wrap" id="asd">${Object.entries(DESK_AR).map(([k,l])=>`<button type="button" data-d="${k}" aria-pressed="${st.ds.has(k)}">${l}</button>`).join("")}</div>
+    <div id="asm"></div><div class="row"><button class="btn primary grow" id="asok">احفظ</button><button class="btn" id="asx">رجوع</button></div>`);
+    $("#asp").onclick=e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; st.sc=b.dataset.sc; draw(); };
+    $("#asd").onclick=e=>{ const b=e.target.closest("[data-d]"); if(!b) return; const k=b.dataset.d; st.ds.has(k)?st.ds.delete(k):st.ds.add(k); draw(); };
+    $("#asx").onclick=()=>after?after():closeAllSheets();
+    $("#asok").onclick=async()=>{ $("#asok").disabled=true; try{ await rpc("fx_customer_assign",{p_customer:c.code,p_sales_code:st.sc||null,p_desks:[...st.ds]}); S.team=null; toast("اتحفظ التوزيع"); if(after) after(); else closeAllSheets(); if(S.tab==="team") viewTeam(); }catch(e){ $("#asm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#asok").disabled=false; } }; };
+  draw(); }
+async function viewTeam(){ const v=$("#view"); v.innerHTML=header("فريق المبيعات",refreshBtn())+`<div id="tmb"><div class="state">بيحمّل الفريق…</div></div>`; bindHeader();
+  if($("#rf")) $("#rf").onclick=()=>{ S.team=null; viewTeam(); };
+  let t; try{ t=await salesTeam(); }catch(e){ $("#tmb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const tot=t.people.reduce((a,p)=>a+p.customers,0), me=S.me.sales_code;
+  $("#tmb").innerHTML=`<section class="card pad stack"><div class="sub">قسم المبيعات: مدير و${t.people.filter(p=>!p.manager).length} مسؤولين، وكل مسؤول بيبيع من المكاتب التلاتة (غزل · خام · مجهز). الطلبيات والحجوزات بتتسجل باسم المسؤول لوحدها لما يدخل برابطه.</div>
+     <div class="dstats"><div><span>عملاء متوزعين</span><b class="num">${fmt(tot)}</b></div><div class="${t.unassigned?"badc-b":""}"><span>مش متوزعين</span><b class="num">${fmt(t.unassigned)}</b></div><div><span>عملاء غزل</span><b class="num">${fmt(t.desks.yarn)}</b></div><div><span>عملاء خام / مجهز</span><b class="num">${fmt(t.desks.greige)} / ${fmt(t.desks.finished)}</b></div></div>
+     ${S.me.role==="admin"&&!S.me.preview?`<div class="row"><button class="btn" id="tmimp">${ICONS.new} استورد توزيعة العملاء</button></div><div class="sub">لما توزيعة العملاء الحقيقية تبقى جاهزة: الصقها من الإكسل هنا وهتتوزع كلها مرة واحدة.</div>`:""}</section>
+   <div class="tm-grid">${t.people.map(p=>`<button type="button" class="card tm-p ${p.code===me?"me":""}" data-p="${p.code}"><span class="logo">${esc(p.code)}</span><span class="mid"><b>${esc(p.name)}</b>${p.manager?`<span class="chip f">مدير المبيعات</span>`:""}${p.code===me?`<span class="chip s">ده إنت</span>`:""}<span class="kv"><span>عملاء <b class="num">${fmt(p.customers)}</b></span><span>طلبيات <b class="num">${fmt(p.orders)}</b></span><span>حجوزات <b class="num">${fmt(p.res)}</b>${p.res_kg?` · <b class="num">${fmt(p.res_kg)}</b> كجم`:""}</span></span></span></button>`).join("")}
+     <button type="button" class="card tm-p none" data-p="none"><span class="logo">—</span><span class="mid"><b>عملاء مش متوزعين</b><span class="kv"><span><b class="num">${fmt(t.unassigned)}</b> عميل</span></span></span></button></div>`;
+  $("#tmb").onclick=e=>{ const b=e.target.closest("[data-p]"); if(b) return teamPerson(b.dataset.p); if(e.target.closest("#tmimp")) return importDist(); };
+}
+async function teamPerson(code, q){ const t=await salesTeam(), p=t.people.find(x=>x.code===code)||{code:"none",name:"عملاء مش متوزعين"};
+  sheet(`<div class="state">بيحمّل العملاء…</div>`);
+  let rows; try{ rows=await rpc("fx_sales_customers",{p_code:code})||[]; }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
+  q=q||""; const draw=()=>{ const n=norm(q), f=rows.filter(r=>!n||norm(r[0]+" "+r[1]).includes(n));
+    $("#tpl").innerHTML=f.slice(0,150).map(r=>`<div class="row-i" data-c="${esc(r[0])}"><div class="mid"><div class="t">${esc(r[1])}</div><div class="m"><span class="num">${esc(r[0])}</span> · ${deskChips(r[3])}</div></div>${canAssign()?`<button class="btn sm" data-asg>${code==="none"?"وزّع":"غيّر"}</button>`:""}<button class="btn sm" data-card>الكارت</button></div>`).join("")||`<div class="state"><strong>${rows.length?"مفيش نتايج":"مفيش عملاء هنا لسه"}</strong></div>`;
+    $("#tpc").textContent=`${fmt(f.length)} عميل${f.length>150?" · ظاهر أول 150، دوّر بالاسم":""}`; };
+  sheet(`<div class="sheet-h"><h3>${esc(p.name)}</h3>${p.code!=="none"?`<span class="chip s num">${esc(p.code)}</span>`:""}</div>
+    ${p.code!=="none"&&S.me.role==="admin"&&!isTraining()&&!S.me.preview?`<div class="row"><button class="btn sm" id="tpren">تعديل الاسم والتليفون</button></div>`:""}
+    <div class="search">${ICONS.search}<input type="search" id="tpq" placeholder="دوّر على عميل بالاسم أو الكود" value="${esc(q)}"></div><div class="sub" id="tpc"></div><div class="card" id="tpl"></div>${sheetClose}`);
+  draw(); $("#tpq").oninput=e=>{ q=e.target.value; draw(); };
+  $("#tpl").onclick=e=>{ const row=e.target.closest("[data-c]"); if(!row) return; const r=rows.find(x=>x[0]===row.dataset.c);
+    if(e.target.closest("[data-asg]")) return assignSheet({code:r[0],name:r[1],sales_code:r[2],desks:r[3]},()=>teamPerson(code,q));
+    if(e.target.closest("[data-card]")) return custCard(r[0]); };
+  if($("#tpren")) $("#tpren").onclick=()=>{ sheet(`<div class="sheet-h"><h3>بيانات ${esc(p.name)}</h3></div><label><span>الاسم</span><input type="text" id="spn" value="${esc(p.name)}"></label><label><span>التليفون (اختياري)</span><input type="tel" id="spt" value="${esc(p.phone||"")}" inputmode="tel"></label><div id="spm"></div><div class="row"><button class="btn primary grow" id="spok">احفظ</button></div>`);
+    $("#spok").onclick=async()=>{ try{ await rpc("fx_sales_person_save",{p_code:p.code,p_name:$("#spn").value,p_phone:$("#spt").value,p_active:true}); S.team=null; toast("اتحفظ"); closeAllSheets(); viewTeam(); }catch(e){ $("#spm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; };
+}
+function importDist(){
+  sheet(`<div class="sheet-h"><h3>استيراد توزيعة العملاء</h3></div>
+   <div class="sub">انسخ من الإكسل تلات عواميد والصقهم هنا: <b>العميل</b> (الكود أو الاسم) · <b>المسؤول</b> (S1 لحد S5 أو M أو الاسم) · <b>المكاتب</b> (غزل، خام، مجهز، اختياري). كل عميل في سطر.</div>
+   <textarea id="imt" rows="8" placeholder="C0123	S1	خام، مجهز"></textarea><div id="imm"></div>
+   <div class="row"><button class="btn primary grow" id="imchk">راجع قبل الحفظ</button></div>`);
+  const parse=()=>$("#imt").value.split(/\r?\n/).map(l=>l.split(/\t|;|,(?=\s*(?:S\d|M\b))/).map(x=>x.trim())).filter(a=>a[0]).map(([c,s,d])=>({customer:c,sales:s||"",desks:(d||"").replace(/غزل/g,"yarn").replace(/خام/g,"greige").replace(/مجهز/g,"finished").split(/[،,\s]+/).filter(Boolean).join(",")}));
+  $("#imchk").onclick=async()=>{ const rows=parse(); if(!rows.length) return $("#imm").innerHTML=`<div class="msg err">الصق السطور الأول.</div>`;
+    try{ const r=await rpc("fx_customer_assign_bulk",{p_rows:rows,p_apply:false});
+      $("#imm").innerHTML=`<div class="msg ${r.missing.length?"":"ok"}">جاهز للتوزيع: <b class="num">${r.ok}</b> عميل${r.missing.length?` · مش لاقي <b class="num">${r.missing.length}</b>: ${r.missing.slice(0,8).map(m=>esc(m.customer+" / "+m.sales)).join("، ")}${r.missing.length>8?"…":""}`:""}</div>${r.ok?`<button class="btn primary" id="imgo">وزّع ${r.ok} عميل</button>`:""}`;
+      if($("#imgo")) $("#imgo").onclick=async()=>{ $("#imgo").disabled=true; try{ const z=await rpc("fx_customer_assign_bulk",{p_rows:rows,p_apply:true}); S.team=null; toast(`اتوزع ${z.ok} عميل`); closeAllSheets(); viewTeam(); }catch(e){ $("#imm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }
+    catch(e){ $("#imm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
+}
 async function custCard(code){
   sheet(`<div class="state">بيحمّل كارت العميل…</div>`);
   let d; try{ d=await rpc("fx_cust_card",{p_customer:code}); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
@@ -1479,6 +1545,7 @@ async function custCard(code){
   sheet(`<div class="cfd-h"><span class="logo lg" style="background:var(--c-violet)">${esc(String(d.name||"؟").trim().charAt(0))}</span><div class="mid"><h2>${esc(d.name||"")}</h2><div class="sub num">${esc(d.code)}</div></div></div>
    ${a?`<div class="dsec">ملخص الحساب</div><div class="dstats"><div class="${a.bal>0?"":"okc"}"><span>الرصيد</span><b class="num">${fmt2(a.bal)}</b></div><div class="${a.overdue>0?"badc-b":""}"><span>متأخر عن الدفع</span><b class="num">${fmt2(a.overdue)}</b></div><div><span>حد الائتمان</span><b class="num">${a.limit!=null?fmt2(a.limit):"—"}</b></div><div><span>مدة السداد</span><b class="num">${a.pay_days!=null?a.pay_days+" يوم":"—"}</b></div></div>
      ${a.limit&&a.bal>a.limit?`<div class="msg err">العميل عدّى حد الائتمان بـ <b class="num">${fmt2(a.bal-a.limit)}</b>. راجع الحسابات قبل الحجز.</div>`:""}${!a.entries?`<div class="sub">لسه مفيش قيود حسابات مسجلة للعميل ده.</div>`:a.last_pay?`<div class="sub">آخر دفعة ${dt(a.last_pay)}</div>`:""}`:""}
+   <div id="ccsales"></div>
    <div class="dsec">حجوزات مفتوحة <span class="sub">${(d.res||[]).length}</span></div>
    ${(d.res||[]).length?`<div class="card">${d.res.map(r=>`<div class="item"><div class="item-top"><div class="item-title">${esc(r.sname||"")} ${cd(r.spec)} · ${esc(r.color||"")}</div><b class="num">${fmt2(r.qty)} كجم</b></div><div class="kv"><span>${WH_AR(r.wh==="greige"?"g":"f")}</span>${r.exp?`<span>بينتهي ${dt(r.exp)}</span>`:""}</div></div>`).join("")}</div>`:`<div class="sub">مفيش</div>`}
    <div class="dsec">الطلبية فين؟ · أوامر التشغيل <span class="sub">${wg.size}</span></div>
@@ -1488,6 +1555,7 @@ async function custCard(code){
    ${d.own&&+d.own.kg?`<div class="dsec">مخزون باسم العميل</div><div class="sub"><b class="num">${fmt2(d.own.kg)}</b> كجم في <span class="num">${d.own.lines}</span> سطر</div>`:""}
    <div class="row">${S.me.preview?"":`<button class="btn" id="ccprice">طلب تسعير</button>`}<button class="btn" id="ccsend">${ICONS.send} ابعت لقسم</button><button class="btn grow" onclick="closeSheet()">قفل</button></div>`);
   if($("#ccprice")) $("#ccprice").onclick=()=>priceReq({cust:d.name,custCode:d.code});
+  custSalesBlock(d.code);
   $("#ccsend").onclick=()=>openSend("general","",d.name);
 }
 function priceReq(o){ o=o||{};
