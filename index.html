@@ -247,6 +247,14 @@ button.kpi:hover{transform:translateY(-1px)}
 .codebox span{font-size:.8rem}
 .codebox b{font-family:var(--f-display);font-size:1.35rem;letter-spacing:.04em}
 .codebox small{flex-basis:100%;color:var(--muted);font-size:.76rem}
+.mcard{display:flex;flex-direction:column;gap:8px}.mcard .mh{display:flex;align-items:center;gap:8px;cursor:pointer}.mcard .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip.ch-d{background:#e7eefb;color:#2f4f86}.chip.ch-r{background:#fbf1de;color:#7a5214}.chip.ch-m{background:var(--bg);color:var(--ink)}.chip.ch-s{background:#fff4d6;color:#8a5a00}.chip.ch-w{background:#e5f0fb;color:#1d4f86}.chip.ch-a{background:var(--ok-soft);color:var(--ok)}
+.vcard{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:var(--bg);cursor:pointer}.vcard .vh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kpis.k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.kpis.k4 .kpi{padding:8px 6px;text-align:center;min-width:0}.kpis.k4 .kpi b{font-size:1.1rem}.kpis.k4 .kpi span{font-size:.72rem}
+.lockc{font-size:.75rem;color:var(--warn);background:var(--warn-soft);border-radius:99px;padding:1px 8px;font-weight:600}
+.cbar{display:flex;height:9px;border-radius:9px;overflow:hidden;background:var(--line)}.cbar i{display:block;height:100%}
+.ylist{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.8rem}.ylist>span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-left:4px;background:var(--c)}
+.msg.warn{background:var(--warn-soft);color:var(--warn)}
 .ghead{padding:12px 16px;font-family:var(--f-display);font-weight:500;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
 .ghead.flat{padding:0;border:0}
 .gl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line);font-size:.9rem}
@@ -962,7 +970,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129130752";
+const APP_VERSION = "20261129150912";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -989,7 +997,7 @@ const ERR_AR = {
   ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", no_lines:"ضيف سطر واحد على الأقل.", bad_qty:"اكتب الكمية.", bad_yarn:"صنف الغزل ده مش موجود.", bad_spec:"الصنف ده مش موجود.", bad_kind:"نوع السطر مش معروف.", not_pending:"الأمر ده اتاخد فيه قرار قبل كده.", need_reason:"اكتب السبب.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
-  pct_not_100:"مجموع النسب لازم يبقى 100%.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب."
+  pct_not_100:"مجموع النسب لازم يبقى 100%.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب."
 };
 
 const S = { me:null, tab:"home", stock:null, customers:null, specs:null,
@@ -3333,7 +3341,7 @@ function dropMaster(...k){ k.forEach(x=>delete S.m[x]); delete S.m.guide; S.cust
 
 async function viewBasics(){
   navRecord(); const v=$("#view");
-  const subs=[["customers","العملاء"],["suppliers","الموردين"],["specs","الأصناف"],["materials","الخامات"],["colors","الألوان"],["pantone","كتالوج Pantone"],["dyecodes","أكواد المصابغ"],["guide","دليل التكويد"]];
+  const subs=[["customers","العملاء"],["suppliers","الموردين"],["coding","الخامات والتركيبة"],["specs","كل المواصفات"],["colors","الألوان"],["pantone","كتالوج Pantone"],["dyecodes","أكواد المصابغ"],["guide","دليل التكويد"]];
   if(canBasics()&&!S.me.preview) subs.push(["depts","الأقسام والروابط"],["feedback","ملاحظات المراجعة"],["users","المستخدمين"]);
   if(isTraining()&&["depts","feedback","users"].includes(S.bTab)) S.bTab="customers";
   v.innerHTML = header("الأساسيات والتكويد") + (isTraining()&&!S.me.openTraining?`<div class="msg">وضع التدريب: الأساسيات والتكويد هنا <b>قراءة بس</b>، وتقدر تحدد Pantone للألوان.</div>`:"") + `
@@ -3341,14 +3349,15 @@ async function viewBasics(){
   <div class="stack" id="bview"><div class="state">بيحمّل…</div></div>`;
   bindHeader();
   $("#bsubs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.bTab=b.dataset.k;S.bQ="";S.bFlag=false;S.bLimit=60;if(S.bTab!=="specs")S.bMat="";viewBasics()};
+  if(S.bTab==="materials") S.bTab="coding";
   const box=$("#bview");
-  try{ await ({customers:bCustomers,suppliers:bSuppliers,specs:bSpecs,materials:bMaterials,colors:bColors,pantone:bPantone,dyecodes:bDyeCodes,guide:bGuide,users:bUsers,depts:bDepts,feedback:bFeedback}[S.bTab])(box); }
+  try{ await ({customers:bCustomers,suppliers:bSuppliers,specs:bSpecs,materials:bCoding,coding:bCoding,colors:bColors,pantone:bPantone,dyecodes:bDyeCodes,guide:bGuide,users:bUsers,depts:bDepts,feedback:bFeedback}[S.bTab])(box); }
   catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; }
 }
 
-function toolbar(placeholder, addLabel, extra=""){
+function toolbar(placeholder, addLabel, extra="", canAdd){
   return `<div class="btools"><div class="search grow">${ICONS.search}<input type="search" id="bq" placeholder="${esc(placeholder)}" value="${esc(S.bQ)}"></div>
-    ${canBasics()&&addLabel?`<button class="btn primary" id="badd">+ ${esc(addLabel)}</button>`:""}</div>
+    ${(canAdd===undefined?canBasics():canAdd)&&addLabel?`<button class="btn primary" id="badd">+ ${esc(addLabel)}</button>`:""}</div>
     <div class="row">${extra}<span class="sub" id="bcnt"></span></div>`;
 }
 function bindToolbar(draw){
@@ -3459,27 +3468,93 @@ async function bMaterials(box){
     if(!e.target.closest("button")) openMaterial(r.code); };
 }
 const FAMS=["ميلتون","سمر ميلتون","سنجل وبراسولا","سنجل ليكرا","بيكيه","دبل بيكيه ودبل فيس","انتربوي وانترلوك","ريب ودربي","كشمير وسيرما وبسكوته","جاكار وتكستشر","ياقات وأساور وكمر","موديلات خاصة"];
-async function editMaterial(r){
-  const g=await master("guide");
+async function editMaterial(r, after){
+  const g=await master("guide").catch(()=>null)||{}; const C=await loadCoding().catch(()=>null);
   sheet(`<h2>${r?"تعديل خامة":"خامة جديدة"}</h2>
-   <div class="codebox"><span>كود الخامة</span><b class="num">${esc(r?r.code:g.next.material)}</b><small>${r?"المواصفات بتاعتها بتبدأ بالكود ده":"بيتعمل تلقائي، وبعدين تضيف لها مواصفات (إصدارات)"}</small></div>
+   <div class="codebox"><span>كود الخامة</span><b class="num">${esc(r?r.code:((g.next||{}).material||(C&&C.next)||""))}</b><small>${r?"المواصفات بتاعتها بتبدأ بالكود ده":"بيتعمل تلقائي، وبعدين تضيف لها مواصفات (إصدارات)"}</small></div>
    <label><span>اسم الخامة (القماش)</span><input type="text" id="en" value="${esc(r?r.name:"")}" placeholder="مثلاً: بيكيه شانيه"></label>
    <label><span>العائلة (الكارت اللي الخامة بتظهر تحته في الرصيد)</span><input type="text" id="efam" list="famlist" value="${esc(r?r.fam:"")}" placeholder="اختار أو اكتب عائلة جديدة"><datalist id="famlist">${FAMS.map(f=>`<option value="${esc(f)}">`).join("")}</datalist></label>
+   <label><span>قسم النسيج</span><div class="seg" id="edept">${WDEPTS.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${(r&&r.dept)===x}">${esc(x)}</button>`).join("")}</div></label>
+   <label><span>نوع الماكينة</span><input type="text" id="emt" list="mtlist" value="${esc(r&&r.mtype||"")}" placeholder="Single / Double / Jacquard / Melton / Collar and Cuff"><datalist id="mtlist">${MTYPES.map(f=>`<option value="${esc(f)}">`).join("")}</datalist></label>
+   <label><span>ملاحظات</span><input type="text" id="enote" value="${esc(r&&r.note||"")}"></label>
    <div id="em"></div><div class="row"><button class="btn primary grow" id="es">حفظ</button><button class="btn" id="ex">إلغاء</button></div>`);
-  $("#ex").onclick=closeSheet;
-  $("#es").onclick=async()=>{ $("#es").disabled=true;
-    try{ const x=await rpc("fx_save_material",{p_code:r?r.code:null,p_name:$("#en").value,p_family:$("#efam").value.trim()||null}); S.stock=null; dropMaster("materials"); closeSheet(); toast(r?"اتحفظ":`اتضافت بالكود ${x.code}`); viewBasics(); }
+  $("#ex").onclick=closeSheet; let dept=r&&r.dept||"";
+  $("#edept").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; dept=b.dataset.v; $("#edept").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
+  $("#es").onclick=async()=>{ if(!dept){ $("#em").innerHTML=`<div class="msg err">اختار قسم النسيج.</div>`; return; } $("#es").disabled=true;
+    try{ const x=await rpc("fx_save_material",{p_code:r?r.code:null,p_name:$("#en").value,p_family:$("#efam").value.trim()||null,p_dept:dept,p_mtype:$("#emt").value.trim()||null,p_note:$("#enote").value.trim()||null}); S.stock=null; S.cod=null; dropMaster("materials"); closeAllSheets(); toast(r?"اتحفظ":`اتضافت بالكود ${x.code}`); if(after) after(x.code); else viewBasics(); }
     catch(e){ $("#em").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#es").disabled=false; } };
+}
+
+/* ---- coding: materials + versions ---- */
+const WDEPTS=["نسيج دائري","نسيج مستطيل"], MTYPES=["Single","Double","Jacquard","Melton","Collar and Cuff"];
+const YC=["#2f4f86","#c9a15a","#7d9bd1","#0b6b3a","#8a8f99","#b45c8a","#5a8f8a","#d07a3a","#6b4fa0","#a0a33a"];
+async function loadCoding(force){ if(force||!S.cod){ const d=await rpc("fx_coding");
+  const mats=d.mats.map(([code,name,fam,dept,mtype,note])=>({code,name,fam:fam||"",dept:dept||"",mtype:mtype||"",note:note||"",vers:[]}));
+  const byM=Object.fromEntries(mats.map(m=>[m.code,m]));
+  const specs=d.specs.map(([code,mat,ver,name,season,note,yarns,used])=>({code,mat,ver,name,season:season||"",note:note||"",used:+used||0,yarns:(yarns||[]).map(([pct,yarn_count,yarn,yarn_code,structure])=>({pct:+pct,yarn_count,yarn,yarn_code,structure}))}));
+  specs.forEach(s=>{ const m=byM[s.mat]; if(m) m.vers.push(s); });
+  mats.forEach(m=>{ m.key=norm(m.code+" "+m.name+" "+m.fam+" "+m.mtype+" "+m.vers.map(v=>v.code+" "+v.name+" "+v.yarns.map(y=>(y.yarn_count||"")+" "+y.yarn).join(" ")).join(" ")); });
+  const ycol={}; let k=0; specs.forEach(s=>s.yarns.forEach(y=>{ const n=y.yarn||""; if(!(n in ycol)) ycol[n]=YC[k++%YC.length]; }));
+  S.cod={can:!!d.can&&!S.me.preview,mats,byM,specs,ycol,next:d.next_material,raw:{yarns:d.yarns,counts:d.counts,structures:d.structures}}; } return S.cod; }
+const seasonLbl=x=>x==="شتوى"?"شتوي":(x||"");
+const seasonCls=x=>/شت/.test(x||"")?"ch-w":/صي/.test(x||"")?"ch-s":"ch-a";
+function usageText(u){ if(!u) return "عليها حركات في التطبيق"; const p=[]; if(+u.rolls) p.push(`${u.rolls} توب`); if(+u.moves) p.push(`${u.moves} حركة مخزن`); if(+u.wos) p.push(`${u.wos} أمر شغل`); if(+u.dye) p.push(`${u.dye} أمر صباغة`); if(+u.res) p.push(`${u.res} حجز`); if(+u.so) p.push(`${u.so} أمر بيع`); return "اتعمل عليها حركات في التطبيق"+(p.length?` (${p.join("، ")})`:""); }
+function compBar(v,col){ return `<div class="cbar">${v.yarns.map(y=>`<i style="width:${Math.max(0,y.pct)}%;background:${col[y.yarn]||"#999"}"></i>`).join("")}</div>
+  <div class="ylist">${v.yarns.map(y=>`<span style="--c:${col[y.yarn]||"#999"}"><b class="num">${fmt2(y.pct)}%</b> <span class="num">${esc(y.yarn_count||"")}</span> ${esc(y.yarn||"")}${y.structure?` · ${esc(y.structure)}`:""}</span>`).join("")}</div>`; }
+function verCard(v,C,actions){ return `<div class="vcard" data-v="${esc(v.code)}"><div class="vh">${cd(v.code)}${v.season?`<span class="chip ${seasonCls(v.season)}">${esc(seasonLbl(v.season))}</span>`:""}${v.used?`<span class="lockc">🔒 عليها حركات</span>`:`<span class="sub">مش مستخدمة</span>`}<span class="grow"></span>
+   ${actions&&C.can?(v.used?`<button class="btn sm" data-copy="${esc(v.code)}">انسخ كإصدار جديد</button>`:`<button class="btn sm" data-edit="${esc(v.code)}">تعديل</button>`):""}</div>
+   ${v.name&&v.name!==(C.byM[v.mat]||{}).name?`<div class="sub">${esc(v.name)}</div>`:""}${compBar(v,C.ycol)}${v.note?`<div class="flag">${esc(v.note)}</div>`:""}</div>`; }
+async function bCoding(box){
+  const C=await loadCoding(); S.cDept=S.cDept||""; S.cMt=S.cMt||""; S.cOpen=S.cOpen||"";
+  const all=C.mats, cntD=d=>all.filter(m=>m.dept===d).length;
+  box.innerHTML=toolbar("ابحث بالاسم أو الكود أو الغزل: بيكيه، 10006، كومباكت","خامة جديدة","",C.can)+`
+   <div class="kpis k4"><div class="kpi"><span>خامة</span><b class="num">${fmt(all.length)}</b></div><div class="kpi"><span>مواصفة</span><b class="num">${fmt(C.specs.length)}</b></div><div class="kpi"><span>نسيج دائري</span><b class="num">${cntD("نسيج دائري")}</b></div><div class="kpi"><span>نسيج مستطيل</span><b class="num">${cntD("نسيج مستطيل")}</b></div></div>
+   <div class="seg" id="cdept">${[["","الكل"],...WDEPTS.map(x=>[x,x])].map(([k,l])=>`<button data-k="${esc(k)}" aria-pressed="${S.cDept===k}">${l}</button>`).join("")}</div>
+   <div class="bsubs fwrap" id="cmt"></div>
+   <div class="stack" id="clist"></div><div id="bmore"></div>
+   ${C.can?"":`<div class="sub">الإضافة والتعديل في التكويد للإدارة وقسم التخطيط.</div>`}`;
+  const draw=()=>{
+    const base=all.filter(m=>!S.cDept||m.dept===S.cDept);
+    const mtc={}; base.forEach(m=>{ if(m.mtype) mtc[m.mtype]=(mtc[m.mtype]||0)+1; });
+    $("#cmt").innerHTML=`<button data-k="" aria-pressed="${!S.cMt}">كل الماكينات</button>`+MTYPES.filter(x=>mtc[x]).concat(Object.keys(mtc).filter(x=>!MTYPES.includes(x))).map(x=>`<button data-k="${esc(x)}" aria-pressed="${S.cMt===x}">${esc(x)} <span class="num">${mtc[x]}</span></button>`).join("");
+    const t=norm(S.bQ).split(" ").filter(Boolean);
+    const f=base.filter(m=>(!S.cMt||m.mtype===S.cMt)&&t.every(w=>m.key.includes(w)));
+    $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} خامة`;
+    $("#clist").innerHTML=f.length?f.slice(0,S.bLimit).map(m=>{ const open=S.cOpen===m.code; const sc={}; m.vers.forEach(v=>{ const k=seasonLbl(v.season)||"—"; sc[k]=(sc[k]||0)+1; });
+      return `<div class="card pad mcard" data-m="${esc(m.code)}"><div class="mh" data-tog role="button" tabindex="0"><div class="grow"><div class="t">${esc(m.name)} ${cd(m.code)}</div>
+        <div class="chips">${m.dept?`<span class="chip ${m.dept==="نسيج مستطيل"?"ch-r":"ch-d"}">${esc(m.dept)}</span>`:`<span class="chip">من غير قسم</span>`}${m.mtype?`<span class="chip ch-m">${esc(m.mtype)}</span>`:""}${m.fam?`<span class="chip f">${esc(m.fam)}</span>`:""}${Object.entries(sc).map(([k,n])=>`<span class="chip ${seasonCls(k)}">${esc(k)} ${n}</span>`).join("")}</div></div>
+        <span class="sub">${m.vers.length} إصدار ${open?"▾":"◂"}</span></div>
+        ${open?`<div class="stack">${m.vers.map(v=>verCard(v,C,true)).join("")||`<div class="sub">لسه مافيش إصدارات.</div>`}
+          <div class="row">${C.can?`<button class="btn primary sm" data-newv>+ إصدار جديد</button><button class="btn sm" data-medit>تعديل بيانات الخامة</button>`:""}<button class="btn sm" data-stock>رصيدها في المخزن</button></div></div>`:""}</div>`; }).join(""):`<div class="state"><strong>مفيش نتايج</strong></div>`;
+    $("#bmore").innerHTML=moreBtn(f.length-S.bLimit);
+  };
+  bindToolbar(draw); draw();
+  $("#cdept").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.cDept=b.dataset.k; S.cMt=""; $("#cdept").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); S.bLimit=60; draw(); };
+  $("#cmt").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.cMt=b.dataset.k; S.bLimit=60; draw(); };
+  $("#bmore").onclick=e=>{if(e.target.closest("[data-more]")){S.bLimit+=60;draw()}};
+  const reopen=code=>{ S.cOpen=code.slice(0,5); S.bQ=code.slice(0,5); viewBasics(); };
+  if($("#badd")) $("#badd").onclick=()=>editMaterial(null,code=>{ S.cOpen=code; S.bQ=code; viewBasics(); });
+  $("#clist").onclick=e=>{ const card=e.target.closest(".mcard"); if(!card) return; const m=C.byM[card.dataset.m];
+    const ed=e.target.closest("[data-edit]"), cp=e.target.closest("[data-copy]");
+    if(ed){ const v=C.specs.find(x=>x.code===ed.dataset.edit); return editSpec({code:v.code,material_code:v.mat,version:v.ver,name:v.name,season:v.season,note:v.note,yarns:v.yarns},null,{after:reopen}); }
+    if(cp){ const v=C.specs.find(x=>x.code===cp.dataset.copy); return rpc("fx_spec_detail",{p_code:v.code}).then(d=>editSpec(null,v.mat,{base:d,locked:d.locked,after:reopen})).catch(er=>toast(errText(er),true)); }
+    if(e.target.closest("[data-newv]")) return editSpec(null,m.code,{after:reopen});
+    if(e.target.closest("[data-medit]")) return editMaterial(m,()=>{ S.cOpen=m.code; viewBasics(); });
+    if(e.target.closest("[data-stock]")) return openMaterial(m.code);
+    const vc=e.target.closest(".vcard"); if(vc&&!e.target.closest("button")) return showSpec(vc.dataset.v);
+    if(e.target.closest("[data-tog]")){ S.cOpen=S.cOpen===m.code?"":m.code; draw(); } };
 }
 
 /* ---- specs ---- */
 async function bSpecs(box){
-  const [list, mats]=await Promise.all([master("specs"), master("materials")]);
+  const C=await loadCoding(); const mats=C.mats.map(m=>[m.code,m.name]);
+  const list=C.specs.map(x=>[x.code,x.mat,x.ver,x.name,x.season,x.yarns.map(y=>(y.yarn_count||"")+y.yarn).join(" * "),x.note]);
   const matName=Object.fromEntries(mats.map(([c,n])=>[c,n]));
   const rows=list.map(([code,mat,ver,name,season,yarn,note])=>({code,mat,ver,name,season,yarn,note,key:norm(code+" "+name+" "+(yarn||""))}));
   const fixN=rows.filter(r=>NEEDS_FIX(r.note)).length;
+  const cod=C;
   box.innerHTML = toolbar("ابحث بالكود أو الاسم أو الخيوط","مواصفة جديدة",
-     (S.bMat?`<button class="pill" id="bmat" aria-pressed="true">خامة ${esc(S.bMat)} ✕</button>`:"")+flagBtn(fixN)) + `<div class="card" id="blist"></div><div id="bmore"></div>`;
+     (S.bMat?`<button class="pill" id="bmat" aria-pressed="true">خامة ${esc(S.bMat)} ✕</button>`:"")+flagBtn(fixN), cod.can) + `<div class="card" id="blist"></div><div id="bmore"></div>`;
   const draw=()=>{
     const t=norm(S.bQ).split(" ").filter(Boolean);
     const f=rows.filter(r=>(!S.bMat||r.mat===S.bMat)&&(!S.bFlag||NEEDS_FIX(r.note))&&t.every(w=>r.key.includes(w)));
@@ -3504,29 +3579,33 @@ async function showSpec(code){
    ${d.note?`<div class="msg err">${esc(d.note)}</div>`:""}
    <div class="tbl"><table><thead><tr><th>النسبة</th><th>النمرة</th><th>الغزل</th><th>كود الغزل</th><th>التركيب</th></tr></thead>
    <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.yarn||"")}</td><td class="num">${esc(y.yarn_code||"")}</td><td>${esc(y.structure||"")}</td></tr>`).join("")}</tbody></table></div>
-   <div class="sub">مستخدمة في <span class="num">${d.used}</span> سطر مخزن وأمر شغل</div>
-   <div class="row">${isAdmin()?`<button class="btn primary grow" id="sedit">تعديل</button>`:""}<button class="btn" id="sx">قفل</button></div>`);
-  $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d);
+   ${d.locked?`<div class="msg warn">🔒 ${usageText(d.usage)}. تركيبتها ماتتعدلش، وأي تعديل بيطلع إصدار جديد.</div>`:`<div class="sub">مفيش عليها حركات في التطبيق، فتتعدل عادي.</div>`}
+   <div class="row">${d.can?(d.locked?`<button class="btn primary grow" id="scopy">عدّل كإصدار جديد</button>`:`<button class="btn primary grow" id="sedit">تعديل</button><button class="btn" id="scopy">انسخ كإصدار جديد</button>`):""}<button class="btn" id="sx">قفل</button></div>`);
+  $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d); if($("#scopy")) $("#scopy").onclick=()=>editSpec(null,d.material_code,{base:d,locked:d.locked});
 }
-async function editSpec(d, presetMat){
-  const g=await master("guide"); const mats=await master("materials");
+async function editSpec(d, presetMat, opt={}){
+  const g={...(await master("guide").catch(()=>null)||{})}; const C0=await loadCoding(true); const mats=C0.mats.map(m=>[m.code,m.name]); const base=opt.base||null;
+  try{ const C=C0; const raw=C.raw||{}; g.yarns=(raw.yarns&&raw.yarns.length?raw.yarns:g.yarns)||[]; g.counts=(raw.counts&&raw.counts.length?raw.counts:g.counts)||[]; g.structures=(raw.structures&&raw.structures.length?raw.structures:g.structures)||[]; }catch(e){}
+  if(!(g.structures||[]).length) g.structures=["وش","ظهر","رباط","ليكرا"];
+  g.seasons=[...new Set([...(g.seasons||[]),"صيفي","شتوى","كل المواسم"])];
   const yarnOpts=(g.yarns||[]).map(([y,c])=>({y,c:c||""}));
   let mat = d ? d.material_code : presetMat;
-  let rowsY = d ? d.yarns.map(y=>({...y})) : [{pct:100,yarn_count:"",yarn:"",yarn_code:"",structure:"وش"}];
-  const specsAll=await master("specs");
+  let rowsY = d ? d.yarns.map(y=>({...y})) : base ? base.yarns.map(y=>({...y})) : [{pct:100,yarn_count:"",yarn:"",yarn_code:"",structure:"وش"}];
+  const specsAll=C0.specs.map(x=>[x.code,x.mat,x.ver]);
   const nextCode=m=>{ if(!m) return "—"; const vs=specsAll.filter(s=>s[1]===m).map(s=>+s[2]); const v=(vs.length?Math.max(...vs):0)+1; return m+String(v).padStart(2,"0"); };
-  sheet(`<h2>${d?"تعديل مواصفة":"مواصفة جديدة"}</h2>
-   ${d?"":`<label><span>الخامة</span><select id="smat"><option value="">اختار الخامة…</option>${mats.map(([c,n])=>`<option value="${esc(c)}" ${c===mat?"selected":""}>${esc(c)} · ${esc(n)}</option>`).join("")}</select></label>`}
+  sheet(`<h2>${d?"تعديل مواصفة":base?`إصدار جديد من ${esc(base.code)}`:"مواصفة جديدة"}</h2>
+   ${opt.locked?`<div class="msg warn"><b>ممنوع تعديل المواصفة ${esc(base.code)}</b><br>${usageText(base.usage)}. عشان البضاعة القديمة تفضل بتركيبتها، التعديل هيتحفظ كإصدار جديد بالكود اللي تحت، والقديم يفضل زي ما هو.</div>`:base?`<div class="sub">بتبدأ بتركيبة ${esc(base.code)}، عدّل اللي عايزه واحفظ كإصدار جديد.</div>`:""}
+   ${d||base?"":`<label><span>الخامة</span><select id="smat"><option value="">اختار الخامة…</option>${mats.map(([c,n])=>`<option value="${esc(c)}" ${c===mat?"selected":""}>${esc(c)} · ${esc(n)}</option>`).join("")}</select></label>`}
    <div class="codebox"><span>الكود</span><b class="num" id="scode">${esc(d?d.code:nextCode(mat))}</b><small>${d?"الكود مبيتغيرش بعد ما يتعمل":"كود الخامة + رقم الإصدار اللي بعده"}</small></div>
-   <label><span>اسم القماش</span><input type="text" id="sn" value="${esc(d?d.name:(mats.find(m=>m[0]===mat)||[])[1]||"")}"></label>
-   <label><span>الموسم</span><select id="ss">${(g.seasons||[]).map(x=>`<option ${d&&d.season===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+   <label><span>اسم القماش</span><input type="text" id="sn" value="${esc(d?d.name:base?base.name:(mats.find(m=>m[0]===mat)||[])[1]||"")}"></label>
+   <label><span>الموسم</span><select id="ss">${(g.seasons||[]).map(x=>`<option value="${esc(x)}" ${((d||base)&&(d||base).season===x)?"selected":""}>${esc(x==="شتوى"?"شتوي":x)}</option>`).join("")}</select></label>
    <div class="ghead flat">الخيوط <span class="sub" id="ssum"></span></div>
    <div id="yrows" class="stack"></div>
    <button class="btn" id="yadd" type="button">+ ضيف خيط</button>
    <datalist id="ycounts">${(g.counts||[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
    <label><span>ملاحظة</span><input type="text" id="snote" value="${esc(d&&d.note||"")}"></label>
    ${d&&d.used?`<div class="sub">المواصفة دي مستخدمة في ${d.used} سطر — التعديل بيغير بياناتها في كل مكان.</div>`:""}
-   <div id="em"></div><div class="row"><button class="btn primary grow" id="es">حفظ</button><button class="btn" id="ex">إلغاء</button></div>`);
+   <div id="em"></div><div class="row"><button class="btn primary grow" id="es">${base?`احفظ كإصدار جديد ${esc(nextCode(mat))}`:"حفظ"}</button><button class="btn" id="ex">إلغاء</button></div>`);
   const drawY=()=>{
     $("#yrows").innerHTML=rowsY.map((y,i)=>`<div class="yrow" data-i="${i}">
       <label><span>%</span><input type="number" data-f="pct" value="${y.pct??""}" step="0.1" inputmode="decimal"></label>
@@ -3552,8 +3631,8 @@ async function editSpec(d, presetMat){
     $("#es").disabled=true;
     const yarns=rowsY.map(y=>({pct:parseFloat(y.pct),yarn_count:y.yarn_count||null,yarn:y.yarn,yarn_code:y.yarn_code||null,structure:y.structure||null}));
     try{ const x=await rpc("fx_save_spec",{p_code:d?d.code:null,p_material:d?null:mat,p_name:$("#sn").value,p_season:$("#ss").value,p_yarns:yarns,p_note:$("#snote").value});
-      dropMaster("specs","materials"); closeSheet(); toast(d?"اتحفظت":`اتضافت بالكود ${x.code}`); viewBasics(); }
-    catch(e){ $("#em").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#es").disabled=false; } };
+      dropMaster("specs","materials"); S.cod=null; closeAllSheets(); toast(d?"اتحفظت":`اتضافت بالكود ${x.code}`); if(S.tab==="basics") viewBasics(); if(opt.after) opt.after(x.code); }
+    catch(e){ const m=String(e&&e.message||e).match(/dup_spec (\d+)/); $("#em").innerHTML=m?`<div class="msg err">فيه إصدار متسجل بنفس التركيبة بالظبط: <b class="num">${m[1]}</b>. استخدمه بدل ما تكرر الكود.</div>`:`<div class="msg err">${esc(errText(e))}</div>`; $("#es").disabled=false; } };
 }
 
 /* ---- coding guide ---- */
