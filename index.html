@@ -995,7 +995,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129180337";
+const APP_VERSION = "20261129201511";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1342,12 +1342,12 @@ async function viewSimx(){
   let d; try{ d=await rpc("simx_info"); }catch(e){ $("#sx").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const k=d.kpi||{}, it=d.items||[], open=it.filter(x=>!x.done), done=it.filter(x=>x.done);
   const K=(l,n,u)=>`<div class="k"><b>${n==null?"—":esc(n)}${u?` <small>${u}</small>`:""}</b><span>${l}</span></div>`;
-  const row=x=>`<div class="imp${x.done?" done":""}"><span class="sev ${esc(x.severity)}">${x.severity==="high"?"مهم":x.severity==="med"?"متوسط":"بسيط"}</span><div class="mid"><div class="t"><b>${esc(x.title)}</b></div><div class="d">${esc(x.area)} · ${x.kind==="data"?"بيانات":x.kind==="feature"?"إضافة للبرنامج":"إجراء"}${x.detail?" — "+esc(x.detail):""}</div></div>${x.done?`<span class="n">تم ✓</span>`:x.count!=null?`<span class="n">${fmt(x.count)}</span>`:""}</div>`;
+  const row=x=>`<div class="imp${x.done?" done":""}"><span class="sev ${esc(x.severity)}">${x.severity==="high"?"مهم":x.severity==="med"?"متوسط":"بسيط"}</span><div class="mid"><div class="t"><b>${esc(x.title)}</b></div><div class="d">${esc(x.area)} · ${({bug:"خطأ في البرنامج",perf:"سرعة",data:"بيانات ناقصة",feature:"اقتراح إضافة",process:"إجراء"})[x.kind]||""}${x.detail?" — "+esc(x.detail):""}</div></div>${x.done?`<span class="n">تم ✓</span>`:x.count!=null?`<span class="n">${fmt(x.count)}</span>`:""}</div>`;
   $("#sx").innerHTML=`<section class="card pad stack"><div class="sub">الفترة: ${esc(d.period&&d.period.from)} → ${esc(d.period&&d.period.to)} · آخر تحديث من الأصلية: ${d.synced?esc(new Date(d.synced).toLocaleString("ar-EG")):"—"}</div>
-    <div class="simk">${K("أوامر بيع",fmt(k.orders))}${K("اتنفذت بالكامل",fmt(k.orders_done))}${K("قماش اتسلّم",fmt(k.kg_sold),"كجم")}${K("مبيعات شامل الضريبة",fmt(k.sales),"ج")}${K("تحصيلات",fmt(k.collected),"ج")}${K("رصيد العملاء المفتوح",fmt(k.ar_balance),"ج")}${K("شيكات تحت التحصيل",fmt(k.cheques_pending))}${K("شيكات مرتدة",fmt(k.cheques_bounced))}${K("أوامر شغل",fmt(k.wos))}${K("أتواب (خام + مجهز)",fmt(k.rolls))}${K("غزل اتصرف",fmt(k.yarn_kg),"كجم")}${K("هالك الصباغة",k.dye_loss_pct,"%")}${K("متوسط مدة الطلب",k.lead_days,"يوم")}</div>
+    <div class="simk">${K("أوامر بيع",fmt(k.orders))}${K("اتنفذت بالكامل",fmt(k.orders_done))}${K("أوامر بيع شغالة دلوقتي",fmt(k.orders_open))}${K("قماش اتسلّم",fmt(k.kg_sold),"كجم")}${K("مبيعات شامل الضريبة",fmt(k.sales),"ج")}${K("تحصيلات",fmt(k.collected),"ج")}${K("رصيد العملاء المفتوح",fmt(k.ar_balance),"ج")}${K("شيكات تحت التحصيل",fmt(k.cheques_pending))}${K("شيكات مرتدة",fmt(k.cheques_bounced))}${K("أوامر شغل",fmt(k.wos))}${K("أوامر شغل مفتوحة",fmt(k.wos_open))}${K("أوامر صباغة",fmt(k.dye_orders))}${K("أتواب (خام + مجهز)",fmt(k.rolls))}${K("غزل اتصرف",fmt(k.yarn_kg),"كجم")}${K("هالك الصباغة",k.dye_loss_pct,"%")}${K("متوسط مدة الطلب",k.lead_days,"يوم")}</div>
     <div class="sub">كل الشاشات والتقارير شغالة عادي على بيانات المحاكاة (المخزون، التشغيل، الصباغة، الغزل، أوامر البيع والتكاليف، الحسابات). الحركات التاريخية أرقامها بتبدأ بحرف H.</div></section>
-  <div class="section-h"><h2>المطلوب للتجويد ورفع الكفاءة (${open.length})</h2></div>
-  <section class="card">${open.map(row).join("")||`<div class="pad sub">مفيش ملاحظات مفتوحة.</div>`}</section>
+  ${[["bug","أخطاء في البرنامج"],["perf","السرعة"],["data","بيانات ناقصة في الأصلية"],["feature","اقتراحات إضافة"],["process","إجراءات مطلوبة"]].map(([kk,tt])=>{ const L=open.filter(x=>x.kind===kk); return L.length?`<div class="section-h"><h2>${tt} (${L.length})</h2></div><section class="card">${L.map(row).join("")}</section>`:""; }).join("")||`<section class="card pad sub">مفيش ملاحظات مفتوحة.</section>`}
+  ${(d.e2e||[]).length?`<div class="section-h"><h2>تجربة الدورة كاملة على البرنامج</h2></div><section class="card pad"><details><summary>${(d.e2e||[]).filter(x=>x.ok).length} خطوة نجحت · ${(d.e2e||[]).filter(x=>!x.ok).length} وقفت${d.screens?` · ${d.screens.n} شاشة اتفتحت (${d.screens.fail} وقعت)`:""}</summary><div class="stack" style="margin-top:8px">${d.e2e.map(x=>`<div class="sub">${x.ok?"✓":"✕"} ${esc(x.step)}${x.msg?` — <span style="color:var(--bad)">${esc(x.msg)}</span>`:""}</div>`).join("")}</div></details></section>`:""}
   ${done.length?`<div class="section-h"><h2>اتعمل (${done.length})</h2></div><section class="card">${done.map(row).join("")}</section>`:""}
   <section class="card pad sub">الأرقام اللي جنب كل ملاحظة بيانات بتتحسب لحظيًا من النسخة الأصلية؛ لما تتصلح في الأصلية تتقفل هنا لوحدها.</section>`;
 }
