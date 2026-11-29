@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>صفار جروب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=IBM+Plex+Sans:wght@600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{
@@ -415,6 +415,24 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 /* intro */
 .intro{position:fixed;inset:0;z-index:100;background:#f2b544;transition:opacity .45s ease}
 .intro.out{opacity:0}
+.intro3{background:#0a1d44;display:grid;place-items:center}
+.intro3 .i3{position:relative;height:100%;max-height:100vh;aspect-ratio:9/18;max-width:100vw;container-type:inline-size}
+.i3-cone{position:absolute;left:50%;top:14%;width:34cqw;height:46cqw;transform:translateX(-50%);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);background:repeating-linear-gradient(170deg,#e9dcc2 0 3px,#d2bd93 3px 6px);background-size:100% 12px;animation:i3spin .5s linear infinite,i3out .8s ease 2.9s forwards}
+.i3-cone::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,transparent 65%,rgba(0,0,0,.4))}
+.i3-tube{position:absolute;left:50%;top:10%;width:11cqw;height:52cqw;transform:translateX(-50%);background:linear-gradient(90deg,#8d6b2c,#c9a15a 45%,#7a5a20);border-radius:2cqw;animation:i3out .8s ease 2.9s forwards}
+@keyframes i3spin{to{background-position:0 12px}}
+@keyframes i3out{to{opacity:0;transform:translateX(-50%) translateY(-20cqw) scale(.7)}}
+.intro3 svg{position:absolute;inset:0;width:100%;height:100%}
+.i3-yarn{fill:none;stroke:#e9dcc2;stroke-width:2;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:i3draw 2.2s ease .5s forwards}
+@keyframes i3draw{to{stroke-dashoffset:0}}
+.i3-badge{position:absolute;left:50%;top:44%;width:30cqw;height:30cqw;transform:translate(-50%,-50%) scale(.6);border-radius:7cqw;background:#c9a15a;display:grid;place-items:center;opacity:0;animation:i3badge .7s cubic-bezier(.3,1.5,.5,1) 2.6s forwards}
+.i3-badge span{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:17cqw;color:#0a1d44;margin-top:-2cqw}
+@keyframes i3badge{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.i3-fin{position:absolute;left:0;right:0;bottom:4%;height:40%;display:flex;flex-direction:column;align-items:center;gap:3.5cqw;text-align:center;color:#f4efe6}
+.i3-word{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:13cqw;line-height:1;white-space:nowrap;opacity:0;transform:translateY(6cqw);animation:i3rise .9s cubic-bezier(.2,.7,.2,1) 3.2s forwards}
+.i3-latin{font-family:"IBM Plex Sans",sans-serif;font-weight:600;letter-spacing:.42em;text-indent:.42em;font-size:3.6cqw;color:#c9a15a;opacity:0;transform:translateY(6cqw);animation:i3rise .9s cubic-bezier(.2,.7,.2,1) 3.5s forwards}
+@keyframes i3rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.intro3 *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 .intro canvas{display:block}
 .intro-skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:6px 16px;font:500 .9rem var(--f-body)}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;font-size:.9rem;z-index:20;transition:.2s;max-width:calc(100% - 32px)}
@@ -938,7 +956,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261128160634";
+const APP_VERSION = "20261129055504";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1113,20 +1131,19 @@ const api={draw,DUR}; if(typeof module!=="undefined") module.exports=api; else r
 
 /* ============ app intro (Soffar Group) ============ */
 function introSeenToday(){ try{ return localStorage.getItem("soffar_intro")===new Date().toDateString(); }catch(e){ return false; } }
+/* opening: «السيجارة» — a spinning yarn cone pays out a thread that becomes the «ص» badge (chosen by the owner 2026-11-29) */
 async function playIntro(force){
-  const ov=document.createElement("div"); ov.className="intro"; ov.innerHTML=`<canvas></canvas><button class="intro-skip" type="button">تخطي</button>`;
+  const ov=document.createElement("div"); ov.className="intro intro3";
+  ov.innerHTML=`<div class="i3"><div class="i3-tube"></div><div class="i3-cone"></div>
+    <svg viewBox="0 0 270 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="i3-yarn" d="M135 160 C175 190 205 190 210 220 C215 250 185 262 160 250 C135 238 150 205 180 210 C215 216 222 262 180 290 C150 310 95 300 92 262 C89 228 120 222 135 240"/></svg>
+    <div class="i3-badge"><span>ص</span></div>
+    <div class="i3-fin"><div class="i3-word">صفار جروب</div><div class="i3-latin">SOFFAR GROUP</div></div></div>
+    <button class="intro-skip" type="button">تخطي</button>`;
   document.body.appendChild(ov);
-  const cv=ov.querySelector("canvas"), ctx=cv.getContext("2d");
-  let W=0,H=0; const fit=()=>{ const d=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+"px"; cv.style.height=H+"px"; ctx.setTransform(d,0,0,d,0,0); };
-  fit(); addEventListener("resize",fit);
-  let done=false; const end=()=>{ if(done) return; done=true; ov.classList.add("out"); removeEventListener("resize",fit); setTimeout(()=>ov.remove(),450); };
+  let done=false; const end=()=>{ if(done) return; done=true; ov.classList.add("out"); setTimeout(()=>ov.remove(),450); };
   ov.querySelector(".intro-skip").onclick=end;
-  try{ await Promise.race([Promise.all([document.fonts.load('700 40px "Readex Pro"'),document.fonts.load('500 20px "Readex Pro"')]), new Promise(r=>setTimeout(r,1200))]); }catch(e){}
   const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(reduce){ SoffarIntro.draw(ctx,SoffarIntro.DUR,W,H); setTimeout(end,1600); return; }
-  const t0=performance.now();
-  const frame=now=>{ if(done) return; const t=(now-t0)/1000; SoffarIntro.draw(ctx,Math.min(t,SoffarIntro.DUR),W,H); if(t<SoffarIntro.DUR+0.5) requestAnimationFrame(frame); else end(); };
-  requestAnimationFrame(frame);
+  setTimeout(end, reduce?1600:4700);
 }
 
 /* ============ boot / auth ============ */
