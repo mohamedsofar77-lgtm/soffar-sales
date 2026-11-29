@@ -976,7 +976,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129170121";
+const APP_VERSION = "20261129170938";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3996,11 +3996,14 @@ async function yRecode(box){
   const sec=(st,t,sub)=>{ const g=G.filter(x=>x.st===st); if(!g.length) return ""; return `<div class="section-h"><h2>${t} <span class="num sub">${g.reduce((a,x)=>a+x.n,0)} سطر</span></h2></div><div class="sub">${sub}</div><div class="stack">${g.map((x,i)=>gapCard(x,G.indexOf(x),can)).join("")}</div>`; };
   box.innerHTML=`<div class="kpis k4"><div class="kpi"><span>سطور التركيبات</span><b class="num">${fmt(tot)}</b></div><div class="kpi"><span>اتحولت للكود الجديد</span><b class="num" style="color:var(--ok)">${fmt(done)}</b></div><div class="kpi"><span>منها بافتراض</span><b class="num">${fmt(sm.default||0)}</b></div><div class="kpi"><span>ناقص</span><b class="num" style="color:var(--warn)">${fmt(sm.pending||0)}</b></div></div>
    <div class="msg">الكود الجديد هو المعتمد. ده بيان بكل اللي ناقص من الأكواد القديمة في التركيبات النسجية. كل بند تختار له صنف الغزل بالكود الجديد، أو تعمل صنف جديد، والقرار بيتطبق على كل سطوره. تقدر تختار مواصفات معينة من البند بس.${can?"":" (عرض بس — القرار للإدارة والتخطيط)"}</div>
+   ${(d.unlinked||[]).length?`<div class="card pad stack" style="border-color:var(--warn)"><div class="row"><b class="grow">⚠️ غزل في المخزن مش مربوط بأي تركيبة نسجية</b><span class="num">${(d.unlinked||[]).length} صنف · ${fmt(d.unlinked.reduce((a,u)=>a+(+u[2]),0))} كجم</span></div>
+     <div class="sub">بعد اعتماد اللون الأبيض، الأصناف دي (ومنها الأسود) مالهاش ولا مواصفة. لو فيه مواصفة بتستخدم صنف منهم فعلًا، افتح المواصفة من «الأساسيات ← الخامات والتركيبة» وغيّر الخيط للصنف ده.</div>
+     <div class="top-list">${[...d.unlinked].sort((a,b)=>(b[3]-a[3])||(b[2]-a[2])).map(([c,n,kg,bl])=>`<div class="row-i click" data-code="${esc(c)}"><div class="mid"><div class="t">${esc(n)} ${bl?`<span class="lockc">اسود</span>`:""}</div><div class="m num" style="direction:ltr;unicode-bidi:isolate;text-align:right">${esc(c)}</div></div><div class="a"><span class="num">${fmt(kg)}</span><small> كجم</small></div></div>`).join("")}</div></div>`:""}
    ${sec(1,"محتاج قرار: النسبة أو النوع ناقص","الكود القديم مافيهوش النسبة (زي «شانية» من غير %)، فلازم تحددها.")}
    ${sec(2,"كود جديد مقترح","الصنف ده لسه مش متكود في أصناف الغزل. اعتمد المقترح (بيتعمل الصنف برصيد صفر) أو اختار صنف تاني.")}
    ${sec(3,"اتحول بافتراض — راجع","اتربط بصنف موجود بس بافتراض (اللون مثلًا). لو صح اعتمده، لو لأ غيّره.")}
    ${G.length?"":`<div class="state"><strong>✓ كل الأكواد اتحولت</strong></div>`}`;
-  box.onclick=e=>{ const b=e.target.closest("[data-g]"); if(!b) return; const g=G[+b.dataset.g];
+  box.onclick=e=>{ const ic=e.target.closest("[data-code]"); if(ic&&S.yarn&&S.yarn.byC[ic.dataset.code]) return openYarnItem(ic.dataset.code); const b=e.target.closest("[data-g]"); if(!b) return; const g=G[+b.dataset.g];
     if(b.dataset.act==="specs"){ const el=box.querySelector(`[data-gs="${b.dataset.g}"]`); el.hidden=!el.hidden; return; }
     if(b.dataset.act==="ok") return gapApply(g,g.sug,!g.sug_exists,box);
     if(b.dataset.act==="pick") return gapPick(g,box); };
@@ -5284,6 +5287,7 @@ async function openLink(kind,id){
     else if(kind==="reservation"){ const l=await rpc("fx_reservations",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(r) openResDetail(r); else toast("الحجز ده مش ظاهر لك",true); }
     else if(kind==="so"){ openSO(+id); }
     else if(kind==="sorder"){ openSorder(+id); }
+    else if(kind==="yrecode"){ S.yTab="recode"; goTab("yarn"); }
     else if(kind==="yreq"){ S.yTab="reqs"; S.yReqF="all"; goTab("yarn"); const l=await rpc("fx_yarn_reqs",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(!S.yarn) await loadYarn(); if(r) openYarnReq(r); }
     else if(kind==="dye"){ S.dTab="orders"; await loadDye(); goTab("dye"); openDye(+id); }
     else if(kind==="ar"){ if(isAcc()) openARCustomer(id); else goTab("ar"); }
