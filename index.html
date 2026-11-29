@@ -256,6 +256,7 @@ button.kpi:hover{transform:translateY(-1px)}
 .kvg{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.88rem}.kvg span{color:var(--muted)}
 .cylc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.cylc.on{border-color:var(--ok);background:var(--ok-soft)}
 .cylc .g{width:46px;height:46px;border-radius:50%;border:3px solid var(--indigo);display:grid;place-items:center;font-weight:800;color:var(--indigo);flex:none}.cylc.on .g{border-color:var(--ok);color:var(--ok)}
+.gapc{display:flex;flex-direction:column;gap:8px}.sugb{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.88rem}.sugb.warn{background:var(--warn-soft);color:var(--warn)}
 .lockc{font-size:.75rem;color:var(--warn);background:var(--warn-soft);border-radius:99px;padding:1px 8px;font-weight:600}
 .cbar{display:flex;height:9px;border-radius:9px;overflow:hidden;background:var(--line)}.cbar i{display:block;height:100%}
 .ylist{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.8rem}.ylist>span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-left:4px;background:var(--c)}
@@ -975,7 +976,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129163106";
+const APP_VERSION = "20261129165648";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3496,11 +3497,11 @@ const YC=["#2f4f86","#c9a15a","#7d9bd1","#0b6b3a","#8a8f99","#b45c8a","#5a8f8a",
 async function loadCoding(force){ if(force||!S.cod){ const d=await rpc("fx_coding");
   const mats=d.mats.map(([code,name,fam,dept,mtype,note])=>({code,name,fam:fam||"",dept:dept||"",mtype:mtype||"",note:note||"",vers:[]}));
   const byM=Object.fromEntries(mats.map(m=>[m.code,m]));
-  const specs=d.specs.map(([code,mat,ver,name,season,note,gauge,inch,yarns,used])=>({code,mat,ver,name,season:season||"",note:note||"",gauge:gauge??null,inch:inch??null,used:+used||0,yarns:(yarns||[]).map(([pct,yarn_count,yarn,yarn_code,structure])=>({pct:+pct,yarn_count,yarn,yarn_code,structure}))}));
+  const specs=d.specs.map(([code,mat,ver,name,season,note,gauge,inch,yarns,used])=>({code,mat,ver,name,season:season||"",note:note||"",gauge:gauge??null,inch:inch??null,used:+used||0,yarns:(yarns||[]).map(([pct,yarn_count,yarn,yarn_code,structure,yarn_item])=>({pct:+pct,yarn_count,yarn,yarn_code,structure,yarn_item}))}));
   specs.forEach(s=>{ const m=byM[s.mat]; if(m) m.vers.push(s); });
   mats.forEach(m=>{ m.key=norm(m.code+" "+m.name+" "+m.fam+" "+m.mtype+" "+m.vers.map(v=>v.code+" "+v.name+" "+v.yarns.map(y=>(y.yarn_count||"")+" "+y.yarn).join(" ")).join(" ")); });
   const ycol={}; let k=0; specs.forEach(s=>s.yarns.forEach(y=>{ const n=y.yarn||""; if(!(n in ycol)) ycol[n]=YC[k++%YC.length]; }));
-  S.cod={can:!!d.can&&!S.me.preview,mats,byM,specs,ycol,next:d.next_material,raw:{yarns:d.yarns,counts:d.counts,structures:d.structures}}; } return S.cod; }
+  S.cod={can:!!d.can&&!S.me.preview,mats,byM,specs,ycol,next:d.next_material,raw:{yarns:d.yarns,counts:d.counts,structures:d.structures},yitems:(d.yarn_items||[]).map(([code,name,cnt])=>({code,name,cnt}))}; } return S.cod; }
 const seasonLbl=x=>x==="شتوى"?"شتوي":(x||"");
 const seasonCls=x=>/شت/.test(x||"")?"ch-w":/صي/.test(x||"")?"ch-s":"ch-a";
 function usageText(u){ if(!u) return "عليها حركات في التطبيق"; const p=[]; if(+u.rolls) p.push(`${u.rolls} توب`); if(+u.moves) p.push(`${u.moves} حركة مخزن`); if(+u.wos) p.push(`${u.wos} أمر شغل`); if(+u.dye) p.push(`${u.dye} أمر صباغة`); if(+u.res) p.push(`${u.res} حجز`); if(+u.so) p.push(`${u.so} أمر بيع`); return "اتعمل عليها حركات في التطبيق"+(p.length?` (${p.join("، ")})`:""); }
@@ -3663,7 +3664,7 @@ async function showSpec(code){
    <div class="codebox"><span>كود المواصفة</span><b class="num">${esc(d.code)}</b><small>خامة <span class="num">${esc(d.material_code)}</span> + إصدار <span class="num">${String(d.version).padStart(2,"0")}</span>${d.season?" · "+esc(d.season):""}</small></div>
    ${d.note?`<div class="msg err">${esc(d.note)}</div>`:""}
    <div class="tbl"><table><thead><tr><th>النسبة</th><th>النمرة</th><th>الغزل</th><th>كود الغزل</th><th>التركيب</th></tr></thead>
-   <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.yarn||"")}</td><td class="num">${esc(y.yarn_code||"")}</td><td>${esc(y.structure||"")}</td></tr>`).join("")}</tbody></table></div>
+   <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.item_name||y.yarn||"")}</td><td class="num" style="direction:ltr;unicode-bidi:isolate">${y.yarn_item?esc(y.yarn_item):`<span class="badc">ناقص</span>`}${y.old_code?`<br><small class="sub">قديم ${esc(y.old_code)}</small>`:""}</td><td>${esc(y.structure||"")}</td></tr>`).join("")}</tbody></table></div>
    ${d.locked?`<div class="msg warn">🔒 ${usageText(d.usage)}. تركيبتها ماتتعدلش، وأي تعديل بيطلع إصدار جديد.</div>`:`<div class="sub">مفيش عليها حركات في التطبيق، فتتعدل عادي.</div>`}
    <div class="row">${d.can?(d.locked?`<button class="btn primary grow" id="scopy">عدّل كإصدار جديد</button>`:`<button class="btn primary grow" id="sedit">تعديل</button><button class="btn" id="scopy">انسخ كإصدار جديد</button>`):""}<button class="btn" id="sx">قفل</button></div>`);
   $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d); if($("#scopy")) $("#scopy").onclick=()=>editSpec(null,d.material_code,{base:d,locked:d.locked});
@@ -3673,7 +3674,8 @@ async function editSpec(d, presetMat, opt={}){
   try{ const C=C0; const raw=C.raw||{}; g.yarns=(raw.yarns&&raw.yarns.length?raw.yarns:g.yarns)||[]; g.counts=(raw.counts&&raw.counts.length?raw.counts:g.counts)||[]; g.structures=(raw.structures&&raw.structures.length?raw.structures:g.structures)||[]; }catch(e){}
   if(!(g.structures||[]).length) g.structures=["وش","ظهر","رباط","ليكرا"];
   g.seasons=[...new Set([...(g.seasons||[]),"صيفي","شتوى","كل المواسم"])];
-  const yarnOpts=(g.yarns||[]).map(([y,c])=>({y,c:c||""}));
+  const YI=(C0.yitems||[]), yiBy=Object.fromEntries(YI.map(x=>[x.code,x]));
+  const yOpt=y=>`<option value="">${y.yarn_item?"":y.yarn?`اختار الكود الجديد (القديم: ${esc((y.yarn_count||"")+" "+y.yarn)}${y.yarn_code?" · "+esc(y.yarn_code):""})`:"اختار صنف الغزل…"}</option>`+YI.map(x=>`<option value="${esc(x.code)}" ${x.code===y.yarn_item?"selected":""}>${esc(x.name)} · ${esc(x.code)}</option>`).join("");
   let mat = d ? d.material_code : presetMat;
   let rowsY = d ? d.yarns.map(y=>({...y})) : base ? base.yarns.map(y=>({...y})) : [{pct:100,yarn_count:"",yarn:"",yarn_code:"",structure:"وش"}];
   const specsAll=C0.specs.map(x=>[x.code,x.mat,x.ver]);
@@ -3697,8 +3699,7 @@ async function editSpec(d, presetMat, opt={}){
   const drawY=()=>{
     $("#yrows").innerHTML=rowsY.map((y,i)=>`<div class="yrow" data-i="${i}">
       <label><span>%</span><input type="number" data-f="pct" value="${y.pct??""}" step="0.1" inputmode="decimal"></label>
-      <label><span>النمرة</span><input type="text" data-f="yarn_count" list="ycounts" value="${esc(y.yarn_count||"")}"></label>
-      <label class="wide"><span>الغزل</span><select data-f="yarn"><option value="">اختار…</option>${yarnOpts.map(o=>`<option value="${esc(o.y)}|${esc(o.c)}" ${o.y===y.yarn&&String(o.c)===String(y.yarn_code||"")?"selected":""}>${esc(o.y)}${o.c?` (${esc(o.c)})`:""}</option>`).join("")}</select></label>
+      <label class="wide"><span>صنف الغزل (الكود الجديد)${y.yarn_item?"":` <b class="badc">ناقص</b>`}</span><select data-f="yarn_item">${yOpt(y)}</select></label>
       <label><span>التركيب</span><select data-f="structure">${(g.structures||[]).map(x=>`<option ${x===y.structure?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
       <button class="btn sm danger" data-del type="button" aria-label="شيل الخيط">✕</button></div>`).join("");
     const sum=rowsY.reduce((a,y)=>a+(parseFloat(y.pct)||0),0);
@@ -3706,18 +3707,18 @@ async function editSpec(d, presetMat, opt={}){
   };
   drawY();
   $("#yrows").oninput=e=>{const r=e.target.closest(".yrow"); const f=e.target.dataset.f; if(!r||!f) return; const y=rowsY[+r.dataset.i];
-    if(f==="yarn"){ const [n,c]=e.target.value.split("|"); y.yarn=n||""; y.yarn_code=c||""; } else y[f]=e.target.value;
+    if(f==="yarn_item"){ const it=yiBy[e.target.value]; y.yarn_item=it?it.code:""; if(it){ y.yarn_count=it.cnt; y.yarn=it.name.replace(/^\S+\s+/,""); } if(e.type==="change") drawY(); return; } else y[f]=e.target.value;
     if(f==="pct"){ const sum=rowsY.reduce((a,y)=>a+(parseFloat(y.pct)||0),0); $("#ssum").innerHTML=`المجموع <b class="num ${Math.abs(sum-100)<=0.5?"okc":"badc"}">${fmt2(sum)}%</b>`; } };
   $("#yrows").onchange=$("#yrows").oninput;
   $("#yrows").onclick=e=>{ if(e.target.closest("[data-del]")){ rowsY.splice(+e.target.closest(".yrow").dataset.i,1); drawY(); } };
-  $("#yadd").onclick=()=>{ rowsY.push({pct:"",yarn_count:"",yarn:"",yarn_code:"",structure:"ظهر"}); drawY(); };
+  $("#yadd").onclick=()=>{ rowsY.push({pct:"",yarn_count:"",yarn:"",yarn_code:"",yarn_item:"",structure:"ظهر"}); drawY(); };
   if($("#smat")) $("#smat").onchange=()=>{ mat=$("#smat").value; $("#scode").textContent=nextCode(mat); $("#sgl").innerHTML=machOpts(mat,"gauge"); $("#sil").innerHTML=machOpts(mat,"inch"); $("#sgh").innerHTML=machHint(mat); if(!$("#sn").value) $("#sn").value=(mats.find(m=>m[0]===mat)||[])[1]||""; };
   $("#ex").onclick=closeSheet;
   $("#es").onclick=async()=>{
     if(!d && !mat){ $("#em").innerHTML=`<div class="msg err">اختار الخامة الأول.</div>`; return; }
-    if(rowsY.some(y=>!y.yarn||!(parseFloat(y.pct)>0))){ $("#em").innerHTML=`<div class="msg err">كل خيط لازم يبقى له غزل ونسبة.</div>`; return; }
+    if(rowsY.some(y=>!y.yarn_item||!(parseFloat(y.pct)>0))){ $("#em").innerHTML=`<div class="msg err">كل خيط لازم يتختار له صنف غزل بالكود الجديد ونسبة.</div>`; return; }
     $("#es").disabled=true;
-    const yarns=rowsY.map(y=>({pct:parseFloat(y.pct),yarn_count:y.yarn_count||null,yarn:y.yarn,yarn_code:y.yarn_code||null,structure:y.structure||null}));
+    const yarns=rowsY.map(y=>({pct:parseFloat(y.pct),yarn_count:y.yarn_count||null,yarn:y.yarn,yarn_code:y.yarn_code||null,yarn_item:y.yarn_item||null,structure:y.structure||null}));
     try{ const x=await rpc("fx_save_spec",{p_code:d?d.code:null,p_material:d?null:mat,p_name:$("#sn").value,p_season:$("#ss").value,p_yarns:yarns,p_note:$("#snote").value,p_gauge:$("#sgauge").value===""?null:+$("#sgauge").value,p_inch:$("#sinch").value===""?null:+$("#sinch").value});
       dropMaster("specs","materials"); S.cod=null; closeAllSheets(); toast(d?"اتحفظت":`اتضافت بالكود ${x.code}`); if(S.tab==="basics") viewBasics(); if(opt.after) opt.after(x.code); }
     catch(e){ const m=String(e&&e.message||e).match(/dup_spec (\d+)/); $("#em").innerHTML=m?`<div class="msg err">فيه إصدار متسجل بنفس التركيبة بالظبط: <b class="num">${m[1]}</b>. استخدمه بدل ما تكرر الكود.</div>`:`<div class="msg err">${esc(errText(e))}</div>`; $("#es").disabled=false; } };
@@ -3986,6 +3987,61 @@ async function loadYarn(force){
   S.yarn = {items, byC, fam, typ, col, mkt:mk};
 }
 const egp=v=>Math.round(+v||0).toLocaleString("en-US");
+const YMS={auto:"اتحول على طول",default:"اتحول بافتراض",manual:"اتحدد يدوي",pending:"ناقص"};
+async function yRecode(box){
+  box.innerHTML=`<div class="state">بيحمّل بيان الأكواد…</div>`;
+  let d; try{ d=await rpc("fx_yarn_gaps"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  S.yGap=d; const sm=d.summary||{}, tot=Object.values(sm).reduce((a,b)=>a+b,0), done=(sm.auto||0)+(sm.manual||0)+(sm.default||0);
+  const can=d.can&&!S.me.preview; const G=d.groups||[];
+  const sec=(st,t,sub)=>{ const g=G.filter(x=>x.st===st); if(!g.length) return ""; return `<div class="section-h"><h2>${t} <span class="num sub">${g.reduce((a,x)=>a+x.n,0)} سطر</span></h2></div><div class="sub">${sub}</div><div class="stack">${g.map((x,i)=>gapCard(x,G.indexOf(x),can)).join("")}</div>`; };
+  box.innerHTML=`<div class="kpis k4"><div class="kpi"><span>سطور التركيبات</span><b class="num">${fmt(tot)}</b></div><div class="kpi"><span>اتحولت للكود الجديد</span><b class="num" style="color:var(--ok)">${fmt(done)}</b></div><div class="kpi"><span>منها بافتراض</span><b class="num">${fmt(sm.default||0)}</b></div><div class="kpi"><span>ناقص</span><b class="num" style="color:var(--warn)">${fmt(sm.pending||0)}</b></div></div>
+   <div class="msg">الكود الجديد هو المعتمد. ده بيان بكل اللي ناقص من الأكواد القديمة في التركيبات النسجية. كل بند تختار له صنف الغزل بالكود الجديد، أو تعمل صنف جديد، والقرار بيتطبق على كل سطوره. تقدر تختار مواصفات معينة من البند بس.${can?"":" (عرض بس — القرار للإدارة والتخطيط)"}</div>
+   ${sec(1,"محتاج قرار: النسبة أو النوع ناقص","الكود القديم مافيهوش النسبة (زي «شانية» من غير %)، فلازم تحددها.")}
+   ${sec(2,"كود جديد مقترح","الصنف ده لسه مش متكود في أصناف الغزل. اعتمد المقترح (بيتعمل الصنف برصيد صفر) أو اختار صنف تاني.")}
+   ${sec(3,"اتحول بافتراض — راجع","اتربط بصنف موجود بس بافتراض (اللون مثلًا). لو صح اعتمده، لو لأ غيّره.")}
+   ${G.length?"":`<div class="state"><strong>✓ كل الأكواد اتحولت</strong></div>`}`;
+  box.onclick=e=>{ const b=e.target.closest("[data-g]"); if(!b) return; const g=G[+b.dataset.g];
+    if(b.dataset.act==="specs"){ const el=box.querySelector(`[data-gs="${b.dataset.g}"]`); el.hidden=!el.hidden; return; }
+    if(b.dataset.act==="ok") return gapApply(g,g.sug,!g.sug_exists,box);
+    if(b.dataset.act==="pick") return gapPick(g,box); };
+}
+function gapCard(x,i,can){
+  return `<div class="card pad gapc"><div class="row" style="align-items:flex-start"><div class="grow"><div class="t"><b>${esc(x.cnt||"")} ${esc(x.yarn)}</b> <span class="chip">قديم ${esc(x.oc||"—")}</span>${x.typ?` <span class="chip ch-m">نوع ${esc(x.typ)}</span>`:""}</div>
+    <div class="sub">${x.n} سطر في ${(x.specs||[]).length} مواصفة${x.note?` · ${esc(x.note)}`:""}</div></div></div>
+    ${x.sug?`<div class="sugb"><span>${x.status==="default"?"اتربط بـ":"المقترح"}:</span> <b>${esc(x.sug_name||"")}</b> <span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(x.sug)}</span> ${x.sug_exists?"":`<span class="chip ch-a">صنف جديد</span>`}</div>`:`<div class="sugb warn">مفيش مقترح — ${esc(x.note||"محتاج قرار")}</div>`}
+    <div class="row wrapbtns">${can&&x.sug?`<button class="btn sm primary" data-g="${i}" data-act="ok">${x.status==="default"?"صح، اعتمده":x.sug_exists?"اعتمد":"اعتمد واعمل الصنف"}</button>`:""}${can?`<button class="btn sm" data-g="${i}" data-act="pick">${x.sug?"اختار تاني":"حدد الصنف"}</button>`:""}<button class="linkbtn" data-g="${i}" data-act="specs">المواصفات (${(x.specs||[]).length})</button></div>
+    <div data-gs="${i}" hidden><div class="chips">${(x.specs||[]).map(c=>`<span class="chip num">${esc(c)}</span>`).join("")}</div></div></div>`;
+}
+async function gapApply(g,item,create,box,specs,name){
+  try{ const r=await rpc("fx_yarn_gap_resolve",{p_data:{oc:g.oc||"",cnt:g.cnt||"",status:g.status,item,create:!!create,specs:specs&&specs.length?specs:null,name:name||null}});
+    toast(`اتحدث ${r.lines} سطر للكود ${r.item}`); S.cod=null; S.yarn=null; closeAllSheets(); await loadYarn(true).catch(()=>null); yRecode(box); }
+  catch(e){ toast(errText(e),true); }
+}
+function gapPick(g,box){
+  const d=S.yGap, items=(d.items||[]), types=d.types||[], colors=d.colors||[];
+  const cnt=g.cnt||""; const near=items.filter(([c,n])=>n.startsWith(cnt+" ")); const typ=g.typ||"";
+  const [tf,tt]=typ?typ.split("-").map(x=>+x):[0,0];
+  sheet(`<h2>${esc(cnt)} ${esc(g.yarn)}</h2><div class="sub">الكود القديم ${esc(g.oc||"—")} · ${g.n} سطر في ${(g.specs||[]).length} مواصفة</div>
+   <div class="flabel">1) اختار صنف موجود</div>
+   <select id="gpi"><option value="">— اختار —</option>${(near.length?near:items).map(([c,n])=>`<option value="${esc(c)}">${esc(n)} · ${esc(c)}</option>`).join("")}${near.length?`<option disabled>──────────</option>${items.filter(x=>!near.includes(x)).map(([c,n])=>`<option value="${esc(c)}">${esc(n)} · ${esc(c)}</option>`).join("")}`:""}</select>
+   <div class="flabel">2) أو اعمل صنف جديد بقواعد التكويد</div>
+   <div class="row"><label class="grow"><span>النوع</span><select id="gpt">${types.map(([f,t,n,r])=>`<option value="${f}-${t}" data-r="${esc(r)}" ${f===tf&&t===tt?"selected":""}>${String(f).padStart(2,"0")}-${String(t).padStart(2,"0")} ${esc(n)}</option>`).join("")}</select></label></div>
+   <div class="row"><label class="grow"><span>النسبة (4 أرقام)</span><input type="text" id="gpr" inputmode="numeric" maxlength="4" placeholder="مثلاً 0008 أو 5248"></label><label class="grow"><span>النمرة</span><input type="text" id="gpc" value="${esc(cnt)}"></label><label class="grow"><span>اللون</span><select id="gpcl">${colors.map(([c,n])=>`<option value="${esc(c)}">${esc(c)} ${esc(n)}</option>`).join("")}</select></label></div>
+   <div class="sub" id="gprr"></div><div class="codebox"><span>الكود</span><b class="num" id="gpcode" style="direction:ltr">—</b><small id="gpname"></small></div>
+   <div class="flabel">طبّق على</div>
+   <div class="chips" id="gps">${(g.specs||[]).map(c=>`<label class="chip"><input type="checkbox" value="${esc(c)}" checked> <span class="num">${esc(c)}</span></label>`).join("")}</div>
+   <div id="gpm"></div><div class="row"><button class="btn primary grow" id="gpgo">طبّق</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+  const pad=(v,n)=>String(v).padStart(n,"0");
+  const calc=()=>{ const o=$("#gpt").selectedOptions[0]; $("#gprr").textContent="قاعدة النسبة للنوع ده: "+(o?o.dataset.r:""); const [f,t]=$("#gpt").value.split("-"); const r=($("#gpr").value||"").trim(); const m=($("#gpc").value||"").trim().match(/^(\d{1,3})\/(\d{1,3})$/);
+    if(!/^\d{4}$/.test(r)||!m){ $("#gpcode").textContent="—"; $("#gpname").textContent="اكتب النسبة والنمرة"; return null; }
+    const code=`${pad(f,2)}-${pad(t,2)}-${r}-${pad(m[1],3)}/${pad(m[2],3)}-${$("#gpcl").value}`; $("#gpcode").textContent=code; const ex=items.find(x=>x[0]===code); $("#gpname").textContent=ex?"موجود: "+ex[1]:"صنف جديد هيتعمل"; return code; };
+  ["#gpt","#gpr","#gpc","#gpcl"].forEach(k=>$(k).oninput=$(k).onchange=()=>{ $("#gpi").value=""; calc(); });
+  if(g.sug){ const p=g.sug.split("-"); $("#gpr").value=p[2]; $("#gpcl").value=p[4]; } else { const cl=colors.find(c=>g.yarn.includes("شان")?c[0]==="002":c[0]==="000"); if(cl) $("#gpcl").value=cl[0]; }
+  calc();
+  $("#gpgo").onclick=()=>{ const sp=[...$("#gps").querySelectorAll("input:checked")].map(x=>x.value); if(!sp.length) return $("#gpm").innerHTML=`<div class="msg err">اختار مواصفة واحدة على الأقل.</div>`;
+    const pick=$("#gpi").value; const code=pick||calc(); if(!code) return $("#gpm").innerHTML=`<div class="msg err">اختار صنف أو كمّل بيانات الصنف الجديد.</div>`;
+    const all=sp.length===(g.specs||[]).length; gapApply(g,code,!pick&&!items.find(x=>x[0]===code),null||document.querySelector("#ybody"),all?null:sp); };
+}
 function yMktKpi(){ const all=S.yarn.items; const v=all.reduce((a,i)=>a+(i.mp?i.main*i.mp.price:0),0), kg=all.reduce((a,i)=>a+i.main,0), kp=all.reduce((a,i)=>a+(i.mp?i.main:0),0);
   return {v,kg,kp,pct:kg?Math.round(kp/kg*100):0}; }
 async function yMarket(box){
@@ -4007,13 +4063,13 @@ const yCan = k => !!(S.me && S.me.preview) || !!(S.ym && S.ym.can && S.ym.can[k]
 async function viewYarn(){
   navRecord(); const v=$("#view");
   v.innerHTML = header("مخزن الغزل", refreshBtn()) + `<div class="sub">مواد أولية: الغزل المحلي والمستورد</div>` +
-    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["market","أسعار السوق"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
+    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["recode","استكمال الأكواد"],["market","أسعار السوق"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
      <div id="ybody" class="stack"><div class="state">بيحمّل الغزل…</div></div>`;
   bindHeader();
   $("#rf").onclick=()=>{ S.ym=null; S.yarn=null; viewYarn(); };
   $("#ytab").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.yTab=b.dataset.k; viewYarn(); };
   try{ if(!S.yarn) await loadYarn(); }catch(e){ $("#ybody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  ({stock:yStock, market:yMarket, reqs:yReqs, holds:yHolds, colors:yColors}[S.yTab]||yStock)($("#ybody"));
+  ({stock:yStock, recode:yRecode, market:yMarket, reqs:yReqs, holds:yHolds, colors:yColors}[S.yTab]||yStock)($("#ybody"));
 }
 function yActions(){
   return `<div class="row wrapbtns">${yCan("store")?`<button class="btn primary" id="yrcv">+ إذن استلام غزل</button>`:""}${(yCan("req_machine")||yCan("req_out"))?`<button class="btn ${yCan("store")?"":"primary"}" id="ynewq">+ طلب صرف</button>`:""}</div>`;
