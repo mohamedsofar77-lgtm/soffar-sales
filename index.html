@@ -542,7 +542,7 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 .so-totv{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:1rem}
 .kchip{background:var(--kb);color:var(--kc);border-radius:99px;padding:1px 8px;font-size:.75rem}
 .chip.so-pending{background:var(--warn-soft);color:var(--warn)}.chip.so-approved{background:var(--ok-soft);color:var(--ok)}.chip.so-rejected,.chip.so-cancelled{background:var(--bg);color:var(--muted)}
-.so-steps{display:flex;justify-content:space-between;gap:4px;padding:4px 0}.so-steps span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);flex:1;text-align:center}
+.so-steps{display:flex;justify-content:space-between;gap:2px;padding:4px 0;max-width:100%;overflow:hidden}.so-steps span{min-width:0;flex:1 1 0;font-size:.66rem!important;overflow-wrap:anywhere}.so-steps span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);flex:1;text-align:center}
 .so-steps i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--bg);color:var(--muted)}.so-steps .sd i{background:var(--indigo);color:var(--surface)}.so-steps .sc i{background:var(--gold,#c9a15a);color:#1b1404}.so-steps .sd,.so-steps .sc{color:var(--ink)}.so-steps span{border:0!important;margin:0!important;padding:0!important}
 .sheet-h{display:flex;justify-content:space-between;align-items:center}
 .sofu{border-top:1px dashed var(--line);margin-top:4px;padding-top:8px;display:flex;flex-direction:column;gap:6px}.sofu-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem}
@@ -977,7 +977,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129172958";
+const APP_VERSION = "20261129173909";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2389,7 +2389,7 @@ async function viewSorder(){
     catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#sogo").disabled=false; } };
 }
 async function soChoices(box,l){ box.innerHTML=""; l.need=null; if(!l.spec) return;
-  let d; try{ d=await rpc("fx_spec_detail",{p_code:l.spec.code}); }catch(e){ return; }
+  let d; try{ d=await rpc("fx_spec_detail",{p_code:l.spec.code}); }catch(e){ return; } if(!d) return;
   const need=(d.yarns||[]).map((y,i)=>({...y,i})).filter(y=>!y.yarn_item&&y.yarn_type); l.need=need; if(!need.length) return;
   const items=S.yarnAvail||[];
   box.innerHTML=`<div class="msg warn stack"><b>التركيبة فيها غزل من غير نسبة — اختار النسبة للأمر ده</b>${need.map(n=>{ const opts=items.filter(x=>x.code.startsWith(n.yarn_type+"-")&&x.name.startsWith((n.yarn_count||"").replace(/\s/g,"")+" "));
@@ -2398,7 +2398,7 @@ async function soChoices(box,l){ box.innerHTML=""; l.need=null; if(!l.spec) retu
 }
 async function viewSorders(){
   navRecord(); const v=$("#view"); S.soTab=S.soTab||"all";
-  v.innerHTML=header("أوامر البيع",refreshBtn())+`<div class="row"><div class="seg grow" id="sost">${[["pending","تحت الاعتماد"],["costing","التكاليف"],["pricing","التسعير"],["approved","جاري التنفيذ"],["done","اتسلّمت"],["all","الكل"],["mine","بتاعتي"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.soTab===k}">${l}</button>`).join("")}</div><button class="btn primary" data-go="order">${ICONS.new} أمر بيع جديد</button></div>
+  v.innerHTML=header("أوامر البيع",refreshBtn())+`<div class="row"><div class="seg wrap grow" id="sost">${[["pending","تحت الاعتماد"],["costing","التكاليف"],["pricing","التسعير"],["approved","جاري التنفيذ"],["done","اتسلّمت"],["all","الكل"],["mine","بتاعتي"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.soTab===k}">${l}</button>`).join("")}</div><button class="btn primary" data-go="order">${ICONS.new} أمر بيع جديد</button></div>
    <div class="card" id="sol"><div class="state">بيحمّل…</div></div>`; bindHeader();
   $("#sost").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.soTab=b.dataset.k; viewSorders(); };
   if($("#rf")) $("#rf").onclick=()=>viewSorders();
