@@ -531,6 +531,11 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 .so-steps{display:flex;justify-content:space-between;gap:4px;padding:4px 0}.so-steps span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);flex:1;text-align:center}
 .so-steps i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--bg);color:var(--muted)}.so-steps .sd i{background:var(--indigo);color:var(--surface)}.so-steps .sc i{background:var(--gold,#c9a15a);color:#1b1404}.so-steps .sd,.so-steps .sc{color:var(--ink)}.so-steps span{border:0!important;margin:0!important;padding:0!important}
 .sheet-h{display:flex;justify-content:space-between;align-items:center}
+.sofu{border-top:1px dashed var(--line);margin-top:4px;padding-top:8px;display:flex;flex-direction:column;gap:6px}.sofu-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem}
+.sofu-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.84rem;padding:6px 8px;border-radius:10px;background:var(--bg)}
+.sobar{display:inline-block;width:80px;height:7px;border-radius:9px;background:var(--line);overflow:hidden;vertical-align:middle}.sobar i{display:block;height:100%;background:var(--ok)}
+.row-i.sel{outline:2px solid var(--indigo);outline-offset:-2px;border-radius:10px}.row-i.dim{opacity:.55}
+.chip.so-done{background:var(--ok-soft);color:var(--ok)}
 .sheet-h h3{margin:0;font-size:1.05rem}
 .seg.sm button{padding:6px 6px;font-size:.85rem}
 .fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -957,7 +962,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129124305";
+const APP_VERSION = "20261129130752";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2304,7 +2309,7 @@ function lsGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 /* ============ unified sales order: yarn · greige · finished ============ */
 const SK={yarn:{l:"غزل",c:"k-y"},greige:{l:"قماش خام",c:"k-g"},finished:{l:"قماش مجهز",c:"k-f"}};
-const SOS={pending:"تحت الاعتماد",approved:"معتمد",rejected:"مرفوض",cancelled:"ملغي",done:"اتقفل"};
+const SOS={pending:"تحت الاعتماد",approved:"معتمد · جاري التنفيذ",rejected:"مرفوض",cancelled:"ملغي",done:"اتسلّم بالكامل"};
 const money=v=>(+v||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const dday=d=>{ try{ return new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return d; } };
 async function ensureYarnAvail(force){ if(!S.yarnAvail||force) S.yarnAvail=(await rpc("fx_yarn_avail")||[]).map(([code,name,stock,req,av,lots])=>({code,name,stock:+stock,req:+req,av:+av,lots:+lots,key:norm(code+" "+name)})); return S.yarnAvail; }
@@ -2369,13 +2374,13 @@ async function viewSorder(){
 }
 async function viewSorders(){
   navRecord(); const v=$("#view"); S.soTab=S.soTab||"all";
-  v.innerHTML=header("أوامر البيع",refreshBtn())+`<div class="row"><div class="seg grow" id="sost">${[["pending","تحت الاعتماد"],["approved","معتمدة"],["all","الكل"],["mine","بتاعتي"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.soTab===k}">${l}</button>`).join("")}</div><button class="btn primary" data-go="order">${ICONS.new} أمر بيع جديد</button></div>
+  v.innerHTML=header("أوامر البيع",refreshBtn())+`<div class="row"><div class="seg grow" id="sost">${[["pending","تحت الاعتماد"],["approved","جاري التنفيذ"],["done","اتسلّمت"],["all","الكل"],["mine","بتاعتي"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.soTab===k}">${l}</button>`).join("")}</div><button class="btn primary" data-go="order">${ICONS.new} أمر بيع جديد</button></div>
    <div class="card" id="sol"><div class="state">بيحمّل…</div></div>`; bindHeader();
   $("#sost").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.soTab=b.dataset.k; viewSorders(); };
   if($("#rf")) $("#rf").onclick=()=>viewSorders();
   let l; try{ l=await rpc("fx_sorder_list",{p_status:S.soTab==="mine"?"all":S.soTab,p_mine:S.soTab==="mine"})||[]; }catch(e){ $("#sol").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   $("#sol").innerHTML=l.length?l.map(o=>`<div class="row-i click" data-so="${o.id}" role="button" tabindex="0"><div class="mid"><div class="t"><span class="num">${esc(o.no)}</span> · ${esc(o.cust_name)} <span class="chip so-${o.status}">${SOS[o.status]||o.status}</span></div>
-     <div class="m">${Object.entries(o.kinds||{}).map(([k,q])=>`<span class="kchip ${SK[k].c}">${SK[k].l} <b class="num">${fmt(q)}</b></span>`).join(" ")}${o.sales_name?` · ${esc(o.sales_name)}`:""}${o.due?` · التسليم ${dday(o.due)}`:""}</div></div>
+     <div class="m">${Object.entries(o.kinds||{}).map(([k,q])=>`<span class="kchip ${SK[k].c}">${SK[k].l} <b class="num">${fmt(q)}</b></span>`).join(" ")}${o.sales_name?` · ${esc(o.sales_name)}`:""}${o.due?` · التسليم ${dday(o.due)}`:""}${["approved","done"].includes(o.status)?` · اتسلّم ${soBar(+o.dkg||0,+o.kg)}`:""}</div></div>
      <div class="a"><span class="num">${fmt(o.kg)}</span><small>${+o.val?`<span class="num">${money(o.val)}</span> ج`:"كجم"}</small></div><span class="chev">‹</span></div>`).join("")
    :`<div class="state"><strong>مفيش أوامر بيع هنا</strong>اعمل أمر بيع جديد من الزرار اللي فوق.</div>`;
   $("#sol").onclick=e=>{ const r=e.target.closest("[data-so]"); if(r) openSorder(+r.dataset.so); };
@@ -2384,28 +2389,137 @@ async function openSorder(id){
   sheet(`<div class="state">بيحمّل أمر البيع…</div>`);
   let o; try{ o=await rpc("fx_sorder_get",{p_id:id}); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; } if(!o){ sheet(`<div class="msg err">مش لاقي أمر البيع ده.</div>`+sheetClose); return; }
   const L=o.lines||[], kg=L.reduce((a,x)=>a+(+x.qty),0), val=L.reduce((a,x)=>a+(+x.qty)*(+x.price||0),0);
-  const step=["pending","approved"].indexOf(o.status), steps=["اتسجل","اتعتمد","حجز وتشغيل","تسليم","فاتورة"];
+  const steps=["اتسجل","اتعتمد","حجز وتشغيل","تسليم","فاتورة"];
+  const dkg=L.reduce((a,x)=>a+(+x.delivered||0),0), anyAlloc=L.some(x=>(x.holds||[]).length||(x.res||[]).length||(x.wos||[]).length);
+  const stage=o.status==="pending"?0:o.status==="done"?5:(o.invoices||[]).length&&dkg>0?4:dkg>0?3:anyAlloc?2:1; const live=o.status==="approved";
   sheet(`<div class="sheet-h"><h3>أمر بيع ${esc(o.no)}</h3><span class="chip so-${o.status}">${SOS[o.status]||o.status}</span></div>
    <div class="kv"><b>${esc(o.cust_name)}</b>${cd(o.cust)}${o.sales_name?`<span>${esc(o.sales_name)}</span>`:""}${o.due?`<span>التسليم ${dday(o.due)}</span>`:""}</div>
    <div class="sub">اتسجل ${dt(o.at)}${o.by?` · ${esc(o.by)}`:""}${o.decided_by&&o.status!=="pending"?` · ${o.status==="approved"?"اعتمده":o.status==="rejected"?"رفضه":"اتقفل"} ${esc(o.decided_by)}`:""}${o.decision_note?` · ${esc(o.decision_note)}`:""}${o.cancel_reason?` · سبب الإلغاء: ${esc(o.cancel_reason)}`:""}</div>
-   ${["rejected","cancelled"].includes(o.status)?"":`<div class="so-steps">${steps.map((t,i)=>`<span class="${i<=(o.status==="approved"?1:0)?"sd":i===(o.status==="approved"?2:1)?"sc":""}"><i>${i<=(o.status==="approved"?1:0)?"✓":i+1}</i>${t}</span>`).join("")}</div>`}
+   ${["rejected","cancelled"].includes(o.status)?"":`<div class="so-steps">${steps.map((t,i)=>`<span class="${i<stage?"sd":i===stage?"sc":""}"><i>${i<stage?"✓":i+1}</i>${t}</span>`).join("")}</div>`}
    ${o.note?`<div class="sub">ملاحظة: ${esc(o.note)}</div>`:""}
    ${L.map(x=>`<div class="ln-card ${SK[x.kind].c}"><div class="ln-h"><b>${SK[x.kind].l}</b><span class="grow"></span><b class="num">${fmt2(x.qty)}</b> كجم</div><div class="ln-b">
       <div class="t">${x.kind==="yarn"?esc(x.item_name||x.item):`${esc(x.spec_name||"")} ${cd(x.spec)}`}</div>
       <div class="sub">${[x.maker&&("الشركة المصنعة: "+esc(x.maker)), x.spec_text&&("المواصفة: "+esc(x.spec_text)), x.color&&(`اللون: ${x.hex?tdot(x.hex):""}${esc(x.color)}${x.tcx?` · TCX <span class="num">${esc(x.tcx)}</span>`:""}`), x.design&&("الرسمة: "+esc(x.design))].filter(Boolean).join(" · ")}</div>
-      ${x.price!=null?`<div class="sub">السعر <b class="num">${money(x.price)}</b> ج/كجم · القيمة <b class="num">${money(x.qty*x.price)}</b> ج</div>`:""}</div></div>`).join("")}
-   <div class="card pad so-tot"><div class="so-totv"><span>الإجمالي <b class="num">${fmt2(kg)}</b> كجم</span>${val?`<span>القيمة <b class="num">${money(val)}</b> ج</span>`:""}</div></div>
+      ${x.price!=null?`<div class="sub">السعر <b class="num">${money(x.price)}</b> ج/كجم · القيمة <b class="num">${money(x.qty*x.price)}</b> ج</div>`:""}
+      ${["approved","done"].includes(o.status)?soFul(x,o):""}</div></div>`).join("")}
+   <div class="card pad so-tot"><div class="so-totv"><span>الإجمالي <b class="num">${fmt2(kg)}</b> كجم</span>${val?`<span>القيمة <b class="num">${money(val)}</b> ج</span>`:""}</div>${["approved","done"].includes(o.status)?`<div class="so-totv"><span>اتسلّم <b class="num">${fmt2(dkg)}</b> كجم</span><span>${soBar(dkg,kg)}</span></div>`:""}</div>
+   ${(o.invoices||[]).length?`<div><div class="flabel">🧾 فواتير مسودة اتعملت للحسابات من التسليم</div><div class="card">${o.invoices.map(v=>`<div class="row-i"><div class="mid"><div class="t">فاتورة <span class="num">#${v.id}</span></div><div class="m">${dday(v.at)}</div></div><div class="a"><b class="num">${money(v.amount)}</b> ج<small><span class="chip ${v.status==="posted"?"so-approved":"so-pending"}">${{draft:"مستنية الحسابات",posted:"اتعتمدت",rejected:"اترفضت",reversed:"اتعكست"}[v.status]||v.status}</span></small></div></div>`).join("")}</div></div>`:""}
    <div><div class="flabel">📎 الرسمة / أمر شراء العميل</div><div id="sogal"></div></div>
    <div id="sodm"></div>
    ${o.status==="pending"&&o.can_decide&&!S.me.preview?`<label><span>ملاحظة القرار (اختياري)</span><input type="text" id="sodn"></label><div class="row"><button class="btn primary grow" id="soap">اعتمد</button><button class="btn danger" id="sorj">ارفض</button></div>`:""}
    ${o.status==="pending"&&!o.can_decide?`<div class="msg">مستني اعتماد مدير المبيعات.</div>`:""}
    <div class="row">${["pending","approved"].includes(o.status)&&!S.me.preview?`<button class="btn" id="socx">إلغاء الأمر</button>`:""}<button class="btn" id="socard">كارت العميل</button><button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
   gallery($("#sogal"),"so","S"+o.id,{canAdd:!S.me.preview,caption:"أمر بيع "+o.no});
+  bindSoFul(o);
   const dec=async ok=>{ try{ await rpc("fx_sorder_decide",{p_id:o.id,p_approve:ok,p_note:($("#sodn")||{}).value||""}); toast(ok?"اتعتمد":"اترفض"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#sodm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
   if($("#soap")) $("#soap").onclick=()=>dec(true); if($("#sorj")) $("#sorj").onclick=()=>dec(false);
   $("#socard").onclick=()=>custCard(o.cust);
   if($("#socx")) $("#socx").onclick=()=>{ sheet(`<div class="sheet-h"><h3>إلغاء ${esc(o.no)}</h3></div><label><span>السبب</span><input type="text" id="socr" placeholder="مثلاً: العميل لغى"></label><div id="socm"></div><div class="row"><button class="btn danger grow" id="socgo">إلغاء الأمر</button></div>`);
     $("#socgo").onclick=async()=>{ try{ await rpc("fx_sorder_cancel",{p_id:o.id,p_reason:$("#socr").value}); toast("اتلغى"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#socm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; };
+}
+const HST={held:"محجوز",done:"اتصرف",cancelled:"اتلغى"}, RST={reserved:"محجوز",sold:"اتسلّم",expired:"انتهى",cancelled:"اتلغى"};
+function soBar(d,q){ const p=q>0?Math.min(100,Math.round(d/q*100)):0; return `<span class="sobar"><i style="width:${p}%"></i></span> <span class="num">${p}%</span>`; }
+function soFul(x,o){
+  const live=o.status==="approved"&&!S.me.preview, can=live&&o.can_fulfil, rem=Math.max(0,(+x.qty)-(+x.delivered||0));
+  let h=`<div class="sofu"><div class="sofu-h"><span>اتسلّم <b class="num">${fmt2(x.delivered||0)}</b> من <span class="num">${fmt2(x.qty)}</span></span>${soBar(+x.delivered||0,+x.qty)}</div>`;
+  if(x.kind==="yarn"){
+    const hs=x.holds||[];
+    h+=hs.length?hs.map(z=>`<div class="sofu-r"><span class="kchip">لوط <span class="num">${esc(z.lot)}</span></span><span>محجوز <b class="num">${fmt2(z.qty)}</b></span>${+z.issued?`<span>اتصرف <b class="num">${fmt2(z.issued)}</b></span>`:""}<span class="chip ${z.status==="held"?"so-pending":"so-approved"}">${HST[z.status]}</span><span class="grow"></span>
+      ${live&&z.status==="held"&&o.can_issue_yarn?`<button class="btn sm primary" data-yi="${z.id}" data-q="${Math.max(0,z.qty-z.issued)}" data-lot="${esc(z.lot)}">اصرف</button>`:""}${can&&z.status==="held"?`<button class="linkbtn" data-yc="${z.id}">${+z.issued?"اقفل":"الغي"}</button>`:""}</div>`).join(""):`<div class="sub">لسه ما اتحجزش لوط.</div>`;
+    if(can) h+=`<div class="row"><button class="btn sm" data-yh="${x.id}" data-rem="${rem}">+ احجز لوط</button></div>`;
+  } else {
+    const rs=x.res||[], ws=x.wos||[];
+    h+=rs.map(r=>`<div class="sofu-r"><span class="kchip">حجز <span class="num">#${r.id}</span></span><span>${esc(r.color||"")}</span><span><b class="num">${fmt2(r.qty)}</b> كجم</span>${+r.delivered?`<span>اتسلّم <b class="num">${fmt2(r.delivered)}</b></span>`:""}<span class="chip ${r.status==="reserved"?"so-pending":r.status==="sold"?"so-approved":"so-cancelled"}">${RST[r.status]||r.status}</span><span class="grow"></span><button class="linkbtn" data-ro="${r.id}">افتح</button></div>`).join("");
+    h+=ws.map(w=>`<div class="sofu-r"><span class="kchip">تشغيل <span class="num">${esc(w.no)}</span></span><span><b class="num">${fmt2(w.qty)}</b> كجم</span>${+w.delivered?`<span>اتنتج <b class="num">${fmt2(w.delivered)}</b></span>`:""}<span class="chip so-pending">${esc(WO_ST[w.status]||w.status)}</span><span class="grow"></span><button class="linkbtn" data-wo="${w.id}">افتح</button></div>`).join("");
+    if(!rs.length&&!ws.length) h+=`<div class="sub">لسه ما اتحجزش من المخزن ولا اتطلب تشغيل.</div>`;
+    if(can) h+=`<div class="row"><button class="btn sm" data-fr="${x.id}" data-rem="${rem}">+ احجز من المخزن</button><button class="btn sm" data-fw="${x.id}" data-rem="${rem}">+ اطلب تشغيل</button></div>`;
+    if(rs.some(r=>r.status==="reserved")) h+=`<div class="sub">المخزن بيصرف الأتواب على الحجز من شاشة الصرف، والتسليم بيتسجل هنا وبتتعمل فاتورة مسودة للحسابات أوتوماتيك.</div>`;
+  }
+  return h+`</div>`;
+}
+function bindSoFul(o){
+  const box=$("#sodm").parentElement; const again=()=>{ closeAllSheets(); setTimeout(()=>openSorder(o.id),50); if(S.tab==="sorders") viewSorders(); };
+  const L=o.lines||[], line=id=>L.find(l=>String(l.id)===String(id));
+  box.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-yh],[data-yi],[data-yc],[data-fr],[data-fw],[data-ro],[data-wo]"); if(!b) return;
+    if(b.dataset.yh) return soHoldSheet(line(b.dataset.yh),o,+b.dataset.rem,again);
+    if(b.dataset.yi) return soIssueSheet(+b.dataset.yi,+b.dataset.q,b.dataset.lot,o,again);
+    if(b.dataset.fr) return soResSheet(line(b.dataset.fr),o,+b.dataset.rem,again);
+    if(b.dataset.fw) return soWoSheet(line(b.dataset.fw),o,+b.dataset.rem,again);
+    if(b.dataset.ro) return openLink("reservation",b.dataset.ro);
+    if(b.dataset.wo) return openLink("wo",b.dataset.wo);
+    if(b.dataset.yc){ b.disabled=true; try{ await rpc("fx_yarn_hold_cancel",{p_id:+b.dataset.yc}); toast("اتقفل الحجز"); openSorder(o.id); }catch(er){ toast(errText(er),true); b.disabled=false; } }
+  });
+}
+async function soHoldSheet(x,o,rem,done){
+  sheet(`<div class="state">بيحمّل لوطات ${esc(x.item_name||x.item)}…</div>`);
+  let lots; try{ lots=await rpc("fx_sorder_lots",{p_line:x.id})||[]; }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
+  let pick=null;
+  sheet(`<div class="sheet-h"><h3>احجز لوط · ${esc(o.no)}</h3></div>
+   <div class="sub">${esc(x.item_name||x.item)}${x.maker?` · الشركة المصنعة المطلوبة: <b>${esc(x.maker)}</b>`:""} · الباقي <b class="num">${fmt2(rem)}</b> كجم</div>
+   <div class="card top-list" id="hl">${lots.length?lots.map((l,i)=>`<div class="row-i click ${+l.free<=0?"dim":""}" data-i="${i}" role="button" tabindex="0"><div class="mid"><div class="t">لوط <span class="num">${esc(l.lot)}</span>${l.match?` <span class="chip so-approved">نفس الشركة</span>`:""}</div><div class="m">${esc(l.sup||"مورد مش متسجل")}${l.at?` · استلام ${dday(l.at)}`:""} · الرصيد <span class="num">${fmt2(l.qty)}</span></div></div><div class="a"><b class="num">${fmt2(Math.max(0,l.free))}</b><small>متاح</small></div></div>`).join(""):`<div class="state"><strong>مفيش رصيد من الصنف ده في مخزن الغزل</strong></div>`}</div>
+   <label><span>الكمية (كجم)</span><input type="number" inputmode="decimal" id="hq" value="${rem||""}"></label>
+   <label><span>ملاحظة (اختياري)</span><input type="text" id="hn"></label><div id="hm"></div>
+   <div class="row"><button class="btn primary grow" id="hgo" disabled>احجز</button></div>`);
+  $("#hl").querySelectorAll("[data-i]").forEach(r=>r.onclick=()=>{ $("#hl").querySelectorAll("[data-i]").forEach(z=>z.classList.remove("sel")); r.classList.add("sel"); pick=lots[+r.dataset.i]; const q=$("#hq"); if(+q.value>pick.free) q.value=Math.max(0,Math.floor(pick.free*10)/10); $("#hgo").disabled=false; $("#hgo").textContent="احجز من لوط "+pick.lot; });
+  $("#hgo").onclick=async()=>{ const m=$("#hm"); if(!pick) return; const q=+$("#hq").value; if(!(q>0)) return m.innerHTML=`<div class="msg err">اكتب الكمية.</div>`;
+    $("#hgo").disabled=true; try{ const r=await rpc("fx_sorder_yarn_hold",{p_line:x.id,p_lot:pick.lot,p_qty:q,p_note:$("#hn").value||""});
+      if(r&&r.ok===false){ m.innerHTML=`<div class="msg err">المتاح من اللوط ده <b class="num">${fmt2(r.available)}</b> كجم بس.</div>`; $("#hgo").disabled=false; return; }
+      toast("اتحجز اللوط · المخزن وصله تنبيه"); S.yarnAvail=null; done(); }
+    catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#hgo").disabled=false; } };
+}
+function soIssueSheet(id,q,lot,o,done){
+  sheet(`<div class="sheet-h"><h3>صرف غزل للعميل · ${esc(o.no)}</h3></div>
+   <div class="sub">${esc(o.cust_name)} · لوط <b class="num">${esc(lot)}</b>. الصرف بينزّل رصيد اللوط، ويتسجل على أمر البيع، وبيعمل فاتورة مسودة للحسابات بسعر الأمر.</div>
+   <label><span>الكمية المصروفة فعلًا (كجم)</span><input type="number" inputmode="decimal" id="iq" value="${q}"></label>
+   <label><span>ملاحظة (رقم العربية / المستلم)</span><input type="text" id="in"></label><div id="im"></div>
+   <div class="row"><button class="btn primary grow" id="igo">اصرف</button></div>`);
+  $("#igo").onclick=async()=>{ const v=+$("#iq").value; if(!(v>0)) return $("#im").innerHTML=`<div class="msg err">اكتب الكمية.</div>`; $("#igo").disabled=true;
+    try{ const r=await rpc("fx_yarn_hold_issue",{p_id:id,p_qty:v,p_note:$("#in").value||""}); toast("اتصرف · إذن "+r.doc); S.yarn=null; S.yarnAvail=null; done(); }
+    catch(e){ $("#im").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#igo").disabled=false; } };
+}
+async function soResSheet(x,o,rem,done){
+  sheet(`<div class="state">بيحمّل رصيد ${esc(x.spec_name||x.spec)}…</div>`);
+  let rows; try{ rows=await rpc("fx_sorder_stock",{p_line:x.id})||[]; }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
+  let pick=null; const want=norm(x.color||"");
+  rows.forEach(r=>{ r.k=norm((r.color||"")+" "+r.ckey); r.m=want&&(r.k.includes(want)||want.split(" ").some(w=>w.length>2&&r.k.includes(w))); });
+  rows.sort((a,b)=>(b.m-a.m)||(b.free-a.free));
+  sheet(`<div class="sheet-h"><h3>احجز من ${x.kind==="greige"?"مخزن الخام":"مخزن المجهز"}</h3></div>
+   <div class="sub">${esc(x.spec_name||"")} ${cd(x.spec)}${x.color?` · اللون المطلوب: ${x.hex?tdot(x.hex):""}<b>${esc(x.color)}</b>`:""} · الباقي <b class="num">${fmt2(rem)}</b> كجم</div>
+   ${rows.length>6?`<div class="search">${ICONS.search}<input type="search" id="rq" placeholder="ابحث باللون أو الكود"></div>`:""}
+   <div class="card top-list" id="rl"></div>
+   <label><span>الكمية (كجم)</span><input type="number" inputmode="decimal" id="rqq" value="${rem||""}"></label><div id="rm"></div>
+   <div class="row"><button class="btn primary grow" id="rgo" disabled>احجز</button></div>`);
+  const draw=()=>{ const t=norm(($("#rq")||{}).value||"").split(" ").filter(Boolean); const L=rows.filter(r=>t.every(w=>r.k.includes(w))).slice(0,60);
+    $("#rl").innerHTML=L.length?L.map(r=>`<div class="row-i click ${pick===r?"sel":""}" data-k="${esc(r.ckey)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(r.color||"")}${r.m?` <span class="chip so-approved">قريب من المطلوب</span>`:""}</div><div class="m">كود <span class="num">${esc(r.ckey)}</span> · ${r.pieces} توب · الرصيد <span class="num">${fmt2(r.total)}</span></div></div><div class="a"><b class="num">${fmt2(r.free)}</b><small>متاح</small></div></div>`).join(""):`<div class="state"><strong>مفيش رصيد متاح من الصنف ده</strong><br>تقدر تطلب تشغيل بدل الحجز.</div>`;
+    $("#rl").querySelectorAll("[data-k]").forEach(el=>el.onclick=()=>{ pick=rows.find(r=>r.ckey===el.dataset.k); const q=$("#rqq"); if(+q.value>pick.free) q.value=Math.floor(pick.free*10)/10; $("#rgo").disabled=false; $("#rgo").textContent="احجز "+(pick.color||pick.ckey); draw(); }); };
+  draw(); if($("#rq")) $("#rq").oninput=draw;
+  $("#rgo").onclick=async()=>{ const m=$("#rm"); const q=+$("#rqq").value; if(!pick) return; if(!(q>0)) return m.innerHTML=`<div class="msg err">اكتب الكمية.</div>`;
+    $("#rgo").disabled=true; try{ const r=await rpc("fx_sorder_reserve",{p_line:x.id,p_ckey:pick.ckey,p_qty:q});
+      if(r&&r.ok===false){ m.innerHTML=`<div class="msg err">المتاح <b class="num">${fmt2(r.available)}</b> كجم بس.</div>`; $("#rgo").disabled=false; return; }
+      toast("اتحجز · رقم الحجز "+r.id); S.stock=null; done(); }
+    catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#rgo").disabled=false; } };
+}
+function soWoSheet(x,o,rem,done){
+  sheet(`<div class="sheet-h"><h3>اطلب تشغيل · ${esc(o.no)}</h3></div>
+   <div class="sub">${esc(x.spec_name||"")} ${cd(x.spec)} · ${x.kind==="greige"?"خام":`مجهز${x.color?` · ${x.hex?tdot(x.hex):""}${esc(x.color)}`:""}`}${x.design?` · الرسمة: ${esc(x.design)}`:""}${o.due?` · التسليم ${dday(o.due)}`:""}</div>
+   <div class="sub">الطلب بيروح للتخطيط كأمر شغل جديد، ولما الإنتاج يدخل المخزن تحجزه للعميل من هنا.</div>
+   <label><span>الكمية المطلوب تشغيلها (كجم)</span><input type="number" inputmode="decimal" id="wq" value="${rem||""}"></label>
+   <label><span>ملاحظة للتخطيط (اختياري)</span><input type="text" id="wn"></label><div id="wm"></div>
+   <div class="row"><button class="btn primary grow" id="wgo">ابعت طلب التشغيل</button></div>`);
+  $("#wgo").onclick=async()=>{ const q=+$("#wq").value; if(!(q>0)) return $("#wm").innerHTML=`<div class="msg err">اكتب الكمية.</div>`; $("#wgo").disabled=true;
+    try{ const r=await rpc("fx_sorder_wo",{p_line:x.id,p_qty:q,p_note:$("#wn").value||""}); toast("اتبعت للتخطيط · "+r.wo_no); done(); }
+    catch(e){ $("#wm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#wgo").disabled=false; } };
+}
+async function yHolds(box){
+  box.innerHTML=yActions()+`<div class="sub">غزل محجوز لعملاء على أوامر بيع معتمدة. اصرف لما العميل يستلم، والصرف بيعمل فاتورة مسودة للحسابات.</div><div class="card top-list" id="yhl"><div class="state">بيحمّل…</div></div>`;
+  bindYActions();
+  let list; try{ list=await rpc("fx_yarn_holds",{p_status:"held"})||[]; }catch(e){ $("#yhl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  $("#yhl").innerHTML=list.length?list.map(h=>`<div class="row-i"><div class="mid"><div class="t">${esc(h.cust_name)} · <span class="num">${esc(h.so)}</span></div><div class="m">${esc(h.item_name||h.item)} · لوط <span class="num">${esc(h.lot)}</span>${h.due?` · التسليم ${dday(h.due)}`:""}</div></div>
+    <div class="a"><b class="num">${fmt2(h.qty-h.issued)}</b><small>كجم</small></div>${yCan("store")&&!S.me.preview?`<button class="btn sm primary" data-yi="${h.id}" data-q="${h.qty-h.issued}" data-lot="${esc(h.lot)}" data-so="${h.so_id}">اصرف</button>`:`<button class="linkbtn" data-so="${h.so_id}">الأمر</button>`}</div>`).join(""):`<div class="state"><strong>مفيش غزل محجوز لعملاء دلوقتي</strong></div>`;
+  $("#yhl").onclick=e=>{ const b=e.target.closest("[data-yi],[data-so]"); if(!b) return;
+    if(b.dataset.yi) soIssueSheet(+b.dataset.yi,+b.dataset.q,b.dataset.lot,{no:list.find(h=>String(h.id)===b.dataset.yi).so,cust_name:list.find(h=>String(h.id)===b.dataset.yi).cust_name},()=>{ closeAllSheets(); yHolds(box); });
+    else openSorder(+b.dataset.so); };
 }
 async function viewOrder(){
   navRecord(); const v=$("#view");
@@ -3706,13 +3820,13 @@ const yCan = k => !!(S.me && S.me.preview) || !!(S.ym && S.ym.can && S.ym.can[k]
 async function viewYarn(){
   navRecord(); const v=$("#view");
   v.innerHTML = header("مخزن الغزل", refreshBtn()) + `<div class="sub">مواد أولية: الغزل المحلي والمستورد</div>` +
-    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["reqs","طلبات الصرف"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
+    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
      <div id="ybody" class="stack"><div class="state">بيحمّل الغزل…</div></div>`;
   bindHeader();
   $("#rf").onclick=()=>{ S.ym=null; S.yarn=null; viewYarn(); };
   $("#ytab").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.yTab=b.dataset.k; viewYarn(); };
   try{ if(!S.yarn) await loadYarn(); }catch(e){ $("#ybody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  ({stock:yStock, reqs:yReqs, colors:yColors}[S.yTab]||yStock)($("#ybody"));
+  ({stock:yStock, reqs:yReqs, holds:yHolds, colors:yColors}[S.yTab]||yStock)($("#ybody"));
 }
 function yActions(){
   return `<div class="row wrapbtns">${yCan("store")?`<button class="btn primary" id="yrcv">+ إذن استلام غزل</button>`:""}${(yCan("req_machine")||yCan("req_out"))?`<button class="btn ${yCan("store")?"":"primary"}" id="ynewq">+ طلب صرف</button>`:""}</div>`;
@@ -4923,6 +5037,7 @@ async function openLink(kind,id){
     if(kind==="wo"){ const l=await rpc("fx_work_orders",{p_open_only:false}); const w=(l||[]).find(x=>String(x.id)===String(id)); if(w) openWODetail(w); else toast("الأمر ده مش موجود",true); }
     else if(kind==="reservation"){ const l=await rpc("fx_reservations",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(r) openResDetail(r); else toast("الحجز ده مش ظاهر لك",true); }
     else if(kind==="so"){ openSO(+id); }
+    else if(kind==="sorder"){ openSorder(+id); }
     else if(kind==="yreq"){ S.yTab="reqs"; S.yReqF="all"; goTab("yarn"); const l=await rpc("fx_yarn_reqs",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(!S.yarn) await loadYarn(); if(r) openYarnReq(r); }
     else if(kind==="dye"){ S.dTab="orders"; await loadDye(); goTab("dye"); openDye(+id); }
     else if(kind==="ar"){ if(isAcc()) openARCustomer(id); else goTab("ar"); }
