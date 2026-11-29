@@ -976,7 +976,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129165648";
+const APP_VERSION = "20261129170121";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3497,7 +3497,7 @@ const YC=["#2f4f86","#c9a15a","#7d9bd1","#0b6b3a","#8a8f99","#b45c8a","#5a8f8a",
 async function loadCoding(force){ if(force||!S.cod){ const d=await rpc("fx_coding");
   const mats=d.mats.map(([code,name,fam,dept,mtype,note])=>({code,name,fam:fam||"",dept:dept||"",mtype:mtype||"",note:note||"",vers:[]}));
   const byM=Object.fromEntries(mats.map(m=>[m.code,m]));
-  const specs=d.specs.map(([code,mat,ver,name,season,note,gauge,inch,yarns,used])=>({code,mat,ver,name,season:season||"",note:note||"",gauge:gauge??null,inch:inch??null,used:+used||0,yarns:(yarns||[]).map(([pct,yarn_count,yarn,yarn_code,structure,yarn_item])=>({pct:+pct,yarn_count,yarn,yarn_code,structure,yarn_item}))}));
+  const specs=d.specs.map(([code,mat,ver,name,season,note,gauge,inch,yarns,used])=>({code,mat,ver,name,season:season||"",note:note||"",gauge:gauge??null,inch:inch??null,used:+used||0,yarns:(yarns||[]).map(([pct,yarn_count,yarn,yarn_code,structure,yarn_item,yarn_type])=>({pct:+pct,yarn_count,yarn,yarn_code,structure,yarn_item,yarn_type}))}));
   specs.forEach(s=>{ const m=byM[s.mat]; if(m) m.vers.push(s); });
   mats.forEach(m=>{ m.key=norm(m.code+" "+m.name+" "+m.fam+" "+m.mtype+" "+m.vers.map(v=>v.code+" "+v.name+" "+v.yarns.map(y=>(y.yarn_count||"")+" "+y.yarn).join(" ")).join(" ")); });
   const ycol={}; let k=0; specs.forEach(s=>s.yarns.forEach(y=>{ const n=y.yarn||""; if(!(n in ycol)) ycol[n]=YC[k++%YC.length]; }));
@@ -3664,7 +3664,7 @@ async function showSpec(code){
    <div class="codebox"><span>كود المواصفة</span><b class="num">${esc(d.code)}</b><small>خامة <span class="num">${esc(d.material_code)}</span> + إصدار <span class="num">${String(d.version).padStart(2,"0")}</span>${d.season?" · "+esc(d.season):""}</small></div>
    ${d.note?`<div class="msg err">${esc(d.note)}</div>`:""}
    <div class="tbl"><table><thead><tr><th>النسبة</th><th>النمرة</th><th>الغزل</th><th>كود الغزل</th><th>التركيب</th></tr></thead>
-   <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.item_name||y.yarn||"")}</td><td class="num" style="direction:ltr;unicode-bidi:isolate">${y.yarn_item?esc(y.yarn_item):`<span class="badc">ناقص</span>`}${y.old_code?`<br><small class="sub">قديم ${esc(y.old_code)}</small>`:""}</td><td>${esc(y.structure||"")}</td></tr>`).join("")}</tbody></table></div>
+   <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.item_name||y.yarn||"")}</td><td class="num" style="direction:ltr;unicode-bidi:isolate">${y.yarn_item?esc(y.yarn_item):y.yarn_type?`نوع ${esc(y.yarn_type)}<br><small class="sub">النسبة مش شرط</small>`:`<span class="badc">ناقص</span>`}${y.old_code?`<br><small class="sub">قديم ${esc(y.old_code)}</small>`:""}</td><td>${esc(y.structure||"")}</td></tr>`).join("")}</tbody></table></div>
    ${d.locked?`<div class="msg warn">🔒 ${usageText(d.usage)}. تركيبتها ماتتعدلش، وأي تعديل بيطلع إصدار جديد.</div>`:`<div class="sub">مفيش عليها حركات في التطبيق، فتتعدل عادي.</div>`}
    <div class="row">${d.can?(d.locked?`<button class="btn primary grow" id="scopy">عدّل كإصدار جديد</button>`:`<button class="btn primary grow" id="sedit">تعديل</button><button class="btn" id="scopy">انسخ كإصدار جديد</button>`):""}<button class="btn" id="sx">قفل</button></div>`);
   $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d); if($("#scopy")) $("#scopy").onclick=()=>editSpec(null,d.material_code,{base:d,locked:d.locked});
@@ -3699,7 +3699,7 @@ async function editSpec(d, presetMat, opt={}){
   const drawY=()=>{
     $("#yrows").innerHTML=rowsY.map((y,i)=>`<div class="yrow" data-i="${i}">
       <label><span>%</span><input type="number" data-f="pct" value="${y.pct??""}" step="0.1" inputmode="decimal"></label>
-      <label class="wide"><span>صنف الغزل (الكود الجديد)${y.yarn_item?"":` <b class="badc">ناقص</b>`}</span><select data-f="yarn_item">${yOpt(y)}</select></label>
+      <label class="wide"><span>صنف الغزل (الكود الجديد)${y.yarn_item?"":y.yarn_type?` <span class="chip ch-m">نوع ${esc(y.yarn_type)} · النسبة مش شرط</span>`:` <b class="badc">ناقص</b>`}</span><select data-f="yarn_item">${yOpt(y)}</select></label>
       <label><span>التركيب</span><select data-f="structure">${(g.structures||[]).map(x=>`<option ${x===y.structure?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
       <button class="btn sm danger" data-del type="button" aria-label="شيل الخيط">✕</button></div>`).join("");
     const sum=rowsY.reduce((a,y)=>a+(parseFloat(y.pct)||0),0);
@@ -3716,9 +3716,9 @@ async function editSpec(d, presetMat, opt={}){
   $("#ex").onclick=closeSheet;
   $("#es").onclick=async()=>{
     if(!d && !mat){ $("#em").innerHTML=`<div class="msg err">اختار الخامة الأول.</div>`; return; }
-    if(rowsY.some(y=>!y.yarn_item||!(parseFloat(y.pct)>0))){ $("#em").innerHTML=`<div class="msg err">كل خيط لازم يتختار له صنف غزل بالكود الجديد ونسبة.</div>`; return; }
+    if(rowsY.some(y=>!(y.yarn_item||y.yarn_type)||!(parseFloat(y.pct)>0))){ $("#em").innerHTML=`<div class="msg err">كل خيط لازم يتختار له صنف غزل بالكود الجديد ونسبة.</div>`; return; }
     $("#es").disabled=true;
-    const yarns=rowsY.map(y=>({pct:parseFloat(y.pct),yarn_count:y.yarn_count||null,yarn:y.yarn,yarn_code:y.yarn_code||null,yarn_item:y.yarn_item||null,structure:y.structure||null}));
+    const yarns=rowsY.map(y=>({pct:parseFloat(y.pct),yarn_count:y.yarn_count||null,yarn:y.yarn,yarn_code:y.yarn_code||null,yarn_item:y.yarn_item||null,yarn_type:y.yarn_item?null:(y.yarn_type||null),structure:y.structure||null}));
     try{ const x=await rpc("fx_save_spec",{p_code:d?d.code:null,p_material:d?null:mat,p_name:$("#sn").value,p_season:$("#ss").value,p_yarns:yarns,p_note:$("#snote").value,p_gauge:$("#sgauge").value===""?null:+$("#sgauge").value,p_inch:$("#sinch").value===""?null:+$("#sinch").value});
       dropMaster("specs","materials"); S.cod=null; closeAllSheets(); toast(d?"اتحفظت":`اتضافت بالكود ${x.code}`); if(S.tab==="basics") viewBasics(); if(opt.after) opt.after(x.code); }
     catch(e){ const m=String(e&&e.message||e).match(/dup_spec (\d+)/); $("#em").innerHTML=m?`<div class="msg err">فيه إصدار متسجل بنفس التركيبة بالظبط: <b class="num">${m[1]}</b>. استخدمه بدل ما تكرر الكود.</div>`:`<div class="msg err">${esc(errText(e))}</div>`; $("#es").disabled=false; } };
@@ -3987,11 +3987,11 @@ async function loadYarn(force){
   S.yarn = {items, byC, fam, typ, col, mkt:mk};
 }
 const egp=v=>Math.round(+v||0).toLocaleString("en-US");
-const YMS={auto:"اتحول على طول",default:"اتحول بافتراض",manual:"اتحدد يدوي",pending:"ناقص"};
+const YMS={auto:"اتحول على طول",default:"اتحول بافتراض",manual:"اتحدد يدوي",type:"مربوط بالنوع",pending:"ناقص"};
 async function yRecode(box){
   box.innerHTML=`<div class="state">بيحمّل بيان الأكواد…</div>`;
   let d; try{ d=await rpc("fx_yarn_gaps"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  S.yGap=d; const sm=d.summary||{}, tot=Object.values(sm).reduce((a,b)=>a+b,0), done=(sm.auto||0)+(sm.manual||0)+(sm.default||0);
+  S.yGap=d; const sm=d.summary||{}, tot=Object.values(sm).reduce((a,b)=>a+b,0), done=(sm.auto||0)+(sm.manual||0)+(sm.default||0)+(sm.type||0);
   const can=d.can&&!S.me.preview; const G=d.groups||[];
   const sec=(st,t,sub)=>{ const g=G.filter(x=>x.st===st); if(!g.length) return ""; return `<div class="section-h"><h2>${t} <span class="num sub">${g.reduce((a,x)=>a+x.n,0)} سطر</span></h2></div><div class="sub">${sub}</div><div class="stack">${g.map((x,i)=>gapCard(x,G.indexOf(x),can)).join("")}</div>`; };
   box.innerHTML=`<div class="kpis k4"><div class="kpi"><span>سطور التركيبات</span><b class="num">${fmt(tot)}</b></div><div class="kpi"><span>اتحولت للكود الجديد</span><b class="num" style="color:var(--ok)">${fmt(done)}</b></div><div class="kpi"><span>منها بافتراض</span><b class="num">${fmt(sm.default||0)}</b></div><div class="kpi"><span>ناقص</span><b class="num" style="color:var(--warn)">${fmt(sm.pending||0)}</b></div></div>
