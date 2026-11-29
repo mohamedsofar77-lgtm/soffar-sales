@@ -975,7 +975,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129161222";
+const APP_VERSION = "20261129163106";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3981,19 +3981,39 @@ async function loadYarn(force){
   (st.lots||[]).forEach(([id,item,lot,loc,qty,sup,supN,src,at,locN])=>{ const it=byC[item]; if(!it) return;
     const L={id,lot,loc,qty:+qty,sup,supN,src,at,locN}; it.lots.push(L); if(loc==="main") it.main+=L.qty; else it.out+=L.qty; });
   items.forEach(i=>{ const c=col[i.color]||{}; i.key=norm([i.code,i.name,i.fam,i.type,c.scode,c.cartela,c.supplier_name,...i.lots.map(l=>l.lot)].filter(Boolean).join(" ")); });
-  S.yarn = {items, byC, fam, typ, col};
+  let mk={}; try{ mk=await rpc("fx_yarn_market")||{}; }catch(e){}
+  const cur=mk.current||{}; items.forEach(i=>{ const c=cur[i.code]; i.mp=c?{price:+c[0],base:+c[1],markup:+c[2],date:c[3],label:c[4],note:c[5]}:null; });
+  S.yarn = {items, byC, fam, typ, col, mkt:mk};
+}
+const egp=v=>Math.round(+v||0).toLocaleString("en-US");
+function yMktKpi(){ const all=S.yarn.items; const v=all.reduce((a,i)=>a+(i.mp?i.main*i.mp.price:0),0), kg=all.reduce((a,i)=>a+i.main,0), kp=all.reduce((a,i)=>a+(i.mp?i.main:0),0);
+  return {v,kg,kp,pct:kg?Math.round(kp/kg*100):0}; }
+async function yMarket(box){
+  const mk=S.yarn.mkt||{}, L=(mk.lists||[])[0]; const K=yMktKpi();
+  if(!L){ box.innerHTML=yActions()+`<div class="state"><strong>لسه مفيش لستة أسعار</strong></div>`; bindYActions(); return; }
+  const lines=L.lines||[]; const secs=[]; lines.forEach(l=>{ if(!secs.includes(l[0])) secs.push(l[0]); });
+  const unpriced=S.yarn.items.filter(i=>i.main>0.5&&!i.mp).sort((a,b)=>b.main-a.main);
+  box.innerHTML=yActions()+`<div class="kpis"><div class="kpi"><span>القيمة السوقية لرصيد المخزن</span><b class="num">${egp(K.v)}</b><small>جنيه</small></div><div class="kpi"><span>الرصيد المسعّر</span><b class="num">${K.pct}%</b><small>${fmt(K.kp)} من ${fmt(K.kg)} كجم</small></div></div>
+   <div class="msg">لستة ${dday(L.date)} + <b class="num">${fmt2(L.markup)}%</b> = القيمة السوقية (السعر الحالي). ده مش سعر الشراء: تكلفة الشراء هتتربط لما تتسجل حركات الشراء والموردين. أي لستة جديدة بتحل محل القديمة لوحدها.</div>
+   ${unpriced.length?`<details class="card"><summary><b>أصناف في المخزن من غير سعر</b> · <span class="num">${unpriced.length}</span> صنف · <span class="num">${fmt(unpriced.reduce((a,i)=>a+i.main,0))}</span> كجم</summary>${unpriced.map(i=>`<div class="row-i click" data-code="${esc(i.code)}"><div class="mid"><div class="t">${esc(i.name)}</div></div><div class="a"><span class="num">${fmt(i.main)}</span><small> كجم</small></div></div>`).join("")}</details>`:""}
+   ${secs.map(sc=>`<section class="card top-list"><div class="row-i" style="background:var(--indigo-soft)"><div class="mid"><div class="t"><b>${esc(sc)}</b></div></div></div>
+     ${lines.filter(l=>l[0]===sc).map(([sec,label,base,price,item,note])=>{ const it=item&&S.yarn.byC[item];
+       return `<div class="row-i ${it?"click":""}" ${it?`data-code="${esc(item)}"`:""}><div class="mid"><div class="t">${esc(label)}</div><div class="m">${it?`${esc(it.name)} · رصيد <span class="num">${fmt(it.main)}</span> كجم`:`<span class="badc">مش مربوط بصنف</span>`}${note?` · <span class="sub">${esc(note)}</span>`:""}</div></div>
+        <div class="a">${price!=null?`<b class="num">${fmt2(price)}</b><small> ج · أصل ${fmt2(base)}</small>`:`<small class="badc">من غير سعر</small>`}</div></div>`; }).join("")}</section>`).join("")}`;
+  bindYActions();
+  box.querySelectorAll("[data-code]").forEach(r=>r.onclick=()=>openYarnItem(r.dataset.code));
 }
 const yCan = k => !!(S.me && S.me.preview) || !!(S.ym && S.ym.can && S.ym.can[k]);
 async function viewYarn(){
   navRecord(); const v=$("#view");
   v.innerHTML = header("مخزن الغزل", refreshBtn()) + `<div class="sub">مواد أولية: الغزل المحلي والمستورد</div>` +
-    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
+    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["market","أسعار السوق"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
      <div id="ybody" class="stack"><div class="state">بيحمّل الغزل…</div></div>`;
   bindHeader();
   $("#rf").onclick=()=>{ S.ym=null; S.yarn=null; viewYarn(); };
   $("#ytab").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.yTab=b.dataset.k; viewYarn(); };
   try{ if(!S.yarn) await loadYarn(); }catch(e){ $("#ybody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  ({stock:yStock, reqs:yReqs, holds:yHolds, colors:yColors}[S.yTab]||yStock)($("#ybody"));
+  ({stock:yStock, market:yMarket, reqs:yReqs, holds:yHolds, colors:yColors}[S.yTab]||yStock)($("#ybody"));
 }
 function yActions(){
   return `<div class="row wrapbtns">${yCan("store")?`<button class="btn primary" id="yrcv">+ إذن استلام غزل</button>`:""}${(yCan("req_machine")||yCan("req_out"))?`<button class="btn ${yCan("store")?"":"primary"}" id="ynewq">+ طلب صرف</button>`:""}</div>`;
@@ -4005,11 +4025,12 @@ function yStock(box){
   box.innerHTML = yActions() + `<div class="kpis">
       <div class="kpi"><span>في مخزن الغزل</span><b class="num">${fmt(tot)}</b><small>كجم</small></div>
       <div class="kpi"><span>عند الغير</span><b class="num">${fmt(out)}</b><small>مصانع تشغيل ومصابغ</small></div>
-      <div class="kpi"><span>أصناف</span><b class="num">${all.filter(i=>i.main+i.out>0.0005).length}</b><small>صنف</small></div></div>
+      <div class="kpi"><span>أصناف</span><b class="num">${all.filter(i=>i.main+i.out>0.0005).length}</b><small>صنف</small></div>
+      ${(()=>{ const K=yMktKpi(); return K.v?`<div class="kpi click" id="ymk"><span>القيمة السوقية</span><b class="num">${(Math.round(K.v/1e5)/10).toLocaleString("en-US")} م</b><small>جنيه · مسعّر ${K.pct}%</small></div>`:""; })()}</div>
     <div class="search">${ICONS.search}<input type="search" id="yq" placeholder="ابحث بالكود أو الاسم أو اللوط: 30/1 شانيه مخلوط 8" value="${esc(S.yQ)}"></div>
     <div class="bsubs" id="yfam"><button data-f="" aria-pressed="${!S.yFam}">الكل</button>${Object.entries(Y.fam).map(([f,n])=>`<button data-f="${f}" aria-pressed="${String(S.yFam)===f}">${esc(n)} <span class="num">${fmt(famKg[f]||0)}</span></button>`).join("")}</div>
     <div id="ylist" class="stack"></div>`;
-  bindYActions();
+  bindYActions(); if($("#ymk")) $("#ymk").onclick=()=>{ S.yTab="market"; viewYarn(); };
   const draw=()=>{
     const t=norm(S.yQ).split(" ").filter(Boolean);
     const list=all.filter(i=>(!S.yFam||String(i.f)===String(S.yFam))&&t.every(w=>i.key.includes(w))&&(i.main+i.out>0.0005||t.length));
@@ -4022,7 +4043,7 @@ function yStock(box){
     const groups={}; list.forEach(i=>{ (groups[i.f+"-"+i.t]=groups[i.f+"-"+i.t]||[]).push(i); });
     $("#ylist").innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],"en",{numeric:true})).map(([k,its])=>{ const sum=its.reduce((a,i)=>a+i.main+i.out,0);
       return `<section class="card top-list"><div class="row-i" style="background:var(--indigo-soft)"><div class="mid"><div class="t"><span class="num codev">${k.split("-").map(x=>x.padStart(2,"0")).join("-")}</span> ${esc(its[0].fam)} · <b>${esc(its[0].type)}</b></div></div><div class="a"><b class="num">${fmt(sum)}</b><small> كجم</small></div></div>
-        ${its.map(i=>`<div class="row-i click" data-code="${esc(i.code)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(i.name)}</div><div class="m"><span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(i.code)}</span> · ${i.lots.filter(l=>l.loc==="main").length} لوط${i.out>0.0005?` · <span class="badc">عند الغير ${fmt(i.out)}</span>`:""}</div></div><div class="a"><span class="num">${kg2(i.main)}</span><small> كجم</small></div><span class="chev">‹</span></div>`).join("")}</section>`; }).join("");
+        ${its.map(i=>`<div class="row-i click" data-code="${esc(i.code)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(i.name)}</div><div class="m"><span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(i.code)}</span> · ${i.lots.filter(l=>l.loc==="main").length} لوط${i.out>0.0005?` · <span class="badc">عند الغير ${fmt(i.out)}</span>`:""}</div></div><div class="a"><span class="num">${kg2(i.main)}</span><small> كجم${i.mp?` · <span class="num">${fmt2(i.mp.price)}</span> ج`:""}</small></div><span class="chev">‹</span></div>`).join("")}</section>`; }).join("");
     $("#ylist").querySelectorAll("[data-code]").forEach(r=>r.onclick=()=>openYarnItem(r.dataset.code));
   };
   draw();
@@ -4034,7 +4055,9 @@ async function openYarnItem(code){
   sheet(`<div class="dhead"><h2>${esc(i.name)}</h2></div>
     ${dl([["الكود",`<span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(i.code)}</span>`],["العائلة",esc(i.fam)],["النوع",esc(i.type)],["النمرة",esc(i.cnt)],["النسبة",i.ratio!=="0000"?esc(i.ratio):""],
       ["اللون",esc(c.name||"")+(c.kind==="chaneh"?` · ${c.supplier_name?esc(c.supplier_name):"<span class='badc'>المورد مش متسجل</span>"}${c.cartela?" · كارتيلة "+esc(c.cartela):""}${c.scode?" · كود "+esc(c.scode):""}`:"")],
-      ["في المخزن",`<b class="num">${kg2(i.main)}</b> كجم`],["عند الغير",i.out>0.0005?`<b class="num">${kg2(i.out)}</b> كجم`:""]])}
+      ["في المخزن",`<b class="num">${kg2(i.main)}</b> كجم`],["عند الغير",i.out>0.0005?`<b class="num">${kg2(i.out)}</b> كجم`:""],
+      ["السعر السوقي",i.mp?`<b class="num">${fmt2(i.mp.price)}</b> ج/كجم <span class="sub">(لستة ${dday(i.mp.date)} ${fmt2(i.mp.base)} + ${fmt2(i.mp.markup)}%)${i.mp.note?" · "+esc(i.mp.note):""}</span>`:`<span class="badc">مفيش سعر في آخر لستة</span>`],
+      ["القيمة السوقية للرصيد",i.mp&&i.main>0.0005?`<b class="num">${egp(i.main*i.mp.price)}</b> جنيه`:""]])}
     <div class="dsec">اللوطات</div><div class="tbl"><table><thead><tr><th>اللوط</th><th>المكان</th><th>كجم</th><th>المورد</th>${admin?"<th></th>":""}</tr></thead><tbody>
       ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
     </tbody></table></div>
