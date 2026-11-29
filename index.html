@@ -695,6 +695,24 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
   --bg:#0f131b; --surface:#171c26; --ink:#e8ebf2; --muted:#9aa3b5; --line:#2a3140;
   --indigo:#9db4ea; --indigo-soft:#1d2840; --greige:#d9b878; --greige-soft:#2c2618; --gold:#c9a15a;
   --ok:#6cc595; --ok-soft:#163023; --warn:#e8b768; --warn-soft:#33270f; --bad:#f2827b; --shadow:none}
+:root{--sim:#5b2a91;--sim-ink:#fff;--sim-soft:#f3ecfa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sim:#c7a1ec;--sim-ink:#1b0e29;--sim-soft:#271a35}}
+:root[data-theme="dark"]{--sim:#c7a1ec;--sim-ink:#1b0e29;--sim-soft:#271a35}
+.simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
+.simbar .t{min-width:0;flex:1 1 220px}.simbar .acts{display:flex;gap:6px;flex-wrap:wrap}
+.simbar button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
+body.sim .side{box-shadow:inset 4px 0 0 var(--sim)}
+body.sim .hero{box-shadow:inset 0 0 0 2px var(--sim)}
+.icon-btn.simic{color:var(--sim)}
+.simk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.simk .k{background:var(--sim-soft);border-radius:10px;padding:10px 12px;min-width:0}
+.simk .k b{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}.simk .k span{font-size:.75rem;color:var(--muted)}
+.imp{display:flex;gap:10px;align-items:flex-start;padding:12px;border-top:1px solid var(--line)}.imp:first-child{border-top:0}
+.imp .mid{min-width:0;flex:1}.imp .d{font-size:.8rem;color:var(--muted);margin-top:2px}
+.imp .n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.imp.done{opacity:.6}.imp.done .n{color:var(--ok)}
+.sev{font-size:.7rem;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sev.high{background:var(--bad);color:#fff}.sev.med{background:var(--warn-soft);color:var(--warn)}.sev.low{background:var(--indigo-soft);color:var(--indigo)}
 body{font-size:14.5px}
 h1{font-weight:700}
 h2{font-weight:700;font-size:1rem}
@@ -977,7 +995,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129173909";
+const APP_VERSION = "20261129180337";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1039,9 +1057,12 @@ function parseSqlResult(res){
   if (typeof r==="string") { try{ r=JSON.parse(r); }catch(e){} }
   return r;
 }
+/* simulation copy: same screens, but every call goes to the sim schema (public.fxs_*) — the original data is never touched */
+let SIM=false; try{ SIM=localStorage.getItem("soffar_sim")==="1"; }catch(e){}
 async function rpc(name, args){
+  if (SIM && /^fx_/.test(name)) name="fxs_"+name.slice(3);
   if (MCP){
-    if (!/^fx_[a-z_]+$/.test(name)) throw new Error("bad_call");
+    if (!/^(fxs?|simx)_[a-z_]+$/.test(name)) throw new Error("bad_call");
     const a = Object.entries(args||{}).map(([k,v])=>{ if(!/^p_[a-z_]+$/.test(k)) throw new Error("bad_call"); return `${k} => ${sqlLit(v)}`; }).join(", ");
     const hdr = sqlLit(JSON.stringify({"x-app-key":KEY}));
     const query = `select set_config('request.headers', ${hdr}, true); select public.${name}(${a}) as r;`;
@@ -1086,6 +1107,7 @@ const ICONS = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>',
   fwd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5 9-10"/></svg>',
+  flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3"/><path d="M7.5 14h9"/></svg>',
   grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'
 };
 document.documentElement.setAttribute("dir","rtl"); document.documentElement.setAttribute("lang","ar");
@@ -1184,6 +1206,8 @@ function renderOffline(e){
 async function boot(retry){
   if(!retry) playIntro();
   if (window.claude && window.claude.use && !MCP) { try { MCP = await window.claude.use("mcp"); } catch(e){ MCP = null; } }
+  if (SIM && !S._simInit){ S._simInit=true; document.body.classList.add("sim"); try{ await rpc("simx_sync",{p_force:false}); }catch(e){}
+    setInterval(()=>{ if(!document.hidden) rpc("simx_sync",{p_force:false}).catch(()=>{}); },600000); }
   if (KEY) {
     try{ const w=await whoamiRetry();
       S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.department_name, email:"", dev:true, preview:w.role==="viewer", owner: KEY===DEV_KEY, sales_code:w.sales_code||null, sales_name:w.sales_name||null, sales_manager:!!w.sales_manager };
@@ -1262,6 +1286,7 @@ function allSections(role){
   L.push(["stock","مخزون القماش",ICONS.stock,"المخازن"]);
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
   if(["warehouse","admin","planning"].includes(role)) L.push(["yarn","مخزن الغزل",ICONS.yarn,"المخازن"]);
+  if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
   L.push(["reports","التقارير",ICONS.chart,"المتابعة"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["basics","الأساسيات والتكويد",ICONS.grid,"الإعدادات"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]);
   return L;
 }
@@ -1285,6 +1310,7 @@ function renderShell(){
     S.tab=b.dataset.tab; S.planCard=""; S.soId=null; S.arCust=null; if(S.tab==="stock"){ S.f.mat=""; S.f.spec=""; S.f.fam=""; }
     markTab(S.tab);
     show(); });
+  if(SIM){ let f=false; try{ f=sessionStorage.getItem("soffar_simtab")==="1"; sessionStorage.removeItem("soffar_simtab"); }catch(e){} if(f) S.tab="simx"; }
   markTab(S.tab); show(); startPolling(); startUpdateCheck(); tickerStart();
 }
 /* auto-update: the mobile version checks version.json and reloads itself when a newer build is published */
@@ -1301,12 +1327,36 @@ function applyUpdate(v){
   if(!busy) return go();
   if(!document.getElementById("updbar")){ const b=document.createElement("div"); b.id="updbar"; b.innerHTML='<span>فيه تحديث جديد للتطبيق</span><button class="btn sm primary" type="button">حدّث دلوقتي</button>'; b.querySelector("button").onclick=go; document.body.appendChild(b); }
 }
+/* ============ simulation copy ============ */
+function simAllowed(){ return !!(S.me && (SIM || S.me.owner || S.me.role==="admin")); }
+function simBar(){ return `<div class="simbar" role="note"><span class="t"><b>نسخة المحاكاة</b> · سنة تشغيل من ديسمبر ٢٠٢٥ لنوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على النسخة الأصلية</span><span class="acts"><button type="button" data-simgo>ملاحظات التجويد</button><button type="button" data-simexit>رجوع للأصلية</button></span></div>`; }
+function simEnter(){ sheet(`<div class="sheet-h"><h3>نسخة المحاكاة</h3></div><div class="stack">
+  <div class="sub">نسخة كاملة من التطبيق شغالة على بيانات منفصلة: الرصيد الحالي للمصنع + سنة تشغيل كاملة (أوامر بيع، تكاليف، أوامر شغل، غزل، صباغة، تسليم، فواتير وتحصيل وشيكات). الأساسيات والتكويد والبرنامج نفسه بيتحدثوا من الأصلية تلقائي، وأي حركة تعملها هنا بتفضل في المحاكاة بس.</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="simgo">ادخل المحاكاة</button><button class="btn" type="button" id="simno">إلغاء</button></div></div>`);
+  const nb=$("#simno"); if(nb) nb.onclick=()=>closeAllSheets(); const b=$("#simgo"); if(b) b.onclick=()=>{ try{ localStorage.setItem("soffar_sim","1"); }catch(e){} S.tab="simx"; try{ sessionStorage.setItem("soffar_simtab","1"); }catch(e){} location.reload(); }; }
+function simExit(){ try{ localStorage.removeItem("soffar_sim"); }catch(e){} location.reload(); }
+async function viewSimx(){
+  const v=$("#view"); if(!SIM){ S.tab="home"; return show(); }
+  v.innerHTML=header("نسخة المحاكاة",refreshBtn())+`<div id="sx" class="stack"><div class="card pad sub">بيحمّل…</div></div>`; bindHeader();
+  const rf=$("#rf"); if(rf) rf.onclick=async()=>{ busyBtn(rf,true); try{ await rpc("simx_sync",{p_force:false}); }catch(e){} busyBtn(rf,false); viewSimx(); };
+  let d; try{ d=await rpc("simx_info"); }catch(e){ $("#sx").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const k=d.kpi||{}, it=d.items||[], open=it.filter(x=>!x.done), done=it.filter(x=>x.done);
+  const K=(l,n,u)=>`<div class="k"><b>${n==null?"—":esc(n)}${u?` <small>${u}</small>`:""}</b><span>${l}</span></div>`;
+  const row=x=>`<div class="imp${x.done?" done":""}"><span class="sev ${esc(x.severity)}">${x.severity==="high"?"مهم":x.severity==="med"?"متوسط":"بسيط"}</span><div class="mid"><div class="t"><b>${esc(x.title)}</b></div><div class="d">${esc(x.area)} · ${x.kind==="data"?"بيانات":x.kind==="feature"?"إضافة للبرنامج":"إجراء"}${x.detail?" — "+esc(x.detail):""}</div></div>${x.done?`<span class="n">تم ✓</span>`:x.count!=null?`<span class="n">${fmt(x.count)}</span>`:""}</div>`;
+  $("#sx").innerHTML=`<section class="card pad stack"><div class="sub">الفترة: ${esc(d.period&&d.period.from)} → ${esc(d.period&&d.period.to)} · آخر تحديث من الأصلية: ${d.synced?esc(new Date(d.synced).toLocaleString("ar-EG")):"—"}</div>
+    <div class="simk">${K("أوامر بيع",fmt(k.orders))}${K("اتنفذت بالكامل",fmt(k.orders_done))}${K("قماش اتسلّم",fmt(k.kg_sold),"كجم")}${K("مبيعات شامل الضريبة",fmt(k.sales),"ج")}${K("تحصيلات",fmt(k.collected),"ج")}${K("رصيد العملاء المفتوح",fmt(k.ar_balance),"ج")}${K("شيكات تحت التحصيل",fmt(k.cheques_pending))}${K("شيكات مرتدة",fmt(k.cheques_bounced))}${K("أوامر شغل",fmt(k.wos))}${K("أتواب (خام + مجهز)",fmt(k.rolls))}${K("غزل اتصرف",fmt(k.yarn_kg),"كجم")}${K("هالك الصباغة",k.dye_loss_pct,"%")}${K("متوسط مدة الطلب",k.lead_days,"يوم")}</div>
+    <div class="sub">كل الشاشات والتقارير شغالة عادي على بيانات المحاكاة (المخزون، التشغيل، الصباغة، الغزل، أوامر البيع والتكاليف، الحسابات). الحركات التاريخية أرقامها بتبدأ بحرف H.</div></section>
+  <div class="section-h"><h2>المطلوب للتجويد ورفع الكفاءة (${open.length})</h2></div>
+  <section class="card">${open.map(row).join("")||`<div class="pad sub">مفيش ملاحظات مفتوحة.</div>`}</section>
+  ${done.length?`<div class="section-h"><h2>اتعمل (${done.length})</h2></div><section class="card">${done.map(row).join("")}</section>`:""}
+  <section class="card pad sub">الأرقام اللي جنب كل ملاحظة بيانات بتتحسب لحظيًا من النسخة الأصلية؛ لما تتصلح في الأصلية تتقفل هنا لوحدها.</section>`;
+}
 function greet(){ const h=new Date().getHours(); return h<12?"صباح الخير":"مساء الخير"; }
 function header(title, extra=""){
   const today = new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  return `<header class="hero">
+  return `${SIM?simBar():""}<header class="hero">
     <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>صفار جروب</b><small dir="ltr">SOFFAR GROUP</small></span></div>
-    <div class="row">${extra}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
+    <div class="row">${extra}${simAllowed()?`<button class="icon-btn simic" data-sim aria-label="${SIM?"ملاحظات المحاكاة":"نسخة المحاكاة"}" title="${SIM?"ملاحظات المحاكاة":"نسخة المحاكاة"}">${ICONS.flask}</button>`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
@@ -1320,6 +1370,9 @@ function bindHeader(){
   document.querySelectorAll("[data-bell]").forEach(x=>x.onclick=()=>goTab("inbox"));
   document.querySelectorAll("[data-fb]").forEach(x=>x.onclick=()=>openFeedback());
   document.querySelectorAll("[data-go-guide]").forEach(x=>x.onclick=()=>goTab("guide"));
+  document.querySelectorAll("[data-sim]").forEach(x=>x.onclick=()=>SIM?goTab("simx"):simEnter());
+  document.querySelectorAll("[data-simgo]").forEach(x=>x.onclick=()=>goTab("simx"));
+  document.querySelectorAll("[data-simexit]").forEach(x=>x.onclick=()=>simExit());
   paintBell();
 }
 function goTab(k,keep){ if(k==="stock"&&!keep){ S.f.mat=""; S.f.spec=""; S.f.fam=""; } S.tab=k; markTab(k); show(); }
@@ -1338,7 +1391,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
