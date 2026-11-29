@@ -549,6 +549,7 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 .sofu-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.84rem;padding:6px 8px;border-radius:10px;background:var(--bg)}
 .sobar{display:inline-block;width:80px;height:7px;border-radius:9px;background:var(--line);overflow:hidden;vertical-align:middle}.sobar i{display:block;height:100%;background:var(--ok)}
 .row-i.sel{outline:2px solid var(--indigo);outline-offset:-2px;border-radius:10px}.row-i.dim{opacity:.55}
+.chip.so-costing,.chip.so-pricing{background:var(--warn-soft);color:var(--warn)}
 .chip.so-done{background:var(--ok-soft);color:var(--ok)}
 .sheet-h h3{margin:0;font-size:1.05rem}
 .seg.sm button{padding:6px 6px;font-size:.85rem}
@@ -976,7 +977,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129170938";
+const APP_VERSION = "20261129172958";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1003,7 +1004,7 @@ const ERR_AR = {
   ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", no_lines:"ضيف سطر واحد على الأقل.", bad_qty:"اكتب الكمية.", bad_yarn:"صنف الغزل ده مش موجود.", bad_spec:"الصنف ده مش موجود.", bad_kind:"نوع السطر مش معروف.", not_pending:"الأمر ده اتاخد فيه قرار قبل كده.", need_reason:"اكتب السبب.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
-  pct_not_100:"مجموع النسب لازم يبقى 100%.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب."
+  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب."
 };
 
 const S = { me:null, tab:"home", stock:null, customers:null, specs:null,
@@ -2323,7 +2324,7 @@ function lsGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 /* ============ unified sales order: yarn · greige · finished ============ */
 const SK={yarn:{l:"غزل",c:"k-y"},greige:{l:"قماش خام",c:"k-g"},finished:{l:"قماش مجهز",c:"k-f"}};
-const SOS={pending:"تحت الاعتماد",approved:"معتمد · جاري التنفيذ",rejected:"مرفوض",cancelled:"ملغي",done:"اتسلّم بالكامل"};
+const SOS={pending:"تحت الاعتماد",costing:"عند التكاليف",pricing:"مستني تسعير الإدارة",approved:"معتمد · جاري التنفيذ",rejected:"مرفوض",cancelled:"ملغي",done:"اتسلّم بالكامل"};
 const money=v=>(+v||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const dday=d=>{ try{ return new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return d; } };
 async function ensureYarnAvail(force){ if(!S.yarnAvail||force) S.yarnAvail=(await rpc("fx_yarn_avail")||[]).map(([code,name,stock,req,av,lots])=>({code,name,stock:+stock,req:+req,av:+av,lots:+lots,key:norm(code+" "+name)})); return S.yarnAvail; }
@@ -2360,11 +2361,11 @@ async function viewSorder(){
          ${kind==="greige"?`<label><span>المواصفة</span><input type="text" data-stx placeholder="مثلاً: عرض 180 · وزن 200 جم · بوصة 30 جوج 24"></label><label><span>اللون</span><input type="text" data-col placeholder="مثلاً: ميلانج، خام سادة"></label>`
           :`<div class="row"><label class="grow"><span>اللون</span><input type="text" data-col placeholder="مثلاً: اوف وايت" list="socl${st.lines.length}"><datalist id="socl${st.lines.length}"></datalist></label><div class="so-tcx" data-tcxb><button type="button" class="btn sm" data-tcx>Pantone</button></div></div>`}
          <label><span>الرسمة</span><input type="text" data-ds placeholder="مثلاً: سادة، مقلم 2 سم، جاكار حسب الصورة"></label>`}
-      ${common}<div class="av" data-h></div></div>`;
+      <div data-ch></div>${common}<div class="av" data-h></div></div>`;
     $("#solines").appendChild(box); box.scrollIntoView({block:"nearest"});
     const q=k=>box.querySelector(k), upd=()=>{ q("[data-h]").innerHTML=kind==="yarn"?yAv(l.item):fAv(l); const v=(parseFloat(l.qty)||0)*(parseFloat(l.price)||0); q("[data-lv]").innerHTML=v?`قيمة السطر <b class="num">${money(v)}</b> ج`:""; tot(); };
     if(kind==="yarn") picker(q("[data-it]"), S.yarnAvail, x=>`${x.name} · متاح ${fmt(x.av)} كجم`, "اكتب نمرة أو اسم الغزل (30/1 قطن…)", p=>{ l.item=p; upd(); });
-    else picker(q("[data-sp]"), S.specs, x=>`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود أو اسم الصنف", p=>{ l.spec=p;
+    else picker(q("[data-sp]"), S.specs, x=>`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود أو اسم الصنف", p=>{ l.spec=p; l.choices={}; soChoices(q("[data-ch]"),l);
       const dl=box.querySelector("datalist"); if(dl) dl.innerHTML=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60).map(c=>`<option value="${esc(c)}">`).join(""); upd(); });
     box.oninput=e=>{ const t=e.target; if(t.matches("[data-q]")) l.qty=t.value; else if(t.matches("[data-pr]")) l.price=t.value; else if(t.matches("[data-mk]")) l.maker=t.value; else if(t.matches("[data-stx]")) l.spec_text=t.value; else if(t.matches("[data-col]")) l.color=t.value; else if(t.matches("[data-ds]")) l.design=t.value; else return; upd(); };
     q("[data-del]").onclick=()=>{ l.del=true; box.remove(); tot(); };
@@ -2379,16 +2380,25 @@ async function viewSorder(){
     if(!st.cust) return m.innerHTML=`<div class="msg err">اختار العميل الأول.</div>`;
     if(!L.length) return m.innerHTML=`<div class="msg err">ضيف سطر واحد على الأقل.</div>`;
     const bad=L.findIndex(l=>!(parseFloat(l.qty)>0)||(l.kind==="yarn"?!l.item:!l.spec)); if(bad>=0) return m.innerHTML=`<div class="msg err">السطر ${bad+1} (${SK[L[bad].kind].l}): اختار ${L[bad].kind==="yarn"?"صنف الغزل":"الصنف"} واكتب الكمية.</div>`;
-    const lines=L.map(l=>({kind:l.kind,item:l.item&&l.item.code,maker:l.maker||"",spec:l.spec&&l.spec.code,spec_text:l.spec_text||"",color:l.color||"",tcx:l.tcx?l.tcx[0]:"",design:l.design||"",qty:+l.qty,price:l.price===""?"":+l.price}));
+    const badCh=L.findIndex(l=>l.need&&l.need.some(n=>!(l.choices||{})[n.i])); if(badCh>=0) return m.innerHTML=`<div class="msg err">السطر ${badCh+1}: اختار نسبة الشانيه (الغزل اللي من غير نسبة في التركيبة).</div>`;
+    const lines=L.map(l=>({choices:l.choices&&Object.keys(l.choices).length?l.choices:undefined,kind:l.kind,item:l.item&&l.item.code,maker:l.maker||"",spec:l.spec&&l.spec.code,spec_text:l.spec_text||"",color:l.color||"",tcx:l.tcx?l.tcx[0]:"",design:l.design||"",qty:+l.qty,price:l.price===""?"":+l.price}));
     $("#sogo").disabled=true;
     try{ const r=await rpc("fx_sorder_create",{p_data:{customer:st.cust.code,due:$("#sodue").value||"",note:$("#sonote").value||"",lines}}); rememberCustomer(st.cust.code);
       if(att.get().length){ try{ await uploadImages("so","S"+r.id,att.get(),"أمر بيع "+r.no); }catch(er){ toast("الأمر اتسجل بس المرفق ما اترفعش: "+errText(er),true); } }
       toast(`اتسجل ${r.no} وراح للاعتماد`); S.soTab="pending"; goTab("sorders"); setTimeout(()=>openSorder(r.id),300); }
     catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#sogo").disabled=false; } };
 }
+async function soChoices(box,l){ box.innerHTML=""; l.need=null; if(!l.spec) return;
+  let d; try{ d=await rpc("fx_spec_detail",{p_code:l.spec.code}); }catch(e){ return; }
+  const need=(d.yarns||[]).map((y,i)=>({...y,i})).filter(y=>!y.yarn_item&&y.yarn_type); l.need=need; if(!need.length) return;
+  const items=S.yarnAvail||[];
+  box.innerHTML=`<div class="msg warn stack"><b>التركيبة فيها غزل من غير نسبة — اختار النسبة للأمر ده</b>${need.map(n=>{ const opts=items.filter(x=>x.code.startsWith(n.yarn_type+"-")&&x.name.startsWith((n.yarn_count||"").replace(/\s/g,"")+" "));
+    return `<label><span>${fmt2(n.pct)}% · ${esc(n.yarn_count||"")} ${esc(n.type_name||n.yarn||"")}</span><select data-chi="${n.i}"><option value="">اختار…</option>${opts.map(o=>`<option value="${esc(o.code)}">${esc(o.name)} · متاح ${fmt(o.av)} كجم</option>`).join("")}</select></label>`; }).join("")}</div>`;
+  box.onchange=e=>{ const t=e.target.closest("[data-chi]"); if(!t) return; l.choices=l.choices||{}; if(t.value) l.choices[t.dataset.chi]=t.value; else delete l.choices[t.dataset.chi]; };
+}
 async function viewSorders(){
   navRecord(); const v=$("#view"); S.soTab=S.soTab||"all";
-  v.innerHTML=header("أوامر البيع",refreshBtn())+`<div class="row"><div class="seg grow" id="sost">${[["pending","تحت الاعتماد"],["approved","جاري التنفيذ"],["done","اتسلّمت"],["all","الكل"],["mine","بتاعتي"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.soTab===k}">${l}</button>`).join("")}</div><button class="btn primary" data-go="order">${ICONS.new} أمر بيع جديد</button></div>
+  v.innerHTML=header("أوامر البيع",refreshBtn())+`<div class="row"><div class="seg grow" id="sost">${[["pending","تحت الاعتماد"],["costing","التكاليف"],["pricing","التسعير"],["approved","جاري التنفيذ"],["done","اتسلّمت"],["all","الكل"],["mine","بتاعتي"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.soTab===k}">${l}</button>`).join("")}</div><button class="btn primary" data-go="order">${ICONS.new} أمر بيع جديد</button></div>
    <div class="card" id="sol"><div class="state">بيحمّل…</div></div>`; bindHeader();
   $("#sost").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.soTab=b.dataset.k; viewSorders(); };
   if($("#rf")) $("#rf").onclick=()=>viewSorders();
@@ -2403,9 +2413,9 @@ async function openSorder(id){
   sheet(`<div class="state">بيحمّل أمر البيع…</div>`);
   let o; try{ o=await rpc("fx_sorder_get",{p_id:id}); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; } if(!o){ sheet(`<div class="msg err">مش لاقي أمر البيع ده.</div>`+sheetClose); return; }
   const L=o.lines||[], kg=L.reduce((a,x)=>a+(+x.qty),0), val=L.reduce((a,x)=>a+(+x.qty)*(+x.price||0),0);
-  const steps=["اتسجل","اتعتمد","حجز وتشغيل","تسليم","فاتورة"];
+  const steps=["اتسجل","المبيعات","التكاليف","تسعير الإدارة","حجز وتشغيل","تسليم","فاتورة"];
   const dkg=L.reduce((a,x)=>a+(+x.delivered||0),0), anyAlloc=L.some(x=>(x.holds||[]).length||(x.res||[]).length||(x.wos||[]).length);
-  const stage=o.status==="pending"?0:o.status==="done"?5:(o.invoices||[]).length&&dkg>0?4:dkg>0?3:anyAlloc?2:1; const live=o.status==="approved";
+  const stage=o.status==="pending"?1:o.status==="costing"?2:o.status==="pricing"?3:o.status==="done"?7:(o.invoices||[]).length&&dkg>0?6:dkg>0?5:4; const live=o.status==="approved";
   sheet(`<div class="sheet-h"><h3>أمر بيع ${esc(o.no)}</h3><span class="chip so-${o.status}">${SOS[o.status]||o.status}</span></div>
    <div class="kv"><b>${esc(o.cust_name)}</b>${cd(o.cust)}${o.sales_name?`<span>${esc(o.sales_name)}</span>`:""}${o.due?`<span>التسليم ${dday(o.due)}</span>`:""}</div>
    <div class="sub">اتسجل ${dt(o.at)}${o.by?` · ${esc(o.by)}`:""}${o.decided_by&&o.status!=="pending"?` · ${o.status==="approved"?"اعتمده":o.status==="rejected"?"رفضه":"اتقفل"} ${esc(o.decided_by)}`:""}${o.decision_note?` · ${esc(o.decision_note)}`:""}${o.cancel_reason?` · سبب الإلغاء: ${esc(o.cancel_reason)}`:""}</div>
@@ -2420,14 +2430,18 @@ async function openSorder(id){
    ${(o.invoices||[]).length?`<div><div class="flabel">🧾 فواتير مسودة اتعملت للحسابات من التسليم</div><div class="card">${o.invoices.map(v=>`<div class="row-i"><div class="mid"><div class="t">فاتورة <span class="num">#${v.id}</span></div><div class="m">${dday(v.at)}</div></div><div class="a"><b class="num">${money(v.amount)}</b> ج<small><span class="chip ${v.status==="posted"?"so-approved":"so-pending"}">${{draft:"مستنية الحسابات",posted:"اتعتمدت",rejected:"اترفضت",reversed:"اتعكست"}[v.status]||v.status}</span></small></div></div>`).join("")}</div></div>`:""}
    <div><div class="flabel">📎 الرسمة / أمر شراء العميل</div><div id="sogal"></div></div>
    <div id="sodm"></div>
-   ${o.status==="pending"&&o.can_decide&&!S.me.preview?`<label><span>ملاحظة القرار (اختياري)</span><input type="text" id="sodn"></label><div class="row"><button class="btn primary grow" id="soap">اعتمد</button><button class="btn danger" id="sorj">ارفض</button></div>`:""}
+   ${o.status==="pending"&&o.can_decide&&!S.me.preview?`<label><span>ملاحظة القرار (اختياري)</span><input type="text" id="sodn"></label><div class="row"><button class="btn primary grow" id="soap">اعتمد وابعت للتكاليف</button><button class="btn danger" id="sorj">ارفض</button></div>`:""}
    ${o.status==="pending"&&!o.can_decide?`<div class="msg">مستني اعتماد مدير المبيعات.</div>`:""}
+   ${o.status==="pending"&&o.cost_note?`<div class="msg warn">التكاليف رجّعت الأمر: ${esc(o.cost_note)}</div>`:""}
+   ${o.status==="costing"?`<div class="msg">اتبعت لقسم التكاليف يعمل الفوركاست. بعدها بيروح للإدارة تحدد سعر البيع وتعتمد.</div>`:""}
+   ${o.status==="pricing"?`<div class="msg">التكاليف اعتمدت الفوركاست${o.cost_by?` (${esc(o.cost_by)})`:""}. مستني الإدارة تحدد سعر البيع وتعتمد نهائي.</div>`:""}
+   ${(o.can_cost||o.can_price)&&!["rejected","cancelled"].includes(o.status)&&o.status!=="pending"?`<button class="btn ${(o.status==="costing"&&o.can_cost)||(o.status==="pricing"&&o.can_price)?"primary":""}" id="socost">📊 تحليل التكلفة والفوركاست${o.status==="costing"&&o.can_cost?" · مطلوب منك":o.status==="pricing"&&o.can_price?" · حدد السعر":""}</button>`:""}
    <div class="row">${["pending","approved"].includes(o.status)&&!S.me.preview?`<button class="btn" id="socx">إلغاء الأمر</button>`:""}<button class="btn" id="socard">كارت العميل</button><button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
   gallery($("#sogal"),"so","S"+o.id,{canAdd:!S.me.preview,caption:"أمر بيع "+o.no});
   bindSoFul(o);
   const dec=async ok=>{ try{ await rpc("fx_sorder_decide",{p_id:o.id,p_approve:ok,p_note:($("#sodn")||{}).value||""}); toast(ok?"اتعتمد":"اترفض"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#sodm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
   if($("#soap")) $("#soap").onclick=()=>dec(true); if($("#sorj")) $("#sorj").onclick=()=>dec(false);
-  $("#socard").onclick=()=>custCard(o.cust);
+  $("#socard").onclick=()=>custCard(o.cust); if($("#socost")) $("#socost").onclick=()=>openSoCost(o);
   if($("#socx")) $("#socx").onclick=()=>{ sheet(`<div class="sheet-h"><h3>إلغاء ${esc(o.no)}</h3></div><label><span>السبب</span><input type="text" id="socr" placeholder="مثلاً: العميل لغى"></label><div id="socm"></div><div class="row"><button class="btn danger grow" id="socgo">إلغاء الأمر</button></div>`);
     $("#socgo").onclick=async()=>{ try{ await rpc("fx_sorder_cancel",{p_id:o.id,p_reason:$("#socr").value}); toast("اتلغى"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#socm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; };
 }
@@ -2534,6 +2548,47 @@ async function yHolds(box){
   $("#yhl").onclick=e=>{ const b=e.target.closest("[data-yi],[data-so]"); if(!b) return;
     if(b.dataset.yi) soIssueSheet(+b.dataset.yi,+b.dataset.q,b.dataset.lot,{no:list.find(h=>String(h.id)===b.dataset.yi).so,cust_name:list.find(h=>String(h.id)===b.dataset.yi).cust_name},()=>{ closeAllSheets(); yHolds(box); });
     else openSorder(+b.dataset.so); };
+}
+async function openSoCost(o){
+  sheet(`<div class="state">بيحسب التكلفة…</div>`);
+  let d; try{ d=await rpc("fx_sorder_cost_get",{p_id:o.id}); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
+  const C=await loadCoding().catch(()=>null); const YI=(C&&C.yitems)||[];
+  const editC=d.status==="costing"&&d.can_cost&&!S.me.preview, editP=d.status==="pricing"&&d.can_price&&!S.me.preview;
+  const L=d.lines||[]; let sumV=0,sumC=0,anyEst=false,anyMiss=false;
+  L.forEach(l=>{ const pr=+l.price||0; sumV+=pr*l.qty; sumC+=(+l.total_kg||0)*l.qty; anyEst=anyEst||l.est; anyMiss=anyMiss||l.missing; });
+  const mg=(c,p)=>p?`${money(p-c)} ج/كجم · ${((p-c)/p*100).toFixed(1)}%`:"—";
+  sheet(`<h2>تحليل التكلفة · ${esc(o.no)}</h2>
+   <div class="sub">${esc(o.cust_name)} · أسعار الغزل: لستة ${d.list?dday(d.list.date)+" (+"+fmt2(d.list.markup)+"%)":"—"} · ${SOS[d.status]||d.status}</div>
+   ${L.map(l=>`<div class="ln-card ${SK[l.kind].c}"><div class="ln-h"><b>${SK[l.kind].l}</b> ${esc(l.kind==="yarn"?(l.item_name||l.item):(l.spec_name||""))} ${l.spec?cd(l.spec):""}<span class="grow"></span><b class="num">${fmt(l.qty)}</b> كجم</div><div class="ln-b">
+     <div class="tbl"><table><thead><tr><th>%</th><th>الغزل</th><th>السعر</th><th>هالك</th><th>تكلفة/كجم</th></tr></thead><tbody>
+     ${(l.detail||[]).map(y=>{ const cost=y.price!=null?(+y.pct/100*y.price*(1+(+y.waste||0)/100)):null;
+       const sel=editC&&y.choose?`<select data-ch="${l.id}" data-i="${y.i}"><option value="">${y.item?"":"اختار النسبة…"}</option>${YI.filter(x=>x.code.startsWith((y.type||"")+"-")&&x.cnt===(y.cnt||"").replace(/\s/g,"")).map(x=>`<option value="${esc(x.code)}" ${x.code===y.item?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`:"";
+       return `<tr><td class="num">${fmt2(y.pct)}%</td><td>${sel||esc(y.name||"")}${y.est?` <span class="lockc">تقديري (متوسط)</span>`:""}${y.price==null?` <span class="badc">مفيش سعر</span>`:""}</td><td class="num">${y.price!=null?fmt2(y.price):"—"}</td><td class="num">${+y.waste?fmt2(y.waste)+"%":"—"}</td><td class="num">${cost!=null?fmt2(cost):"—"}</td></tr>`; }).join("")}
+     </tbody></table></div>
+     <div class="kvg"><span>الغزل للكيلو</span><b class="num">${fmt2(l.yarn_kg||0)}</b><span>الهالك (من المواصفة)</span><b class="num">${fmt2(l.waste_kg||0)}</b>
+       ${l.kind!=="yarn"?`<span>تكلفة التشغيل/كجم</span><b>${editC?`<input type="number" inputmode="decimal" step="0.01" data-run="${l.id}" value="${l.run_kg??""}" style="max-width:110px">`:`<span class="num">${l.run_kg!=null?fmt2(l.run_kg):"—"}</span>`}</b>`:""}
+       ${l.kind==="finished"?`<span>صباغة وتجهيز/كجم</span><b>${editC?`<input type="number" inputmode="decimal" step="0.01" data-dye="${l.id}" value="${l.dye_kg??""}" style="max-width:110px">`:`<span class="num">${l.dye_kg!=null?fmt2(l.dye_kg):"—"}</span>`}</b>`:""}
+       <span><b>التكلفة التقديرية/كجم</b></span><b class="num">${fmt2(l.total_kg||0)}</b>
+       <span>سعر البيع/كجم</span><b>${editP?`<input type="number" inputmode="decimal" step="0.01" data-price="${l.id}" value="${l.price??""}" style="max-width:110px">`:`<span class="num">${l.price!=null?fmt2(l.price):"لسه"}</span>`}</b>
+       <span>الهامش</span><b class="num" style="color:${(+l.price||0)>=(+l.total_kg||0)?"var(--ok)":"var(--bad,#b42318)"}">${mg(+l.total_kg||0,+l.price||0)}</b></div>
+   </div></div>`).join("")}
+   <div class="card pad kvg"><span>قيمة البيع</span><b class="num">${sumV?money(sumV)+" ج":"لسه مفيش أسعار"}</b><span>التكلفة التقديرية</span><b class="num">${money(sumC)} ج</b><span>الهامش</span><b class="num">${sumV?money(sumV-sumC)+" ج · "+((sumV-sumC)/sumV*100).toFixed(1)+"%":"—"}</b>
+     ${anyEst||anyMiss?`<span>تنبيه</span><b style="color:var(--warn)">${[anyEst&&"فيه غزل تقديري",anyMiss&&"فيه غزل من غير سعر"].filter(Boolean).join(" · ")}</b>`:""}</div>
+   ${(d.need||[]).length?`<div class="flabel">احتياج الغزل (شامل الهالك)</div><div class="tbl"><table><thead><tr><th>الغزل</th><th>المطلوب</th><th>المتاح</th><th>القيمة</th></tr></thead><tbody>${d.need.map(n=>`<tr><td>${esc(n.name)}</td><td class="num">${fmt(n.kg)}</td><td class="num" style="color:${n.stock>=n.kg?"var(--ok)":"var(--bad,#b42318)"}">${fmt(n.stock)}</td><td class="num">${n.price?money(n.kg*n.price):"—"}</td></tr>`).join("")}</tbody></table></div>`:""}
+   ${d.note?`<div class="sub">ملاحظة التكاليف: ${esc(d.note)}</div>`:""}
+   <label ${editC||editP?"":"hidden"}><span>ملاحظة</span><input type="text" id="scn"></label><div id="scm"></div>
+   <div class="row wrapbtns">${editC?`<button class="btn" id="scsave">احفظ واحسب</button><button class="btn primary grow" id="scok">اعتمد الفوركاست وابعت للإدارة</button><button class="btn danger" id="scback">رجّعه بملاحظة</button>`:""}
+     ${editP?`<button class="btn primary grow" id="spok">اعتمد السعر والأمر</button><button class="btn danger" id="spno">ارفض</button>`:""}<button class="btn" onclick="closeSheet()">قفل</button></div>`);
+  const collect=()=>L.map(l=>{ const x={line:l.id}; const r=document.querySelector(`[data-run="${l.id}"]`), dy=document.querySelector(`[data-dye="${l.id}"]`); x.run=r?r.value:(l.run_kg??""); x.dye=dy?dy.value:(l.dye_kg??"");
+    const chs=[...document.querySelectorAll(`[data-ch="${l.id}"]`)]; if(chs.length){ const c={...(l.choices||{})}; chs.forEach(s=>{ if(s.value) c[s.dataset.i]=s.value; else delete c[s.dataset.i]; }); x.choices=c; } return x; });
+  const err=e=>$("#scm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`;
+  const back=()=>{ closeAllSheets(); setTimeout(()=>openSorder(o.id),60); if(S.tab==="sorders") viewSorders(); };
+  if($("#scsave")) $("#scsave").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); closeSheet(); openSoCost(o); }catch(e){ err(e); } };
+  if($("#scok")) $("#scok").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:true,p_note:$("#scn").value||""}); toast("اتعتمد الفوركاست واتبعت للإدارة"); back(); }catch(e){ err(e); } };
+  if($("#scback")) $("#scback").onclick=async()=>{ if(!$("#scn").value.trim()) return $("#scm").innerHTML=`<div class="msg err">اكتب سبب الرجوع في الملاحظة.</div>`; try{ await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:false,p_note:$("#scn").value}); toast("اترجع للمبيعات"); back(); }catch(e){ err(e); } };
+  const prices=()=>L.map(l=>{ const i=document.querySelector(`[data-price="${l.id}"]`); return {line:l.id,price:i?i.value:(l.price??"")}; });
+  if($("#spok")) $("#spok").onclick=async()=>{ try{ await rpc("fx_sorder_price_decide",{p_id:o.id,p_prices:prices(),p_approve:true,p_note:$("#scn").value||""}); toast("اتعتمد نهائي"); back(); }catch(e){ err(e); } };
+  if($("#spno")) $("#spno").onclick=async()=>{ try{ await rpc("fx_sorder_price_decide",{p_id:o.id,p_prices:prices(),p_approve:false,p_note:$("#scn").value||""}); toast("اترفض"); back(); }catch(e){ err(e); } };
 }
 async function viewOrder(){
   navRecord(); const v=$("#view");
@@ -3663,11 +3718,16 @@ async function showSpec(code){
   sheet(`<h2>${esc(d.name)}</h2>
    <div class="codebox"><span>كود المواصفة</span><b class="num">${esc(d.code)}</b><small>خامة <span class="num">${esc(d.material_code)}</span> + إصدار <span class="num">${String(d.version).padStart(2,"0")}</span>${d.season?" · "+esc(d.season):""}</small></div>
    ${d.note?`<div class="msg err">${esc(d.note)}</div>`:""}
-   <div class="tbl"><table><thead><tr><th>النسبة</th><th>النمرة</th><th>الغزل</th><th>كود الغزل</th><th>التركيب</th></tr></thead>
-   <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.item_name||y.yarn||"")}</td><td class="num" style="direction:ltr;unicode-bidi:isolate">${y.yarn_item?esc(y.yarn_item):y.yarn_type?`نوع ${esc(y.yarn_type)}<br><small class="sub">النسبة مش شرط</small>`:`<span class="badc">ناقص</span>`}${y.old_code?`<br><small class="sub">قديم ${esc(y.old_code)}</small>`:""}</td><td>${esc(y.structure||"")}</td></tr>`).join("")}</tbody></table></div>
+   <div class="tbl"><table><thead><tr><th>النسبة</th><th>النمرة</th><th>الغزل</th><th>كود الغزل</th><th>التركيب</th><th>هالك</th></tr></thead>
+   <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.item_name||y.yarn||"")}</td><td class="num" style="direction:ltr;unicode-bidi:isolate">${y.yarn_item?esc(y.yarn_item):y.yarn_type?`نوع ${esc(y.yarn_type)}<br><small class="sub">النسبة مش شرط</small>`:`<span class="badc">ناقص</span>`}${y.old_code?`<br><small class="sub">قديم ${esc(y.old_code)}</small>`:""}</td><td>${esc(y.structure||"")}</td><td class="num">${y.waste!=null?fmt2(y.waste)+"%":"—"}</td></tr>`).join("")}</tbody></table></div>
+   ${d.can_waste?`<button class="btn sm" id="swaste">الهالك لكل فتلة</button>`:""}
    ${d.locked?`<div class="msg warn">🔒 ${usageText(d.usage)}. تركيبتها ماتتعدلش، وأي تعديل بيطلع إصدار جديد.</div>`:`<div class="sub">مفيش عليها حركات في التطبيق، فتتعدل عادي.</div>`}
    <div class="row">${d.can?(d.locked?`<button class="btn primary grow" id="scopy">عدّل كإصدار جديد</button>`:`<button class="btn primary grow" id="sedit">تعديل</button><button class="btn" id="scopy">انسخ كإصدار جديد</button>`):""}<button class="btn" id="sx">قفل</button></div>`);
-  $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d); if($("#scopy")) $("#scopy").onclick=()=>editSpec(null,d.material_code,{base:d,locked:d.locked});
+  $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d);
+  if($("#swaste")) $("#swaste").onclick=()=>{ sheet(`<h2>هالك الفتل · ${esc(d.code)}</h2><div class="sub">الهالك بيتحسب على تكلفة كل فتلة في تحليل تكلفة أوامر البيع. تعديله مش تغيير في التركيبة.</div>
+     ${(d.yarns||[]).map(y=>`<label><span>${fmt2(y.pct)}% · ${esc(y.item_name||((y.yarn_count||"")+" "+(y.yarn||"")))} · ${esc(y.structure||"")}</span><input type="number" inputmode="decimal" step="0.1" data-w="${y.id}" value="${y.waste??""}" placeholder="% الهالك"></label>`).join("")}
+     <div id="wm"></div><div class="row"><button class="btn primary grow" id="wsv">حفظ</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+    $("#wsv").onclick=async()=>{ try{ await rpc("fx_spec_waste_save",{p_code:d.code,p_wastes:[...document.querySelectorAll("[data-w]")].map(i=>({id:+i.dataset.w,waste:i.value}))}); toast("اتحفظ الهالك"); closeAllSheets(); showSpec(d.code); }catch(e){ $("#wm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }; if($("#scopy")) $("#scopy").onclick=()=>editSpec(null,d.material_code,{base:d,locked:d.locked});
 }
 async function editSpec(d, presetMat, opt={}){
   const g={...(await master("guide").catch(()=>null)||{})}; const C0=await loadCoding(true); await loadMachines().catch(()=>null); const mats=C0.mats.map(m=>[m.code,m.name]); const base=opt.base||null;
