@@ -995,7 +995,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261130142155";
+const APP_VERSION = "20261130143903";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1022,7 +1022,7 @@ const ERR_AR = {
   ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", no_lines:"ضيف سطر واحد على الأقل.", bad_qty:"اكتب الكمية.", bad_yarn:"صنف الغزل ده مش موجود.", bad_spec:"الصنف ده مش موجود.", bad_kind:"نوع السطر مش معروف.", not_pending:"الأمر ده اتاخد فيه قرار قبل كده.", need_reason:"اكتب السبب.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
-  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", so_locked:"أمر البيع اتعتمد من مدير المبيعات، ومينفعش يتعدل بعد الاعتماد.", need_spec_version:"فيه سطر قماش متسجل بكود الخامة بس. حدد كود المواصفة (الإصدار) لكل سطر قبل الاعتماد.", spec_other_material:"المواصفة دي من خامة تانية غير خامة السطر.", bad_source:"اختار محلي أو مستورد."
+  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", customer_not_coded:"العميل ده عميل جديد لسه ما اتكودش. أمر الشغل والتسليم والفاتورة بعد ما الحسابات تكوّده.", bad_phone:"اكتب رقم تليفون صحيح.", code_taken:"الكود ده متسجل لعميل تاني.", so_locked:"أمر البيع اتعتمد من مدير المبيعات، ومينفعش يتعدل بعد الاعتماد.", need_spec_version:"فيه سطر قماش متسجل بكود الخامة بس. حدد كود المواصفة (الإصدار) لكل سطر قبل الاعتماد.", spec_other_material:"المواصفة دي من خامة تانية غير خامة السطر.", bad_source:"اختار محلي أو مستورد."
 };
 
 const S = { me:null, tab:"home", stock:null, customers:null, specs:null,
@@ -2410,7 +2410,7 @@ async function viewSorder(){
   const makers=[...new Set((S.m.suppliers||[]).filter(x=>/غزل/.test(x[2]||"")).map(x=>x[1]))];
   const st={cust:null,lines:[]};
   $("#sof").innerHTML=`<section class="card pad stack">
-     <label><span>العميل</span><div id="socp"></div></label><div class="sub" id="sooff"></div>
+     <label><span>العميل</span><div id="socp"></div></label><div class="row" style="justify-content:space-between;align-items:center"><div class="sub" id="sooff"></div><button type="button" class="btn sm" id="sonc">+ عميل جديد</button></div>
      <div class="row"><label class="grow"><span>التسليم المطلوب</span><input type="date" id="sodue"></label><label class="grow"><span>ملاحظة</span><input type="text" id="sonote" placeholder="اختياري"></label></div></section>
    <div class="so-add"><button type="button" class="k-y" data-add="yarn">+ غزل</button><button type="button" class="k-g" data-add="greige">+ قماش خام</button><button type="button" class="k-f" data-add="finished">+ قماش مجهز</button></div>
    <div class="stack" id="solines"></div>
@@ -2420,8 +2420,11 @@ async function viewSorder(){
    <div id="som"></div><div class="row"><button class="btn primary grow" id="sogo">${eo?"احفظ التعديل":"ابعت أمر البيع للاعتماد"}</button>${eo?`<button class="btn" id="sox">إلغاء التعديل</button>`:""}</div>
    <datalist id="somk">${makers.map(m=>`<option value="${esc(m)}">`).join("")}</datalist>`;
   const att=imgPicker($("#soatt"),"ارفع ملف",{pdf:true});
-  picker($("#socp"), S.customers, x=>`${x.name} · ${x.code}`, "اكتب اسم العميل أو كوده", async p=>{ st.cust=p; $("#sooff").textContent=""; if(!p) return;
-    try{ const c=await rpc("fx_customer_sales",{p_customer:p.code}); if(st.cust===p) $("#sooff").innerHTML=c&&c.sales_name?`مسؤوله: <b>${esc(c.sales_name)}</b>${S.me.sales_code&&c.sales_code!==S.me.sales_code&&!eo?` · الأمر هيتسجل باسمك (${esc(S.me.sales_name||"")})`:""}`:`العميل لسه مش متوزع على مسؤول.`; }catch(e){} }, recentCustomers(), eo?S.customers.find(c=>c.code===eo.cust)||null:null);
+  const custPick=init=>picker($("#socp"), S.customers, x=>`${x.name} · ${x.code}${x.isNew?" · عميل جديد":""}`, "اكتب اسم العميل أو كوده أو تليفونه", async p=>{ st.cust=p; $("#sooff").textContent=""; if(!p) return;
+    if(p.isNew){ $("#sooff").innerHTML=`<span class="chip dmiss">عميل جديد · لسه ما اتكودش</span> الحجز مسموح، وأمر الشغل والتسليم بعد التكويد.`; return; }
+    try{ const c=await rpc("fx_customer_sales",{p_customer:p.code}); if(st.cust===p) $("#sooff").innerHTML=c&&c.sales_name?`مسؤوله: <b>${esc(c.sales_name)}</b>${S.me.sales_code&&c.sales_code!==S.me.sales_code&&!eo?` · الأمر هيتسجل باسمك (${esc(S.me.sales_name||"")})`:""}`:`العميل لسه مش متوزع على مسؤول.`; }catch(e){} }, recentCustomers(), init||null);
+  custPick(eo?S.customers.find(c=>c.code===eo.cust)||null:null);
+  $("#sonc").onclick=()=>custNewSheet(c=>custPick(c));
   if(eo){ $("#sodue").value=(eo.due||"").slice(0,10); $("#sonote").value=eo.note||""; $("#sox").onclick=()=>{ goTab("sorders"); setTimeout(()=>openSorder(eo.id),300); }; }
   const tot=()=>{ const L=st.lines.filter(l=>!l.del), by={yarn:0,greige:0,finished:0}; let val=0, kg=0;
     L.forEach(l=>{ const q=parseFloat(l.qty)||0; by[l.kind]+=q; kg+=q; val+=q*(parseFloat(l.price)||0); });
@@ -2514,6 +2517,7 @@ async function openSorder(id){
    <div class="sub">اتسجل ${dt(o.at)}${o.by?` · ${esc(o.by)}`:""}${o.decided_by&&o.status!=="pending"?` · ${o.status==="approved"?"اعتمده":o.status==="rejected"?"رفضه":"اتقفل"} ${esc(o.decided_by)}`:""}${o.decision_note?` · ${esc(o.decision_note)}`:""}${o.cancel_reason?` · سبب الإلغاء: ${esc(o.cancel_reason)}`:""}</div>
    ${["rejected","cancelled"].includes(o.status)?"":`<div class="so-steps">${steps.map((t,i)=>`<span class="${i<stage?"sd":i===stage?"sc":""}"><i>${i<stage?"✓":i+1}</i>${t}</span>`).join("")}</div>`}
    ${o.note?`<div class="sub">ملاحظة: ${esc(o.note)}</div>`:""}
+   ${/^NEW-/.test(o.cust||"")&&!["rejected","cancelled","done"].includes(o.status)?`<div class="msg warn"><b>عميل جديد لسه ما اتكودش.</b> الاعتماد والحجز ماشيين عادي، لكن أمر الشغل والتسليم والفاتورة مستنيين الحسابات تكوّد العميل.</div>`:""}
    ${L.map(x=>`<div class="ln-card ${SK[x.kind].c}"><div class="ln-h"><b>${SK[x.kind].l}</b><span class="grow"></span><b class="num">${fmt2(x.qty)}</b> كجم</div><div class="ln-b">
       <div class="t">${x.kind==="yarn"?esc(x.item_name||x.item):x.spec?`${esc(x.spec_name||"")} ${cd(x.spec)}`:`${esc(x.mat_name||"")} <span class="sub">خامة</span> ${cd(x.mat)} <span class="badc">ناقص كود المواصفة</span>${o.status==="pending"&&!S.me.preview?` <button type="button" class="linkbtn" data-lspec="${x.id}">حدد المواصفة</button>`:""}`}${x.spec&&o.status==="pending"&&!S.me.preview&&x.kind!=="yarn"?` <button type="button" class="linkbtn" data-lspec="${x.id}">غيّر</button>`:""}</div>
       <div class="sub">${[x.maker&&("الشركة المصنعة: "+esc(x.maker)), x.spec_text&&("المواصفة: "+esc(x.spec_text)), x.color&&(`اللون: ${x.hex?tdot(x.hex):""}${esc(x.color)}${x.tcx?` · TCX <span class="num">${esc(x.tcx)}</span>`:""}`), x.design&&("الرسمة: "+esc(x.design))].filter(Boolean).join(" · ")}</div>
@@ -2913,18 +2917,33 @@ async function viewAR(){
   bindHeader();
   $("#rf").onclick=()=>{ S.arSum=null; S.arQ=null; viewAR(); };
   $("#arnew").onclick=()=>openAREntry({});
-  try{ const [sm,qq]=await Promise.all([rpc("fx_ar_summary"),rpc("fx_ar_queue")]); S.arSum=sm; S.arQueue=qq; }catch(e){ $("#arbody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  try{ const [sm,qq,nc]=await Promise.all([rpc("fx_ar_summary"),rpc("fx_ar_queue"),rpc("fx_new_customers").catch(()=>null)]); S.arSum=sm; S.arQueue=qq; S.arNew=nc||{list:[]}; }catch(e){ $("#arbody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const C=S.arSum.customers||[], Q=S.arQueue; const tot=k=>C.reduce((a,c)=>a+(+c[k]||0),0);
   const chq=(Q.cheques||[]).reduce((a,c)=>a+(+c.amount||0),0), pendAcc=(Q.access||[]).filter(a=>a.status==="pending").length;
   $("#ark").innerHTML=[["إجمالي المديونية",tot("bal"),"t-r"],["متأخر عن ميعاد السداد",tot("overdue"),"t-bad"],["تحصيل الشهر",tot("month_pay"),"t-ok"],["شيكات تحت التحصيل",chq,"t-f"]]
     .map(([l,v,c])=>`<div class="kpi ${c}"><span class="k">${l}</span><span class="v"><span class="num">${fmt(v)}</span><small>ج</small></span></div>`).join("");
-  const tabs=[["cust","العملاء"],["drafts",`تحت المراجعة${Q.drafts.length?` (${Q.drafts.length})`:""}`],["cheques",`الشيكات${Q.cheques.length?` (${Q.cheques.length})`:""}`],["access",`طلبات الاطلاع${pendAcc?` (${pendAcc})`:""}`],["prices","الأسعار"]];
+  const tabs=[["cust","العملاء"],["drafts",`تحت المراجعة${Q.drafts.length?` (${Q.drafts.length})`:""}`],["cheques",`الشيكات${Q.cheques.length?` (${Q.cheques.length})`:""}`],["access",`طلبات الاطلاع${pendAcc?` (${pendAcc})`:""}`],["newc",`عملاء جدد${(S.arNew.list||[]).length?` (${S.arNew.list.length})`:""}`],["prices","الأسعار"]];
   $("#artab").innerHTML=tabs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.arTab===k}">${l}</button>`).join("");
   $("#artab").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.arTab=b.dataset.k;$("#artab").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawAR()};
   drawAR();
 }
 function drawAR(){
   const el=$("#arbody"); if(!el) return; const C=S.arSum.customers||[], Q=S.arQueue;
+  if(S.arTab==="newc"){ const N=S.arNew||{list:[]};
+    el.innerHTML=`<div class="sub">عملاء سجلهم قسم المبيعات بكود مؤقت. لما تكوّد العميل، كل أوامره وحجوزاته ودفعاته بتتنقل للكود الجديد، ويبدأ التشغيل والتسليم.</div>
+      ${(N.list||[]).length?`<section class="card">${N.list.map(c=>`<div class="row-i"><div class="mid"><div class="t"><b>${esc(c.name)}</b> <span class="num codev">${esc(c.code)}</span></div>
+        <div class="m"><span class="num">${esc(c.phone||"")}</span>${c.info&&c.info.company?` · ${esc(c.info.company)}`:""}${c.info&&c.info.area?` · ${esc(c.info.area)}`:""}${c.sales?` · المندوب ${esc(c.sales)}`:""} · اتسجل ${dt(c.at)}</div>
+        <div class="m">${c.orders} أمر بيع · <span class="num">${fmt(c.kg)}</span> كجم · ${c.res} حجز مفتوح${+c.paid?` · دفع <span class="num">${fmt(c.paid)}</span> ج`:""}${c.note?` · ${esc(c.note)}`:""}</div></div>
+        ${N.can&&!S.me.preview?`<button class="btn sm primary" data-ncode="${esc(c.code)}">كوّد العميل</button>`:""}</div>`).join("")}</section>`:`<div class="state"><strong>مفيش عملاء جدد مستنيين تكويد</strong></div>`}`;
+    el.querySelectorAll("[data-ncode]").forEach(b=>b.onclick=()=>{ const c=N.list.find(x=>x.code===b.dataset.ncode);
+      sheet(`<div class="sheet-h"><h3>تكويد ${esc(c.name)}</h3></div><div class="sub">الكود المؤقت <span class="num">${esc(c.code)}</span> · <span class="num">${esc(c.phone||"")}</span></div>
+        <label><span>كود العميل المحاسبي</span><input type="text" id="ncc2" inputmode="numeric" value="${esc(N.next||"")}"><small class="sub">المقترح الرقم اللي بعد آخر كود (${esc(N.next||"")}). غيّره لو الكود في برنامج الحسابات مختلف.</small></label>
+        <div class="row wrapbtns"><label class="grow"><span>حد الائتمان (ج)</span><input type="number" id="ncl" value="0" inputmode="decimal"></label><label class="grow"><span>مدة السداد (يوم)</span><input type="number" id="ncd" value="0" inputmode="numeric"></label></div>
+        <div id="ncm2"></div><div class="row"><button class="btn primary grow" id="ncgo2">كوّد وانقل كل حركاته</button><button class="btn" onclick="closeAllSheets()">إلغاء</button></div>`);
+      $("#ncgo2").onclick=async e=>{ busyBtn(e.target,true);
+        try{ const r=await rpc("fx_customer_code_new",{p_old:c.code,p_code:$("#ncc2").value,p_limit:+$("#ncl").value||0,p_days:+$("#ncd").value||0}); toast(`اتكوّد ${c.name} · ${r.code}`); closeAllSheets(); S.customers=null; viewAR(); }
+        catch(err){ busyBtn(e.target,false); $("#ncm2").innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; } }; });
+    return; }
   if(S.arTab==="cust"){
     const tot=k=>C.reduce((a,c)=>a+(+c[k]||0),0), all=tot("a30")+tot("a60")+tot("a90")+tot("a91")||1;
     el.innerHTML=`<div class="card pad"><div class="flabel">أعمار الديون</div><div class="agebar">${[["a30","0–30 يوم","ag1"],["a60","31–60","ag2"],["a90","61–90","ag3"],["a91","أكتر من 90","ag4"]].map(([k,l,c])=>`<span class="${c}" style="flex:${Math.max(0.0001,tot(k)/all)}" title="${l}"></span>`).join("")}</div>
@@ -3128,7 +3147,29 @@ async function viewARSales(){
 }
 
 /* ============ pickers ============ */
-async function ensureCustomers(){ if(!S.customers) S.customers=(await rpc("fx_customers")||[]).map(([code,name])=>({code,name,key:norm(name+" "+code)})); }
+async function ensureCustomers(){ if(!S.customers) S.customers=(await rpc("fx_customers")||[]).map(([code,name,isNew,phone])=>({code,name,isNew:!!isNew,phone:phone||"",key:norm(name+" "+code+" "+(phone||"")+(isNew?" عميل جديد":""))})); }
+/* walk-in customer: registered by sales with a temporary code (NEW-xxxx) until accounts codes it */
+function custNewSheet(onDone,back){
+  sheet(`<div class="sheet-h"><h3>عميل جديد</h3></div>
+    <div class="sub">العميل بياخد كود مؤقت لحد ما الحسابات تكوّده. تقدر تعمله أمر بيع وتحجزله من المخزن دلوقتي، وأمر الشغل والتسليم والفاتورة بعد التكويد.</div>
+    <label><span>الاسم *</span><input type="text" id="ncn" placeholder="اسم العميل أو صاحب المصنع"></label>
+    <label><span>التليفون *</span><input type="tel" id="ncp" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+    <div class="row wrapbtns"><label class="grow"><span>المصنع / البراند</span><input type="text" id="ncc"></label><label class="grow"><span>المنطقة</span><input type="text" id="nca"></label></div>
+    <label><span>جه عن طريق مين</span><input type="text" id="ncr" placeholder="اختياري"></label>
+    <label><span>ملاحظة</span><input type="text" id="ncnote" placeholder="اختياري"></label>
+    <div id="ncm"></div><div class="row"><button class="btn primary grow" id="ncgo">سجّل العميل</button><button class="btn" id="ncx">رجوع</button></div>`);
+  $("#ncx").onclick=()=>back?back():closeAllSheets();
+  const go=async force=>{ const d={name:$("#ncn").value,phone:$("#ncp").value,company:$("#ncc").value,area:$("#nca").value,ref:$("#ncr").value,note:$("#ncnote").value,force:!!force};
+    try{ const r=await rpc("fx_customer_new",{p_data:d});
+      if(r&&r.ok===false&&r.dups){ $("#ncm").innerHTML=`<div class="msg warn"><b>فيه عملاء شبهه متسجلين:</b>${r.dups.map(x=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(x.name)} · <span class="num">${esc(x.code)}</span>${x.phone?` · <span class="num">${esc(x.phone)}</span>`:""}${x.new?" · عميل جديد":""}</span><button class="btn sm" data-dpick="${esc(x.code)}">ده هو</button></div>`).join("")}<div class="row" style="margin-top:8px"><button class="btn" id="ncforce">لأ، ده عميل تاني · سجّله</button></div></div>`;
+        $("#ncforce").onclick=()=>go(true);
+        document.querySelectorAll("#sheet [data-dpick]").forEach(b=>b.onclick=async()=>{ await ensureCustomers(); const c=S.customers.find(x=>x.code===b.dataset.dpick)||{code:b.dataset.dpick,name:b.closest(".row").textContent}; closeAllSheets(); onDone&&onDone(c); });
+        return; }
+      const c={code:r.code,name:r.name,isNew:true,phone:d.phone,key:norm(r.name+" "+r.code+" "+d.phone+" عميل جديد")};
+      if(S.customers) S.customers.push(c); toast(`اتسجل ${r.name} بكود مؤقت ${r.code}`); closeAllSheets(); onDone&&onDone(c); }
+    catch(e){ $("#ncm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
+  $("#ncgo").onclick=()=>go(false);
+}
 function specMats(){ if(S._smats&&S._smatsOf===S.specs) return S._smats; const by=new Map(); (S.specs||[]).forEach(x=>{ const m=String(x.code).slice(0,5); const e=by.get(m)||{code:m,name:x.name,mat:true,vers:[]}; e.vers.push(x); by.set(m,e); });
   S._smats=[...by.values()].map(e=>({...e,key:norm(e.code+" "+e.name)})); S._smatsOf=S.specs; return S._smats; }
 async function ensureSpecs(){ if(!S.specs) S.specs=(await rpc("fx_specs")||[]).map(([code,name,season,yarn])=>({code,name,season,yarn,key:norm(code+" "+name+" "+(yarn||""))})); }
@@ -5531,6 +5572,7 @@ async function openLink(kind,id){
     else if(kind==="yrecode"){ S.yTab="recode"; goTab("yarn"); }
     else if(kind==="yreq"){ S.yTab="reqs"; S.yReqF="all"; goTab("yarn"); const l=await rpc("fx_yarn_reqs",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(!S.yarn) await loadYarn(); if(r) openYarnReq(r); }
     else if(kind==="dye"){ S.dTab="orders"; await loadDye(); goTab("dye"); openDye(+id); }
+    else if(kind==="newcust"){ if(typeof isAcc==="function"&&isAcc()){ S.arTab="newc"; S.arCust=null; goTab("ar"); } else goTab("sorders"); }
     else if(kind==="dyegaps"){ S.dTab="orders"; S.dF="miss"; S.dDh=""; goTab("dye"); }
     else if(kind==="ar"){ if(isAcc()) openARCustomer(id); else goTab("ar"); }
     else if(kind==="aracc"){ S.arTab="access"; S.arCust=null; goTab("ar"); }
