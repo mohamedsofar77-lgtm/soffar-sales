@@ -995,7 +995,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261129201511";
+const APP_VERSION = "20261130102018";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1022,7 +1022,7 @@ const ERR_AR = {
   ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", no_lines:"ضيف سطر واحد على الأقل.", bad_qty:"اكتب الكمية.", bad_yarn:"صنف الغزل ده مش موجود.", bad_spec:"الصنف ده مش موجود.", bad_kind:"نوع السطر مش معروف.", not_pending:"الأمر ده اتاخد فيه قرار قبل كده.", need_reason:"اكتب السبب.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
-  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب."
+  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", bad_source:"اختار محلي أو مستورد."
 };
 
 const S = { me:null, tab:"home", stock:null, customers:null, specs:null,
@@ -1286,6 +1286,7 @@ function allSections(role){
   L.push(["stock","مخزون القماش",ICONS.stock,"المخازن"]);
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
   if(["warehouse","admin","planning"].includes(role)) L.push(["yarn","مخزن الغزل",ICONS.yarn,"المخازن"]);
+  if(S.fix&&S.fix.open) L.push(["fix","تصحيح البيانات (مفتوح مؤقتًا)",ICONS.note,"المتابعة"]);
   if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
   L.push(["reports","التقارير",ICONS.chart,"المتابعة"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["basics","الأساسيات والتكويد",ICONS.grid,"الإعدادات"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]);
   return L;
@@ -1312,6 +1313,7 @@ function renderShell(){
     show(); });
   if(SIM){ let f=false; try{ f=sessionStorage.getItem("soffar_simtab")==="1"; sessionStorage.removeItem("soffar_simtab"); }catch(e){} if(f) S.tab="simx"; }
   markTab(S.tab); show(); startPolling(); startUpdateCheck(); tickerStart();
+  if(!S.me.preview&&S.fix===undefined){ S.fix=null; rpc("fx_fix_list").then(f=>{ S.fix=f; if(f&&f.open&&!document.querySelector("#sheet .sheet-bg")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) renderShell(); }).catch(()=>{}); }
 }
 /* auto-update: the mobile version checks version.json and reloads itself when a newer build is published */
 function startUpdateCheck(){
@@ -1326,6 +1328,21 @@ function applyUpdate(v){
   const busy=!!document.querySelector("#sheet .sheet")||!!document.querySelector(".lightbox")||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
   if(!busy) return go();
   if(!document.getElementById("updbar")){ const b=document.createElement("div"); b.id="updbar"; b.innerHTML='<span>فيه تحديث جديد للتطبيق</span><button class="btn sm primary" type="button">حدّث دلوقتي</button>'; b.querySelector("button").onclick=go; document.body.appendChild(b); }
+}
+/* ============ temporary data-fix window ============ */
+function fixUntil(){ const u=S.fix&&S.fix.until; if(!u) return ""; try{ return new Date(u).toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return u; } }
+async function viewFix(){
+  const v=$("#view"); v.innerHTML=header("تصحيح البيانات",refreshBtn())+`<div id="fx" class="stack"><div class="card pad sub">بيحمّل…</div></div>`; bindHeader();
+  const rf=$("#rf"); if(rf) rf.onclick=()=>viewFix();
+  let f; try{ f=await rpc("fx_fix_list"); S.fix=f; }catch(e){ $("#fx").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const it=f.items||[], left=it.filter(x=>+x.n>0), done=it.filter(x=>!(+x.n>0));
+  const row=x=>`<button type="button" class="row-i click" data-fgo="${esc(x.go)}"><div class="mid"><div class="t"><b>${esc(x.t)}</b></div><div class="sub">${esc(x.where)}</div></div>${+x.n>0?`<b class="num">${fmt(x.n)}</b>`:`<span class="okc">تم ✓</span>`}<span class="chev">‹</span></button>`;
+  $("#fx").innerHTML=`<section class="card pad stack">${f.open?`<div class="msg ok">التصحيح مفتوح لكل الأقسام لحد <b>${esc(fixUntil())}</b>. أي حد معاه التطبيق يقدر يصحح البيانات دي ويتسجل على طول، وكل تعديل على مواصفة عليها حركات بيتحفظ قبله نسخة في السجل.</div>`:`<div class="msg warn">فترة التصحيح اتقفلت. التعديل رجع للإدارة والتخطيط بس.</div>`}
+    <div class="sub">الأرقام بتقل لوحدها كل ما حد يصحح. دوس على أي سطر يوديك للمكان اللي بيتصلح منه.</div></section>
+    <section class="card top-list">${left.map(row).join("")||`<div class="pad sub">كله اتصلح.</div>`}</section>
+    ${done.length?`<div class="section-h"><h2>اتصلح</h2></div><section class="card top-list">${done.map(row).join("")}</section>`:""}`;
+  $("#fx").onclick=e=>{ const g=e.target.closest("[data-fgo]"); if(!g) return; const k=g.dataset.fgo;
+    if(k==="yrecode"){ S.yTab="recode"; return goTab("yarn"); } if(k==="specs"){ S.bTab="specs"; return goTab("basics"); } if(k==="yarn"){ S.yTab="stock"; } if(k==="ar") S.arCust=null; goTab(k); };
 }
 /* ============ simulation copy ============ */
 function simAllowed(){ return !!(S.me && (SIM || S.me.owner || S.me.role==="admin")); }
@@ -1360,7 +1377,7 @@ function header(title, extra=""){
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
-  ${(S.me.openTraining||isTraining())&&!S.me.preview?`<div class="dev">فترة التدريب: أي حاجة بتدخلها <b>بتتحفظ فعلًا</b> في بيانات المصنع وبتظهر عند الكل. الأساسيات والتكويد قراءة بس. عندك ملاحظة؟ دوس زرار الملاحظة فوق. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.openTraining?`<div class="dev">نسخة التدريب: بتشوف بيانات المصنع الحقيقية وتقدر تجرب كل الشاشات، لكن مفيش حاجة بتتحفظ. عندك ملاحظة؟ دوس زرار الملاحظة فوق. ولو معاك حساب، دوس زرار الخروج وادخل بالإيميل. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.preview?`<div class="dev">نسخة مراجعة وتدريب: تقدر تشوف كل الشاشات والبيانات الحقيقية وتجرب، لكن مفيش حاجة بتتحفظ. لو لقيت حاجة ناقصة دوس على زرار الملاحظة فوق.</div>`:S.me.owner&&S.tab==="home"?`<div class="dev">دخول برابط الإدارة الكامل. متبعتوش لحد، وابعت للموظفين روابط أقسامهم من الأساسيات ← الأقسام والروابط.</div>`:""}`;
+  ${(S.me.openTraining||isTraining())&&!S.me.preview?`<div class="dev">فترة التدريب: أي حاجة بتدخلها <b>بتتحفظ فعلًا</b> في بيانات المصنع وبتظهر عند الكل. ${S.fix&&S.fix.open?`فترة <b>تصحيح البيانات مفتوحة لكل الأقسام</b> لحد ${esc(fixUntil())}: التكويد والمواصفات والعملاء ولوطات الغزل. <button class="linkbtn" data-go-fix>قائمة التصحيح</button>`:"الأساسيات والتكويد قراءة بس."} عندك ملاحظة؟ دوس زرار الملاحظة فوق. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.openTraining?`<div class="dev">نسخة التدريب: بتشوف بيانات المصنع الحقيقية وتقدر تجرب كل الشاشات، لكن مفيش حاجة بتتحفظ. عندك ملاحظة؟ دوس زرار الملاحظة فوق. ولو معاك حساب، دوس زرار الخروج وادخل بالإيميل. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.preview?`<div class="dev">نسخة مراجعة وتدريب: تقدر تشوف كل الشاشات والبيانات الحقيقية وتجرب، لكن مفيش حاجة بتتحفظ. لو لقيت حاجة ناقصة دوس على زرار الملاحظة فوق.</div>`:S.me.owner&&S.tab==="home"?`<div class="dev">دخول برابط الإدارة الكامل. متبعتوش لحد، وابعت للموظفين روابط أقسامهم من الأساسيات ← الأقسام والروابط.</div>`:""}`;
 }
 const refreshBtn = () => `<button class="icon-btn" id="rf" aria-label="تحديث" title="تحديث">${ICONS.refresh}</button>`;
 function busyBtn(b,on){ if(!b) return; b.disabled=on; b.classList.toggle("spin",on); }
@@ -1370,6 +1387,7 @@ function bindHeader(){
   document.querySelectorAll("[data-bell]").forEach(x=>x.onclick=()=>goTab("inbox"));
   document.querySelectorAll("[data-fb]").forEach(x=>x.onclick=()=>openFeedback());
   document.querySelectorAll("[data-go-guide]").forEach(x=>x.onclick=()=>goTab("guide"));
+  document.querySelectorAll("[data-go-fix]").forEach(x=>x.onclick=()=>goTab("fix"));
   document.querySelectorAll("[data-sim]").forEach(x=>x.onclick=()=>SIM?goTab("simx"):simEnter());
   document.querySelectorAll("[data-simgo]").forEach(x=>x.onclick=()=>goTab("simx"));
   document.querySelectorAll("[data-simexit]").forEach(x=>x.onclick=()=>simExit());
@@ -1391,7 +1409,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -3774,9 +3792,9 @@ async function showSpec(code){
    <div class="tbl"><table><thead><tr><th>النسبة</th><th>النمرة</th><th>الغزل</th><th>كود الغزل</th><th>التركيب</th><th>هالك</th></tr></thead>
    <tbody>${(d.yarns||[]).map(y=>`<tr><td class="num">${fmt2(y.pct)}%</td><td class="num">${esc(y.yarn_count||"")}</td><td>${esc(y.item_name||y.yarn||"")}</td><td class="num" style="direction:ltr;unicode-bidi:isolate">${y.yarn_item?esc(y.yarn_item):y.yarn_type?`نوع ${esc(y.yarn_type)}<br><small class="sub">النسبة مش شرط</small>`:`<span class="badc">ناقص</span>`}${y.old_code?`<br><small class="sub">قديم ${esc(y.old_code)}</small>`:""}</td><td>${esc(y.structure||"")}</td><td class="num">${y.waste!=null?fmt2(y.waste)+"%":"—"}</td></tr>`).join("")}</tbody></table></div>
    ${d.can_waste?`<button class="btn sm" id="swaste">الهالك لكل فتلة</button>`:""}
-   ${d.locked?`<div class="msg warn">🔒 ${usageText(d.usage)}. تركيبتها ماتتعدلش، وأي تعديل بيطلع إصدار جديد.</div>`:`<div class="sub">مفيش عليها حركات في التطبيق، فتتعدل عادي.</div>`}
-   <div class="row">${d.can?(d.locked?`<button class="btn primary grow" id="scopy">عدّل كإصدار جديد</button>`:`<button class="btn primary grow" id="sedit">تعديل</button><button class="btn" id="scopy">انسخ كإصدار جديد</button>`):""}<button class="btn" id="sx">قفل</button></div>`);
-  $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d);
+   ${d.locked&&d.fix_open?`<div class="msg warn">🔒 ${usageText(d.usage)}. <b>فترة التصحيح مفتوحة</b>: تقدر تصحح المواصفة نفسها (لو بياناتها كانت متسجلة غلط)، والنسخة القديمة بتتحفظ في السجل. لو ده تغيير حقيقي في التركيبة، اعملها إصدار جديد.</div>`:d.locked?`<div class="msg warn">🔒 ${usageText(d.usage)}. تركيبتها ماتتعدلش، وأي تعديل بيطلع إصدار جديد.</div>`:`<div class="sub">مفيش عليها حركات في التطبيق، فتتعدل عادي.</div>`}
+   <div class="row">${d.can?(d.locked?`${d.fix_open?`<button class="btn primary grow" id="sfix">صحّح المواصفة نفسها</button>`:""}<button class="btn ${d.fix_open?"":"primary grow"}" id="scopy">عدّل كإصدار جديد</button>`:`<button class="btn primary grow" id="sedit">تعديل</button><button class="btn" id="scopy">انسخ كإصدار جديد</button>`):""}<button class="btn" id="sx">قفل</button></div>`);
+  $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d); if($("#sfix")) $("#sfix").onclick=()=>editSpec(d,null,{fix:true});
   if($("#swaste")) $("#swaste").onclick=()=>{ sheet(`<h2>هالك الفتل · ${esc(d.code)}</h2><div class="sub">الهالك بيتحسب على تكلفة كل فتلة في تحليل تكلفة أوامر البيع. تعديله مش تغيير في التركيبة.</div>
      ${(d.yarns||[]).map(y=>`<label><span>${fmt2(y.pct)}% · ${esc(y.item_name||((y.yarn_count||"")+" "+(y.yarn||"")))} · ${esc(y.structure||"")}</span><input type="number" inputmode="decimal" step="0.1" data-w="${y.id}" value="${y.waste??""}" placeholder="% الهالك"></label>`).join("")}
      <div id="wm"></div><div class="row"><button class="btn primary grow" id="wsv">حفظ</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
@@ -3794,6 +3812,7 @@ async function editSpec(d, presetMat, opt={}){
   const specsAll=C0.specs.map(x=>[x.code,x.mat,x.ver]);
   const nextCode=m=>{ if(!m) return "—"; const vs=specsAll.filter(s=>s[1]===m).map(s=>+s[2]); const v=(vs.length?Math.max(...vs):0)+1; return m+String(v).padStart(2,"0"); };
   sheet(`<h2>${d?"تعديل مواصفة":base?`إصدار جديد من ${esc(base.code)}`:"مواصفة جديدة"}</h2>
+   ${opt.fix?`<div class="msg warn"><b>تصحيح المواصفة ${esc(d.code)} نفسها</b><br>${usageText(d.usage)}. التصحيح هيغيّر بياناتها في كل مكان، والنسخة القبلها بتتحفظ في السجل. الهالك المتسجل لكل فتلة بيفضل زي ما هو.</div>`:""}
    ${opt.locked?`<div class="msg warn"><b>ممنوع تعديل المواصفة ${esc(base.code)}</b><br>${usageText(base.usage)}. عشان البضاعة القديمة تفضل بتركيبتها، التعديل هيتحفظ كإصدار جديد بالكود اللي تحت، والقديم يفضل زي ما هو.</div>`:base?`<div class="sub">بتبدأ بتركيبة ${esc(base.code)}، عدّل اللي عايزه واحفظ كإصدار جديد.</div>`:""}
    ${d||base?"":`<label><span>الخامة</span><select id="smat"><option value="">اختار الخامة…</option>${mats.map(([c,n])=>`<option value="${esc(c)}" ${c===mat?"selected":""}>${esc(c)} · ${esc(n)}</option>`).join("")}</select></label>`}
    <div class="codebox"><span>الكود</span><b class="num" id="scode">${esc(d?d.code:nextCode(mat))}</b><small>${d?"الكود مبيتغيرش بعد ما يتعمل":"كود الخامة + رقم الإصدار اللي بعده"}</small></div>
@@ -4231,13 +4250,27 @@ async function openYarnItem(code){
       ["السعر السوقي",i.mp?`<b class="num">${fmt2(i.mp.price)}</b> ج/كجم <span class="sub">(لستة ${dday(i.mp.date)} ${fmt2(i.mp.base)} + ${fmt2(i.mp.markup)}%)${i.mp.note?" · "+esc(i.mp.note):""}</span>`:`<span class="badc">مفيش سعر في آخر لستة</span>`],
       ["القيمة السوقية للرصيد",i.mp&&i.main>0.0005?`<b class="num">${egp(i.main*i.mp.price)}</b> جنيه`:""]])}
     <div class="dsec">اللوطات</div><div class="tbl"><table><thead><tr><th>اللوط</th><th>المكان</th><th>كجم</th><th>المورد</th>${admin?"<th></th>":""}</tr></thead><tbody>
-      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
+      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button> `:""}${S.fix&&S.fix.open||S.me.owner?`<button class="linkbtn" data-lfix="${l.id}">بيانات اللوط</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
     </tbody></table></div>
     <div class="dsec">الحركات</div><div id="ymv"><div class="sub">بيحمّل…</div></div>${sheetClose}`);
   document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{ const l=i.lots.find(x=>String(x.id)===b.dataset.adj); yAdjust(i,l); });
+  document.querySelectorAll("[data-lfix]").forEach(b=>b.onclick=()=>yLotFix(i,+b.dataset.lfix));
   try{ const mv=await rpc("fx_yarn_moves",{p_item:code})||[]; const box=$("#ymv"); if(!box) return;
     box.innerHTML=mv.length?`<div class="tbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>اللوط</th><th>من ← إلى</th><th>كجم</th></tr></thead><tbody>${mv.slice(0,60).map(m=>`<tr><td>${dt(m.at)}</td><td>${YMV[m.kind]||m.kind} <span class="sub">${esc(m.doc||"")}${m.req?" · "+esc(m.req):""}</span></td><td class="num">${esc(m.lot)}</td><td>${esc(m.from||"—")} ← ${esc(m.to||"—")}</td><td class="num">${kg2(m.qty)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="sub">مفيش حركات.</div>`;
   }catch(e){ const box=$("#ymv"); if(box) box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; }
+}
+async function yLotFix(i,id){
+  sheet(`<div class="state">بيحمّل…</div>`);
+  let L; try{ L=await rpc("fx_yarn_lot_get",{p_lot:id}); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
+  sheet(`<div class="sheet-h"><h3>بيانات لوط ${esc(L.lot)}</h3></div><div class="sub">${esc(i.name)}</div>
+    <label><span>المورد</span><select id="lfs"><option value="">— مش متسجل —</option>${(L.suppliers||[]).map(([c,n])=>`<option value="${esc(c)}" ${c===L.supplier?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    <label><span>المصدر</span><select id="lfo"><option value="local" ${L.source!=="import"?"selected":""}>محلي</option><option value="import" ${L.source==="import"?"selected":""}>مستورد</option></select></label>
+    <label><span>تاريخ الاستلام</span><input type="date" id="lfd" value="${esc(L.received||"")}"></label>
+    ${L.can_cost?`<label><span>تكلفة الشراء (ج/كجم)</span><input type="number" id="lfc" step="0.01" inputmode="decimal" value="${L.cost??""}" placeholder="مثلاً 150"></label>`:`<div class="sub">تكلفة الشراء بتتسجل من الإدارة أو التكاليف بس.</div>`}
+    <div id="lfm"></div><div class="row"><button class="btn primary grow" id="lfgo" ${L.can?"":"disabled"}>حفظ</button><button class="btn" id="lfx">رجوع</button></div>`);
+  $("#lfx").onclick=()=>openYarnItem(i.code);
+  $("#lfgo").onclick=async()=>{ try{ const c=$("#lfc"); await rpc("fx_yarn_lot_fix",{p_lot:id,p_supplier:$("#lfs").value,p_source:$("#lfo").value,p_received:$("#lfd").value||null,p_cost:c&&c.value!==""?parseFloat(c.value):null}); toast("اتحفظت بيانات اللوط"); await loadYarn(); openYarnItem(i.code); }
+    catch(e){ $("#lfm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
 }
 function yAdjust(i,l){
   sheet(`<div class="sheet-h"><h3>جرد لوط ${esc(l.lot)}</h3></div><div class="sub">${esc(i.name)} · الرصيد الحالي <b class="num">${kg2(l.qty)}</b> كجم</div>
