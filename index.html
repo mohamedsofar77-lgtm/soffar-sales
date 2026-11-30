@@ -995,7 +995,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261130135442";
+const APP_VERSION = "20261130142155";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1022,7 +1022,7 @@ const ERR_AR = {
   ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", no_lines:"ضيف سطر واحد على الأقل.", bad_qty:"اكتب الكمية.", bad_yarn:"صنف الغزل ده مش موجود.", bad_spec:"الصنف ده مش موجود.", bad_kind:"نوع السطر مش معروف.", not_pending:"الأمر ده اتاخد فيه قرار قبل كده.", need_reason:"اكتب السبب.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
-  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", need_spec_version:"فيه سطر قماش متسجل بكود الخامة بس. حدد كود المواصفة (الإصدار) لكل سطر قبل الاعتماد.", spec_other_material:"المواصفة دي من خامة تانية غير خامة السطر.", bad_source:"اختار محلي أو مستورد."
+  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", so_locked:"أمر البيع اتعتمد من مدير المبيعات، ومينفعش يتعدل بعد الاعتماد.", need_spec_version:"فيه سطر قماش متسجل بكود الخامة بس. حدد كود المواصفة (الإصدار) لكل سطر قبل الاعتماد.", spec_other_material:"المواصفة دي من خامة تانية غير خامة السطر.", bad_source:"اختار محلي أو مستورد."
 };
 
 const S = { me:null, tab:"home", stock:null, customers:null, specs:null,
@@ -2402,9 +2402,11 @@ const money=v=>(+v||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const dday=d=>{ try{ return new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return d; } };
 async function ensureYarnAvail(force){ if(!S.yarnAvail||force) S.yarnAvail=(await rpc("fx_yarn_avail")||[]).map(([code,name,stock,req,av,lots])=>({code,name,stock:+stock,req:+req,av:+av,lots:+lots,key:norm(code+" "+name)})); return S.yarnAvail; }
 async function viewSorder(){
-  navRecord(); const v=$("#view");
-  v.innerHTML=header("أمر بيع جديد")+`<div class="stack" id="sof"><div class="state">بيحمّل العملاء والأصناف…</div></div>`; bindHeader();
-  try{ await Promise.all([ensureCustomers(), ensureSpecs(), ensureYarnAvail(), S.stock?null:loadStock(), master("suppliers")]); }catch(e){ $("#sof").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  navRecord(); const v=$("#view"); const edId=S.soEdit||null; S.soEdit=null;
+  v.innerHTML=header(edId?"تعديل أمر بيع":"أمر بيع جديد")+`<div class="stack" id="sof"><div class="state">بيحمّل العملاء والأصناف…</div></div>`; bindHeader();
+  let eo=null;
+  try{ await Promise.all([ensureCustomers(), ensureSpecs(), ensureYarnAvail(), S.stock?null:loadStock(), master("suppliers")]); if(edId) eo=await rpc("fx_sorder_get",{p_id:edId}); }catch(e){ $("#sof").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  if(eo&&eo.status!=="pending"){ $("#sof").innerHTML=`<div class="msg err">أمر البيع ${esc(eo.no)} اتعتمد من مدير المبيعات، ومينفعش يتعدل بعد الاعتماد.</div>`; return; }
   const makers=[...new Set((S.m.suppliers||[]).filter(x=>/غزل/.test(x[2]||"")).map(x=>x[1]))];
   const st={cust:null,lines:[]};
   $("#sof").innerHTML=`<section class="card pad stack">
@@ -2414,11 +2416,13 @@ async function viewSorder(){
    <div class="stack" id="solines"></div>
    <section class="card pad stack"><div class="flabel">📎 الرسمة أو أمر شراء العميل (صورة أو PDF، اختياري)</div><div id="soatt"></div></section>
    <section class="card pad so-tot" id="sotot"></section>
-   <div id="som"></div><button class="btn primary" id="sogo">ابعت أمر البيع للاعتماد</button>
+   ${eo?`<div class="msg warn">بتعدّل أمر البيع <b>${esc(eo.no)}</b>. التعديل مسموح لحد ما مدير المبيعات يعتمده، وبعد الاعتماد بيتقفل.</div>`:""}
+   <div id="som"></div><div class="row"><button class="btn primary grow" id="sogo">${eo?"احفظ التعديل":"ابعت أمر البيع للاعتماد"}</button>${eo?`<button class="btn" id="sox">إلغاء التعديل</button>`:""}</div>
    <datalist id="somk">${makers.map(m=>`<option value="${esc(m)}">`).join("")}</datalist>`;
   const att=imgPicker($("#soatt"),"ارفع ملف",{pdf:true});
   picker($("#socp"), S.customers, x=>`${x.name} · ${x.code}`, "اكتب اسم العميل أو كوده", async p=>{ st.cust=p; $("#sooff").textContent=""; if(!p) return;
-    try{ const c=await rpc("fx_customer_sales",{p_customer:p.code}); if(st.cust===p) $("#sooff").innerHTML=c&&c.sales_name?`مسؤوله: <b>${esc(c.sales_name)}</b>${S.me.sales_code&&c.sales_code!==S.me.sales_code?` · الأمر هيتسجل باسمك (${esc(S.me.sales_name||"")})`:""}`:`العميل لسه مش متوزع على مسؤول.`; }catch(e){} }, recentCustomers());
+    try{ const c=await rpc("fx_customer_sales",{p_customer:p.code}); if(st.cust===p) $("#sooff").innerHTML=c&&c.sales_name?`مسؤوله: <b>${esc(c.sales_name)}</b>${S.me.sales_code&&c.sales_code!==S.me.sales_code&&!eo?` · الأمر هيتسجل باسمك (${esc(S.me.sales_name||"")})`:""}`:`العميل لسه مش متوزع على مسؤول.`; }catch(e){} }, recentCustomers(), eo?S.customers.find(c=>c.code===eo.cust)||null:null);
+  if(eo){ $("#sodue").value=(eo.due||"").slice(0,10); $("#sonote").value=eo.note||""; $("#sox").onclick=()=>{ goTab("sorders"); setTimeout(()=>openSorder(eo.id),300); }; }
   const tot=()=>{ const L=st.lines.filter(l=>!l.del), by={yarn:0,greige:0,finished:0}; let val=0, kg=0;
     L.forEach(l=>{ const q=parseFloat(l.qty)||0; by[l.kind]+=q; kg+=q; val+=q*(parseFloat(l.price)||0); });
     $("#sotot").innerHTML=`<div class="so-totk">${Object.entries(by).filter(([,q])=>q).map(([k,q])=>`<span class="${SK[k].c}">${SK[k].l} <b class="num">${fmt(q)}</b></span>`).join("")||`<span class="sub">ضيف سطر غزل أو خام أو مجهز</span>`}</div>
@@ -2426,7 +2430,8 @@ async function viewSorder(){
   const yAv=it=>it?`<span class="pm">متاح للبيع <b class="num">${fmt(it.av)}</b> كجم${it.req?` · بعد <b class="num">${fmt(it.req)}</b> مطلوب للتشغيل`:""}</span>`:"";
   const fAv=(l)=>{ if(!l.spec) return ""; let g=0,f=0,fa=0; const cn=cnormJS(l.color); S.stock.rows.forEach(r=>{ if(r.spec!==l.spec.code||!r.free||r.av<0.5) return; if(r.w==="g") g+=r.av; else { fa+=r.av; if(cn&&cnormJS(r.cn)===cn) f+=r.av; } });
     return l.kind==="greige"?`<span class="pm">خام حر <b class="num">${fmt(g)}</b> كجم</span>`:`<span class="pm">مجهز ${l.color?"نفس اللون":"كل الألوان"} <b class="num">${fmt(l.color?f:fa)}</b></span><span class="pm">خام حر للصنف <b class="num">${fmt(g)}</b></span>`; };
-  const addLine=kind=>{ const l={kind,qty:"",price:""}; st.lines.push(l); const box=document.createElement("div"); box.className=`ln-card ${SK[kind].c}`;
+  const addLine=(kind,init)=>{ const l={kind,qty:"",price:""}; st.lines.push(l);
+    if(init){ Object.assign(l,{qty:String(init.qty??""),price:init.price==null?"":String(init.price),maker:init.maker||"",spec_text:init.spec_text||"",color:init.color||"",design:init.design||"",tcx:init.tcx?[init.tcx,"",init.hex||""]:null,_ch:init.choices&&typeof init.choices==="object"?{...init.choices}:null}); } const box=document.createElement("div"); box.className=`ln-card ${SK[kind].c}`;
     const common=`<div class="row"><label class="grow"><span>الكمية (كجم)</span><input type="number" data-q min="0" step="0.01" inputmode="decimal"></label><label class="grow"><span>السعر (ج / كجم)</span><input type="number" data-pr min="0" step="0.01" inputmode="decimal"></label></div><div class="sub" data-lv></div>`;
     box.innerHTML=`<div class="ln-h"><b>${SK[kind].l}</b><span class="grow"></span><button type="button" class="linkbtn" data-del>شيل السطر</button></div><div class="ln-b stack">
       ${kind==="yarn"?`<label><span>صنف الغزل</span><div data-it></div></label><label><span>الشركة المصنعة</span><input type="text" data-mk list="somk" placeholder="اسم الشركة المصنعة للغزل"></label>`
@@ -2435,10 +2440,11 @@ async function viewSorder(){
           :`<div class="row"><label class="grow"><span>اللون</span><input type="text" data-col placeholder="مثلاً: اوف وايت" list="socl${st.lines.length}"><datalist id="socl${st.lines.length}"></datalist></label><div class="so-tcx" data-tcxb><button type="button" class="btn sm" data-tcx>Pantone</button></div></div>`}
          <label><span>الرسمة</span><input type="text" data-ds placeholder="مثلاً: سادة، مقلم 2 سم، جاكار حسب الصورة"></label>`}
       <div data-ch></div>${common}<div class="av" data-h></div></div>`;
-    $("#solines").appendChild(box); box.scrollIntoView({block:"nearest"});
+    $("#solines").appendChild(box); if(!init) box.scrollIntoView({block:"nearest"});
+    if(init){ const sv=(k,v)=>{ const e=box.querySelector(k); if(e) e.value=v||""; }; sv("[data-q]",l.qty); sv("[data-pr]",l.price); sv("[data-mk]",l.maker); sv("[data-stx]",l.spec_text); sv("[data-col]",l.color); sv("[data-ds]",l.design); }
     const q=k=>box.querySelector(k), upd=()=>{ q("[data-h]").innerHTML=kind==="yarn"?yAv(l.item):fAv(l); const v=(parseFloat(l.qty)||0)*(parseFloat(l.price)||0); q("[data-lv]").innerHTML=v?`قيمة السطر <b class="num">${money(v)}</b> ج`:""; tot(); };
-    if(kind==="yarn") picker(q("[data-it]"), S.yarnAvail, x=>`${x.name} · متاح ${fmt(x.av)} كجم`, "اكتب نمرة أو اسم الغزل (30/1 قطن…)", p=>{ l.item=p; upd(); });
-    else { const setSpec=p=>{ l.spec=p; l.choices={}; soChoices(q("[data-ch]"),l);
+    if(kind==="yarn") picker(q("[data-it]"), S.yarnAvail, x=>`${x.name} · متاح ${fmt(x.av)} كجم`, "اكتب نمرة أو اسم الغزل (30/1 قطن…)", p=>{ l.item=p; upd(); }, null, init&&init.item?((S.yarnAvail||[]).find(x=>x.code===init.item)||{code:init.item,name:init.item_name||init.item,av:0}):null);
+    else { const setSpec=p=>{ l.spec=p; l.choices=l._ch&&p?l._ch:{}; l._ch=null; soChoices(q("[data-ch]"),l);
         const dl=box.querySelector("datalist"); if(dl) dl.innerHTML=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60).map(c=>`<option value="${esc(c)}">`).join(""); upd(); };
       const showVers=(m,cur)=>{ const L=q("[data-verl]"), sel=q("[data-ver]"); if(!m){ L.hidden=true; return; } L.hidden=false;
         sel.innerHTML=`<option value="">— لسه، هتتحدد قبل الاعتماد —</option>`+m.vers.map(v=>`<option value="${esc(v.code)}" ${cur&&cur.code===v.code?"selected":""}>${esc(v.code)} · ${esc(v.name)}${v.season?" · "+esc(v.season):""}</option>`).join("");
@@ -2446,7 +2452,8 @@ async function viewSorder(){
       picker(q("[data-sp]"), [...specMats(),...S.specs], x=>x.mat?`${x.code} · ${x.name} · خامة (${x.vers.length} إصدار)`:`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود الخامة (5 أرقام) أو كود المواصفة أو الاسم", p=>{
         if(!p){ l.mat=null; showVers(null); return setSpec(null); }
         if(p.mat){ l.mat=p; const one=p.vers.length===1?p.vers[0]:null; showVers(p,one); return setSpec(one); }
-        const m=specMats().find(x=>x.code===String(p.code).slice(0,5)); l.mat=m||null; showVers(m,p); setSpec(p); });
+        const m=specMats().find(x=>x.code===String(p.code).slice(0,5)); l.mat=m||null; showVers(m,p); setSpec(p); }, null,
+        init?(init.spec?S.specs.find(x=>x.code===init.spec)||null:init.mat?specMats().find(x=>x.code===init.mat)||null:null):null);
       }
     box.oninput=e=>{ const t=e.target; if(t.matches("[data-q]")) l.qty=t.value; else if(t.matches("[data-pr]")) l.price=t.value; else if(t.matches("[data-mk]")) l.maker=t.value; else if(t.matches("[data-stx]")) l.spec_text=t.value; else if(t.matches("[data-col]")) l.color=t.value; else if(t.matches("[data-ds]")) l.design=t.value; else return; upd(); };
     q("[data-del]").onclick=()=>{ l.del=true; box.remove(); tot(); };
@@ -2456,6 +2463,7 @@ async function viewSorder(){
     tcxBtn();
     upd(); };
   $("#sof").querySelector(".so-add").onclick=e=>{ const b=e.target.closest("[data-add]"); if(b) addLine(b.dataset.add); };
+  if(eo) (eo.lines||[]).forEach(x=>addLine(x.kind,x));
   tot();
   $("#sogo").onclick=async()=>{ const m=$("#som"), L=st.lines.filter(l=>!l.del);
     if(!st.cust) return m.innerHTML=`<div class="msg err">اختار العميل الأول.</div>`;
@@ -2464,6 +2472,10 @@ async function viewSorder(){
     const badCh=L.findIndex(l=>l.need&&l.need.some(n=>!(l.choices||{})[n.i])); if(badCh>=0) return m.innerHTML=`<div class="msg err">السطر ${badCh+1}: اختار نسبة الشانيه (الغزل اللي من غير نسبة في التركيبة).</div>`;
     const lines=L.map(l=>({choices:l.choices&&Object.keys(l.choices).length?l.choices:undefined,kind:l.kind,item:l.item&&l.item.code,maker:l.maker||"",spec:l.spec&&l.spec.code,mat:l.mat&&l.mat.code,spec_text:l.spec_text||"",color:l.color||"",tcx:l.tcx?l.tcx[0]:"",design:l.design||"",qty:+l.qty,price:l.price===""?"":+l.price}));
     $("#sogo").disabled=true;
+    if(eo){ try{ const r=await rpc("fx_sorder_update",{p_id:eo.id,p_data:{customer:st.cust.code,due:$("#sodue").value||"",note:$("#sonote").value||"",lines}});
+        if(att.get().length){ try{ await uploadImages("so","S"+eo.id,att.get(),"أمر بيع "+eo.no); }catch(er){ toast("التعديل اتحفظ بس المرفق ما اترفعش: "+errText(er),true); } }
+        toast(`اتعدل ${r.no}`); S.soTab="pending"; goTab("sorders"); setTimeout(()=>openSorder(eo.id),300); }
+      catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#sogo").disabled=false; } return; }
     try{ const r=await rpc("fx_sorder_create",{p_data:{customer:st.cust.code,due:$("#sodue").value||"",note:$("#sonote").value||"",lines}}); rememberCustomer(st.cust.code);
       if(att.get().length){ try{ await uploadImages("so","S"+r.id,att.get(),"أمر بيع "+r.no); }catch(er){ toast("الأمر اتسجل بس المرفق ما اترفعش: "+errText(er),true); } }
       toast(`اتسجل ${r.no} وراح للاعتماد`); S.soTab="pending"; goTab("sorders"); setTimeout(()=>openSorder(r.id),300); }
@@ -2474,7 +2486,7 @@ async function soChoices(box,l){ box.innerHTML=""; l.need=null; if(!l.spec) retu
   const need=(d.yarns||[]).map((y,i)=>({...y,i})).filter(y=>!y.yarn_item&&y.yarn_type); l.need=need; if(!need.length) return;
   const items=S.yarnAvail||[];
   box.innerHTML=`<div class="msg warn stack"><b>التركيبة فيها غزل من غير نسبة — اختار النسبة للأمر ده</b>${need.map(n=>{ const opts=items.filter(x=>x.code.startsWith(n.yarn_type+"-")&&x.name.startsWith((n.yarn_count||"").replace(/\s/g,"")+" "));
-    return `<label><span>${fmt2(n.pct)}% · ${esc(n.yarn_count||"")} ${esc(n.type_name||n.yarn||"")}</span><select data-chi="${n.i}"><option value="">اختار…</option>${opts.map(o=>`<option value="${esc(o.code)}">${esc(o.name)} · متاح ${fmt(o.av)} كجم</option>`).join("")}</select></label>`; }).join("")}</div>`;
+    return `<label><span>${fmt2(n.pct)}% · ${esc(n.yarn_count||"")} ${esc(n.type_name||n.yarn||"")}</span><select data-chi="${n.i}"><option value="">اختار…</option>${opts.map(o=>`<option value="${esc(o.code)}" ${(l.choices||{})[n.i]===o.code?"selected":""}>${esc(o.name)} · متاح ${fmt(o.av)} كجم</option>`).join("")}</select></label>`; }).join("")}</div>`;
   box.onchange=e=>{ const t=e.target.closest("[data-chi]"); if(!t) return; l.choices=l.choices||{}; if(t.value) l.choices[t.dataset.chi]=t.value; else delete l.choices[t.dataset.chi]; };
 }
 async function viewSorders(){
@@ -2518,12 +2530,13 @@ async function openSorder(id){
    ${o.status==="costing"?`<div class="msg">اتبعت لقسم التكاليف يعمل الفوركاست. بعدها بيروح للإدارة تحدد سعر البيع وتعتمد.</div>`:""}
    ${o.status==="pricing"?`<div class="msg">التكاليف اعتمدت الفوركاست${o.cost_by?` (${esc(o.cost_by)})`:""}. مستني الإدارة تحدد سعر البيع وتعتمد نهائي.</div>`:""}
    ${(o.can_cost||o.can_price)&&!["rejected","cancelled"].includes(o.status)&&o.status!=="pending"?`<button class="btn ${(o.status==="costing"&&o.can_cost)||(o.status==="pricing"&&o.can_price)?"primary":""}" id="socost">📊 تحليل التكلفة والفوركاست${o.status==="costing"&&o.can_cost?" · مطلوب منك":o.status==="pricing"&&o.can_price?" · حدد السعر":""}</button>`:""}
-   <div class="row">${["pending","approved"].includes(o.status)&&!S.me.preview?`<button class="btn" id="socx">إلغاء الأمر</button>`:""}<button class="btn" id="socard">كارت العميل</button><button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
+   <div class="row">${o.status==="pending"&&!S.me.preview?`<button class="btn" id="soed">✏️ تعديل الأمر</button>`:""}${["pending","approved"].includes(o.status)&&!S.me.preview?`<button class="btn" id="socx">إلغاء الأمر</button>`:""}<button class="btn" id="socard">كارت العميل</button><button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
   gallery($("#sogal"),"so","S"+o.id,{canAdd:!S.me.preview,caption:"أمر بيع "+o.no});
   bindSoFul(o);
   const dec=async ok=>{ try{ await rpc("fx_sorder_decide",{p_id:o.id,p_approve:ok,p_note:($("#sodn")||{}).value||""}); toast(ok?"اتعتمد":"اترفض"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#sodm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
   if($("#soap")) $("#soap").onclick=()=>dec(true); if($("#sorj")) $("#sorj").onclick=()=>dec(false);
   document.querySelectorAll("#sheet [data-lspec]").forEach(b=>b.onclick=()=>soLineSpec(o,L.find(x=>String(x.id)===b.dataset.lspec)));
+  if($("#soed")) $("#soed").onclick=()=>{ S.soEdit=o.id; closeAllSheets(); goTab("order"); };
   $("#socard").onclick=()=>custCard(o.cust); if($("#socost")) $("#socost").onclick=()=>openSoCost(o);
   if($("#socx")) $("#socx").onclick=()=>{ sheet(`<div class="sheet-h"><h3>إلغاء ${esc(o.no)}</h3></div><label><span>السبب</span><input type="text" id="socr" placeholder="مثلاً: العميل لغى"></label><div id="socm"></div><div class="row"><button class="btn danger grow" id="socgo">إلغاء الأمر</button></div>`);
     $("#socgo").onclick=async()=>{ try{ await rpc("fx_sorder_cancel",{p_id:o.id,p_reason:$("#socr").value}); toast("اتلغى"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#socm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; };
