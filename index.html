@@ -995,7 +995,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261130143903";
+const APP_VERSION = "20261130144428";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2438,8 +2438,8 @@ async function viewSorder(){
     const common=`<div class="row"><label class="grow"><span>الكمية (كجم)</span><input type="number" data-q min="0" step="0.01" inputmode="decimal"></label><label class="grow"><span>السعر (ج / كجم)</span><input type="number" data-pr min="0" step="0.01" inputmode="decimal"></label></div><div class="sub" data-lv></div>`;
     box.innerHTML=`<div class="ln-h"><b>${SK[kind].l}</b><span class="grow"></span><button type="button" class="linkbtn" data-del>شيل السطر</button></div><div class="ln-b stack">
       ${kind==="yarn"?`<label><span>صنف الغزل</span><div data-it></div></label><label><span>الشركة المصنعة</span><input type="text" data-mk list="somk" placeholder="اسم الشركة المصنعة للغزل"></label>`
-       :`<label><span>الخامة أو المواصفة</span><div data-sp></div></label><label data-verl hidden><span>المواصفة (الإصدار)</span><select data-ver></select><small class="sub">ممكن تحفظ الأمر بالخامة بس، لكن مدير المبيعات مش هيقدر يعتمده إلا بعد تحديد المواصفة.</small></label>
-         ${kind==="greige"?`<label><span>المواصفة</span><input type="text" data-stx placeholder="مثلاً: عرض 180 · وزن 200 جم · بوصة 30 جوج 24"></label><label><span>اللون</span><input type="text" data-col placeholder="مثلاً: ميلانج، خام سادة"></label>`
+       :`<label><span>الخامة</span><div data-sp></div></label><label data-verl hidden><span>المواصفة (حسب الخامة اللي فوق)</span><select data-ver></select><small class="sub">ممكن تحفظ الأمر بالخامة بس، لكن مدير المبيعات مش هيقدر يعتمده إلا بعد تحديد المواصفة.</small></label>
+         ${kind==="greige"?`<label><span>تفاصيل مطلوبة (عرض، وزن، بوصة وجوج)</span><input type="text" data-stx placeholder="مثلاً: عرض 180 · وزن 200 جم · بوصة 30 جوج 24"></label><label><span>اللون</span><input type="text" data-col placeholder="مثلاً: ميلانج، خام سادة"></label>`
           :`<div class="row"><label class="grow"><span>اللون</span><input type="text" data-col placeholder="مثلاً: اوف وايت" list="socl${st.lines.length}"><datalist id="socl${st.lines.length}"></datalist></label><div class="so-tcx" data-tcxb><button type="button" class="btn sm" data-tcx>Pantone</button></div></div>`}
          <label><span>الرسمة</span><input type="text" data-ds placeholder="مثلاً: سادة، مقلم 2 سم، جاكار حسب الصورة"></label>`}
       <div data-ch></div>${common}<div class="av" data-h></div></div>`;
@@ -2452,11 +2452,12 @@ async function viewSorder(){
       const showVers=(m,cur)=>{ const L=q("[data-verl]"), sel=q("[data-ver]"); if(!m){ L.hidden=true; return; } L.hidden=false;
         sel.innerHTML=`<option value="">— لسه، هتتحدد قبل الاعتماد —</option>`+m.vers.map(v=>`<option value="${esc(v.code)}" ${cur&&cur.code===v.code?"selected":""}>${esc(v.code)} · ${esc(v.name)}${v.season?" · "+esc(v.season):""}</option>`).join("");
         sel.onchange=()=>setSpec(m.vers.find(v=>v.code===sel.value)||null); };
-      picker(q("[data-sp]"), [...specMats(),...S.specs], x=>x.mat?`${x.code} · ${x.name} · خامة (${x.vers.length} إصدار)`:`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود الخامة (5 أرقام) أو كود المواصفة أو الاسم", p=>{
+      const initSpec=init&&init.spec?S.specs.find(x=>x.code===init.spec)||null:null;
+      const initMat=init?specMats().find(x=>x.code===(init.mat||String(init.spec||"").slice(0,5)))||null:null;
+      let firstPick=!!initMat;
+      picker(q("[data-sp]"), specMats(), x=>`${x.code} · ${x.name} · ${x.vers.length} إصدار`, "اكتب كود الخامة (5 أرقام) أو اسمها", p=>{
         if(!p){ l.mat=null; showVers(null); return setSpec(null); }
-        if(p.mat){ l.mat=p; const one=p.vers.length===1?p.vers[0]:null; showVers(p,one); return setSpec(one); }
-        const m=specMats().find(x=>x.code===String(p.code).slice(0,5)); l.mat=m||null; showVers(m,p); setSpec(p); }, null,
-        init?(init.spec?S.specs.find(x=>x.code===init.spec)||null:init.mat?specMats().find(x=>x.code===init.mat)||null:null):null);
+        l.mat=p; const cur=firstPick?initSpec:(p.vers.length===1?p.vers[0]:null); firstPick=false; showVers(p,cur); setSpec(cur); }, null, initMat);
       }
     box.oninput=e=>{ const t=e.target; if(t.matches("[data-q]")) l.qty=t.value; else if(t.matches("[data-pr]")) l.price=t.value; else if(t.matches("[data-mk]")) l.maker=t.value; else if(t.matches("[data-stx]")) l.spec_text=t.value; else if(t.matches("[data-col]")) l.color=t.value; else if(t.matches("[data-ds]")) l.design=t.value; else return; upd(); };
     q("[data-del]").onclick=()=>{ l.del=true; box.remove(); tot(); };
