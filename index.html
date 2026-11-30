@@ -995,7 +995,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261130104800";
+const APP_VERSION = "20261130134742";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1022,7 +1022,7 @@ const ERR_AR = {
   ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", no_lines:"ضيف سطر واحد على الأقل.", bad_qty:"اكتب الكمية.", bad_yarn:"صنف الغزل ده مش موجود.", bad_spec:"الصنف ده مش موجود.", bad_kind:"نوع السطر مش معروف.", not_pending:"الأمر ده اتاخد فيه قرار قبل كده.", need_reason:"اكتب السبب.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
-  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", bad_source:"اختار محلي أو مستورد."
+  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", need_spec_version:"فيه سطر قماش متسجل بكود الخامة بس. حدد كود المواصفة (الإصدار) لكل سطر قبل الاعتماد.", spec_other_material:"المواصفة دي من خامة تانية غير خامة السطر.", bad_source:"اختار محلي أو مستورد."
 };
 
 const S = { me:null, tab:"home", stock:null, customers:null, specs:null,
@@ -2430,7 +2430,7 @@ async function viewSorder(){
     const common=`<div class="row"><label class="grow"><span>الكمية (كجم)</span><input type="number" data-q min="0" step="0.01" inputmode="decimal"></label><label class="grow"><span>السعر (ج / كجم)</span><input type="number" data-pr min="0" step="0.01" inputmode="decimal"></label></div><div class="sub" data-lv></div>`;
     box.innerHTML=`<div class="ln-h"><b>${SK[kind].l}</b><span class="grow"></span><button type="button" class="linkbtn" data-del>شيل السطر</button></div><div class="ln-b stack">
       ${kind==="yarn"?`<label><span>صنف الغزل</span><div data-it></div></label><label><span>الشركة المصنعة</span><input type="text" data-mk list="somk" placeholder="اسم الشركة المصنعة للغزل"></label>`
-       :`<label><span>الصنف</span><div data-sp></div></label>
+       :`<label><span>الخامة أو المواصفة</span><div data-sp></div></label><label data-verl hidden><span>المواصفة (الإصدار)</span><select data-ver></select><small class="sub">ممكن تحفظ الأمر بالخامة بس، لكن مدير المبيعات مش هيقدر يعتمده إلا بعد تحديد المواصفة.</small></label>
          ${kind==="greige"?`<label><span>المواصفة</span><input type="text" data-stx placeholder="مثلاً: عرض 180 · وزن 200 جم · بوصة 30 جوج 24"></label><label><span>اللون</span><input type="text" data-col placeholder="مثلاً: ميلانج، خام سادة"></label>`
           :`<div class="row"><label class="grow"><span>اللون</span><input type="text" data-col placeholder="مثلاً: اوف وايت" list="socl${st.lines.length}"><datalist id="socl${st.lines.length}"></datalist></label><div class="so-tcx" data-tcxb><button type="button" class="btn sm" data-tcx>Pantone</button></div></div>`}
          <label><span>الرسمة</span><input type="text" data-ds placeholder="مثلاً: سادة، مقلم 2 سم، جاكار حسب الصورة"></label>`}
@@ -2438,8 +2438,16 @@ async function viewSorder(){
     $("#solines").appendChild(box); box.scrollIntoView({block:"nearest"});
     const q=k=>box.querySelector(k), upd=()=>{ q("[data-h]").innerHTML=kind==="yarn"?yAv(l.item):fAv(l); const v=(parseFloat(l.qty)||0)*(parseFloat(l.price)||0); q("[data-lv]").innerHTML=v?`قيمة السطر <b class="num">${money(v)}</b> ج`:""; tot(); };
     if(kind==="yarn") picker(q("[data-it]"), S.yarnAvail, x=>`${x.name} · متاح ${fmt(x.av)} كجم`, "اكتب نمرة أو اسم الغزل (30/1 قطن…)", p=>{ l.item=p; upd(); });
-    else picker(q("[data-sp]"), S.specs, x=>`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود أو اسم الصنف", p=>{ l.spec=p; l.choices={}; soChoices(q("[data-ch]"),l);
-      const dl=box.querySelector("datalist"); if(dl) dl.innerHTML=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60).map(c=>`<option value="${esc(c)}">`).join(""); upd(); });
+    else { const setSpec=p=>{ l.spec=p; l.choices={}; soChoices(q("[data-ch]"),l);
+        const dl=box.querySelector("datalist"); if(dl) dl.innerHTML=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60).map(c=>`<option value="${esc(c)}">`).join(""); upd(); };
+      const showVers=(m,cur)=>{ const L=q("[data-verl]"), sel=q("[data-ver]"); if(!m){ L.hidden=true; return; } L.hidden=false;
+        sel.innerHTML=`<option value="">— لسه، هتتحدد قبل الاعتماد —</option>`+m.vers.map(v=>`<option value="${esc(v.code)}" ${cur&&cur.code===v.code?"selected":""}>${esc(v.code)} · ${esc(v.name)}${v.season?" · "+esc(v.season):""}</option>`).join("");
+        sel.onchange=()=>setSpec(m.vers.find(v=>v.code===sel.value)||null); };
+      picker(q("[data-sp]"), [...specMats(),...S.specs], x=>x.mat?`${x.code} · ${x.name} · خامة (${x.vers.length} إصدار)`:`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود الخامة (5 أرقام) أو كود المواصفة أو الاسم", p=>{
+        if(!p){ l.mat=null; showVers(null); return setSpec(null); }
+        if(p.mat){ l.mat=p; const one=p.vers.length===1?p.vers[0]:null; showVers(p,one); return setSpec(one); }
+        const m=specMats().find(x=>x.code===String(p.code).slice(0,5)); l.mat=m||null; showVers(m,p); setSpec(p); });
+      }
     box.oninput=e=>{ const t=e.target; if(t.matches("[data-q]")) l.qty=t.value; else if(t.matches("[data-pr]")) l.price=t.value; else if(t.matches("[data-mk]")) l.maker=t.value; else if(t.matches("[data-stx]")) l.spec_text=t.value; else if(t.matches("[data-col]")) l.color=t.value; else if(t.matches("[data-ds]")) l.design=t.value; else return; upd(); };
     q("[data-del]").onclick=()=>{ l.del=true; box.remove(); tot(); };
     const tcxBtn=()=>{ const b=q("[data-tcxb]"); if(!b) return; b.innerHTML=`<button type="button" class="btn sm" data-tcx>${l.tcx?`${tdot(l.tcx[2])}<span class="num" dir="ltr">${esc(l.tcx[0])}</span>`:"Pantone"}</button>`;
@@ -2452,9 +2460,9 @@ async function viewSorder(){
   $("#sogo").onclick=async()=>{ const m=$("#som"), L=st.lines.filter(l=>!l.del);
     if(!st.cust) return m.innerHTML=`<div class="msg err">اختار العميل الأول.</div>`;
     if(!L.length) return m.innerHTML=`<div class="msg err">ضيف سطر واحد على الأقل.</div>`;
-    const bad=L.findIndex(l=>!(parseFloat(l.qty)>0)||(l.kind==="yarn"?!l.item:!l.spec)); if(bad>=0) return m.innerHTML=`<div class="msg err">السطر ${bad+1} (${SK[L[bad].kind].l}): اختار ${L[bad].kind==="yarn"?"صنف الغزل":"الصنف"} واكتب الكمية.</div>`;
+    const bad=L.findIndex(l=>!(parseFloat(l.qty)>0)||(l.kind==="yarn"?!l.item:!(l.spec||l.mat))); if(bad>=0) return m.innerHTML=`<div class="msg err">السطر ${bad+1} (${SK[L[bad].kind].l}): اختار ${L[bad].kind==="yarn"?"صنف الغزل":"الخامة"} واكتب الكمية.</div>`;
     const badCh=L.findIndex(l=>l.need&&l.need.some(n=>!(l.choices||{})[n.i])); if(badCh>=0) return m.innerHTML=`<div class="msg err">السطر ${badCh+1}: اختار نسبة الشانيه (الغزل اللي من غير نسبة في التركيبة).</div>`;
-    const lines=L.map(l=>({choices:l.choices&&Object.keys(l.choices).length?l.choices:undefined,kind:l.kind,item:l.item&&l.item.code,maker:l.maker||"",spec:l.spec&&l.spec.code,spec_text:l.spec_text||"",color:l.color||"",tcx:l.tcx?l.tcx[0]:"",design:l.design||"",qty:+l.qty,price:l.price===""?"":+l.price}));
+    const lines=L.map(l=>({choices:l.choices&&Object.keys(l.choices).length?l.choices:undefined,kind:l.kind,item:l.item&&l.item.code,maker:l.maker||"",spec:l.spec&&l.spec.code,mat:l.mat&&l.mat.code,spec_text:l.spec_text||"",color:l.color||"",tcx:l.tcx?l.tcx[0]:"",design:l.design||"",qty:+l.qty,price:l.price===""?"":+l.price}));
     $("#sogo").disabled=true;
     try{ const r=await rpc("fx_sorder_create",{p_data:{customer:st.cust.code,due:$("#sodue").value||"",note:$("#sonote").value||"",lines}}); rememberCustomer(st.cust.code);
       if(att.get().length){ try{ await uploadImages("so","S"+r.id,att.get(),"أمر بيع "+r.no); }catch(er){ toast("الأمر اتسجل بس المرفق ما اترفعش: "+errText(er),true); } }
@@ -2495,7 +2503,7 @@ async function openSorder(id){
    ${["rejected","cancelled"].includes(o.status)?"":`<div class="so-steps">${steps.map((t,i)=>`<span class="${i<stage?"sd":i===stage?"sc":""}"><i>${i<stage?"✓":i+1}</i>${t}</span>`).join("")}</div>`}
    ${o.note?`<div class="sub">ملاحظة: ${esc(o.note)}</div>`:""}
    ${L.map(x=>`<div class="ln-card ${SK[x.kind].c}"><div class="ln-h"><b>${SK[x.kind].l}</b><span class="grow"></span><b class="num">${fmt2(x.qty)}</b> كجم</div><div class="ln-b">
-      <div class="t">${x.kind==="yarn"?esc(x.item_name||x.item):`${esc(x.spec_name||"")} ${cd(x.spec)}`}</div>
+      <div class="t">${x.kind==="yarn"?esc(x.item_name||x.item):x.spec?`${esc(x.spec_name||"")} ${cd(x.spec)}`:`${esc(x.mat_name||"")} <span class="sub">خامة</span> ${cd(x.mat)} <span class="badc">ناقص كود المواصفة</span>${o.status==="pending"&&!S.me.preview?` <button type="button" class="linkbtn" data-lspec="${x.id}">حدد المواصفة</button>`:""}`}${x.spec&&o.status==="pending"&&!S.me.preview&&x.kind!=="yarn"?` <button type="button" class="linkbtn" data-lspec="${x.id}">غيّر</button>`:""}</div>
       <div class="sub">${[x.maker&&("الشركة المصنعة: "+esc(x.maker)), x.spec_text&&("المواصفة: "+esc(x.spec_text)), x.color&&(`اللون: ${x.hex?tdot(x.hex):""}${esc(x.color)}${x.tcx?` · TCX <span class="num">${esc(x.tcx)}</span>`:""}`), x.design&&("الرسمة: "+esc(x.design))].filter(Boolean).join(" · ")}</div>
       ${x.price!=null?`<div class="sub">السعر <b class="num">${money(x.price)}</b> ج/كجم · القيمة <b class="num">${money(x.qty*x.price)}</b> ج</div>`:""}
       ${["approved","done"].includes(o.status)?soFul(x,o):""}</div></div>`).join("")}
@@ -2503,6 +2511,7 @@ async function openSorder(id){
    ${(o.invoices||[]).length?`<div><div class="flabel">🧾 فواتير مسودة اتعملت للحسابات من التسليم</div><div class="card">${o.invoices.map(v=>`<div class="row-i"><div class="mid"><div class="t">فاتورة <span class="num">#${v.id}</span></div><div class="m">${dday(v.at)}</div></div><div class="a"><b class="num">${money(v.amount)}</b> ج<small><span class="chip ${v.status==="posted"?"so-approved":"so-pending"}">${{draft:"مستنية الحسابات",posted:"اتعتمدت",rejected:"اترفضت",reversed:"اتعكست"}[v.status]||v.status}</span></small></div></div>`).join("")}</div></div>`:""}
    <div><div class="flabel">📎 الرسمة / أمر شراء العميل</div><div id="sogal"></div></div>
    <div id="sodm"></div>
+   ${o.status==="pending"&&L.some(x=>x.kind!=="yarn"&&!x.spec)?`<div class="msg warn">فيه ${L.filter(x=>x.kind!=="yarn"&&!x.spec).length} سطر متسجل بكود الخامة بس. لازم تتحدد المواصفة (الإصدار) قبل اعتماد مدير المبيعات.</div>`:""}
    ${o.status==="pending"&&o.can_decide&&!S.me.preview?`<label><span>ملاحظة القرار (اختياري)</span><input type="text" id="sodn"></label><div class="row"><button class="btn primary grow" id="soap">اعتمد وابعت للتكاليف</button><button class="btn danger" id="sorj">ارفض</button></div>`:""}
    ${o.status==="pending"&&!o.can_decide?`<div class="msg">مستني اعتماد مدير المبيعات.</div>`:""}
    ${o.status==="pending"&&o.cost_note?`<div class="msg warn">التكاليف رجّعت الأمر: ${esc(o.cost_note)}</div>`:""}
@@ -2514,9 +2523,27 @@ async function openSorder(id){
   bindSoFul(o);
   const dec=async ok=>{ try{ await rpc("fx_sorder_decide",{p_id:o.id,p_approve:ok,p_note:($("#sodn")||{}).value||""}); toast(ok?"اتعتمد":"اترفض"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#sodm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
   if($("#soap")) $("#soap").onclick=()=>dec(true); if($("#sorj")) $("#sorj").onclick=()=>dec(false);
+  document.querySelectorAll("#sheet [data-lspec]").forEach(b=>b.onclick=()=>soLineSpec(o,L.find(x=>String(x.id)===b.dataset.lspec)));
   $("#socard").onclick=()=>custCard(o.cust); if($("#socost")) $("#socost").onclick=()=>openSoCost(o);
   if($("#socx")) $("#socx").onclick=()=>{ sheet(`<div class="sheet-h"><h3>إلغاء ${esc(o.no)}</h3></div><label><span>السبب</span><input type="text" id="socr" placeholder="مثلاً: العميل لغى"></label><div id="socm"></div><div class="row"><button class="btn danger grow" id="socgo">إلغاء الأمر</button></div>`);
     $("#socgo").onclick=async()=>{ try{ await rpc("fx_sorder_cancel",{p_id:o.id,p_reason:$("#socr").value}); toast("اتلغى"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }catch(e){ $("#socm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; };
+}
+async function soLineSpec(o,x){
+  if(!x) return; try{ await Promise.all([ensureSpecs(),ensureYarnAvail()]); }catch(e){ return toast(errText(e),true); }
+  const mat=x.mat||String(x.spec||"").slice(0,5), vers=S.specs.filter(v=>String(v.code).slice(0,5)===mat), l={spec:null,choices:{}};
+  sheet(`<div class="sheet-h"><h3>مواصفة السطر · ${esc(o.no)}</h3></div>
+    <div class="sub">الخامة <b>${esc(x.mat_name||"")}</b> ${cd(mat)} · ${fmt2(x.qty)} كجم${x.spec_text?` · ${esc(x.spec_text)}`:""}</div>
+    <label><span>المواصفة (الإصدار)</span><select id="lsv"><option value="">اختار…</option>${vers.map(v=>`<option value="${esc(v.code)}" ${v.code===x.spec?"selected":""}>${esc(v.code)} · ${esc(v.name)}${v.season?" · "+esc(v.season):""}</option>`).join("")}</select></label>
+    <div id="lsch"></div><div id="lsm"></div>
+    <div class="row"><button class="btn primary grow" id="lsgo">احفظ</button><button class="btn" id="lsx">رجوع</button></div>`);
+  const pick=()=>{ const c=$("#lsv").value; l.spec=vers.find(v=>v.code===c)||null; l.choices={}; soChoices($("#lsch"),l); };
+  $("#lsv").onchange=pick; if(x.spec) pick();
+  $("#lsx").onclick=()=>openSorder(o.id);
+  $("#lsgo").onclick=async e=>{ if(!l.spec) return $("#lsm").innerHTML=`<div class="msg err">اختار المواصفة.</div>`;
+    if(l.need&&l.need.some(n=>!(l.choices||{})[n.i])) return $("#lsm").innerHTML=`<div class="msg err">اختار نسبة الشانيه (الغزل اللي من غير نسبة في التركيبة).</div>`;
+    busyBtn(e.target,true);
+    try{ await rpc("fx_sorder_line_spec",{p_line:x.id,p_spec:l.spec.code,p_choices:Object.keys(l.choices||{}).length?l.choices:null}); toast("اتحددت المواصفة"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }
+    catch(err){ busyBtn(e.target,false); $("#lsm").innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; } };
 }
 const HST={held:"محجوز",done:"اتصرف",cancelled:"اتلغى"}, RST={reserved:"محجوز",sold:"اتسلّم",expired:"انتهى",cancelled:"اتلغى"};
 function soBar(d,q){ const p=q>0?Math.min(100,Math.round(d/q*100)):0; return `<span class="sobar"><i style="width:${p}%"></i></span> <span class="num">${p}%</span>`; }
@@ -3089,6 +3116,8 @@ async function viewARSales(){
 
 /* ============ pickers ============ */
 async function ensureCustomers(){ if(!S.customers) S.customers=(await rpc("fx_customers")||[]).map(([code,name])=>({code,name,key:norm(name+" "+code)})); }
+function specMats(){ if(S._smats&&S._smatsOf===S.specs) return S._smats; const by=new Map(); (S.specs||[]).forEach(x=>{ const m=String(x.code).slice(0,5); const e=by.get(m)||{code:m,name:x.name,mat:true,vers:[]}; e.vers.push(x); by.set(m,e); });
+  S._smats=[...by.values()].map(e=>({...e,key:norm(e.code+" "+e.name)})); S._smatsOf=S.specs; return S._smats; }
 async function ensureSpecs(){ if(!S.specs) S.specs=(await rpc("fx_specs")||[]).map(([code,name,season,yarn])=>({code,name,season,yarn,key:norm(code+" "+name+" "+(yarn||""))})); }
 function picker(container, items, label, placeholder, onPick, recent, initial){
   let picked=initial||null; if(picked) onPick(picked);
