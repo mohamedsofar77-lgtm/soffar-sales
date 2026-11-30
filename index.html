@@ -698,6 +698,8 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 :root{--sim:#5b2a91;--sim-ink:#fff;--sim-soft:#f3ecfa}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sim:#c7a1ec;--sim-ink:#1b0e29;--sim-soft:#271a35}}
 :root[data-theme="dark"]{--sim:#c7a1ec;--sim-ink:#1b0e29;--sim-soft:#271a35}
+.so-add .k-s{border-style:dashed}
+.smp-steps{display:flex;gap:4px;flex-wrap:wrap;font-size:.72rem}.smp-steps span{padding:3px 8px;border-radius:999px;background:var(--line);color:var(--muted)}.smp-steps span.d{background:var(--ok-soft);color:var(--ok)}.smp-steps span.c{background:var(--indigo);color:var(--surface)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
 .simbar .t{min-width:0;flex:1 1 220px}.simbar .acts{display:flex;gap:6px;flex-wrap:wrap}
 .simbar button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
@@ -995,7 +997,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261130144428";
+const APP_VERSION = "20261130150348";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1022,7 +1024,7 @@ const ERR_AR = {
   ar_no_access:"مش مسموحلك تشوف حساب العميل ده. اطلب الاطلاع من قسم الحسابات.", owner_only:"العملية دي محتاجة صلاحية المالك.", no_lines:"ضيف سطر واحد على الأقل.", bad_qty:"اكتب الكمية.", bad_yarn:"صنف الغزل ده مش موجود.", bad_spec:"الصنف ده مش موجود.", bad_kind:"نوع السطر مش معروف.", not_pending:"الأمر ده اتاخد فيه قرار قبل كده.", need_reason:"اكتب السبب.", bad_sales:"مسؤول المبيعات ده مش موجود.", training_no_access:"وضع التدريب: الأساسيات والتكويد والصلاحيات قراءة بس، والتعديل فيها للإدارة.", cheque_details:"اكتب رقم الشيك وتاريخ الاستحقاق.", bad_method:"اختار طريقة الدفع.", bad_amount:"اكتب المبلغ.", not_draft:"الحركة دي اتعتمدت أو اترفضت قبل كده.", posted_locked:"الحركة المعتمدة مايتعدلش مبلغها. اعمل إلغاء وحركة جديدة.", no_delete:"الحركات مابتتمسحش. استخدم الإلغاء.", bad_kind:"نوع الحركة مش معروف.", not_pending_cheque:"الشيك ده مش تحت التحصيل.", bad_price:"اكتب السعر.", not_pending:"الطلب ده اتاخد عليه قرار.", not_posted:"الحركة دي مش معتمدة.",
   bad_color_name:"اكتب اسم اللون.",   bad_dyehouse:"اختار المصبغة.",  bad_hex:"اختار اللون.", bad_tcx:"كود Pantone مش صحيح، شكله كده 19-4052.",
   reason_required:"اكتب سبب التحويل من أمر العميل التاني.", not_enough_stock:"الرصيد الحر مش مكفّي الكمية دي، حد حجز منه. حدّث الصفحة.", not_enough_on_order:"الأمر ده باقي فيه أقل من الكمية دي.", already_decided:"السطر ده اتاخد عليه قرار قبل كده.", no_allocation:"وزّع الكمية على مصدر واحد على الأقل.", no_lines:"ضيف سطر واحد على الأقل.", bad_customer:"اختار العميل.", bad_qty:"اكتب الكمية.", bad_source:"مصدر مش معروف.",
-  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", customer_not_coded:"العميل ده عميل جديد لسه ما اتكودش. أمر الشغل والتسليم والفاتورة بعد ما الحسابات تكوّده.", bad_phone:"اكتب رقم تليفون صحيح.", code_taken:"الكود ده متسجل لعميل تاني.", so_locked:"أمر البيع اتعتمد من مدير المبيعات، ومينفعش يتعدل بعد الاعتماد.", need_spec_version:"فيه سطر قماش متسجل بكود الخامة بس. حدد كود المواصفة (الإصدار) لكل سطر قبل الاعتماد.", spec_other_material:"المواصفة دي من خامة تانية غير خامة السطر.", bad_source:"اختار محلي أو مستورد."
+  pct_not_100:"مجموع النسب لازم يبقى 100%.", price_required:"حدد سعر البيع لكل السطور قبل الاعتماد.", not_costing:"الأمر مش عند التكاليف دلوقتي.", not_pricing:"الأمر مش مستني التسعير.", reason_required:"اكتب السبب.", no_coding_rights:"إضافة وتعديل التكويد للإدارة وقسم التخطيط بس.", spec_locked:"المواصفة دي عليها حركات في التطبيق، ممنوع تعديلها. اعمل منها إصدار جديد.", bad_yarn_line:"كل خيط لازم يبقى له غزل ونسبة.", bad_dept:"اختار قسم النسيج.", bad_material:"اختار الخامة.", already_coded:"العميل ده متكود خلاص.", too_many_versions:"الخامة دي وصلت لأقصى عدد إصدارات (99).", no_reason:"اختار سبب المرتجع.", image_too_big:"الصورة كبيرة قوي.",file_too_big:"الملف أكبر من 5 MB.",bad_file_type:"مسموح PDF أو صور بس.",bad_file:"الملف فيه مشكلة، جرّب تاني.",file_done:"الملف اترفع خلاص.", bad_image:"الصورة مش سليمة.", no_lines:"ضيف سطر واحد على الأقل.", bad_warehouse:"اختار المخزن.", bad_supplier:"المورد ده مش موجود.", bad_reason:"اختار سبب الصرف.", roll_mismatch:"فيه توب مش من صنف ولون الحجز.", no_rolls_found:"مفيش ولا توب من دول في المخزن.", bad_code:"اكتب الكود.", bad_key:"إعداد مش معروف.", no_dyehouse:"اختار المصبغة اللي رايحلها الأتواب.", spec_draft:"المواصفة دي مسودة تحت التجربة لعينة عميل، ومتتباعش قبل موافقة العميل.", spec_not_new:"المواصفة دي عليها حركات، مينفعش تبقى مسودة لعينة. اعمل مواصفة جديدة.", sample_closed:"طلب العينة ده اتقفل.", customer_not_coded:"العميل ده عميل جديد لسه ما اتكودش. أمر الشغل والتسليم والفاتورة بعد ما الحسابات تكوّده.", bad_phone:"اكتب رقم تليفون صحيح.", code_taken:"الكود ده متسجل لعميل تاني.", so_locked:"أمر البيع اتعتمد من مدير المبيعات، ومينفعش يتعدل بعد الاعتماد.", need_spec_version:"فيه سطر قماش متسجل بكود الخامة بس. حدد كود المواصفة (الإصدار) لكل سطر قبل الاعتماد.", spec_other_material:"المواصفة دي من خامة تانية غير خامة السطر.", bad_source:"اختار محلي أو مستورد."
 };
 
 const S = { me:null, tab:"home", stock:null, customers:null, specs:null,
@@ -1279,7 +1281,7 @@ function tabsFor(role){
 }
 function allSections(role){
   const L=[], canSell=["sales","admin","planning"].includes(role);
-  L.push(["find","البحث (صنف · خامة · لون · أوردر · عميل)",ICONS.search,"المبيعات"],["cfind","البحث بالصورة",ICONS.camera,"المبيعات"],["order","أمر بيع جديد (غزل · خام · مجهز)",ICONS.new,"المبيعات"],["sorders","أوامر البيع",ICONS.res,"المبيعات"],["res","الحجوزات",ICONS.res,"المبيعات"]);
+  L.push(["find","البحث (صنف · خامة · لون · أوردر · عميل)",ICONS.search,"المبيعات"],["cfind","البحث بالصورة",ICONS.camera,"المبيعات"],["order","أمر بيع جديد (غزل · خام · مجهز)",ICONS.new,"المبيعات"],["sorders","أوامر البيع",ICONS.res,"المبيعات"],["samples","العينات الجديدة (تطوير خامة)",ICONS.camera,"المبيعات"],["res","الحجوزات",ICONS.res,"المبيعات"]);
   if(canSell||S.me.sales_code) L.push(["team","فريق المبيعات وتوزيع العملاء",ICONS.user,"المبيعات"]);
   if(["accounts","admin"].includes(role)) L.push(["ar","حسابات العملاء",ICONS.chart,"الحسابات"]);
   if(canSell) L.push(["new","طلب تشغيل جديد",ICONS.new,"الإنتاج"]);
@@ -1330,6 +1332,115 @@ function applyUpdate(v){
   const busy=!!document.querySelector("#sheet .sheet")||!!document.querySelector(".lightbox")||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
   if(!busy) return go();
   if(!document.getElementById("updbar")){ const b=document.createElement("div"); b.id="updbar"; b.innerHTML='<span>فيه تحديث جديد للتطبيق</span><button class="btn sm primary" type="button">حدّث دلوقتي</button>'; b.querySelector("button").onclick=go; document.body.appendChild(b); }
+}
+/* ============ new samples (customer brings a new fabric) ============ */
+const SMPS={new:"مستني استلام التخطيط",analysis:"عند المكتب الفني",trial:"تجربة على الماكينة",costing:"عند التكاليف",customer:"عند العميل",approved:"العميل وافق",converted:"اتحولت لأمر بيع",rejected:"العميل رفض",cancelled:"اتلغت"};
+const SMPF=["new","analysis","trial","costing","customer","approved","converted"];
+const SMPL={new:"استلام",analysis:"تحليل المكتب الفني",trial:"تجربة",costing:"التكاليف",customer:"العميل",approved:"موافقة",converted:"أمر بيع"};
+async function viewSamples(){
+  navRecord(); const v=$("#view"); S.smpF=S.smpF||"open";
+  v.innerHTML=header("العينات الجديدة",refreshBtn())+`<div class="sub">عينة أو خامة جديدة جايبها العميل: المبيعات بتستلمها ← التخطيط ← المكتب الفني يحللها ويقترح المواصفة ← تجربة على الماكينة لو المواصفة جديدة ← التكاليف ← موافقة العميل ← أمر بيع.</div>
+    <div class="row wrapbtns">${S.me.preview?"":`<button class="btn primary" id="smnew">+ عينة جديدة</button>`}</div>
+    <div class="bsubs" id="smf">${[["open","المفتوحة"],...SMPF.slice(0,6).map(k=>[k,SMPS[k]]),["converted","اتحولت لأمر بيع"],["rejected","مرفوضة"],["all","الكل"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.smpF===k}">${l}</button>`).join("")}</div>
+    <div id="smlist" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewSamples(); if($("#smnew")) $("#smnew").onclick=()=>smpForm(null);
+  $("#smf").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.smpF=b.dataset.f; viewSamples(); };
+  let L; try{ L=await rpc("fx_samples",{p_status:S.smpF})||[]; }catch(e){ $("#smlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  $("#smlist").innerHTML=L.length?`<section class="card">${L.map(x=>`<div class="row-i click" data-sm="${x.id}" role="button" tabindex="0"><div class="mid"><div class="t"><span class="num codev">${esc(x.no)}</span> <b>${esc(x.title)}</b></div>
+     <div class="m"><span class="chip">${esc(SMPS[x.status]||x.status)}</span> ${esc(x.cust_name||"")}${x.cust_new?` <span class="chip dmiss">عميل جديد</span>`:""} · ${x.kind==="greige"?"خام":"مجهز"}${x.color?" · "+esc(x.color):""}${x.qty?` · <span class="num">${fmt(x.qty)}</span> كجم`:""}${x.spec?` · مواصفة <span class="num">${esc(x.spec)}</span>${x.draft?" (مسودة)":""}`:""}${x.sales_name?" · "+esc(x.sales_name):""} · ${dt(x.updated)}</div></div><span class="chev">‹</span></div>`).join("")}</section>`
+    :`<div class="state"><strong>مفيش عينات هنا</strong></div>`;
+  $("#smlist").onclick=e=>{ const r=e.target.closest("[data-sm]"); if(r) openSample(+r.dataset.sm); };
+}
+async function smpForm(cust0){
+  try{ await ensureCustomers(); }catch(e){ return toast(errText(e),true); }
+  let cust=cust0||null, tcx=null;
+  sheet(`<div class="sheet-h"><h3>استلام عينة جديدة من العميل</h3></div>
+    <div class="sub">العينة بتروح للتخطيط ثم المكتب الفني يحللها ويقترح المواصفة. اكتب رقم العينة على العينة نفسها عشان تتسلم من إيد لإيد.</div>
+    <label><span>العميل *</span><div id="smc"></div></label><button type="button" class="btn sm" id="smnc">+ عميل جديد</button>
+    <label><span>وصف العينة *</span><input type="text" id="smt" placeholder="مثلاً: جاكار شانيه زي العينة، ميلتون تقيل"></label>
+    <div class="row wrapbtns"><label class="grow"><span>مطلوب</span><select id="smk"><option value="finished">مجهز</option><option value="greige">خام</option></select></label><label class="grow"><span>اللون</span><input type="text" id="smcol"></label><div class="so-tcx" id="smtcxb"></div></div>
+    <div class="row wrapbtns"><label class="grow"><span>الوزن المطلوب جم/م²</span><input type="text" id="smg"></label><label class="grow"><span>العرض</span><input type="text" id="smw"></label></div>
+    <div class="row wrapbtns"><label class="grow"><span>الكمية المتوقعة كجم</span><input type="number" id="smq" inputmode="decimal"></label><label class="grow"><span>السعر المستهدف ج/كجم</span><input type="number" id="smp" inputmode="decimal"></label><label class="grow"><span>ميعاد العميل</span><input type="date" id="smd"></label></div>
+    <label><span>ملاحظة</span><input type="text" id="smn" placeholder="اختياري"></label>
+    <div class="flabel">📷 صور العينة / طلب العميل</div><div id="smatt"></div>
+    <div id="smm"></div><div class="row"><button class="btn primary grow" id="smgo">سجّل العينة وابعتها للتخطيط</button><button class="btn" id="smx">إلغاء</button></div>`);
+  const att=imgPicker($("#smatt"),"ارفع صور",{pdf:true});
+  const cp=init=>picker($("#smc"), S.customers, x=>`${x.name} · ${x.code}${x.isNew?" · عميل جديد":""}`, "اكتب اسم العميل أو كوده أو تليفونه", x=>{ cust=x; }, recentCustomers(), init||null);
+  cp(cust);
+  const tb=()=>{ $("#smtcxb").innerHTML=`<button type="button" class="btn sm" id="smtcx">${tcx?`${tdot(tcx[2])}<span class="num" dir="ltr">${esc(tcx[0])}</span>`:"Pantone"}</button>`;
+    $("#smtcx").onclick=()=>openTCXChooser({title:"لون Pantone للعينة",hint:$("#smcol").value||"",current:tcx?[tcx[0],tcx[2],tcx[1]]:null,onBack:()=>closeAllSheets(),onPick:x=>{ tcx=x; closeAllSheets(); smpForm(cust); },onRemove:()=>{ tcx=null; closeAllSheets(); smpForm(cust); }}); };
+  tb();
+  $("#smx").onclick=()=>closeAllSheets();
+  $("#smnc").onclick=()=>custNewSheet(c=>{ smpForm(c); }, ()=>smpForm(cust));
+  $("#smgo").onclick=async e=>{ if(!cust) return $("#smm").innerHTML=`<div class="msg err">اختار العميل.</div>`;
+    if(!$("#smt").value.trim()) return $("#smm").innerHTML=`<div class="msg err">اكتب وصف العينة.</div>`;
+    busyBtn(e.target,true);
+    try{ const r=await rpc("fx_sample_create",{p_data:{customer:cust.code,title:$("#smt").value,kind:$("#smk").value,color:$("#smcol").value,tcx:tcx?tcx[0]:"",gsm:$("#smg").value,width:$("#smw").value,qty:$("#smq").value,price:$("#smp").value,due:$("#smd").value,note:$("#smn").value}});
+      if(att.get().length){ try{ await uploadImages("sample","M"+r.id,att.get(),"عينة "+r.no); }catch(er){ toast("العينة اتسجلت بس الصور ما اترفعتش: "+errText(er),true); } }
+      toast(`اتسجلت ${r.no} · اكتب الرقم ده على العينة`); closeAllSheets(); if(S.tab!=="samples"){ S.smpF="open"; goTab("samples"); } else viewSamples(); setTimeout(()=>openSample(r.id),300); }
+    catch(err){ busyBtn(e.target,false); $("#smm").innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; } };
+}
+async function openSample(id){
+  sheet(`<div class="state">بيحمّل…</div>`);
+  let x; try{ x=await rpc("fx_sample_get",{p_id:id}); }catch(e){ return sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); } if(!x) return sheet(`<div class="msg err">مش لاقي العينة.</div>`+sheetClose);
+  const ix=SMPF.indexOf(x.status), I=x.info||{}, A=I.analysis||{}, T=I.trial||{}, can=x.can||{}, ro=S.me.preview, closed=["converted","rejected","cancelled"].includes(x.status);
+  const reload=m=>{ if(m) toast(m); openSample(id); if(S.tab==="samples") viewSamples(); };
+  const step=async(st,data,btn)=>{ if(btn) busyBtn(btn,true); try{ const r=await rpc("fx_sample_step",{p_id:id,p_step:st,p_data:data||{}}); return r; }catch(err){ if(btn) busyBtn(btn,false); $("#smam").innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; return null; } };
+  let act="";
+  if(!ro&&!closed){
+    if(x.status==="new"&&can.receive) act=`<div class="dsec">استلام العينة (التخطيط)</div><label><span>مكانها</span><input type="text" id="sa_w" placeholder="مثلاً: مكتب التخطيط، رف 3"></label><button class="btn primary" id="sa_go">استلمت العينة · ابعتها للمكتب الفني</button>`;
+    if(x.status==="analysis"&&can.analysis) act=`<div class="dsec">تحليل العينة (المكتب الفني)</div>
+      <div class="row wrapbtns"><label class="grow"><span>التركيب</span><input type="text" id="sa_st" value="${esc(A.structure||"")}" placeholder="سنجل، ريب، انترلوك، جاكار…"></label><label class="grow"><span>نوع الماكينة</span><input type="text" id="sa_mt" value="${esc(A.machine_type||"")}"></label></div>
+      <label><span>الغزل والنسب</span><input type="text" id="sa_y" value="${esc(A.yarns||"")}" placeholder="مثلاً: 30/1 قطن 95% + ليكرا 5%"></label>
+      <div class="row wrapbtns"><label class="grow"><span>البوصة</span><input type="text" id="sa_in" value="${esc(A.inch||"")}"></label><label class="grow"><span>الجوج</span><input type="text" id="sa_g" value="${esc(A.gauge||"")}"></label><label class="grow"><span>الوزن</span><input type="text" id="sa_gsm" value="${esc(A.gsm||x.gsm||"")}"></label><label class="grow"><span>العرض</span><input type="text" id="sa_wd" value="${esc(A.width||x.width||"")}"></label></div>
+      <label><span>ملاحظات التحليل</span><input type="text" id="sa_n"></label>
+      <div class="flabel">المواصفة المقترحة</div>
+      <label><span>مواصفة موجودة مطابقة (من غير تجربة)</span><div id="sa_sp"></div></label>
+      <div class="row wrapbtns"><button class="btn" id="sa_new">أو اعمل مواصفة جديدة (مسودة تحت التجربة)</button></div><div class="sub" id="sa_ch"></div>
+      <button class="btn primary" id="sa_go">احفظ التحليل وابعته</button>`;
+    if(x.status==="trial"&&can.trial) act=!x.wo_id?`<div class="dsec">تجربة على الماكينة (الإنتاج)</div><div class="row wrapbtns"><label class="grow"><span>كمية التجربة كجم</span><input type="number" id="sa_q" value="25"></label><label class="grow"><span>الماكينة</span><input type="text" id="sa_m" list="sa_ml"></label></div>
+        <datalist id="sa_ml">${((S.mach&&S.mach.list)||[]).map(m=>`<option value="${esc(m.code)}">${esc(m.name||"")}</option>`).join("")}</datalist><button class="btn primary" id="sa_go">ابدأ التجربة (أمر شغل تجربة)</button>`
+      :`<div class="dsec">نتيجة التجربة · أمر ${esc(x.wo_no||"")}</div><div class="row wrapbtns"><label class="grow"><span>الوزن الفعلي</span><input type="text" id="sa_tg"></label><label class="grow"><span>العرض الفعلي</span><input type="text" id="sa_tw"></label></div>
+        <label><span>ملاحظات</span><input type="text" id="sa_tn"></label><div class="row wrapbtns"><button class="btn primary grow" id="sa_ok">التجربة نجحت · للتكاليف</button><button class="btn" id="sa_redo">محتاجة تعديل · ترجع للمكتب الفني</button></div>`;
+    if(x.status==="costing"&&can.cost) act=`<div class="dsec">التكاليف</div><div class="row wrapbtns">${x.spec?`<button class="btn" id="sa_spv">افتح المواصفة ${esc(x.spec)}</button>`:""}</div><div class="row wrapbtns"><label class="grow"><span>التكلفة ج/كجم</span><input type="number" id="sa_c" inputmode="decimal"></label><label class="grow"><span>ملاحظة</span><input type="text" id="sa_cn"></label></div><button class="btn primary" id="sa_go">اعتمد التكلفة · العينة جاهزة للعميل</button>`;
+    if(x.status==="customer"&&can.customer) act=`<div class="dsec">رد العميل</div><label><span>ملاحظة (إجبارية مع التعديل أو الرفض)</span><input type="text" id="sa_rn"></label><div class="row wrapbtns"><button class="btn primary" data-res="approved">العميل وافق</button><button class="btn" data-res="changes">طلب تعديل</button><button class="btn danger" data-res="rejected">رفض</button></div>`;
+    if(x.status==="approved"&&can.customer) act=`<div class="dsec">تحويل لأمر بيع</div><div class="row wrapbtns"><label class="grow"><span>الكمية كجم</span><input type="number" id="sa_oq" value="${esc(x.qty||"")}"></label><label class="grow"><span>السعر ج/كجم</span><input type="number" id="sa_op" value="${esc(x.target_price||"")}"></label><label class="grow"><span>التسليم</span><input type="date" id="sa_od" value="${esc((x.due||"").slice(0,10))}"></label></div><button class="btn primary" id="sa_go">اعمل أمر البيع</button>`;
+  }
+  sheet(`<div class="sheet-h"><h3>عينة ${esc(x.no)}</h3><span class="chip">${esc(SMPS[x.status]||x.status)}</span></div>
+    <div class="smp-steps">${SMPF.map((k,i)=>`<span class="${ix>i||x.status==="converted"?"d":ix===i?"c":""}">${SMPL[k]}</span>`).join("")}</div>
+    <div class="kv"><b>${esc(x.title)}</b> · ${esc(x.cust_name||"")}${x.cust_new?` <span class="chip dmiss">عميل جديد</span>`:""}${x.sales_name?` · ${esc(x.sales_name)}`:""}</div>
+    ${dl([["مطلوب",x.kind==="greige"?"خام":"مجهز"],["اللون",esc(x.color||"")+(x.tcx?` · TCX <span class="num">${esc(x.tcx)}</span>`:"")],["الوزن / العرض",[x.gsm,x.width].filter(Boolean).map(esc).join(" / ")],["الكمية المتوقعة",x.qty?`<span class="num">${fmt(x.qty)}</span> كجم`:""],["السعر المستهدف",x.target_price!=null?`<span class="num">${fmt2(x.target_price)}</span> ج`:""],["ميعاد العميل",x.due?dday(x.due):""],["رقم العينة",esc(x.tag||"")],["ملاحظة",esc(x.note||"")],
+      ["المواصفة",x.spec?`<button class="linkbtn" id="sa_spec">${esc(x.spec)} · ${esc(x.spec_name||"")}</button>${x.spec_draft?` <span class="chip dmiss">مسودة تحت التجربة</span>`:""}`:""],
+      ["التحليل",[A.structure,A.yarns,A.inch&&("بوصة "+A.inch),A.gauge&&("جوج "+A.gauge),A.gsm&&("وزن "+A.gsm),A.width&&("عرض "+A.width),A.machine_type,A.note].filter(Boolean).map(esc).join(" · ")],
+      ["التجربة",x.wo_no?`أمر ${esc(x.wo_no)}${T.result?` · ${T.result==="ok"?"نجحت":"محتاجة تعديل"}`:""}${T.gsm?` · وزن ${esc(T.gsm)}`:""}${T.width?` · عرض ${esc(T.width)}`:""}`:""],
+      ["التكلفة",x.cost_kg!=null?`<b class="num">${fmt2(x.cost_kg)}</b> ج/كجم`:x.costed?"اتحسبت":""],["رد العميل",I.customer?`${({approved:"وافق",changes:"طلب تعديل",rejected:"رفض"})[I.customer.result]||""}${I.customer.note?" · "+esc(I.customer.note):""}`:""],
+      ["أمر البيع",x.so_no?`<button class="linkbtn" id="sa_so">${esc(x.so_no)}</button>`:""]])}
+    <div><div class="flabel">📷 صور العينة</div><div id="smgal"></div></div>
+    ${act}<div id="smam"></div>
+    <div class="dsec">السجل</div><div class="stack">${(x.log||[]).map(l=>`<div class="sub">${dt(l.at)} · <b>${esc(({create:"استلام من العميل",receive:"التخطيط استلم",analysis:"المكتب الفني حلل",trial_start:"بداية التجربة",trial_done:"نتيجة التجربة",cost:"التكاليف",customer:"رد العميل",convert:"اتحول لأمر بيع",cancel:"اتلغت"})[l.step]||l.step)}</b>${l.note?" · "+esc(l.note):""}${l.dept?" · "+esc(l.dept):""}</div>`).join("")}</div>
+    <div class="row">${can.cancel&&!closed&&!ro?`<button class="btn" id="sa_cx">إلغاء العينة</button>`:""}<button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
+  gallery($("#smgal"),"sample","M"+x.id,{canAdd:!ro,caption:"عينة "+x.no});
+  if($("#sa_spec")) $("#sa_spec").onclick=()=>showSpec(x.spec); if($("#sa_spv")) $("#sa_spv").onclick=()=>showSpec(x.spec);
+  if($("#sa_so")) $("#sa_so").onclick=()=>openSorder(x.sorder_id);
+  if($("#sa_cx")) $("#sa_cx").onclick=()=>{ $("#smam").innerHTML=`<div class="row"><input type="text" id="sa_cxr" placeholder="سبب الإلغاء" style="flex:1;min-width:0"><button class="btn danger" id="sa_cxg">إلغاء</button></div>`; $("#sa_cxg").onclick=async e=>{ if(await step("cancel",{note:$("#sa_cxr").value},e.target)) reload("اتلغت"); }; };
+  if(x.status==="new"&&$("#sa_go")) $("#sa_go").onclick=async e=>{ if(await step("receive",{where:$("#sa_w").value},e.target)) reload("اتبعتت للمكتب الفني"); };
+  if(x.status==="analysis"&&$("#sa_go")){ let pick=x.spec&&!x.spec_draft?{code:x.spec,draft:false}:x.spec&&x.spec_draft?{code:x.spec,draft:true}:null;
+    const showPick=()=>{ $("#sa_ch").innerHTML=pick?`المختار: <b class="num">${esc(pick.code)}</b> ${pick.draft?"· مواصفة جديدة مسودة · هتروح للتجربة":"· مواصفة موجودة · هتروح للتكاليف على طول"}`:"لسه ما اخترتش مواصفة."; };
+    await ensureSpecs().catch(()=>{});
+    picker($("#sa_sp"), S.specs||[], y=>`${y.code} · ${y.name}${y.season?" · "+y.season:""}`, "اكتب كود المواصفة أو اسمها", y=>{ if(y){ pick={code:y.code,draft:false}; } showPick(); }, null, pick&&!pick.draft?(S.specs||[]).find(y=>y.code===pick.code)||null:null);
+    showPick();
+    $("#sa_new").onclick=()=>{ const keep=collect(); editSpec(null,null,{after:code=>{ pick={code,draft:true}; openSample(id).then(()=>{ restore(keep); }); S._smpPick={id,pick}; }}); };
+    const collect=()=>({st:$("#sa_st").value,mt:$("#sa_mt").value,y:$("#sa_y").value,inch:$("#sa_in").value,g:$("#sa_g").value,gsm:$("#sa_gsm").value,wd:$("#sa_wd").value,n:$("#sa_n").value});
+    const restore=k=>{ if(!$("#sa_st")) return; $("#sa_st").value=k.st; $("#sa_mt").value=k.mt; $("#sa_y").value=k.y; $("#sa_in").value=k.inch; $("#sa_g").value=k.g; $("#sa_gsm").value=k.gsm; $("#sa_wd").value=k.wd; $("#sa_n").value=k.n; };
+    if(S._smpPick&&S._smpPick.id===id){ pick=S._smpPick.pick; S._smpPick=null; showPick(); }
+    $("#sa_go").onclick=async e=>{ if(!pick) return $("#smam").innerHTML=`<div class="msg err">اختار مواصفة موجودة أو اعمل مواصفة جديدة.</div>`;
+      if(await step("analysis",{spec:pick.code,draft:pick.draft,structure:$("#sa_st").value,machine_type:$("#sa_mt").value,yarns:$("#sa_y").value,inch:$("#sa_in").value,gauge:$("#sa_g").value,gsm:$("#sa_gsm").value,width:$("#sa_wd").value,note:$("#sa_n").value},e.target)) reload(pick.draft?"اتبعتت للتجربة على الماكينة":"اتبعتت للتكاليف"); }; }
+  if(x.status==="trial"){ if(!x.wo_id&&$("#sa_go")){ loadMachines().catch(()=>{}); $("#sa_go").onclick=async e=>{ const r=await step("trial_start",{qty:$("#sa_q").value,machine:$("#sa_m").value},e.target); if(r) reload("اتعمل أمر شغل التجربة"); }; }
+    if($("#sa_ok")) $("#sa_ok").onclick=async e=>{ if(await step("trial_done",{ok:true,gsm:$("#sa_tg").value,width:$("#sa_tw").value,note:$("#sa_tn").value},e.target)) reload("التجربة نجحت · راحت للتكاليف"); };
+    if($("#sa_redo")) $("#sa_redo").onclick=async e=>{ if(await step("trial_done",{ok:false,gsm:$("#sa_tg").value,width:$("#sa_tw").value,note:$("#sa_tn").value||"التجربة محتاجة تعديل"},e.target)) reload("رجعت للمكتب الفني"); }; }
+  if(x.status==="costing"&&$("#sa_go")) $("#sa_go").onclick=async e=>{ if(await step("cost",{cost:$("#sa_c").value,note:$("#sa_cn").value},e.target)) reload("العينة جاهزة للعميل"); };
+  document.querySelectorAll("#sheet [data-res]").forEach(b=>b.onclick=async e=>{ if(await step("customer",{result:b.dataset.res,note:$("#sa_rn").value},e.target)) reload(b.dataset.res==="approved"?"العميل وافق · تقدر تعمل أمر البيع":b.dataset.res==="changes"?"رجعت للمكتب الفني":"اتسجل الرفض"); });
+  if(x.status==="approved"&&$("#sa_go")) $("#sa_go").onclick=async e=>{ const r=await step("convert",{qty:$("#sa_oq").value,price:$("#sa_op").value,due:$("#sa_od").value},e.target); if(r){ toast(`اتعمل ${r.so_no} وراح لاعتماد مدير المبيعات`); S.soTab="pending"; goTab("sorders"); setTimeout(()=>openSorder(r.so_id),300); } };
 }
 /* ============ temporary data-fix window ============ */
 function fixUntil(){ const u=S.fix&&S.fix.until; if(!u) return ""; try{ return new Date(u).toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return u; } }
@@ -1411,7 +1522,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -2412,7 +2523,7 @@ async function viewSorder(){
   $("#sof").innerHTML=`<section class="card pad stack">
      <label><span>العميل</span><div id="socp"></div></label><div class="row" style="justify-content:space-between;align-items:center"><div class="sub" id="sooff"></div><button type="button" class="btn sm" id="sonc">+ عميل جديد</button></div>
      <div class="row"><label class="grow"><span>التسليم المطلوب</span><input type="date" id="sodue"></label><label class="grow"><span>ملاحظة</span><input type="text" id="sonote" placeholder="اختياري"></label></div></section>
-   <div class="so-add"><button type="button" class="k-y" data-add="yarn">+ غزل</button><button type="button" class="k-g" data-add="greige">+ قماش خام</button><button type="button" class="k-f" data-add="finished">+ قماش مجهز</button></div>
+   <div class="so-add"><button type="button" class="k-y" data-add="yarn">+ غزل</button><button type="button" class="k-g" data-add="greige">+ قماش خام</button><button type="button" class="k-f" data-add="finished">+ قماش مجهز</button><button type="button" class="k-s" id="sosmp">+ عينة جديدة</button></div>
    <div class="stack" id="solines"></div>
    <section class="card pad stack"><div class="flabel">📎 الرسمة أو أمر شراء العميل (صورة أو PDF، اختياري)</div><div id="soatt"></div></section>
    <section class="card pad so-tot" id="sotot"></section>
@@ -2467,6 +2578,7 @@ async function viewSorder(){
     tcxBtn();
     upd(); };
   $("#sof").querySelector(".so-add").onclick=e=>{ const b=e.target.closest("[data-add]"); if(b) addLine(b.dataset.add); };
+  $("#sosmp").onclick=()=>smpForm(st.cust);
   if(eo) (eo.lines||[]).forEach(x=>addLine(x.kind,x));
   tot();
   $("#sogo").onclick=async()=>{ const m=$("#som"), L=st.lines.filter(l=>!l.del);
@@ -5573,6 +5685,7 @@ async function openLink(kind,id){
     else if(kind==="yrecode"){ S.yTab="recode"; goTab("yarn"); }
     else if(kind==="yreq"){ S.yTab="reqs"; S.yReqF="all"; goTab("yarn"); const l=await rpc("fx_yarn_reqs",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(!S.yarn) await loadYarn(); if(r) openYarnReq(r); }
     else if(kind==="dye"){ S.dTab="orders"; await loadDye(); goTab("dye"); openDye(+id); }
+    else if(kind==="sample"){ goTab("samples"); setTimeout(()=>openSample(+id),300); }
     else if(kind==="newcust"){ if(typeof isAcc==="function"&&isAcc()){ S.arTab="newc"; S.arCust=null; goTab("ar"); } else goTab("sorders"); }
     else if(kind==="dyegaps"){ S.dTab="orders"; S.dF="miss"; S.dDh=""; goTab("dye"); }
     else if(kind==="ar"){ if(isAcc()) openARCustomer(id); else goTab("ar"); }
