@@ -997,7 +997,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261130150348";
+const APP_VERSION = "20261130150844";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1427,7 +1427,7 @@ async function openSample(id){
   if(x.status==="analysis"&&$("#sa_go")){ let pick=x.spec&&!x.spec_draft?{code:x.spec,draft:false}:x.spec&&x.spec_draft?{code:x.spec,draft:true}:null;
     const showPick=()=>{ $("#sa_ch").innerHTML=pick?`المختار: <b class="num">${esc(pick.code)}</b> ${pick.draft?"· مواصفة جديدة مسودة · هتروح للتجربة":"· مواصفة موجودة · هتروح للتكاليف على طول"}`:"لسه ما اخترتش مواصفة."; };
     await ensureSpecs().catch(()=>{});
-    picker($("#sa_sp"), S.specs||[], y=>`${y.code} · ${y.name}${y.season?" · "+y.season:""}`, "اكتب كود المواصفة أو اسمها", y=>{ if(y){ pick={code:y.code,draft:false}; } showPick(); }, null, pick&&!pick.draft?(S.specs||[]).find(y=>y.code===pick.code)||null:null);
+    picker($("#sa_sp"), S.specs||[], y=>specLbl(y), "اكتب كود المواصفة أو اسمها", y=>{ if(y){ pick={code:y.code,draft:false}; } showPick(); }, null, pick&&!pick.draft?(S.specs||[]).find(y=>y.code===pick.code)||null:null);
     showPick();
     $("#sa_new").onclick=()=>{ const keep=collect(); editSpec(null,null,{after:code=>{ pick={code,draft:true}; openSample(id).then(()=>{ restore(keep); }); S._smpPick={id,pick}; }}); };
     const collect=()=>({st:$("#sa_st").value,mt:$("#sa_mt").value,y:$("#sa_y").value,inch:$("#sa_in").value,g:$("#sa_g").value,gsm:$("#sa_gsm").value,wd:$("#sa_wd").value,n:$("#sa_n").value});
@@ -2561,7 +2561,7 @@ async function viewSorder(){
     else { const setSpec=p=>{ l.spec=p; l.choices=l._ch&&p?l._ch:{}; l._ch=null; soChoices(q("[data-ch]"),l);
         const dl=box.querySelector("datalist"); if(dl) dl.innerHTML=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60).map(c=>`<option value="${esc(c)}">`).join(""); upd(); };
       const showVers=(m,cur)=>{ const L=q("[data-verl]"), sel=q("[data-ver]"); if(!m){ L.hidden=true; return; } L.hidden=false;
-        sel.innerHTML=`<option value="">— لسه، هتتحدد قبل الاعتماد —</option>`+m.vers.map(v=>`<option value="${esc(v.code)}" ${cur&&cur.code===v.code?"selected":""}>${esc(v.code)} · ${esc(v.name)}${v.season?" · "+esc(v.season):""}</option>`).join("");
+        sel.innerHTML=`<option value="">— لسه، هتتحدد قبل الاعتماد —</option>`+m.vers.map(v=>`<option value="${esc(v.code)}" ${cur&&cur.code===v.code?"selected":""}>${esc(specLbl(v))}</option>`).join("");
         sel.onchange=()=>setSpec(m.vers.find(v=>v.code===sel.value)||null); };
       const initSpec=init&&init.spec?S.specs.find(x=>x.code===init.spec)||null:null;
       const initMat=init?specMats().find(x=>x.code===(init.mat||String(init.spec||"").slice(0,5)))||null:null;
@@ -2663,7 +2663,7 @@ async function soLineSpec(o,x){
   const mat=x.mat||String(x.spec||"").slice(0,5), vers=S.specs.filter(v=>String(v.code).slice(0,5)===mat), l={spec:null,choices:{}};
   sheet(`<div class="sheet-h"><h3>مواصفة السطر · ${esc(o.no)}</h3></div>
     <div class="sub">الخامة <b>${esc(x.mat_name||"")}</b> ${cd(mat)} · ${fmt2(x.qty)} كجم${x.spec_text?` · ${esc(x.spec_text)}`:""}</div>
-    <label><span>المواصفة (الإصدار)</span><select id="lsv"><option value="">اختار…</option>${vers.map(v=>`<option value="${esc(v.code)}" ${v.code===x.spec?"selected":""}>${esc(v.code)} · ${esc(v.name)}${v.season?" · "+esc(v.season):""}</option>`).join("")}</select></label>
+    <label><span>المواصفة (الإصدار)</span><select id="lsv"><option value="">اختار…</option>${vers.map(v=>`<option value="${esc(v.code)}" ${v.code===x.spec?"selected":""}>${esc(specLbl(v))}</option>`).join("")}</select></label>
     <div id="lsch"></div><div id="lsm"></div>
     <div class="row"><button class="btn primary grow" id="lsgo">احفظ</button><button class="btn" id="lsx">رجوع</button></div>`);
   const pick=()=>{ const c=$("#lsv").value; l.spec=vers.find(v=>v.code===c)||null; l.choices={}; soChoices($("#lsch"),l); };
@@ -2850,7 +2850,7 @@ async function viewOrder(){
       <button type="button" class="btn sm" data-prop>شوف أرصدة كل مكان واقترح منين</button><div data-pp></div>`;
     $("#olines").appendChild(box);
     const upd=()=>{ box.querySelector("[data-h]").innerHTML=hint(ln); };
-    picker(box.querySelector("[data-sp]"), S.specs, x=>`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود أو اسم الصنف", p=>{ ln.spec=p;
+    picker(box.querySelector("[data-sp]"), S.specs, x=>specLbl(x), "اكتب كود أو اسم الصنف", p=>{ ln.spec=p;
       const cols=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60);
       box.querySelector("datalist").innerHTML=cols.map(c=>`<option value="${esc(c)}">`).join(""); upd(); });
     box.querySelector("[data-col]").oninput=e=>{ ln.color=e.target.value; upd(); };
@@ -3285,6 +3285,8 @@ function custNewSheet(onDone,back){
 }
 function specMats(){ if(S._smats&&S._smatsOf===S.specs) return S._smats; const by=new Map(); (S.specs||[]).forEach(x=>{ const m=String(x.code).slice(0,5); const e=by.get(m)||{code:m,name:x.name,mat:true,vers:[]}; e.vers.push(x); by.set(m,e); });
   S._smats=[...by.values()].map(e=>({...e,key:norm(e.code+" "+e.name)})); S._smatsOf=S.specs; return S._smats; }
+/* one-line spec label: code · name · spec text (yarn) · season */
+function specLbl(v){ if(!v) return ""; const t=String(v.yarn||"").replace(/\s+/g," ").trim(); return `${v.code} · ${v.name}${t?" · "+(t.length>70?t.slice(0,68)+"…":t):""}${v.season?" · "+v.season:""}`; }
 async function ensureSpecs(){ if(!S.specs) S.specs=(await rpc("fx_specs")||[]).map(([code,name,season,yarn])=>({code,name,season,yarn,key:norm(code+" "+name+" "+(yarn||""))})); }
 function picker(container, items, label, placeholder, onPick, recent, initial){
   let picked=initial||null; if(picked) onPick(picked);
@@ -3415,7 +3417,7 @@ async function viewNew(){
   picker($("#ncp"), S.customers, x=>`${x.name} · ${x.code}`, "اكتب اسم العميل أو كوده", p=>cust=p, recentCustomers(), pre0&&pre0.cust?S.customers.find(x=>x.code===pre0.cust):null);
   const nip=imgPicker($("#nimg"),"صورة الديزاين");
   const pre=S.newPre; S.newPre=null;
-  picker($("#nsp"), S.specs, x=>`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود أو اسم الصنف", p=>spec=p, null, pre?S.specs.find(x=>x.code===pre.spec):null);
+  picker($("#nsp"), S.specs, x=>specLbl(x), "اكتب كود أو اسم الصنف", p=>spec=p, null, pre?S.specs.find(x=>x.code===pre.spec):null);
   if(pre){ if(pre.color) $("#ncol").value=pre.color; if(pre.qty) $("#nq").value=pre.qty; if(pre.note) $("#nn").value=pre.note; }
   if(pre&&pre.wh==="finished"){ wh="finished"; $("#nwh").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k==="finished")); }
   $("#ngo").onclick=async()=>{
@@ -5401,7 +5403,7 @@ async function whIn(box){
    <div class="sub">كل سطر بيبقى توب أو مجموعة أتواب برقم واحد. ضيف سطر لكل توب عشان كل واحد ياخد باركود.</div>
    <div class="card" id="ilines"></div>
    <div id="im"></div><button class="btn primary" id="igo">سجّل الوارد</button></section>`;
-  picker($("#isp"), S.specs, x=>`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود أو اسم الصنف", p=>spec=p);
+  picker($("#isp"), S.specs, x=>specLbl(x), "اكتب كود أو اسم الصنف", p=>spec=p);
   picker($("#icol"), colorItems, x=>`${x.name} · ${x.code}`, "اكتب كود أو اسم اللون", p=>color=p);
   picker($("#iown"), S.customers, x=>`${x.name} · ${x.code}`, "عميل (اختياري)", p=>owner=p);
   $("#iwh").onclick=e=>{const b=e.target.closest("button");if(!b)return;wh=b.dataset.k;$("#iwh").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -5482,7 +5484,7 @@ async function whQuality(box){
    <div id="qmsg"></div><button class="btn primary" id="qgo">سجّل واطبع الملصقات</button></section>
    <section class="card"><div class="ghead">مستني المخزن يستلمه <span class="sub">${pend.length} توب · ${fmt(pend.reduce((a,x)=>a+(+x.weight),0))} كجم</span></div>
    ${pend.slice(0,40).map(x=>`<div class="mrow"><div class="mid"><div class="t"><span class="num">${esc(x.roll_no)}</span> · ${esc(x.spec||"")} ${cd(x.spec_code)}</div><div class="m"><span class="num">${fmt2(x.weight)}</span> كجم${x.grade?` · درجة ${esc(x.grade)}`:""}${x.machine?` · ماكينة ${esc(x.machine)}`:""} · ${dt(x.at)}</div></div></div>`).join("")||`<div class="sub" style="padding:12px 16px">مفيش أتواب مستنية.</div>`}</section>`;
-  picker($("#qsp"), S.specs, x=>`${x.code} · ${x.name}${x.season?" · "+x.season:""}`, "اكتب كود أو اسم الصنف", p=>spec=p);
+  picker($("#qsp"), S.specs, x=>specLbl(x), "اكتب كود أو اسم الصنف", p=>spec=p);
   picker($("#qown"), S.customers, x=>`${x.name} · ${x.code}`, "عميل (اختياري)", p=>owner=p);
   $("#qgr").onclick=e=>{const b=e.target.closest("button");if(!b)return;grade=b.dataset.k;$("#qgr").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
   const drawQ=()=>{ $("#qlines").innerHTML=lines.length?lines.map((l,i)=>`<div class="mrow"><div class="mid"><div class="t"><span class="num">${fmt2(l.weight)}</span> كجم · درجة ${esc(l.grade)}</div></div><button class="btn sm danger" data-x="${i}">✕</button></div>`).join("")
