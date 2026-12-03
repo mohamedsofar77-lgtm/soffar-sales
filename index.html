@@ -700,6 +700,8 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 :root[data-theme="dark"]{--sim:#c7a1ec;--sim-ink:#1b0e29;--sim-soft:#271a35}
 .so-add .k-s{border-style:dashed}
 .smp-steps{display:flex;gap:4px;flex-wrap:wrap;font-size:.72rem}.smp-steps span{padding:3px 8px;border-radius:999px;background:var(--line);color:var(--muted)}.smp-steps span.d{background:var(--ok-soft);color:var(--ok)}.smp-steps span.c{background:var(--indigo);color:var(--surface)}
+.dsimtk{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border:1.5px dashed var(--indigo);border-radius:12px;background:var(--indigo-soft);color:var(--ink)}.dsimtk b{color:var(--indigo)}.dsimtk span{font-size:.85rem;line-height:1.6}
+.chip.dsimc{background:var(--indigo-soft);color:var(--indigo);border:1px dashed var(--indigo)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
 .simbar .t{min-width:0;flex:1 1 220px}.simbar .acts{display:flex;gap:6px;flex-wrap:wrap}
 .simbar button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
@@ -997,7 +999,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261130151426";
+const APP_VERSION = "20261203101052";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4680,13 +4682,15 @@ const dTitle = o => o.ext||o.no||"";
 const dGaps = o => ((S.dg&&S.dg.by[o.id])||{}).gaps||[];
 const dRev = o => ((S.dg&&S.dg.by[o.id])||{}).review||[];
 const dStChip = s => `<span class="chip dst-${s}">${esc(DST[s]||s)}</span>`;
+const isSimWo=w=>/^DS-/.test(w.wo_no||"")||/محاكاة/.test(w.note||"");
 async function loadDye(force){
   if(force||!S.dm) S.dm = await rpc("fx_dye_master");
+  try{ S.dready=await rpc("fx_dye_ready")||[]; }catch(e){ S.dready=[]; }
   try{ const g=await rpc("fx_dye_gaps"); S.dg={can:!!(g&&g.can), by:Object.fromEntries(((g&&g.orders)||[]).map(x=>[x.id,x]))}; }catch(e){ S.dg={can:false,by:{}}; }
   S.dye = (await rpc("fx_dye_orders",{p_filter:"all"})||[]).map(o=>({...o, miss:(o.parts||[]).filter(p=>!p.spec||(!p.cust&&!p.raw)).length+(o.parts||[]).filter(p=>!p.cust).length, key:norm([o.no,o.ext,o.batch,o.ccode,o.cname,o.labdip,o.pantone,o.dh_name,o.wo_no,...(o.parts||[]).flatMap(p=>[p.spec,p.spec_name,p.cust_name,p.fabric,p.alias,p.gref])].filter(Boolean).join(" "))}));
 }
 async function viewDye(){
-  navRecord(); const v=$("#view");
+  navRecord(); const v=$("#view"); if(SIM&&!S._dsimInit){ S._dsimInit=1; S.dTab="orders"; S.dF="dsim"; }
   v.innerHTML = header("الصباغة", refreshBtn()) + `<div class="sub">أوامر الصباغة والتجهيز عند المصابغ: من طلب التخطيط لحد الاستلام في مخزن القماش</div>` +
     `<div class="bsubs fwrap" id="dtab">${[["orders","الأوامر"],["houses","أرصدة المصابغ"],["loss","الهالك"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.dTab===k}">${l}</button>`).join("")}</div>
      <div id="dbody" class="stack"><div class="state">بيحمّل أوامر الصباغة…</div></div>`;
@@ -4699,10 +4703,17 @@ async function viewDye(){
 function dOrders(box){
   const all=S.dye||[], open=all.filter(dOpen);
   const kgOut=open.reduce((a,o)=>a+dOut(o),0), ready=open.filter(o=>o.stage==="ready").length, late=open.filter(o=>o.overdue).length, req=open.filter(o=>o.stage==="requested").length;
-  const cnt=k=>k==="miss"?all.filter(o=>dGaps(o).length).length:k==="open"?open.length:k==="done"?all.filter(o=>o.stage==="received").length:k==="all"?all.length:all.filter(o=>o.stage===k).length;
-  const fl=[["open","المفتوح"],["requested","طلبات جديدة"],["at_dyehouse","في المصبغة"],["labdip","لاب دب"],["dyeing","بيتصبغ"],["finishing","تجهيز"],["ready","جاهز"],["partial","استلام جزئي"],["done","اتستلم"],["cancelled","ملغي"],["miss","النواقص"],["all","الكل"]];
+  const cnt=k=>k==="dsim"?nSim:k==="miss"?all.filter(o=>dGaps(o).length).length:k==="open"?open.length:k==="done"?all.filter(o=>o.stage==="received").length:k==="all"?all.length:all.filter(o=>o.stage===k).length;
+  const isSim=o=>(o.info||{}).sim==="dye", nSim=all.filter(isSim).length;
+  const fl=[...(nSim?[["dsim","محاكاة الصباغة"]]:[]),["open","المفتوح"],["requested","طلبات جديدة"],["at_dyehouse","في المصبغة"],["labdip","لاب دب"],["dyeing","بيتصبغ"],["finishing","تجهيز"],["ready","جاهز"],["partial","استلام جزئي"],["done","اتستلم"],["cancelled","ملغي"],["miss","النواقص"],["all","الكل"]];
   const dhs=[...new Map(all.filter(o=>o.dh).map(o=>[o.dh,o.dh_name||o.dh])).entries()];
-  box.innerHTML = `<div class="row wrapbtns">${dCan("request")?`<button class="btn primary" id="dnew">+ ${dCan("manage")?"أمر صباغة":"طلب صباغة"}</button>`:""}</div>
+  const RD=S.dready||[];
+  box.innerHTML = `${nSim?`<div class="dsimtk" role="note"><b>🧪 محاكاة الصباغة</b><span>${nSim} أمر صباغة${RD.length?` و${RD.length} أمر شغل خامه جاهز`:""} متعمولين للتجربة: من استلام الخام والتشكيل، للمصبغة واللاب دب والتجهيز، لحد الاستلام في مخزن القماش وتسليم العميل. اشتغل عليهم براحتك، واكتب أي إضافة أو تعديل محتاجه.</span></div>`:""}
+    ${RD.length&&dCan("request")?`<section class="card pad"><div class="dsec" style="margin-top:0">خام جاهز للتشكيل <span class="num">${RD.length}</span></div><div class="sub">أوامر شغل الخام بتاعها نزل مخزن الخام ولسه ملهاش أمر صباغة. دوس «شكّل» يتعمل الأمر بالأصناف والكميات اللي في المخزن.</div>
+      <div class="stack">${RD.slice(0,30).map(w=>`<div class="row-i"><div class="mid"><div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.color||"")}</b>${isSimWo(w)?` <span class="chip dsimc">محاكاة</span>`:""}</div>
+        <div class="m">${esc(w.cust_name||"")} · ${(w.parts||[]).map(p=>`${esc(p.spec_name||p.spec)} <span class="num">${kg2(p.kg)}</span> كجم (${p.rolls} توب)`).join(" + ")}</div></div>
+        <button class="btn sm primary" data-shape="${w.id}">شكّل</button></div>`).join("")}</div></section>`:""}
+    <div class="row wrapbtns">${dCan("request")?`<button class="btn primary" id="dnew">+ ${dCan("manage")?"أمر صباغة":"طلب صباغة"}</button>`:""}</div>
     <div class="kpis">
       <div class="kpi"><span>عند المصابغ</span><b class="num">${fmt(kgOut)}</b><small>كجم في ${open.length} أمر</small></div>
       <div class="kpi"><span>طلبات مستنية توزيع</span><b class="num">${req}</b><small>من التخطيط</small></div>
@@ -4714,14 +4725,15 @@ function dOrders(box){
     ${S.dF==="miss"?`<div class="msg warn">دي الأوامر اللي فيها بيانات ناقصة أو مراجعة مع المصبغة. افتح الأمر ودوس «صحّح بيانات الأمر»، والأمر بيختفي من هنا لوحده لما يكمل.</div>`:""}
     <div id="dlist" class="stack"></div>`;
   if($("#dnew")) $("#dnew").onclick=()=>dForm(null);
+  box.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>dForm(null,{ready:RD.find(w=>String(w.id)===b.dataset.shape)}));
   const draw=()=>{
     const t=norm(S.dQ).split(" ").filter(Boolean);
-    const list=all.filter(o=>(S.dF==="miss"?dGaps(o).length>0:S.dF==="open"?dOpen(o):S.dF==="done"?o.stage==="received":S.dF==="all"?true:o.stage===S.dF)&&(!S.dDh||o.dh===S.dDh)&&t.every(w=>o.key.includes(w)));
+    const list=all.filter(o=>(S.dF==="dsim"?isSim(o):S.dF==="miss"?dGaps(o).length>0:S.dF==="open"?dOpen(o):S.dF==="done"?o.stage==="received":S.dF==="all"?true:o.stage===S.dF)&&(!S.dDh||o.dh===S.dDh)&&t.every(w=>o.key.includes(w)));
     if(!list.length){ $("#dlist").innerHTML=`<div class="state"><strong>مفيش أوامر</strong>${S.dF!=="all"?`<div class="sub">جرّب «الكل»</div>`:""}</div>`; return; }
     $("#dlist").innerHTML=`<section class="tklist">${list.slice(0,200).map(o=>{ const s=dSent(o), r=dRecv(o), cust=[...new Set((o.parts||[]).map(p=>p.cust_name).filter(Boolean))];
       return `<div class="row-i click dtk" data-ds="${esc(o.stage)}" data-id="${o.id}" role="button" tabindex="0"><div class="mid">
         <div class="t"><span class="num codev">${esc(dTitle(o))}</span> ${o.batch?`<span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(o.batch)}</span> · `:""}<b>${esc(o.cname||(o.wash?"غسيل":"من غير لون"))}</b>${o.ccode?` <span class="sub num" style="direction:ltr;unicode-bidi:isolate">${esc(o.ccode)}</span>`:""}</div>
-        <div class="m">${dStChip(o.stage)} ${esc(o.dh_name||"لسه من غير مصبغة")} · ${cust.length?esc(cust.join("، ")):"—"} · ${(o.parts||[]).length} صنف${o.overdue?` · <span class="badc">متأخر</span>`:""}${o.opening?` <span class="chip s">رصيد أول</span>`:""}${dGaps(o).length?` <span class="chip dmiss">ناقص ${dGaps(o).length}: ${esc(dGaps(o).slice(0,3).join("، "))}${dGaps(o).length>3?"…":""}</span>`:""}</div></div>
+        <div class="m">${dStChip(o.stage)} ${esc(o.dh_name||"لسه من غير مصبغة")} · ${cust.length?esc(cust.join("، ")):"—"} · ${(o.parts||[]).length} صنف${o.overdue?` · <span class="badc">متأخر</span>`:""}${o.opening?` <span class="chip s">رصيد أول</span>`:""}${isSim(o)?` <span class="chip dsimc">محاكاة</span>`:""}${dGaps(o).length?` <span class="chip dmiss">ناقص ${dGaps(o).length}: ${esc(dGaps(o).slice(0,3).join("، "))}${dGaps(o).length>3?"…":""}</span>`:""}</div></div>
         <div class="a"><b class="num">${kg2(s)}</b><small> كجم</small>${r>0?`<div class="sub num">اتستلم ${kg2(r)}</div>`:""}</div><span class="chev">‹</span></div>`; }).join("")}</section>${list.length>200?`<div class="sub">بيعرض أول 200 من ${list.length}. استخدم البحث.</div>`:""}`;
     $("#dlist").querySelectorAll("[data-id]").forEach(r=>r.onclick=()=>openDye(+r.dataset.id));
   };
@@ -4742,7 +4754,7 @@ async function openDye(id){
   const s=dSent(o), r=dRecv(o), lo=r>0?dLoss(s,r):null;
   const procs=(o.procs||[]).filter(p=>{ const x=(S.dm.procs||[]).find(y=>y[0]===p); return !x||x[3]!=="value"; });
   const vals=o.vals||{}, done=new Set(o.done||[]);
-  sheet(`<div class="dhead"><h2>${esc(o.cname||(o.wash?"غسيل":"أمر صباغة"))} <span class="num codev">${esc(dTitle(o))}</span></h2>${o.ext&&o.no?`<div class="sub">رقم البرنامج ${esc(o.no)}</div>`:""}</div>
+  sheet(`<div class="dhead"><h2>${esc(o.cname||(o.wash?"غسيل":"أمر صباغة"))} <span class="num codev">${esc(dTitle(o))}</span></h2>${o.ext&&o.no?`<div class="sub">رقم البرنامج ${esc(o.no)}</div>`:""}${(o.info||{}).sim==="dye"?`<span class="chip dsimc">🧪 محاكاة الصباغة</span>`:""}</div>
     ${dSteps(o)}
     ${dGaps(o).length?`<div class="msg warn"><b>ناقص في الأمر ده:</b> ${esc(dGaps(o).join("، "))}${S.dg&&S.dg.can?`<div class="row" style="margin-top:8px"><button class="btn primary" id="dfix">صحّح بيانات الأمر</button></div>`:""}</div>`:S.dg&&S.dg.can&&dOpen(o)?`<div class="row"><button class="btn" id="dfix">صحّح بيانات الأمر</button></div>`:""}
     ${dRev(o).map(r=>`<div class="msg warn"><b>مراجعة مع المصبغة · ${esc(r.kind)}</b><div>${esc(r.text)}</div>${S.dg&&S.dg.can?`<div class="row" style="margin-top:6px"><input type="text" data-rvr="${r.id}" placeholder="الرد (اختياري): مثلاً الكود صح" style="flex:1;min-width:0"><button class="btn sm" data-rv="${r.id}">اتراجع</button></div>`:""}</div>`).join("")}
@@ -4854,16 +4866,19 @@ async function dPartEdit(o,p){
     try{ await rpc("fx_dye_part_set",{p_part:p.id,p_data:{spec:spec||"",cust:cust||"",rolls:$("#per").value}}); toast("اتحفظ"); await loadDye(); viewDye(); openDye(o.id); }
     catch(err){ busyBtn(e.target,false); $("#pem").innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; } };
 }
-async function dForm(o){
-  const mg=dCan("manage"), isNew=!o;
+async function dForm(o,pre){
+  const mg=dCan("manage"), isNew=!o, rd=pre&&pre.ready;
   let wos=[]; if(isNew){ try{ [wos]=await Promise.all([rpc("fx_work_orders",{p_open_only:true}), ensureSpecs(), ensureCustomers()]); }catch(e){ return toast(errText(e),true); } }
   const woItems=(wos||[]).map(w=>({...w, code:String(w.id), key:norm([w.wo_no,w.customer_name,w.spec_name,w.spec_code,w.color].join(" "))}));
   const st={dh:o?o.dh||"":"", batch:o?o.batch||"":"", ccode:o?o.ccode||"":"", cname:o?o.cname||"":"", wash:o?!!o.wash:false, procs:new Set(o?o.procs||[]:[]), vals:{...(o&&o.vals||{})},
-    expected:o&&o.expected_at?String(o.expected_at).slice(0,10):"", note:o?o.note||"":"", wo:null, parts:[{spec:null,cust:null,qty:"",rolls:""}]};
+    expected:o&&o.expected_at?String(o.expected_at).slice(0,10):"", note:o?o.note||"":"", wo:rd?rd.id:null,
+    parts:rd&&(rd.parts||[]).length?rd.parts.map(p=>({spec:p.spec,cust:p.cust||rd.cust||null,qty:String(p.kg),rolls:String(p.rolls)})):[{spec:null,cust:null,qty:"",rolls:""}]};
+  if(rd&&!st.cname) st.cname=rd.color||"";
   const P=S.dm.procs||[];
   const grp=(g,t)=>`<div class="flabel">${t}</div><div class="dpg">${P.filter(p=>p[1]===g&&p[3]!=="value").map(p=>`<label class="${st.procs.has(p[0])?"on":""}"><input type="checkbox" data-p="${p[0]}" ${st.procs.has(p[0])?"checked":""}> ${esc(p[2])}</label>`).join("")}</div>`;
   sheet(`<div class="sheet-h"><h3>${isNew?(mg?"أمر صباغة جديد":"طلب صباغة جديد"):"تعديل "+esc(o.no)}</h3></div>
     ${isNew&&!mg?`<div class="sub">الطلب هيروح لقسم الصباغة، وهو اللي بيختار المصبغة ويعتمد اللاب دب.</div>`:""}
+    ${rd?`<div class="msg ok">تشكيل من خام أمر الشغل <b class="num">${esc(rd.wo_no)}</b> · ${esc(rd.cust_name||"")}. الأصناف والكميات اتملت من مخزن الخام، عدّلها لو هتبعت جزء بس.</div>`:""}
     ${mg?`<label><span>المصبغة</span><select id="fdh"><option value="">— اختار —</option>${(S.dm.dyehouses||[]).map(([c,n])=>`<option value="${esc(c)}" ${st.dh===c?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`:""}
     ${isNew?`<label><span>أمر الشغل (اختياري)</span><div id="fwo"></div></label>`:""}
     <div class="seg sm" id="fws"><button type="button" data-w="0" aria-pressed="${!st.wash}">صباغة لون</button><button type="button" data-w="1" aria-pressed="${st.wash}">غسيل بس</button></div>
@@ -4878,7 +4893,7 @@ async function dForm(o){
   $("#fws").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.wash=b.dataset.w==="1"; $("#fws").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
     if(st.wash){ st.procs.add(1); const c=document.querySelector('#sheet [data-p="1"]'); if(c){ c.checked=true; c.parentElement.classList.add("on"); } if(!$("#fcn").value) $("#fcn").value="غسيل"; } };
   document.querySelectorAll("#sheet .dpg").forEach(g=>g.onchange=e=>{ const c=e.target.closest("input"); if(!c) return; const p=+c.dataset.p; if(c.checked) st.procs.add(p); else st.procs.delete(p); c.parentElement.classList.toggle("on",c.checked); });
-  if(isNew){ picker($("#fwo"), woItems, w=>`أمر ${w.wo_no} · ${w.customer_name||""} · ${w.spec_name||""} ${w.color||""}`, "رقم الأمر أو العميل", p=>{ st.wo=p?p.id:null; });
+  if(isNew){ picker($("#fwo"), woItems, w=>`أمر ${w.wo_no} · ${w.customer_name||""} · ${w.spec_name||""} ${w.color||""}`, "رقم الأمر أو العميل", p=>{ st.wo=p?p.id:null; }, null, rd?woItems.find(w=>w.id===rd.id)||null:null);
     const drawP=()=>{ $("#fparts").innerHTML=st.parts.map((p,i)=>`<div class="card pad stack" data-i="${i}"><div data-sp></div><div data-cu></div>
         <div class="row"><label class="grow"><span>كجم</span><input data-f="qty" type="number" step="0.1" inputmode="decimal" value="${esc(p.qty)}"></label><label class="grow"><span>عدد الأتواب</span><input data-f="rolls" type="number" inputmode="numeric" value="${esc(p.rolls)}"></label></div>
         ${st.parts.length>1?`<button type="button" class="linkbtn" data-del>شيل الصنف</button>`:""}</div>`).join("");
