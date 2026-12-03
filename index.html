@@ -1008,7 +1008,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203134006";
+const APP_VERSION = "20261203134232";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1363,7 +1363,7 @@ function tCalc(card){ const n=+card.needles||0; const rows=(card.rows||[]).map(r
   return {rows, fdMain}; }
 const TK={cotton:"مغزول (Ne)",polyester:"شعيرات (دنير)",lycra:"ليكرا (دنير)"};
 /* which needles a yarn knits on: the stitch length divides the Wesco reading by them */
-const TBEDS=[["1","كل إبر سرير واحد"],["2","السريرين (ريب/انترلوك)"],["0.667","2 من 3 · سرير واحد"],["1.333","2 من 3 · السريرين (دربي 2×1)"]];
+const TBEDS=[["1","السلندر بس"],["2","السلندر والديال (ريب/انترلوك)"],["0.667","2 من 3 · السلندر بس"],["1.333","2 من 3 · السلندر والديال (دربي 2×1)"]];
 const tBedsLbl=b=>{ const x=TBEDS.find(t=>Math.abs(+t[0]-(+b||1))<0.01); return x&&+b!==1?x[1]:""; };
 async function techMaster(){ if(!S.tm) S.tm=await rpc("fx_tech_master"); return S.tm; }
 async function viewTech(){
@@ -1426,7 +1426,7 @@ async function techEdit(c,pre){
     <div class="row wrapbtns"><label class="grow"><span>رقم أمر الشغل</span><input type="text" id="t_wo" value="${esc(st.wo_ref)}" placeholder="STK4055"></label><label class="grow"><span>اسم الخامة</span><input type="text" id="t_nm" value="${esc(st.name)}"></label></div>
     <label><span>الماكينة</span><select id="t_m"><option value="">— اختار —</option>${M.map(x=>`<option value="${esc(x.code)}" ${x.code===st.machine?"selected":""}>${esc(x.name)} · ${x.inch}″ × ${x.gauge}G · ${x.needles} إبرة · ${x.feeders} مغذي${x.type?" · "+esc(x.type):""}</option>`).join("")}</select></label>
     <div class="row wrapbtns"><label class="grow"><span>البوصة</span><input type="number" id="t_in" value="${esc(st.inch)}" inputmode="decimal"></label><label class="grow"><span>الجوج</span><input type="number" id="t_g" value="${esc(st.gauge)}" inputmode="numeric"></label><label class="grow"><span>عدد الإبر</span><input type="number" id="t_n" value="${esc(st.needles)}" inputmode="numeric"><small class="sub" id="t_nh"></small></label><label class="grow"><span>مواكيك الماكينة</span><input type="number" id="t_f" value="${esc(st.feeders_total)}" inputmode="numeric"></label></div>
-    <div class="dsec">الخيوط</div><div class="sub">لكل خيط: النمرة، النوع، قراءة الويسكو (سم في اللفة للمغذي)، وعدد المواكيك. النسبة وطول الغرزة بيتحسبوا وأنت بتكتب. «الإبر الشغالة» هي اللي الخيط بيشتغل عليها: السريرين في الريب والانترلوك، و2 من 3 في الدربي 2×1.</div>
+    <div class="dsec">الخيوط</div><div class="sub">لكل خيط: النمرة، النوع، قراءة الويسكو (سم في اللفة للمغذي)، وعدد المواكيك. النسبة وطول الغرزة بيتحسبوا وأنت بتكتب. «الإبر الشغالة» هي إبر السلندر والديال اللي الخيط بيشتغل عليها: السلندر والديال في الريب والانترلوك، و2 من 3 في الدربي 2×1.</div>
     <datalist id="t_cl">${[...new Set(conv.map(x=>x[1]))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
     <datalist id="t_ll">${["كومباكت","مسرح","ممشط","شانيه 8%","مخلوط","فسكوز","مودال","سيرو","بوليستر ابيض","بوليستر محلول","ليكرا"].map(x=>`<option value="${x}">`).join("")}</datalist>
     <div id="t_rows"></div><button type="button" class="btn sm" id="t_add">+ خيط</button>
