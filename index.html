@@ -718,6 +718,7 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 .tdiv tr.bed-d td.sy{background:var(--indigo-soft)}.tdiv td.yy{font-size:.68rem;line-height:1.2;padding:2px;min-width:52px}.tdiv td.yy select{font-size:.68rem;padding:2px;width:100%;min-width:48px;border-radius:6px}
 .tdiv td.bad{outline:2px solid var(--danger);outline-offset:-2px}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
 .simbar .t{min-width:0;flex:1 1 220px}.simbar .acts{display:flex;gap:6px;flex-wrap:wrap}
 .simbar button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
@@ -1015,7 +1016,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203135530";
+const APP_VERSION = "20261203141404";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1365,10 +1366,24 @@ function tNm(cnt,label){ const c=String(cnt||"").trim(); const m=c.match(/^(\d+(
   return f(k,String(a)) ?? 9000/a; }
 function tCalc(card){ const n=+card.needles||0; const rows=(card.rows||[]).map(r=>{ const nm=tNm(r.cnt,r.label), rd=+r.reading||0, fd=+r.feeders||0, bd=+r.beds||1;
     return {...r, nm, kind:tKind(r.cnt,r.label), sl_calc:n&&rd?Math.round(rd/Math.round(n*bd)*10000)/100:null, w:nm&&rd&&fd?fd*rd/nm:0}; });
-  const tot=rows.reduce((a,r)=>a+r.w,0); rows.forEach(r=>r.pct=tot&&r.w?Math.round(r.w/tot*10000)/100:null);
+  const tot=rows.reduce((a,r)=>a+r.w,0); rows.forEach(r=>{ r.pct=tot&&r.w?Math.round(r.w/tot*10000)/100:null; r.sl_auto=r.sl_calc!=null?Math.round(r.sl_calc*2)/2:null; r.n=n; r.tot=tot; });
   const fdMain=rows.filter(r=>r.kind!=="lycra").reduce((a,r)=>a+(+r.feeders||0),0);
   return {rows, fdMain}; }
 const TK={cotton:"مغزول (Ne)",polyester:"شعيرات (دنير)",lycra:"ليكرا (دنير)"};
+/* the three formulas written out with this row's own numbers */
+function tExplain(r){ const f=(x,d=2)=>x==null||!isFinite(x)?"؟":(+(+x).toFixed(d)).toLocaleString("en-US");
+  const c=String(r.cnt||"").trim(), m=c.match(/^(\d+(?:\.\d+)?)(?:\/(\d+))?$/), out=[];
+  if(m&&r.nm){ const a=+m[1], b=+(m[2]||1), conv=(S.tm&&S.tm.conv)||[];
+    if(r.kind==="cotton"){ const ne=a/Math.max(b,1), tbl=conv.find(x=>x[0]==="cotton"&&x[1]===String(+ne.toFixed(2))+"/1");
+      out.push(`<b>Nm</b> = ${b>1?`(${f(a)} ÷ ${b})`:f(a)} × 1.693 = ${f(ne*1.693)}${tbl?` ← من جدول المكتب الفني <b>${f(r.nm,1)}</b>`:""}`); }
+    else { const tbl=conv.find(x=>x[0]===r.kind&&x[1]===String(a)); out.push(`<b>Nm</b> = 9000 ÷ ${f(a)} دنير = ${f(9000/a)}${tbl&&Math.abs(tbl[2]-9000/a)>0.05?` ← من جدول المكتب الفني <b>${f(r.nm,1)}</b>`:""}`); } }
+  else out.push(`<b>Nm</b>: اكتب نمرة الخيط (زي 24/1 أو 30/2 أو 75/36 أو 20 للدنير).`);
+  const bd=+r.beds||1, nw=r.n?Math.round(r.n*bd):0;
+  if(r.reading&&nw) out.push(`<b>طول الغرزة</b> = قراءة الويسكو ÷ الإبر الشغالة × 100 = ${f(r.reading)} ÷ ${bd===1?f(r.n,0):`(${f(r.n,0)} × ${f(bd,3)} = ${f(nw,0)})`} × 100 = <b>${f(r.sl_calc)}</b> <span class="sub">(${f(r.reading/nw*10,2)} مم)</span> ← المقترح للكارت <b>${f(r.sl_auto,1)}</b> (أقرب نص)`);
+  else out.push(`<b>طول الغرزة</b>: محتاج قراءة الويسكو وعدد الإبر.`);
+  if(r.w&&r.tot) out.push(`<b>نسبة السحب</b> = (المواكيك × القراءة ÷ Nm) ÷ مجموع كل الخيوط = (${f(r.feeders,0)} × ${f(r.reading)} ÷ ${f(r.nm,1)} = ${f(r.w,1)}) ÷ ${f(r.tot,1)} = <b>${f(r.pct)}%</b>`);
+  else out.push(`<b>نسبة السحب</b>: محتاج النمرة والقراءة والمواكيك.`);
+  return out.map(x=>`<div>${x}</div>`).join(""); }
 /* which needles a yarn knits on: the stitch length divides the Wesco reading by them */
 const TBEDS=[["1","السلندر بس"],["2","السلندر والديال (ريب/انترلوك)"],["0.667","2 من 3 · السلندر بس"],["1.333","2 من 3 · السلندر والديال (دربي 2×1)"]];
 const tBedsLbl=b=>{ const v=+b||1; if(v===1) return ""; const x=TBEDS.find(t=>Math.abs(+t[0]-v)<0.01); return x?x[1]:`إبر شغالة ×${+v.toFixed(3)}`; };
@@ -1478,6 +1493,7 @@ async function openTechCard(id){
       <tr class="tot"><td colspan="4" style="text-align:start">مجموع مواكيك الخيوط (من غير الليكرا)</td><td class="num">${fdMain}${c.feeders_total?` / ${c.feeders_total}`:""}</td><td class="num">${R.length?"100%":""}</td><td></td></tr></tbody></table></div>
       <div class="th" style="border-top:1.5px solid var(--ink);border-bottom:0"><div><small>الوزن</small><b class="num">${c.gsm!=null?c.gsm+" جم":"—"}</b></div><div><small>العرض</small><b class="num">${c.width!=null?c.width+" سم":"—"}</b></div><div><small>إبرة شق</small><b>${esc(c.slit||"—")}</b></div></div>
       <div class="th" style="border-top:1px solid var(--line);border-bottom:0"><div style="grid-column:span 2"><small>المكتب الفني</small><b>${esc(c.made_by||"—")}</b></div><div><small>مدير المصنع</small><b>${c.approved_at?`✓ ${esc(c.approved_by||"")}`:"لسه"}</b>${c.approved_at?`<small>${dt(c.approved_at)}</small>`:""}</div></div></div>
+    ${R.length?`<details class="tfx"><summary>المعادلات بأرقام الكارت</summary>${tCalc({needles:c.needles,rows:R.map(r=>({...r}))}).rows.map((r,i)=>`<div class="sub" style="line-height:1.9;margin-top:8px"><b>${i+1}· ${esc(r.cnt||"")} ${esc(r.label||"")}</b>${tExplain(r)}</div>`).join("")}</details>`:""}
     ${c.feeders_total&&fdMain&&fdMain!==+c.feeders_total?`<div class="msg warn">مجموع مواكيك الخيوط ${fdMain} ومواكيك الماكينة ${c.feeders_total}. راجع التقسيم.</div>`:""}
     ${diff?`<div class="msg warn">النسبة المحسوبة مختلفة عن المكتوبة في الكارت الورقي (المكتوب بالأحمر). غالبًا الفرق من تحويل نمرة البوليستر 75 دنير: البرنامج بيحسبه 9000 ÷ 75 = 120.</div>`:""}
     ${R.length?`<div class="dsec">صرف الغزل لكل 1000 كجم قماش</div><div class="sub">${R.map(r=>`${esc(r.cnt||"")} ${esc(r.label||"")}: <b class="num">${r.pct!=null?fmt(r.pct*10):"—"}</b> كجم`).join(" · ")} <small>(قبل نسبة الهالك)</small></div>`:""}
@@ -1520,16 +1536,19 @@ async function techEdit(c,pre){
     <div id="t_m2"></div><div class="row"><button class="btn primary grow" id="t_go">احفظ الكارت</button><button class="btn" id="t_x">رجوع</button></div>`);
   const rowsEl=$("#t_rows");
   const card=()=>({needles:$("#t_n").value, rows:st.rows});
-  const drawOut=()=>{ const k=tCalc(card()); k.rows.forEach((r,i)=>{ const o=rowsEl.querySelector(`[data-o="${i}"]`); if(o) o.innerHTML=`<span>${TK[r.kind]||""}</span><span>Nm <b class="num">${r.nm?(+r.nm).toFixed(1):"؟"}</b></span><span>طول غرزة ويسكو <b class="num">${r.sl_calc??"—"}</b></span><span>نسبة السحب <b class="num">${r.pct!=null?r.pct+"%":"—"}</b></span>`; });
+  const drawOut=()=>{ const k=tCalc(card()); k.rows.forEach((r,i)=>{ const o=rowsEl.querySelector(`[data-o="${i}"]`); if(o) o.innerHTML=`<span>${TK[r.kind]||""}</span><span>Nm <b class="num">${r.nm?(+r.nm).toFixed(1):"؟"}</b></span><span>طول غرزة ويسكو <b class="num">${r.sl_calc??"—"}</b></span><span>نسبة السحب <b class="num">${r.pct!=null?r.pct+"%":"—"}</b></span>`;
+      const sl=rowsEl.querySelector(`[data-r="${i}"] [data-k="sl"]`); if(sl) sl.placeholder=r.sl_auto!=null?`${r.sl_auto} (تلقائي)`:"تلقائي";
+      const fx=rowsEl.querySelector(`[data-fx="${i}"]`); if(fx) fx.innerHTML=tExplain(r); });
     const ft=+$("#t_f").value||0; $("#t_sum").innerHTML=`مجموع مواكيك الخيوط (من غير الليكرا): <b class="num">${k.fdMain}</b>${ft?` من <b class="num">${ft}</b>${k.fdMain!==ft?` <span class="chip dmiss">مش مساوي لمواكيك الماكينة</span>`:""}`:""}`;
     const inch=+$("#t_in").value, g=+$("#t_g").value; $("#t_nh").textContent=inch&&g?`π × ${inch} × ${g} ≈ ${Math.round(Math.PI*inch*g)}`:""; };
   const drawRows=()=>{ rowsEl.innerHTML=st.rows.map((r,i)=>`<div class="trow" data-r="${i}">
-      <label><span>الفتلة</span><input type="text" data-k="cnt" value="${esc(r.cnt)}" list="t_cl" placeholder="24/1" dir="ltr"></label>
-      <label><span>النوع</span><input type="text" data-k="label" value="${esc(r.label)}" list="t_ll" placeholder="كومباكت"></label>
+      <label><span>الفتلة</span><input type="text" data-k="cnt" value="${esc(r.cnt)}" list="t_cl" placeholder="مثال 24/1" dir="ltr"></label>
+      <label><span>النوع</span><input type="text" data-k="label" value="${esc(r.label)}" list="t_ll" placeholder="مثال كومباكت"></label>
       <label><span>قراءة ويسكو</span><input type="number" data-k="reading" value="${esc(r.reading)}" inputmode="decimal"></label>
       <label><span>المواكيك</span><input type="number" data-k="feeders" value="${esc(r.feeders)}" inputmode="numeric"></label>
       <label><span>الإبر الشغالة</span><select data-k="beds">${(TBEDS.some(([v])=>Math.abs(+v-(+r.beds||1))<0.001)?TBEDS:[...TBEDS,[String(r.beds),"من التقسيم ×"+r.beds]]).map(([v,l])=>`<option value="${v}" ${Math.abs(+v-(+r.beds||1))<0.001?"selected":""}>${l}</option>`).join("")}</select></label>
-      <label><span>طول غرزة</span><input type="number" data-k="sl" value="${esc(r.sl)}" inputmode="decimal" placeholder="النهائي"></label>
+      <label><span>طول غرزة</span><input type="number" data-k="sl" value="${esc(r.sl)}" inputmode="decimal" placeholder="تلقائي"></label>
+      <details class="tfx" style="grid-column:1/-1"><summary>المعادلات</summary><div class="sub" data-fx="${i}" style="line-height:1.9"></div></details>
       <div class="tout"><span data-o="${i}" style="display:contents"></span>${st.rows.length>1?`<button type="button" class="linkbtn" data-del="${i}">شيل</button>`:""}</div></div>`).join(""); drawOut(); };
   rowsEl.oninput=rowsEl.onchange=e=>{ const el=e.target.closest("[data-k]"); if(!el) return; const i=+el.closest("[data-r]").dataset.r; const k=el.dataset.k; st.rows[i][k]=el.value; drawOut(); };
   rowsEl.onclick=e=>{ const b=e.target.closest("[data-del]"); if(b){ st.rows.splice(+b.dataset.del,1); drawRows(); } };
@@ -1543,7 +1562,7 @@ async function techEdit(c,pre){
     const bad=rows.findIndex(r=>!tNm(r.cnt,r.label)); if(bad>=0) return $("#t_m2").innerHTML=`<div class="msg err">نمرة الخيط رقم ${bad+1} مش مفهومة. اكتبها زي 24/1 أو 30/2 أو 75/36 أو 20 للدنير.</div>`;
     busyBtn(e.target,true);
     try{ const r=await rpc("fx_tech_card_save",{p_id:st.id,p_data:{wo_ref:$("#t_wo").value,name:$("#t_nm").value,spec:$("#t_sp").value,sample_id:st.sample_id||"",machine:$("#t_m").value,inch:$("#t_in").value,gauge:$("#t_g").value,needles:$("#t_n").value,feeders_total:$("#t_f").value,
-        gsm:$("#t_gsm").value,width:$("#t_w").value,slit:$("#t_sl").value,note:$("#t_note").value,rows:rows.map(x=>({cnt:x.cnt,label:x.label,reading:x.reading,feeders:x.feeders,beds:x.beds,sl:x.sl}))}});
+        gsm:$("#t_gsm").value,width:$("#t_w").value,slit:$("#t_sl").value,note:$("#t_note").value,rows:rows.map(x=>{ const k=tCalc({needles:$("#t_n").value,rows:[x]}).rows[0]; return {cnt:x.cnt,label:x.label,reading:x.reading,feeders:x.feeders,beds:x.beds,sl:String(x.sl).trim()!==""?x.sl:(k.sl_auto??"")}; })}});
       toast("اتحفظ الكارت"); openTechCard(r.id); if(S.tab==="tech") viewTech(); }
     catch(x){ busyBtn(e.target,false); $("#t_m2").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
 }
