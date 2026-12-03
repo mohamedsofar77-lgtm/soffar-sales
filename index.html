@@ -1017,7 +1017,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203152816";
+const APP_VERSION = "20261203152852";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1502,7 +1502,7 @@ function wacCanvas(x, maxW){ const cs=Math.max(1,Math.min(14,Math.floor((maxW||3
   if(cs>=6){ g.strokeStyle="rgba(255,255,255,.55)"; g.lineWidth=1; for(let i=0;i<=x.W;i++){ g.beginPath(); g.moveTo(i*cs+.5,0); g.lineTo(i*cs+.5,cv.height); g.stroke(); } for(let j=0;j<=x.H;j++){ g.beginPath(); g.moveTo(0,j*cs+.5); g.lineTo(cv.width,j*cs+.5); g.stroke(); } }
   return cv; }
 function wacMetaLine(x){ const cols=Object.entries(x.colors).sort((a,b)=>b[1]-a[1]);
-  return `<div class="sub"><b class="num">${x.W} × ${x.H}</b> نقطة (عرض × طول)${x.dec?` · ${x.dec} صف تفنيد${x.per?` (${x.per} لكل صف)`:""}`:""}${x.date?` · محفوظ ${esc(x.date.replace(/^(\d\d)(\d\d)(\d\d)$/,"20$1/$2/$3"))}`:""}</div>
+  return `<div class="sub">العرض <b class="num">${x.W}</b> إبرة · الطول <b class="num">${x.H}</b> صف${x.dec?` · ${x.dec} صف تفنيد${x.per?` (${x.per} لكل صف)`:""}`:""}${x.date?` · محفوظ ${esc(x.date.replace(/^(\d\d)(\d\d)(\d\d)$/,"20$1/$2/$3"))}`:""}</div>
     <div class="wacc">${cols.map(([c,n])=>`<span><i style="background:${WPAL[c]||"#f80"}"></i>لون ${c} · <span class="num">${fmt(n)}</span></span>`).join("")}</div>`; }
 async function techDesigns(box, c, canAdd){
   box.innerHTML=`<div class="sub">بيحمّل الرسومات…</div>`;
