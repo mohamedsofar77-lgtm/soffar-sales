@@ -702,6 +702,7 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 .smp-steps{display:flex;gap:4px;flex-wrap:wrap;font-size:.72rem}.smp-steps span{padding:3px 8px;border-radius:999px;background:var(--line);color:var(--muted)}.smp-steps span.d{background:var(--ok-soft);color:var(--ok)}.smp-steps span.c{background:var(--indigo);color:var(--surface)}
 .dsimtk{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border:1.5px dashed var(--indigo);border-radius:12px;background:var(--indigo-soft);color:var(--ink)}.dsimtk b{color:var(--indigo)}.dsimtk span{font-size:.85rem;line-height:1.6}
 .chip.dsimc{background:var(--indigo-soft);color:var(--indigo);border:1px dashed var(--indigo)}
+.wacv{display:block;max-width:100%;height:auto;border:1px solid var(--line);image-rendering:pixelated;margin:6px 0}.wacd{margin:8px 0;padding:8px 0;border-bottom:1px solid var(--line)}.wacc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}.wacc i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:2px;margin-inline-end:4px;vertical-align:-2px}
 .tcard{border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--surface)}
 .tcard .th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1.5px solid var(--ink)}.tcard .th>div{padding:6px 10px;border-inline-start:1px solid var(--line)}.tcard .th>div:first-child{border-inline-start:0}
 .tcard .th small{display:block;color:var(--muted);font-size:.72rem}.tcard .th b{font-size:1.05rem}
@@ -1016,7 +1017,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203144952";
+const APP_VERSION = "20261203152816";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1480,6 +1481,41 @@ async function techCardBox(el, spec, qty, opt={}){
         <td class="num">${x.av==null?"—":`${fmt2(x.av)}${x.av+0.001<x.need?` <span class="chip dmiss">ناقص ${fmt2(x.need-x.av)}</span>`:" ✓"}`}</td></tr>`).join("")}</tbody></table></div>
       <div class="sub">الصرف = الكمية ${fmt2(q)} كجم × نسبة السحب من الكارت${rows.some(x=>x.w)?" × (1 + هالك الخيط من المواصفة)":" (الهالك لسه مش متسجل في المواصفة)"}.</div>`:""}`;
   el.querySelector("[data-tcopen]").onclick=()=>openTechCard(c.id); }
+/* ---- jacquard design files (.wac from RAMBO Paint): header + run-length rows ---- */
+const WPAL=["#111","#2bc02b","#e02828","#1e3cc8","#28c8c8","#e6dc28","#dc28dc","#f4f4f4","#b01e1e","#aaa","#8c8c8c","#0f5a14","#1e9628","#d29b1e","#7828aa","#f08ca0","#c8641e","#a08c50","#2878dc","#142878","#14a096","#8cb428","#f0c81e","#8c1e8c","#e6781e"];
+function wacDecode(buf){ const d=new Uint8Array(buf), dv=new DataView(buf); const tag=String.fromCharCode(...d.slice(0,4));
+  if(tag!=="@HDR") throw new Error("الملف ده مش ملف رسمة .wac من برنامج RAMBO.");
+  const txt=(a,b)=>String.fromCharCode(...d.slice(a,b)).replace(/[^\x20-\x7e]/g,"").trim();
+  const dec=dv.getInt16(0x200,true), H=dv.getInt16(0x202,true), W=dv.getInt16(0x208,true);
+  let end=d.length; const sig=[87,97,99,68,101,115,105,103,110,101,114]; for(let i=0x400;i<d.length-sig.length;i++){ let ok=true; for(let k=0;k<sig.length;k++) if(d[i+k]!==sig[k]){ ok=false; break; } if(ok){ end=i; break; } }
+  if(!(W>0&&H>0&&dec>=0)) throw new Error("أبعاد الرسمة في الملف مش مفهومة.");
+  const out=[]; const K={0x1b:1,0x1c:2,0x1d:3,0x1e:4,0x1f:4}; let p=0x400;
+  while(p<end){ const b=d[p++]; const k=K[b]; if(k){ const n=d[p++], pat=d.slice(p,p+k); p+=k; for(let r=0;r<n;r++) for(let j=0;j<k;j++) out.push(pat[j]); } else out.push(b); }
+  const nrec=dec+H, L=out.length/nrec; if(!Number.isInteger(L)||L<W) throw new Error("محتوى الرسمة مش مكتمل أو صيغته مختلفة.");
+  const rows=[]; for(let r=0;r<H;r++) rows.push(out.slice(r*L,r*L+W));
+  const cnt={}; rows.forEach(r=>r.forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  return {name:txt(10,18), date:txt(22,28), W, H, dec, per:H?Math.round(dec/H*100)/100:null, colors:cnt, rows}; }
+function wacB64(buf){ const u=new Uint8Array(buf); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(s); }
+function wacFromB64(b){ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u.buffer; }
+function wacCanvas(x, maxW){ const cs=Math.max(1,Math.min(14,Math.floor((maxW||320)/x.W), Math.floor(420/x.H)||1)); const cv=document.createElement("canvas"); cv.width=x.W*cs; cv.height=x.H*cs; cv.className="wacv";
+  const g=cv.getContext("2d"); x.rows.forEach((r,y)=>r.forEach((c,i)=>{ g.fillStyle=WPAL[c]||"#f80"; g.fillRect(i*cs,y*cs,cs,cs); }));
+  if(cs>=6){ g.strokeStyle="rgba(255,255,255,.55)"; g.lineWidth=1; for(let i=0;i<=x.W;i++){ g.beginPath(); g.moveTo(i*cs+.5,0); g.lineTo(i*cs+.5,cv.height); g.stroke(); } for(let j=0;j<=x.H;j++){ g.beginPath(); g.moveTo(0,j*cs+.5); g.lineTo(cv.width,j*cs+.5); g.stroke(); } }
+  return cv; }
+function wacMetaLine(x){ const cols=Object.entries(x.colors).sort((a,b)=>b[1]-a[1]);
+  return `<div class="sub"><b class="num">${x.W} × ${x.H}</b> نقطة (عرض × طول)${x.dec?` · ${x.dec} صف تفنيد${x.per?` (${x.per} لكل صف)`:""}`:""}${x.date?` · محفوظ ${esc(x.date.replace(/^(\d\d)(\d\d)(\d\d)$/,"20$1/$2/$3"))}`:""}</div>
+    <div class="wacc">${cols.map(([c,n])=>`<span><i style="background:${WPAL[c]||"#f80"}"></i>لون ${c} · <span class="num">${fmt(n)}</span></span>`).join("")}</div>`; }
+async function techDesigns(box, c, canAdd){
+  box.innerHTML=`<div class="sub">بيحمّل الرسومات…</div>`;
+  let L; try{ L=await rpc("fx_tech_designs",{p_card:c.id})||[]; }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const w=Math.min(560,(box.clientWidth||340)-4);
+  box.innerHTML=(L.length?"":`<div class="sub">لسه مفيش رسمة جاكارد مرفوعة على الكارت ده.</div>`)+L.map(z=>`<div class="wacd" data-id="${z.id}"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(z.file_name)}</b>${canAdd?`<button class="btn sm danger" data-wdel="${z.id}">شيل</button>`:""}</div><div class="wacbox"></div><div class="wacm"></div></div>`).join("")
+    +(canAdd?`<label class="btn" style="display:inline-flex;margin-top:6px">ارفع رسمة جاكارد (.wac)<input type="file" accept=".wac" hidden id="wacup"></label><div class="sub">ملف الرسمة اللي بيطلع من برنامج RAMBO Paint.</div>`:"");
+  L.forEach(z=>{ const el=box.querySelector(`.wacd[data-id="${z.id}"]`); try{ const x=wacDecode(wacFromB64(z.b64)); el.querySelector(".wacbox").appendChild(wacCanvas(x,w)); el.querySelector(".wacm").innerHTML=wacMetaLine(x); }catch(e){ el.querySelector(".wacm").innerHTML=`<div class="msg err">${esc(e.message)}</div>`; } });
+  box.querySelectorAll("[data-wdel]").forEach(b=>b.onclick=async()=>{ if(!b.dataset.sure){ b.dataset.sure="1"; b.textContent="متأكد؟"; return; } try{ await rpc("fx_tech_design_delete",{p_id:+b.dataset.wdel}); toast("اتشالت الرسمة"); techDesigns(box,c,canAdd); }catch(e){ toast(errText(e),true); } });
+  const up=box.querySelector("#wacup"); if(up) up.onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+    try{ const buf=await f.arrayBuffer(); const x=wacDecode(buf);
+      await rpc("fx_tech_design_add",{p_card:c.id,p_name:f.name,p_data:wacB64(buf),p_meta:{w:x.W,h:x.H,dec:x.dec,name:x.name,date:x.date,colors:x.colors}});
+      toast("اترفعت الرسمة"); techDesigns(box,c,canAdd); }catch(err){ toast(err.message||errText(err),true); } }; }
 async function techMaster(){ if(!S.tm) S.tm=await rpc("fx_tech_master"); return S.tm; }
 async function viewTech(){
   navRecord(); const v=$("#view");
@@ -1521,11 +1557,13 @@ async function openTechCard(id){
     <div class="dsec">التقسيم الميكانيكي</div>
     ${c.division?(()=>{ const mc=((S.tm&&S.tm.machines)||[]).find(x=>x.code===c.machine); c.machine_type=mc&&mc.type||""; const d=tDivNorm(c.division,c); return tDivGrid(d,c,false)+tDivSummary(d,c); })():`<div class="sub">لسه مفيش تقسيم ميكانيكي للكارت ده.</div>`}
     ${!ro&&can.edit?`<div class="row wrapbtns"><button class="btn" id="tdv">${c.division?"عدّل التقسيم الميكانيكي":"ارسم التقسيم الميكانيكي"}</button></div>`:""}
+    <div class="dsec">رسمة الجاكارد</div><div id="tdz"></div>
     ${c.sample_no?`<div class="sub">مربوط بالعينة <button class="linkbtn" id="tsmp">${esc(c.sample_no)}</button></div>`:""}
     ${c.note?`<div class="sub">ملاحظة: ${esc(c.note)}</div>`:""}
     <div id="tcm"></div>
     <div class="row wrapbtns">${!ro&&can.edit?`<button class="btn primary" id="ted">تعديل</button>`:""}${!ro&&can.approve?`<button class="btn primary" id="tap">اعتماد مدير المصنع</button>`:""}${!ro&&can.revise?`<button class="btn" id="trv">نسخة جديدة للتعديل</button>`:""}${!ro&&can.edit?`<button class="btn danger" id="tdl">حذف المسودة</button>`:""}<button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
   const err=e=>$("#tcm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`;
+  techDesigns($("#tdz"), c, !ro&&can.edit&&c.status==="draft");
   if($("#tnewer")) $("#tnewer").onclick=()=>openTechCard(c.newer);
   if($("#tsmp")) $("#tsmp").onclick=()=>openSample(c.sample_id);
   if($("#ted")) $("#ted").onclick=()=>techEdit(c);
