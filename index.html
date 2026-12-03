@@ -1016,7 +1016,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203141404";
+const APP_VERSION = "20261203143614";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1459,6 +1459,27 @@ async function techDivEdit(c){
   $("#dv_apply").onclick=e=>save(true,e.target); $("#dv_save").onclick=e=>save(false,e.target);
   draw();
 }
+function tItemOpts(r){ const L=S.yarnAvail||[], c=String(r.cnt||"").trim(), lab=norm(r.label||"");
+  const score=y=>{ const n=String(y.name||""); let v=0; if(c&&n.startsWith(c+" ")) v+=10; else if(c&&n.includes(c)) v+=5; if(lab&&lab.split(/\s+/).some(w=>w.length>2&&norm(n).includes(w))) v+=3; return v; };
+  const sorted=[...L].sort((a,b)=>score(b)-score(a)||String(a.name).localeCompare(String(b.name),"ar"));
+  return `<option value="">— لسه —</option>`+sorted.map(y=>`<option value="${esc(y.code)}" ${y.code===r.item?"selected":""}>${esc(y.name)} · متاح ${fmt(y.av)} كجم</option>`).join(""); }
+/* yarn issue for a quantity, from the card's ratios and the spec's waste per yarn */
+async function techCardBox(el, spec, qty, opt={}){
+  if(!el||!spec) return; el.innerHTML=`<div class="sub">بيحمّل كارت التشغيل…</div>`;
+  let r; try{ r=await rpc("fx_tech_for_spec",{p_spec:spec}); await ensureYarnAvail().catch(()=>{}); }catch(e){ el.innerHTML=""; return; }
+  const c=r&&r.card, W=(r&&r.waste)||{}, q=+qty||0;
+  if(!c){ el.innerHTML=`<div class="msg warn"><b>مفيش كارت تشغيل للمواصفة دي.</b> نسب الغزل وطول الغرزة لسه مش متسجلين من المكتب الفني.${r&&r.can_edit&&!S.me.preview?` <button class="btn sm" data-tcnew>اعمل كارت</button>`:""}</div>`;
+    const b=el.querySelector("[data-tcnew]"); if(b) b.onclick=()=>techEdit(null,{spec,name:opt.name||""}); return; }
+  const G=new Map(); (c.rows||[]).filter(x=>x.pct!=null).forEach(x=>{ const k=x.item||(String(x.cnt||"")+"|"+String(x.label||"")); const g=G.get(k); if(g){ g.pct=Math.round((g.pct+ +x.pct)*100)/100; g.n++; } else G.set(k,{...x,pct:+x.pct,n:1}); });
+  const R=[...G.values()];
+  const rows=R.map(x=>{ const w=+(W[x.item]||0), need=q*x.pct/100*(1+w/100), av=x.item?((S.yarnAvail||[]).find(y=>y.code===x.item)||{}).av:null; return {...x,w,need,av}; });
+  el.innerHTML=`<div class="msg ${c.status==="approved"?"ok":"warn"}">كارت التشغيل <button class="linkbtn" data-tcopen><b class="num">${esc(c.wo_ref||c.no)}</b></button> · ${c.status==="approved"?`معتمد${c.version>1?` · نسخة ${c.version}`:""}`:"<b>مسودة لسه مش معتمدة</b>"} · ${esc(c.machine_name||"")}${c.gauge?` · ${c.inch}″ × ${c.gauge}G`:""}</div>
+    ${q?`<div class="tbl"><table><thead><tr><th>الخيط</th><th>النسبة</th><th>المطلوب كجم</th><th>المتاح في المخزن</th></tr></thead><tbody>
+      ${rows.map(x=>`<tr><td>${esc(x.cnt||"")} ${esc(x.label||"")}${x.item_name?`<small class="sub" style="display:block">${esc(x.item_name)}</small>`:`<small class="sub" style="display:block">صنف المخزن مش محدد في الكارت</small>`}</td><td class="num">${x.pct}%${x.n>1?`<small class="sub" style="display:block">${x.n} سطور في الكارت</small>`:""}</td>
+        <td class="num"><b>${fmt2(x.need)}</b>${x.w?`<small class="sub" style="display:block">بالهالك ${x.w}%</small>`:""}</td>
+        <td class="num">${x.av==null?"—":`${fmt2(x.av)}${x.av+0.001<x.need?` <span class="chip dmiss">ناقص ${fmt2(x.need-x.av)}</span>`:" ✓"}`}</td></tr>`).join("")}</tbody></table></div>
+      <div class="sub">الصرف = الكمية ${fmt2(q)} كجم × نسبة السحب من الكارت${rows.some(x=>x.w)?" × (1 + هالك الخيط من المواصفة)":" (الهالك لسه مش متسجل في المواصفة)"}.</div>`:""}`;
+  el.querySelector("[data-tcopen]").onclick=()=>openTechCard(c.id); }
 async function techMaster(){ if(!S.tm) S.tm=await rpc("fx_tech_master"); return S.tm; }
 async function viewTech(){
   navRecord(); const v=$("#view");
@@ -1488,7 +1509,7 @@ async function openTechCard(id){
     <div class="tcard"><div class="th"><div><small>رقم أمر الشغل</small><b class="num">${esc(c.wo_ref||"—")}</b></div><div style="grid-column:span 2"><small>اسم الخامة</small><b>${esc(c.name||"—")}</b>${c.spec?` <span class="num codev">${esc(c.spec)}</span>`:""}</div></div>
       <div class="th"><div><small>الماكينة</small><b>${esc(c.machine_name||"—")}</b>${c.maker?`<small>${esc(c.maker)}</small>`:""}</div><div><small>البوصة × الجوج</small><b class="num">${c.inch??"—"} × ${c.gauge??"—"}</b></div><div><small>عدد الإبر</small><b class="num">${c.needles??"—"}</b></div></div>
       <div style="overflow-x:auto"><table class="ttbl"><thead><tr><th>الفتلة</th><th>النوع</th><th>قراءة ويسكو<br>سم/لفة</th><th>طول غرزة ويسكو</th><th>المواكيك</th><th>نسبة السحب</th><th>طول غرزة</th></tr></thead><tbody>
-      ${R.map(r=>`<tr><td class="num">${esc(r.cnt||"")}</td><td>${esc(r.label||"")}<small class="sub" style="display:block">Nm ${r.nm!=null?(+r.nm).toFixed(1):"؟"}</small></td><td class="num">${r.reading??""}</td><td class="num calc">${r.sl_calc??""}${+r.beds&&+r.beds!==1?`<small class="sub" style="display:block">${({2:"سلندر وديال",0.667:"2/3 سلندر",1.333:"2/3 سلندر وديال"})[+(+r.beds).toFixed(3)]||"×"+(+r.beds).toFixed(3)}</small>`:""}</td><td class="num">${r.feeders??""}</td>
+      ${R.map(r=>`<tr><td class="num">${esc(r.cnt||"")}</td><td>${esc(r.label||"")}${r.item_name?`<small class="sub" style="display:block">${esc(r.item_name)}</small>`:""}<small class="sub" style="display:block">Nm ${r.nm!=null?(+r.nm).toFixed(1):"؟"}</small></td><td class="num">${r.reading??""}</td><td class="num calc">${r.sl_calc??""}${+r.beds&&+r.beds!==1?`<small class="sub" style="display:block">${({2:"سلندر وديال",0.667:"2/3 سلندر",1.333:"2/3 سلندر وديال"})[+(+r.beds).toFixed(3)]||"×"+(+r.beds).toFixed(3)}</small>`:""}</td><td class="num">${r.feeders??""}</td>
         <td class="num pc">${r.pct!=null?r.pct+"%":""}${r.paper_pct!=null&&r.pct!=null&&Math.abs(r.paper_pct-r.pct)>0.05?`<span class="tdiff">الورق ${r.paper_pct}%</span>`:""}</td><td class="num">${r.sl??""}</td></tr>`).join("")}
       <tr class="tot"><td colspan="4" style="text-align:start">مجموع مواكيك الخيوط (من غير الليكرا)</td><td class="num">${fdMain}${c.feeders_total?` / ${c.feeders_total}`:""}</td><td class="num">${R.length?"100%":""}</td><td></td></tr></tbody></table></div>
       <div class="th" style="border-top:1.5px solid var(--ink);border-bottom:0"><div><small>الوزن</small><b class="num">${c.gsm!=null?c.gsm+" جم":"—"}</b></div><div><small>العرض</small><b class="num">${c.width!=null?c.width+" سم":"—"}</b></div><div><small>إبرة شق</small><b>${esc(c.slit||"—")}</b></div></div>
@@ -1514,11 +1535,11 @@ async function openTechCard(id){
   if($("#tdl")) $("#tdl").onclick=()=>{ $("#tcm").innerHTML=`<div class="msg warn">متأكد تمسح المسودة؟ <button class="btn sm danger" id="tdl2">امسح</button></div>`; $("#tdl2").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_tech_card_delete",{p_id:c.id}); toast("اتمسحت"); closeAllSheets(); if(S.tab==="tech") viewTech(); }catch(x){ err(x); } }; };
 }
 async function techEdit(c,pre){
-  let m; try{ m=await techMaster(); }catch(e){ return toast(errText(e),true); }
-  const st={id:c?c.id:null, wo_ref:c?c.wo_ref||"":"", name:c?c.name||"":(pre&&pre.name)||"", spec:c?c.spec||"":"", sample_id:c?c.sample_id:(pre&&pre.sample_id)||null,
+  let m; try{ m=await techMaster(); await Promise.all([ensureSpecs().catch(()=>{}),ensureYarnAvail().catch(()=>{})]); }catch(e){ return toast(errText(e),true); }
+  const st={id:c?c.id:null, wo_ref:c?c.wo_ref||"":"", name:c?c.name||"":(pre&&pre.name)||"", spec:c?c.spec||"":(pre&&pre.spec)||"", sample_id:c?c.sample_id:(pre&&pre.sample_id)||null,
     machine:c?c.machine||"":"", gauge:c?c.gauge??"":"", inch:c?c.inch??"":"", needles:c?c.needles??"":"", feeders_total:c?c.feeders_total??"":"",
     gsm:c?c.gsm??"":(pre&&pre.gsm)||"", width:c?c.width??"":(pre&&pre.width)||"", slit:c?c.slit||"":"", note:c?c.note||"":"",
-    rows:c&&(c.rows||[]).length?c.rows.map(r=>({cnt:r.cnt||"",label:r.label||"",reading:r.reading??"",feeders:r.feeders??"",beds:String(+(+r.beds||1).toFixed(3)),sl:r.sl??""})):[{cnt:"",label:"",reading:"",feeders:"",beds:"1",sl:""}]};
+    rows:c&&(c.rows||[]).length?c.rows.map(r=>({item:r.item||"",cnt:r.cnt||"",label:r.label||"",reading:r.reading??"",feeders:r.feeders??"",beds:String(+(+r.beds||1).toFixed(3)),sl:r.sl??""})):[{cnt:"",label:"",reading:"",feeders:"",beds:"1",sl:""}]};
   const M=m.machines||[], conv=m.conv||[];
   sheet(`<div class="sheet-h"><h3>${c?`تعديل كارت ${esc(c.wo_ref||c.no)}`:"كارت تشغيل جديد"}</h3></div>
     ${st.sample_id&&!c?`<div class="msg ok">الكارت ده هيتربط بالعينة.</div>`:""}
@@ -1531,7 +1552,7 @@ async function techEdit(c,pre){
     <div id="t_rows"></div><button type="button" class="btn sm" id="t_add">+ خيط</button>
     <div id="t_sum" class="sub"></div>
     <div class="row wrapbtns"><label class="grow"><span>الوزن جم/م²</span><input type="number" id="t_gsm" value="${esc(st.gsm)}" inputmode="decimal"></label><label class="grow"><span>العرض سم</span><input type="number" id="t_w" value="${esc(st.width)}" inputmode="decimal"></label><label class="grow"><span>إبرة شق</span><input type="text" id="t_sl" value="${esc(st.slit)}"></label></div>
-    <label><span>كود المواصفة (اختياري)</span><input type="text" id="t_sp" value="${esc(st.spec)}" placeholder="مثلاً 1004605"></label>
+    <label><span>المواصفة اللي الكارت ده بتاعها</span><div id="t_sp"></div><small class="sub">الكارت المعتمد هو اللي بيظهر في أوامر التشغيل والمواصفة، ومنه بيتحسب صرف الغزل.</small></label>
     <label><span>ملاحظة</span><input type="text" id="t_note" value="${esc(st.note)}"></label>
     <div id="t_m2"></div><div class="row"><button class="btn primary grow" id="t_go">احفظ الكارت</button><button class="btn" id="t_x">رجوع</button></div>`);
   const rowsEl=$("#t_rows");
@@ -1544,25 +1565,28 @@ async function techEdit(c,pre){
   const drawRows=()=>{ rowsEl.innerHTML=st.rows.map((r,i)=>`<div class="trow" data-r="${i}">
       <label><span>الفتلة</span><input type="text" data-k="cnt" value="${esc(r.cnt)}" list="t_cl" placeholder="مثال 24/1" dir="ltr"></label>
       <label><span>النوع</span><input type="text" data-k="label" value="${esc(r.label)}" list="t_ll" placeholder="مثال كومباكت"></label>
+      <label style="grid-column:1/-1"><span>صنف الغزل من المخزن (للصرف)</span><select data-k="item">${tItemOpts(r)}</select></label>
       <label><span>قراءة ويسكو</span><input type="number" data-k="reading" value="${esc(r.reading)}" inputmode="decimal"></label>
       <label><span>المواكيك</span><input type="number" data-k="feeders" value="${esc(r.feeders)}" inputmode="numeric"></label>
       <label><span>الإبر الشغالة</span><select data-k="beds">${(TBEDS.some(([v])=>Math.abs(+v-(+r.beds||1))<0.001)?TBEDS:[...TBEDS,[String(r.beds),"من التقسيم ×"+r.beds]]).map(([v,l])=>`<option value="${v}" ${Math.abs(+v-(+r.beds||1))<0.001?"selected":""}>${l}</option>`).join("")}</select></label>
       <label><span>طول غرزة</span><input type="number" data-k="sl" value="${esc(r.sl)}" inputmode="decimal" placeholder="تلقائي"></label>
       <details class="tfx" style="grid-column:1/-1"><summary>المعادلات</summary><div class="sub" data-fx="${i}" style="line-height:1.9"></div></details>
       <div class="tout"><span data-o="${i}" style="display:contents"></span>${st.rows.length>1?`<button type="button" class="linkbtn" data-del="${i}">شيل</button>`:""}</div></div>`).join(""); drawOut(); };
-  rowsEl.oninput=rowsEl.onchange=e=>{ const el=e.target.closest("[data-k]"); if(!el) return; const i=+el.closest("[data-r]").dataset.r; const k=el.dataset.k; st.rows[i][k]=el.value; drawOut(); };
+  rowsEl.oninput=rowsEl.onchange=e=>{ const el=e.target.closest("[data-k]"); if(!el) return; const i=+el.closest("[data-r]").dataset.r; const k=el.dataset.k; st.rows[i][k]=el.value;
+    if((k==="cnt"||k==="label")&&e.type==="change"){ const sel=el.closest("[data-r]").querySelector('[data-k="item"]'); if(sel) sel.innerHTML=tItemOpts(st.rows[i]); } drawOut(); };
   rowsEl.onclick=e=>{ const b=e.target.closest("[data-del]"); if(b){ st.rows.splice(+b.dataset.del,1); drawRows(); } };
   $("#t_add").onclick=()=>{ const last=st.rows[st.rows.length-1]||{}; st.rows.push({cnt:"",label:"",reading:"",feeders:last.feeders||"",beds:last.beds||"1",sl:""}); drawRows(); };
   $("#t_m").onchange=()=>{ const x=M.find(y=>y.code===$("#t_m").value); if(x){ $("#t_in").value=x.inch??""; $("#t_g").value=x.gauge??""; $("#t_n").value=x.needles??""; $("#t_f").value=x.feeders??""; } drawOut(); };
   ["#t_n","#t_f","#t_in","#t_g"].forEach(q=>$(q).oninput=drawOut);
   $("#t_x").onclick=()=>c&&c.id?openTechCard(c.id):closeAllSheets();
   drawRows();
+  picker($("#t_sp"), S.specs||[], y=>specLbl(y), "اكتب كود المواصفة أو اسمها", y=>{ st.spec=y?y.code:""; }, null, st.spec?(S.specs||[]).find(y=>y.code===st.spec)||{code:st.spec,name:st.spec}:null);
   $("#t_go").onclick=async e=>{ const rows=st.rows.filter(r=>String(r.cnt).trim()||String(r.reading).trim());
     if(!rows.length) return $("#t_m2").innerHTML=`<div class="msg err">اكتب خيط واحد على الأقل.</div>`;
     const bad=rows.findIndex(r=>!tNm(r.cnt,r.label)); if(bad>=0) return $("#t_m2").innerHTML=`<div class="msg err">نمرة الخيط رقم ${bad+1} مش مفهومة. اكتبها زي 24/1 أو 30/2 أو 75/36 أو 20 للدنير.</div>`;
     busyBtn(e.target,true);
-    try{ const r=await rpc("fx_tech_card_save",{p_id:st.id,p_data:{wo_ref:$("#t_wo").value,name:$("#t_nm").value,spec:$("#t_sp").value,sample_id:st.sample_id||"",machine:$("#t_m").value,inch:$("#t_in").value,gauge:$("#t_g").value,needles:$("#t_n").value,feeders_total:$("#t_f").value,
-        gsm:$("#t_gsm").value,width:$("#t_w").value,slit:$("#t_sl").value,note:$("#t_note").value,rows:rows.map(x=>{ const k=tCalc({needles:$("#t_n").value,rows:[x]}).rows[0]; return {cnt:x.cnt,label:x.label,reading:x.reading,feeders:x.feeders,beds:x.beds,sl:String(x.sl).trim()!==""?x.sl:(k.sl_auto??"")}; })}});
+    try{ const r=await rpc("fx_tech_card_save",{p_id:st.id,p_data:{wo_ref:$("#t_wo").value,name:$("#t_nm").value,spec:st.spec||"",sample_id:st.sample_id||"",machine:$("#t_m").value,inch:$("#t_in").value,gauge:$("#t_g").value,needles:$("#t_n").value,feeders_total:$("#t_f").value,
+        gsm:$("#t_gsm").value,width:$("#t_w").value,slit:$("#t_sl").value,note:$("#t_note").value,rows:rows.map(x=>{ const k=tCalc({needles:$("#t_n").value,rows:[x]}).rows[0]; return {item:x.item||"",cnt:x.cnt,label:x.label,reading:x.reading,feeders:x.feeders,beds:x.beds,sl:String(x.sl).trim()!==""?x.sl:(k.sl_auto??"")}; })}});
       toast("اتحفظ الكارت"); openTechCard(r.id); if(S.tab==="tech") viewTech(); }
     catch(x){ busyBtn(e.target,false); $("#t_m2").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
 }
@@ -3859,6 +3883,7 @@ function openWODetail(w){
      ["المرتجع",+w.qty_returned?`<b class="num badc">${fmt2(w.qty_returned)}</b> كجم`:""],["طلبه",w.requested_by_name?`${esc(w.requested_by_name)} · ${dt(w.created_at)}`:""],["ملاحظة",esc(w.note||"")]])}
    <div class="row"><label class="grow"><span>مطلوب يتسلّم يوم ${w.overdue?`<span class="chip st-returned">متأخر</span>`:""}</span><input type="date" id="wdue" value="${esc(w.due_date||"")}"></label><button class="btn" id="wdues" style="align-self:flex-end">حفظ التاريخ</button></div>
    ${(w.events||[]).length?`<div class="dsec">المراحل</div><div class="tl">${w.events.map(e=>`<div class="tli"><span class="chip st-${e.status}">${WO_ST[e.status]||e.status}</span><span class="sub">${dt(e.at)}</span>${e.note?`<span class="sub">${esc(e.note)}</span>`:""}</div>`).join("")}</div>`:""}
+   ${w.spec_code?`<div class="dsec">كارت التشغيل وصرف الغزل</div><div id="wtc"></div>`:""}
    <div class="dsec">الديزاين والعينة والمستندات</div><div id="wgal"></div>
    ${(w.returns||[]).length?`<div class="dsec">سجل المرتجعات</div><div class="ret">${w.returns.map(r=>`<div><b class="num">${fmt2(r.qty)}</b> كجم · ${esc(r.reason)}${r.supplier?` · ${esc(r.supplier)}`:""}${r.note?` · ${esc(r.note)}`:""} <span class="sub">${dt(r.at)}</span>${r.images?` <button class="linkbtn" data-rimg="${r.id}">${ICONS.camera} ${r.images} صورة</button>`:""}</div>`).join("")}</div><div id="rgal2"></div>`:""}
    <div class="row">${["admin","warehouse","planning"].includes(S.me.role)&&(+w.qty_returned)<(+w.qty_required)-0.001?`<button class="btn danger" id="dret">تسجيل مرتجع</button>`:""}<button class="btn grow" onclick="closeSheet()">قفل</button></div>`);
@@ -3866,6 +3891,7 @@ function openWODetail(w){
   $("#sheet .sheet").insertAdjacentHTML("beforeend",`<button class="btn primary" id="wsend">${ICONS.send} ابعت الأمر لقسم</button>`);
   $("#wsend").onclick=()=>openSend("wo",String(w.id),`أمر ${w.wo_no} · ${w.customer_name||""} · ${w.spec_name||""} ${w.color||""} · ${fmt(w.qty_required)} كجم`);
   gallery($("#wgal"),"wo",w.id,{caption:"ديزاين"});
+  if($("#wtc")) techCardBox($("#wtc"), w.spec_code, Math.max(0,(+w.qty_required)-(+w.qty_delivered||0)), {name:w.spec_name});
   $("#wdues").onclick=async()=>{ try{ await rpc("fx_set_wo_due",{p_id:w.id,p_date:$("#wdue").value||null}); w.due_date=$("#wdue").value||null; toast("التاريخ اتحفظ"); }catch(e){ toast(errText(e),true); } };
   document.querySelectorAll("[data-rimg]").forEach(b=>b.onclick=()=>gallery($("#rgal2"),"return",b.dataset.rimg,{canAdd:false}));
 }
@@ -4229,6 +4255,7 @@ async function showSpec(code){
    ${d.can_waste?`<button class="btn sm" id="swaste">الهالك لكل فتلة</button>`:""}
    ${d.locked&&d.fix_open?`<div class="msg warn">🔒 ${usageText(d.usage)}. <b>فترة التصحيح مفتوحة</b>: تقدر تصحح المواصفة نفسها (لو بياناتها كانت متسجلة غلط)، والنسخة القديمة بتتحفظ في السجل. لو ده تغيير حقيقي في التركيبة، اعملها إصدار جديد.</div>`:d.locked?`<div class="msg warn">🔒 ${usageText(d.usage)}. تركيبتها ماتتعدلش، وأي تعديل بيطلع إصدار جديد.</div>`:`<div class="sub">مفيش عليها حركات في التطبيق، فتتعدل عادي.</div>`}
    <div class="row">${d.can?(d.locked?`${d.fix_open?`<button class="btn primary grow" id="sfix">صحّح المواصفة نفسها</button>`:""}<button class="btn ${d.fix_open?"":"primary grow"}" id="scopy">عدّل كإصدار جديد</button>`:`<button class="btn primary grow" id="sedit">تعديل</button><button class="btn" id="scopy">انسخ كإصدار جديد</button>`):""}<button class="btn" id="sx">قفل</button></div>`);
+  $("#sheet .sheet").insertAdjacentHTML("beforeend",`<div class="dsec">كارت التشغيل (المكتب الفني)</div><div id="stc"></div>`); techCardBox($("#stc"), d.code, 0, {name:d.name});
   $("#sx").onclick=closeSheet; if($("#sedit")) $("#sedit").onclick=()=>editSpec(d); if($("#sfix")) $("#sfix").onclick=()=>editSpec(d,null,{fix:true});
   if($("#swaste")) $("#swaste").onclick=()=>{ sheet(`<h2>هالك الفتل · ${esc(d.code)}</h2><div class="sub">الهالك بيتحسب على تكلفة كل فتلة في تحليل تكلفة أوامر البيع. تعديله مش تغيير في التركيبة.</div>
      ${(d.yarns||[]).map(y=>`<label><span>${fmt2(y.pct)}% · ${esc(y.item_name||((y.yarn_count||"")+" "+(y.yarn||"")))} · ${esc(y.structure||"")}</span><input type="number" inputmode="decimal" step="0.1" data-w="${y.id}" value="${y.waste??""}" placeholder="% الهالك"></label>`).join("")}
