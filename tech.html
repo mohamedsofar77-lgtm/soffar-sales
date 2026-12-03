@@ -1064,7 +1064,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203170534";
+const APP_VERSION = "20261203200418";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -6277,7 +6277,7 @@ async function bDepts(box){
     <div id="knew"></div>
     <div class="card">${keys.map(k=>`<div class="item" data-key="${esc(k.key)}"><div class="item-top"><div class="item-title">${esc(k.label||"من غير اسم")} · ${esc(k.dept_name)}</div><span class="chip ${k.active?"st-sold":"st-cancelled"}">${k.active?"شغال":"مقفول"}</span></div>
       <div class="kv"><span>آخر استخدام ${k.last_used?dt(k.last_used):"لسه"}</span></div>
-      <div class="actions">${base?`<button class="btn sm" data-link>انسخ الرابط</button><button class="btn sm" data-walink>${ICONS.share} ابعته واتساب</button>${k.department==="tech_office"?`<button class="btn sm primary" data-techlink>انسخ رابط تطبيق المكتب الفني</button>`:""}`:""}<button class="btn sm ${k.active?"danger":""}" data-toggle>${k.active?"اقفل الرابط":"افتح الرابط"}</button></div></div>`).join("")}</div>
+      <div class="actions">${base?`<button class="btn sm" data-link>انسخ الرابط</button><button class="btn sm" data-walink>${ICONS.share} ابعته واتساب</button>${k.department==="tech_office"?`<button class="btn sm primary" data-techlink>انسخ رابط تطبيق المكتب الفني</button><button class="btn sm primary" data-techwa>${ICONS.share} ابعت تطبيق المكتب الفني واتساب</button>`:""}`:""}<button class="btn sm ${k.active?"danger":""}" data-toggle>${k.active?"اقفل الرابط":"افتح الرابط"}</button></div></div>`).join("")}</div>
    </section>`;
   const link=k=>`${base}#k=${k}`;
   box.onclick=async e=>{
@@ -6287,6 +6287,7 @@ async function bDepts(box){
     const it=e.target.closest("[data-key]"); if(!it) return; const key=it.dataset.key;
     if(e.target.closest("[data-link]")){ try{ await navigator.clipboard.writeText(link(key)); toast("الرابط اتنسخ"); }catch(err){ waSheet(null, link(key)); } }
     if(e.target.closest("[data-walink]")){ const k=keys.find(x=>x.key===key); waSheet(null, `رابط تطبيق صفار جروب (${k.dept_name}${k.label?" · "+k.label:""}):\n${link(key)}\nافتحه من الموبايل، ومن قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».`); }
+    if(e.target.closest("[data-techwa]")){ waSheet(null, `رابط تطبيق المكتب الفني (صفار جروب):\n${base}tech.html#k=${key}\nافتحه من الموبايل أو اللابتوب، ومن قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية». فيه الشغل الحقيقي ومحاكاة سنة شغل للتدريب.`); }
     if(e.target.closest("[data-techlink]")){ const tl=`${base}tech.html#k=${key}`; try{ await navigator.clipboard.writeText(tl); toast("رابط تطبيق المكتب الفني اتنسخ"); }catch(err){ waSheet(null, tl); } }
     if(e.target.closest("[data-toggle]")){ try{ await rpc("fx_key_toggle",{p_key:key}); bDepts(box); }catch(err){ toast(errText(err),true); } }
   };
