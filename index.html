@@ -741,6 +741,28 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 .dvfr>b{font-size:.85rem;white-space:nowrap} .dvfr>b.gd{color:var(--indigo)} .dvfr .dvk{min-height:58px;min-width:0}
 .dvfy{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:center;margin-top:6px}
 .sheet.dvfull{position:fixed;inset:0;width:100vw!important;max-width:none;max-height:none;height:100dvh;border-radius:0;z-index:60}
+.tmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.tmode button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:start}
+.tmode button small{color:var(--muted);font-size:.72rem} .tmode button.on{border-color:var(--indigo);background:var(--indigo-soft);box-shadow:inset 0 0 0 1px var(--indigo)}
+.tkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}@media(max-width:640px){.tkpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tkpis>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tkpis b{display:block;font-size:1.5rem;line-height:1.1} .tkpis small{color:var(--muted);font-size:.74rem}
+.tstages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}@media(max-width:900px){.tstages{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.tstages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tst{position:relative;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:start;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.tst .n{position:absolute;inset-inline-end:10px;top:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--indigo-soft);color:var(--indigo);font-size:.75rem;font-weight:800}
+.tst b{font-size:1.6rem;line-height:1.1} .tst .t{font-weight:700;font-size:.86rem} .tst small{color:var(--muted);font-size:.72rem}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:12px} .tgrid h2{font-size:1rem;margin:0 0 8px}
+.tchart svg{width:100%;height:auto;display:block} .tchart text{font-size:9px;fill:var(--muted)} .tchart text.v{font-size:8px;fill:var(--ink)}
+.tchart .b1{fill:var(--indigo)} .tchart .b2{fill:#16a34a} .tleg{display:flex;gap:14px;font-size:.75rem;color:var(--muted);margin-top:4px} .tleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
+.tleg i.b1{background:var(--indigo)} .tleg i.b2{background:#16a34a}
+.tbarrow{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr auto;gap:8px;align-items:center;font-size:.82rem;margin:5px 0}
+.tbarrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tbarrow i{display:block;height:8px;border-radius:4px;background:linear-gradient(to left,var(--indigo) var(--w),var(--line) var(--w))}
+.tq{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;width:100%;text-align:start;padding:7px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:.84rem;cursor:pointer}
+.tq small{color:var(--muted);font-size:.72rem;margin-inline-start:auto}
+.tdesg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.tdc{display:flex;flex-direction:column;gap:3px;text-align:start;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.tdc .th{height:130px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:var(--bg)} .tdc .th canvas{max-height:130px;width:auto;margin:0;border:0}
+.tdc b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tdc small{color:var(--muted);font-size:.72rem}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
@@ -1038,9 +1060,11 @@ const SUPABASE_KEY = "sb_publishable_vdtYmvNULPMtkHXK-ztYpg_7Bk4P36h";
 // وضع التجربة: التطبيق بيفتح من غير تسجيل دخول بالمفتاح ده. لما التعديلات تخلص هنشيله ونرجّع تسجيل الدخول.
 const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
+// tech.html: the technical office mini app (same code, only its screens)
+const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203164644";
+const APP_VERSION = "20261203170534";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1103,9 +1127,10 @@ function parseSqlResult(res){
   return r;
 }
 /* simulation copy: same screens, but every call goes to the sim schema (public.fxs_*) — the original data is never touched */
-let SIM=false; try{ SIM=localStorage.getItem("soffar_sim")==="1"; }catch(e){}
+const SIMKEY=TECH_APP?"soffar_sim_tech":"soffar_sim";
+let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 /* the switch also rides on the address (#sim / #nosim), so it survives a reload even where browser storage is flaky or blocked */
-if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem("soffar_sim","1"); else localStorage.removeItem("soffar_sim"); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
+if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 async function rpc(name, args){
   if (SIM && /^fx_/.test(name)) name="fxs_"+name.slice(3);
   if (MCP){
@@ -1316,6 +1341,7 @@ function renderNoAccess(email){
 
 /* ============ shell ============ */
 function tabsFor(role){
+  if(TECH_APP) return [["tdash","اللوحة",ICONS.chart],["samples","العينات",ICONS.camera],["tech","الكروت",ICONS.grid],["tdes","الرسومات",ICONS.clip],["tmach","الماكينات",ICONS.box]];
   const P={admin:["stock","wo","dye"],sales:["find","order","sorders"],accounts:["ar","stock","res"],warehouse:["warehouse","yarn","dye"],planning:["wo","yarn","dye"],dyeing:["dye","wo","stock"],quality:["warehouse","stock","wo"]};
   const prim=P[role]||["stock","res","wo"];
   const lab={find:"البحث",cfind:"بالصورة",stock:"المخزون",wo:"التشغيل",dye:"الصباغة",order:"أمر بيع",sorders:"أوامر البيع",res:"الحجوزات",ar:"الحسابات",warehouse:role==="quality"?"الجودة":"المخزن",yarn:"الغزل"};
@@ -1323,6 +1349,7 @@ function tabsFor(role){
   return [["home","الرئيسية",ICONS.home],...prim.map(k=>[k,lab[k],ic[k]]),["more","المزيد",ICONS.grid]];
 }
 function allSections(role){
+  if(TECH_APP) return [["tdash","لوحة المكتب الفني",ICONS.chart,"المكتب الفني"],["samples","العينات الواردة",ICONS.camera,"المكتب الفني"],["tech","كروت التشغيل",ICONS.grid,"المكتب الفني"],["tdes","مكتبة رسومات الجاكارد",ICONS.clip,"المكتب الفني"],["tmach","الماكينات والتراكات",ICONS.box,"المكتب الفني"],["inbox","التنبيهات",ICONS.bell,"المتابعة"],["tguide","إزاي تشتغل",ICONS.book,"المتابعة"]];
   const L=[], canSell=["sales","admin","planning"].includes(role);
   L.push(["find","البحث (صنف · خامة · لون · أوردر · عميل)",ICONS.search,"المبيعات"],["cfind","البحث بالصورة",ICONS.camera,"المبيعات"],["order","أمر بيع جديد (غزل · خام · مجهز)",ICONS.new,"المبيعات"],["sorders","أوامر البيع",ICONS.res,"المبيعات"],["samples","العينات الجديدة (تطوير خامة)",ICONS.camera,"المبيعات"],["res","الحجوزات",ICONS.res,"المبيعات"]);
   if(canSell||S.me.sales_code) L.push(["team","فريق المبيعات وتوزيع العملاء",ICONS.user,"المبيعات"]);
@@ -1330,7 +1357,7 @@ function allSections(role){
   if(canSell) L.push(["new","طلب تشغيل جديد",ICONS.new,"الإنتاج"]);
   L.push(["wo","أوامر التشغيل",ICONS.wo,"الإنتاج"],["plan","تقرير المتابعة",ICONS.wo,"الإنتاج"]);
   if(["dyeing","admin","planning","warehouse"].includes(role)) L.push(["dye","الصباغة والتجهيز",ICONS.dye,"الإنتاج"]);
-  if(role!=="viewer") L.push(["tech","المكتب الفني (كروت التشغيل)",ICONS.grid,"الإنتاج"]);
+  if(role!=="viewer") L.push(["tech","المكتب الفني (كروت التشغيل)",ICONS.grid,"الإنتاج"],["tdash","لوحة المكتب الفني",ICONS.chart,"الإنتاج"]);
   L.push(["stock","مخزون القماش",ICONS.stock,"المخازن"]);
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
   if(["warehouse","admin","planning"].includes(role)) L.push(["yarn","مخزن الغزل",ICONS.yarn,"المخازن"]);
@@ -1348,10 +1375,11 @@ async function viewMore(){
   v.onclick=e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const k=g.dataset.go; if(k==="plan"){ S.planCard=""; S.soId=null; } if(k==="ar") S.arCust=null; goTab(k); };
 }
 function renderShell(){
+  if(TECH_APP){ document.title="المكتب الفني · صفار"; document.body.classList.add("techapp"); if(!TAPP_TABS.has(S.tab)) S.tab="tdash"; }
   const SL=allSections(S.me.role), SG=[...new Set(SL.map(x=>x[3]))];
-  app.innerHTML = `<aside class="side" aria-label="القائمة الرئيسية"><div class="side-brand"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>صفار جروب</b><small dir="ltr">SOFFAR GROUP</small></span></div>
-  <div class="side-sc"><button type="button" class="sb" data-tab="home">${ICONS.home}<span>لوحة المتابعة</span></button>${SG.map(g=>`<div class="sg">${g}</div>${SL.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}">${i}<span>${l}</span></button>`).join("")}`).join("")}</div>
-  <div class="side-ft"><span class="mic">${ICONS.user}</span><span><b>${esc(S.me.sales_name||S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</b><small>${S.me.preview?"مراجعة وتدريب":"نظام المبيعات والإنتاج"}</small></span></div></aside>
+  app.innerHTML = `<aside class="side" aria-label="القائمة الرئيسية"><div class="side-brand"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
+  <div class="side-sc">${TECH_APP?"":`<button type="button" class="sb" data-tab="home">${ICONS.home}<span>لوحة المتابعة</span></button>`}${SG.map(g=>`<div class="sg">${g}</div>${SL.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}">${i}<span>${l}</span></button>`).join("")}`).join("")}</div>
+  <div class="side-ft"><span class="mic">${ICONS.user}</span><span><b>${esc(S.me.sales_name||S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</b><small>${S.me.preview?"مراجعة وتدريب":TECH_APP?(SIM?"محاكاة سنة شغل":"تطبيق المكتب الفني"):"نظام المبيعات والإنتاج"}</small></span></div></aside>
   <div class="wrap" id="view"></div>
   <nav class="tabs"><div class="in">${tabsFor(S.me.role).map(([k,l,i])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':""}>${i}<span>${l}</span></button>`).join("")}</div></nav>
   <div id="sheet"></div>`;
@@ -1529,6 +1557,95 @@ async function techDivEdit(c){
     catch(x){ busyBtn(btn,false); $("#dv_m").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
   $("#dv_apply").onclick=e=>save(true,e.target); $("#dv_save").onclick=e=>save(false,e.target);
   setZoom(zoom); draw();
+}
+/* ============ tech office mini app (tech.html): dashboard, design library, machines, guide ============ */
+const TAPP_TABS=new Set(["tdash","samples","tech","tdes","tmach","tguide","inbox"]);
+function tModeSwitch(){ return `<div class="tmode" role="group" aria-label="نوع البيانات"><button type="button" class="${SIM?"":"on"}" data-tmode="real"><b>الشغل الحقيقي</b><small>كروت المصنع الفعلية</small></button><button type="button" class="${SIM?"on":""}" data-tmode="sim"><b>محاكاة سنة شغل</b><small>ديسمبر ٢٠٢٥ – نوفمبر ٢٠٢٦</small></button></div>`; }
+function tBindMode(root){ root.querySelectorAll("[data-tmode]").forEach(b=>b.onclick=()=>{ const s=b.dataset.tmode==="sim"; if(s===SIM) return; busyBtn(b,true); location.hash=s?"sim":"nosim"; location.reload(); }); }
+function tBars(M){ if(!M||!M.length) return ""; const mx=Math.max(1,...M.map(x=>Math.max(x.made,x.appr))), W=34, H=120, n=M.length;
+  const mn=["","يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  return `<div class="tchart"><svg viewBox="0 -14 ${n*W+10} ${H+48}" role="img" aria-label="الكروت لكل شهر">
+    ${M.map((x,i)=>{ const h1=Math.round(x.made/mx*H), h2=Math.round(x.appr/mx*H), X=(n-1-i)*W+6;
+      return `<g><title>${mn[+x.m.slice(5)]} ${x.m.slice(0,4)}: ${x.made} كارت جديد · ${x.appr} اتعتمد${x.ver?` · ${x.ver} نسخة معدّلة`:""}</title><rect x="${X}" y="${H-h1+4}" width="12" height="${h1}" rx="2" class="b1"/><rect x="${X+13}" y="${H-h2+4}" width="12" height="${h2}" rx="2" class="b2"/>
+        <text x="${X+12}" y="${H+18}" text-anchor="middle">${mn[+x.m.slice(5)].slice(0,3)}</text><text x="${X+6}" y="${H-h1}" text-anchor="middle" class="v">${x.made||""}</text></g>`; }).join("")}
+  </svg><div class="tleg"><span><i class="b1"></i>كروت جديدة</span><span><i class="b2"></i>اتعتمدت</span></div></div>`; }
+async function viewTDash(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("لوحة المكتب الفني",refreshBtn())+`${TECH_APP?tModeSwitch():""}<div id="tdb"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); tBindMode(v); $("#rf").onclick=()=>viewTDash();
+  let d; try{ d=await rpc("fx_tech_dash"); }catch(e){ $("#tdb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const k=d.kpi||{}, P=d.pipeline||{}, Q=d.queue||{}, pct=(a,b)=>b?Math.round(a/b*100):0;
+  const ST=[["1","استلام العينة",P.new||0,"عينة مستنية استلام التخطيط","samples:new"],["2","التحليل الفني",P.analysis||0,"عينة عند المكتب الفني","samples:analysis"],["3","التقسيم الميكانيكي",Q.nodiv_n||0,"كارت لسه من غير تقسيم","tech"],["4","التجربة وقراءة الويسكو",P.trial||0,"عينة على الماكينة","samples:trial"],["5","اعتماد مدير المصنع",k.drafts||0,"كارت مسودة مستني اعتماد","tech"],["6","الربط بالمواصفة والتشغيل",k.approved||0,"كارت معتمد شغال","tech"]];
+  $("#tdb").innerHTML=`
+    <section class="tkpis">
+      <div><b class="num">${fmt(k.cards||0)}</b><small>خامة وطريقة تشغيل</small></div>
+      <div><b class="num">${fmt(k.new30||0)}</b><small>كارت جديد آخر 30 يوم</small></div>
+      <div><b class="num">${k.days_sample??"—"}</b><small>يوم من وصول العينة للكارت</small></div>
+      <div><b class="num">${k.days_approve??"—"}</b><small>يوم لحد الاعتماد</small></div>
+      <div><b class="num">${k.ftr!=null?k.ftr+"%":"—"}</b><small>تجارب نجحت من أول مرة</small></div>
+      <div><b class="num">${pct(k.div||0,k.cards||0)}%</b><small>كروت عليها تقسيم ميكانيكي</small></div>
+      <div><b class="num">${fmt(k.designs||0)}</b><small>رسمة جاكارد مرفوعة</small></div>
+      <div><b class="num">${fmt(k.versions||0)}</b><small>نسخة معدّلة بعد الاعتماد</small></div>
+    </section>
+    <div class="section-h"><h2>مراحل الشغل دلوقتي</h2></div>
+    <section class="tstages">${ST.map(([n,t,c,s,go])=>`<button type="button" class="tst" data-tgo="${go}"><span class="n">${n}</span><b class="num">${fmt(c)}</b><span class="t">${t}</span><small>${s}</small></button>`).join("")}</section>
+    <div class="tgrid">
+      <section class="card pad"><h2>الشغل على مدار السنة</h2>${tBars(d.months)}</section>
+      <section class="card pad"><h2>المستني منك</h2>
+        ${(Q.samples||[]).length?`<div class="sub">عينات للتحليل</div>${Q.samples.map(x=>`<button type="button" class="tq" data-smp="${x.id}"><span class="num codev">${esc(x.no)}</span> ${esc(x.title||"")}<small>${x.status==="new"?"لسه ما اتستلمتش":"عندك"} · من ${x.days} يوم</small></button>`).join("")}`:""}
+        ${(Q.drafts||[]).length?`<div class="sub">كروت مستنية اعتماد</div>${Q.drafts.slice(0,6).map(x=>`<button type="button" class="tq" data-tc="${x.id}"><span class="num codev">${esc(x.no)}</span> ${esc(x.name||"")}<small>من ${x.days} يوم</small></button>`).join("")}`:""}
+        ${(Q.nodesign||[]).length?`<div class="sub">جاكارد من غير رسمة</div>${Q.nodesign.slice(0,5).map(x=>`<button type="button" class="tq" data-tc="${x.id}"><span class="num codev">${esc(x.no)}</span> ${esc(x.name||"")}</button>`).join("")}`:""}
+        ${!(Q.samples||[]).length&&!(Q.drafts||[]).length&&!(Q.nodesign||[]).length?`<div class="state">مفيش حاجة مستنية دلوقتي.</div>`:""}</section>
+      <section class="card pad"><h2>أنواع الماكينات</h2>${(d.types||[]).map(x=>`<div class="tbarrow"><span>${esc(x.t)}</span><i style="--w:${pct(x.n,k.cards||1)}%"></i><b class="num">${x.n}</b></div>`).join("")||`<div class="sub">لسه مفيش كروت.</div>`}</section>
+      <section class="card pad"><h2>أكتر الماكينات شغل</h2>${(d.machines||[]).map(x=>`<div class="tbarrow"><span>${esc(x.name)}</span><i style="--w:${pct(x.n,(d.machines[0]||{}).n||1)}%"></i><b class="num">${x.n}</b></div>`).join("")||`<div class="sub">—</div>`}</section>
+      <section class="card pad"><h2>أكتر الخيوط استخدام</h2>${(d.yarns||[]).map(x=>`<div class="tbarrow"><span><span class="num">${esc(x.cnt||"")}</span> ${esc(x.label||"")}</span><i style="--w:${pct(x.n,(d.yarns[0]||{}).n||1)}%"></i><b class="num">${x.n}</b></div>`).join("")||`<div class="sub">—</div>`}</section>
+      <section class="card pad"><h2>آخر حاجة اتعملت</h2>${(d.recent||[]).map(x=>`<button type="button" class="tq" data-tc="${x.id}"><span class="num codev">${esc(x.no)}</span> ${esc(x.name||"")}<small>${x.st==="approved"?"معتمد":x.st==="draft"?"مسودة":"نسخة قديمة"}${x.v>1?` · نسخة ${x.v}`:""} · ${dt(x.at)}</small></button>`).join("")||`<div class="sub">—</div>`}</section>
+    </div>`;
+  $("#tdb").onclick=e=>{ const g=e.target.closest("[data-tgo]"); if(g){ const [t,f]=g.dataset.tgo.split(":"); if(t==="samples") S.smpF=f||"open"; goTab(t); return; }
+    const s=e.target.closest("[data-smp]"); if(s){ openSample(+s.dataset.smp); return; } const c=e.target.closest("[data-tc]"); if(c) openTechCard(+c.dataset.tc); };
+}
+async function viewTDes(){
+  navRecord(); const v=$("#view"); S.tdq=S.tdq||""; let off=0, total=0;
+  v.innerHTML=header("مكتبة رسومات الجاكارد",refreshBtn())+`<div class="sub">كل الرسومات المرفوعة على كروت التشغيل. دوس على الرسمة تفتح الكارت بتاعها.</div>
+    <input type="search" id="tdq" placeholder="ابحث باسم الملف أو الخامة أو رقم الأمر…" value="${esc(S.tdq)}">
+    <div id="tdl" class="tdesg"></div><div id="tdm"></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewTDes();
+  const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(en=>{ if(!en.isIntersecting) return; io.unobserve(en.target); paint(en.target); }),{rootMargin:"200px"}):null;
+  const paint=async el=>{ try{ const x=await rpc("fx_tech_design_get",{p_id:+el.dataset.id}); const w=wacDecode(wacFromB64(x.b64)); const box=el.querySelector(".th"); box.innerHTML=""; const cv=wacCanvas(w,box.clientWidth||160); box.appendChild(cv);
+      el.querySelector(".mt").textContent=`${w.W} × ${w.H} · ${Object.keys(w.colors).length} لون`; }catch(e){ el.querySelector(".th").innerHTML=`<span class="sub">مش قادر يقرا الرسمة</span>`; } };
+  const load=async more=>{ let r; try{ r=await rpc("fx_tech_design_list",{p_q:S.tdq,p_off:off}); }catch(e){ $("#tdl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+    total=r.total||0; const L=r.items||[];
+    const html=L.map(x=>`<button type="button" class="tdc" data-id="${x.id}" data-card="${x.card_id}"><div class="th"><span class="sub">…</span></div><b>${esc(x.name||x.file_name)}</b><small><span class="num">${esc(x.no||"")}</span> · ${esc(x.machine||"")}</small><small class="mt"></small></button>`).join("");
+    if(more) $("#tdl").insertAdjacentHTML("beforeend",html); else $("#tdl").innerHTML=html||`<div class="state"><strong>مفيش رسومات${S.tdq?" بالبحث ده":""}</strong></div>`;
+    $("#tdl").querySelectorAll(".tdc:not([data-seen])").forEach(el=>{ el.dataset.seen=1; io?io.observe(el):paint(el); });
+    off+=L.length; $("#tdm").innerHTML=off<total?`<button class="btn grow" id="tdmore">اعرض كمان (${fmt(total-off)} فاضلين)</button>`:`<div class="sub">${fmt(total)} رسمة</div>`;
+    const mb=$("#tdmore"); if(mb) mb.onclick=()=>load(true); };
+  let t; $("#tdq").oninput=e=>{ clearTimeout(t); t=setTimeout(()=>{ S.tdq=e.target.value; off=0; load(false); },300); };
+  $("#tdl").onclick=e=>{ const c=e.target.closest("[data-card]"); if(c) openTechCard(+c.dataset.card); };
+  load(false);
+}
+async function viewTMach(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("الماكينات",refreshBtn())+`<div class="sub">من سجل الماكينات (قراءة بس). الكارت بياخد منه البوصة والجوج والإبر والمواكيك، وتقدر توقف مواكيك جوه الكارت من غير ما السجل يتغير.</div><div id="tml"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>{ S.tm=null; viewTMach(); };
+  let m; try{ m=await techMaster(); }catch(e){ $("#tml").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const M=m.machines||[], G={}; M.forEach(x=>{ (G[x.type||"—"]=G[x.type||"—"]||[]).push(x); });
+  $("#tml").innerHTML=Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([t,L])=>`<div class="section-h"><h2>${esc(t)} <span class="sub">· ${L.length}</span></h2></div>
+    <section class="card"><div class="tbl"><table><thead><tr><th>الماكينة</th><th>البوصة × الجوج</th><th>الإبر</th><th>المواكيك</th><th>تراكات سلندر / دايل</th></tr></thead><tbody>
+    ${L.map(x=>`<tr><td><b>${esc(x.name)}</b><small class="sub" style="display:block">${esc(x.maker||"")}</small></td><td class="num">${x.inch??"—"} × ${x.gauge??"—"}</td><td class="num">${x.needles!=null?fmt(x.needles):"—"}</td><td class="num">${x.feeders??"—"}</td><td class="num">${+x.ctr===0?"إلكتروني":(x.ctr??"—")} / ${x.dtr??"—"}${x.fing!=null?` · ${x.fing} صباع استرايب`:""}</td></tr>`).join("")}</tbody></table></div></section>`).join("");
+}
+function viewTGuide(){
+  navRecord(); const v=$("#view");
+  const S6=[["استلام العينة","التخطيط بيستلم العينة من المبيعات ويحولها للمكتب الفني. بتظهر في «العينات» وعلى اللوحة."],["التحليل الفني","افتح العينة ← سجّل التحليل واختار المواصفة. لو الخامة جديدة اعمل كارت جديد من «الكروت»."],["التقسيم الميكانيكي","من الكارت ← «ارسم التقسيم الميكانيكي». على اللابتوب الجدول ولوحة الرموز، وعلى الموبايل مغذي مغذي."],["التجربة وقراءة الويسكو","اكتب قراءة الويسكو لكل خيط في الكارت. طول الغرزة ونسبة السحب بيتحسبوا لوحدهم والمعادلات ظاهرة."],["الاعتماد","مدير المصنع بيعتمد الكارت. بعد كده أي تعديل بيعمل نسخة جديدة والقديمة بتفضل في الأرشيف."],["الربط","الكارت المعتمد بيظهر في أمر التشغيل والمواصفة، ومنه بيتحسب صرف الغزل والناقص في المخزن."]];
+  v.innerHTML=header("إزاي تشتغل")+`${TECH_APP?tModeSwitch():""}
+    <section class="card pad stack"><h2>التطبيق ده بتاع المكتب الفني بس</h2>
+      <div class="sub"><b>الشغل الحقيقي</b>: كروت المصنع الفعلية. أي حاجة تحفظها هنا بتظهر في التطبيق الأصلي عند التشغيل والمخازن.</div>
+      <div class="sub"><b>محاكاة سنة شغل</b>: نسخة تدريب فيها سنة كاملة (ديسمبر ٢٠٢٥ – نوفمبر ٢٠٢٦): أكتر من ٥٠٠ خامة وطريقة تشغيل، بعينات وتجارب وتقسيمات ورسومات جاكارد. جرّب فيها براحتك، مفيش حاجة بتأثر على الشغل الحقيقي.</div></section>
+    <div class="section-h"><h2>المراحل الست</h2></div>
+    <section class="card">${S6.map(([t,s],i)=>`<div class="row-i"><span class="mic num">${i+1}</span><div class="mid"><div class="t">${t}</div><div class="m">${s}</div></div></div>`).join("")}</section>
+    <div class="section-h"><h2>تمارين مقترحة في المحاكاة</h2></div>
+    <section class="card pad stack"><div class="sub">١. افتح عينة من «المستني منك» في اللوحة، وسجّل تحليلها.</div><div class="sub">٢. افتح كارت مسودة وارسم تقسيمه الميكانيكي، وبعدين دوس «طبّق على الكارت».</div><div class="sub">٣. افتح كارت جاكارد من غير رسمة وارفع عليه ملف .wac من RAMBO.</div><div class="sub">٤. افتح كارت معتمد واعمل منه نسخة جديدة وغيّر قراءة خيط، وشوف النسبة اتغيرت إزاي.</div></section>`;
+  bindHeader(); tBindMode(v);
 }
 function tItemOpts(r){ const L=S.yarnAvail||[], c=String(r.cnt||"").trim(), lab=norm(r.label||"");
   const score=y=>{ const n=String(y.name||""); let v=0; if(c&&n.startsWith(c+" ")) v+=10; else if(c&&n.includes(c)) v+=5; if(lab&&lab.split(/\s+/).some(w=>w.length>2&&norm(n).includes(w))) v+=3; return v; };
@@ -1829,13 +1946,14 @@ async function viewFix(){
     if(k==="yrecode"){ S.yTab="recode"; return goTab("yarn"); } if(k==="dyegaps"){ S.dTab="orders"; S.dF="miss"; S.dDh=""; return goTab("dye"); } if(k==="specs"){ S.bTab="specs"; return goTab("basics"); } if(k==="yarn"){ S.yTab="stock"; } if(k==="ar") S.arCust=null; goTab(k); };
 }
 /* ============ simulation copy ============ */
-function simAllowed(){ return !!(S.me && (SIM || S.me.owner || S.me.role==="admin")); }
-function simBar(){ return `<div class="simbar" role="note"><span class="t"><b>نسخة المحاكاة</b> · سنة تشغيل من ديسمبر ٢٠٢٥ لنوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على النسخة الأصلية</span><span class="acts"><button type="button" data-simgo>ملاحظات التجويد</button><button type="button" data-simexit>رجوع للأصلية</button></span></div>`; }
+function simAllowed(){ return !!(S.me && (SIM || TECH_APP || S.me.owner || S.me.role==="admin")); }
+function simBar(){ if(TECH_APP) return `<div class="simbar" role="note"><span class="t"><b>محاكاة سنة شغل المكتب الفني</b> · ديسمبر ٢٠٢٥ – نوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على الشغل الحقيقي</span><span class="acts"><button type="button" data-simexit>رجوع للشغل الحقيقي</button></span></div>`;
+  return `<div class="simbar" role="note"><span class="t"><b>نسخة المحاكاة</b> · سنة تشغيل من ديسمبر ٢٠٢٥ لنوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على النسخة الأصلية</span><span class="acts"><button type="button" data-simgo>ملاحظات التجويد</button><button type="button" data-simexit>رجوع للأصلية</button></span></div>`; }
 function simEnter(){ sheet(`<div class="sheet-h"><h3>نسخة المحاكاة</h3></div><div class="stack">
   <div class="sub">نسخة كاملة من التطبيق شغالة على بيانات منفصلة: الرصيد الحالي للمصنع + سنة تشغيل كاملة (أوامر بيع، تكاليف، أوامر شغل، غزل، صباغة، تسليم، فواتير وتحصيل وشيكات). الأساسيات والتكويد والبرنامج نفسه بيتحدثوا من الأصلية تلقائي، وأي حركة تعملها هنا بتفضل في المحاكاة بس.</div>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="simgo">ادخل المحاكاة</button><button class="btn" type="button" id="simno">إلغاء</button></div></div>`);
-  const nb=$("#simno"); if(nb) nb.onclick=()=>closeAllSheets(); const b=$("#simgo"); if(b) b.onclick=()=>{ try{ localStorage.setItem("soffar_sim","1"); }catch(e){} S.tab="simx"; try{ sessionStorage.setItem("soffar_simtab","1"); }catch(e){} busyBtn(b,true); location.hash="sim"; location.reload(); }; }
-function simExit(){ try{ localStorage.removeItem("soffar_sim"); }catch(e){} location.hash="nosim"; location.reload(); }
+  const nb=$("#simno"); if(nb) nb.onclick=()=>closeAllSheets(); const b=$("#simgo"); if(b) b.onclick=()=>{ try{ localStorage.setItem(SIMKEY,"1"); }catch(e){} S.tab="simx"; try{ sessionStorage.setItem("soffar_simtab","1"); }catch(e){} busyBtn(b,true); location.hash="sim"; location.reload(); }; }
+function simExit(){ try{ localStorage.removeItem(SIMKEY); }catch(e){} location.hash="nosim"; location.reload(); }
 async function viewSimx(){
   const v=$("#view"); if(!SIM){ S.tab="home"; return show(); }
   v.innerHTML=header("نسخة المحاكاة",refreshBtn())+`<div id="sx" class="stack"><div class="card pad sub">بيحمّل…</div></div>`; bindHeader();
@@ -1856,7 +1974,7 @@ function greet(){ const h=new Date().getHours(); return h<12?"صباح الخي�
 function header(title, extra=""){
   const today = new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `${SIM?simBar():""}<header class="hero">
-    <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>صفار جروب</b><small dir="ltr">SOFFAR GROUP</small></span></div>
+    <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
     <div class="row">${extra}${simAllowed()?`<button class="icon-btn simic" data-sim aria-label="${SIM?"ملاحظات المحاكاة":"نسخة المحاكاة"}" title="${SIM?"ملاحظات المحاكاة":"نسخة المحاكاة"}">${ICONS.flask}</button>`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
@@ -1872,7 +1990,7 @@ function bindHeader(){
   document.querySelectorAll("[data-fb]").forEach(x=>x.onclick=()=>openFeedback());
   document.querySelectorAll("[data-go-guide]").forEach(x=>x.onclick=()=>goTab("guide"));
   document.querySelectorAll("[data-go-fix]").forEach(x=>x.onclick=()=>goTab("fix"));
-  document.querySelectorAll("[data-sim]").forEach(x=>x.onclick=()=>SIM?goTab("simx"):simEnter());
+  document.querySelectorAll("[data-sim]").forEach(x=>x.onclick=()=>TECH_APP?(location.hash=SIM?"nosim":"sim",location.reload()):SIM?goTab("simx"):simEnter());
   document.querySelectorAll("[data-simgo]").forEach(x=>x.onclick=()=>goTab("simx"));
   document.querySelectorAll("[data-simexit]").forEach(x=>x.onclick=()=>simExit());
   paintBell();
@@ -1893,7 +2011,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -6159,7 +6277,7 @@ async function bDepts(box){
     <div id="knew"></div>
     <div class="card">${keys.map(k=>`<div class="item" data-key="${esc(k.key)}"><div class="item-top"><div class="item-title">${esc(k.label||"من غير اسم")} · ${esc(k.dept_name)}</div><span class="chip ${k.active?"st-sold":"st-cancelled"}">${k.active?"شغال":"مقفول"}</span></div>
       <div class="kv"><span>آخر استخدام ${k.last_used?dt(k.last_used):"لسه"}</span></div>
-      <div class="actions">${base?`<button class="btn sm" data-link>انسخ الرابط</button><button class="btn sm" data-walink>${ICONS.share} ابعته واتساب</button>`:""}<button class="btn sm ${k.active?"danger":""}" data-toggle>${k.active?"اقفل الرابط":"افتح الرابط"}</button></div></div>`).join("")}</div>
+      <div class="actions">${base?`<button class="btn sm" data-link>انسخ الرابط</button><button class="btn sm" data-walink>${ICONS.share} ابعته واتساب</button>${k.department==="tech_office"?`<button class="btn sm primary" data-techlink>انسخ رابط تطبيق المكتب الفني</button>`:""}`:""}<button class="btn sm ${k.active?"danger":""}" data-toggle>${k.active?"اقفل الرابط":"افتح الرابط"}</button></div></div>`).join("")}</div>
    </section>`;
   const link=k=>`${base}#k=${k}`;
   box.onclick=async e=>{
@@ -6169,6 +6287,7 @@ async function bDepts(box){
     const it=e.target.closest("[data-key]"); if(!it) return; const key=it.dataset.key;
     if(e.target.closest("[data-link]")){ try{ await navigator.clipboard.writeText(link(key)); toast("الرابط اتنسخ"); }catch(err){ waSheet(null, link(key)); } }
     if(e.target.closest("[data-walink]")){ const k=keys.find(x=>x.key===key); waSheet(null, `رابط تطبيق صفار جروب (${k.dept_name}${k.label?" · "+k.label:""}):\n${link(key)}\nافتحه من الموبايل، ومن قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».`); }
+    if(e.target.closest("[data-techlink]")){ const tl=`${base}tech.html#k=${key}`; try{ await navigator.clipboard.writeText(tl); toast("رابط تطبيق المكتب الفني اتنسخ"); }catch(err){ waSheet(null, tl); } }
     if(e.target.closest("[data-toggle]")){ try{ await rpc("fx_key_toggle",{p_key:key}); bDepts(box); }catch(err){ toast(errText(err),true); } }
   };
   $("#kadd").onclick=async()=>{ try{ const x=await rpc("fx_key_create",{p_department:$("#kd").value,p_label:$("#kl").value}); toast("الرابط اتعمل"); await bDepts(box);
