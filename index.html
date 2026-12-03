@@ -713,11 +713,34 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 .trow label{margin:0}.trow label span{font-size:.7rem}.trow input,.trow select{padding:6px;min-width:0;width:100%}.trow .tout{grid-column:1/-1;font-size:.8rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .trow .tout b{color:var(--ink)}@media(max-width:560px){.trow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tdiv{overflow-x:auto;border:1.5px solid var(--ink);border-radius:10px;background:var(--surface)}
-.tdiv table{border-collapse:collapse;font-size:.8rem;min-width:100%}.tdiv th,.tdiv td{border:1px solid var(--line);text-align:center;padding:0;height:34px;min-width:34px}
+.tdiv table{border-collapse:collapse;font-size:.8rem;width:auto}.tdiv th,.tdiv td{border:1px solid var(--line);text-align:center;padding:0;height:34px;min-width:34px}
 .tdiv th.rl{min-width:70px;padding:2px 6px;font-size:.7rem;color:var(--muted);white-space:nowrap;background:var(--line)}.tdiv th.cn{font-size:.7rem;color:var(--muted);height:22px}
 .tdiv td.sy{font-size:1.15rem;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}.tdiv td.sy.k{color:var(--ink)}.tdiv td.sy.t{color:var(--indigo)}.tdiv td.sy.m{color:var(--muted);font-weight:400}
 .tdiv tr.bed-d td.sy{background:var(--indigo-soft)}.tdiv td.yy{font-size:.68rem;line-height:1.2;padding:2px;min-width:52px}.tdiv td.yy select{font-size:.68rem;padding:2px;width:100%;min-width:48px;border-radius:6px}
 .tdiv td.bad{outline:2px solid var(--danger);outline-offset:-2px}
+.tdiv{--dvc:46px}
+.tdiv th.grp{font-size:.7rem;font-weight:800;width:26px;min-width:26px;max-width:26px;padding:0}.tdiv th.grp span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.tdiv th.grp.gd{background:var(--indigo-soft);color:var(--indigo)} .tdiv th.grp.gc{background:var(--line);color:var(--ink)}
+.tdiv td.sy{width:var(--dvc);min-width:var(--dvc);height:var(--dvc);vertical-align:middle;line-height:0}
+.tdiv td.sy svg{width:calc(var(--dvc)*.62);height:calc(var(--dvc)*.62)}
+.tdiv tr.dsep td,.tdiv tr.dsep th.rl{border-bottom:3px solid var(--muted)}
+.tdiv td.sy.sel{outline:3px solid var(--indigo);outline-offset:-3px;background:var(--indigo-soft)}
+.tdiv td.hl,.tdiv th.hl{background:var(--indigo-soft)} .tdiv th.cn.hl{color:var(--indigo);font-weight:800}
+.dvsheet .tdiv{--dvc:inherit}
+.dvbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
+.dvbar .row{gap:6px;flex-wrap:wrap} .dvbar .pill{border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:.8rem}
+.dvkeys{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
+.dvk{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:78px;min-height:70px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.dvk small{font-size:.72rem;font-weight:700;color:var(--muted)} .dvk b{font-size:1.3rem}
+.dvk.on{border-color:var(--indigo);background:var(--indigo-soft);box-shadow:inset 0 0 0 2px var(--indigo)}
+.dvk:focus-visible{outline:3px solid var(--indigo)}
+.dvwrap{max-width:100%}.sheet.dvsheet{width:min(1180px,96vw)}.dvsheet .tdiv td.yy{min-width:max(var(--dvc),66px)}
+.dvmini .tdiv{--dvc:24px} .dvmini .tdiv th,.dvmini .tdiv td{height:24px;min-width:24px} .dvmini .tdiv td.yy{display:none} .dvmini .tdiv tr:has(td.yy){display:none} .dvmini th.cn{cursor:pointer}
+.dvnav{justify-content:space-between;align-items:center;margin:8px 0} .dvnav b{font-size:1.05rem}
+.dvfr{display:grid;grid-template-columns:88px repeat(3,1fr);gap:8px;align-items:center;margin:6px 0}
+.dvfr>b{font-size:.85rem;white-space:nowrap} .dvfr>b.gd{color:var(--indigo)} .dvfr .dvk{min-height:58px;min-width:0}
+.dvfy{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:center;margin-top:6px}
+.sheet.dvfull{position:fixed;inset:0;width:100vw!important;max-width:none;max-height:none;height:100dvh;border-radius:0;z-index:60}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
@@ -1017,7 +1040,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203161912";
+const APP_VERSION = "20261203164644";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1389,78 +1412,123 @@ function tExplain(r){ const f=(x,d=2)=>x==null||!isFinite(x)?"؟":(+(+x).toFixed
 const TBEDS=[["1","السلندر بس"],["2","السلندر والديال (ريب/انترلوك)"],["0.667","2 من 3 · السلندر بس"],["1.333","2 من 3 · السلندر والديال (دربي 2×1)"]];
 const tBedsLbl=b=>{ const v=+b||1; if(v===1) return ""; const x=TBEDS.find(t=>Math.abs(+t[0]-v)<0.01); return x?x[1]:`إبر شغالة ×${+v.toFixed(3)}`; };
 /* ---- mechanical division (التقسيم الميكانيكي): dial/cylinder tracks x feeders of one repeat ---- */
-const TSYM={c:{K:"∧",T:"∩",M:"—"},d:{K:"∨",T:"⊔",M:"—"}}, TSYN={K:"طالعة",T:"نص طالعة",M:"ميس"};
+const TSYM={c:{K:"Λ",T:"⊓",M:"—"},d:{K:"V",T:"⊔",M:"—"}}, TSYN={K:"طالعة",T:"نص طالعة",M:"ميس"};
+/* drawn glyphs: dial opens upward (V ⊔), cylinder opens downward (Λ ⊓); same size and stroke for all */
+function tGlyph(v,bed,sz){ if(!v) return ""; sz=sz||30; const col={K:"#16a34a",T:"#d97706",M:"var(--muted)"}[v]; const up=bed==="d";
+  const d=v==="K"?(up?"M8 10 L20 30 L32 10":"M8 30 L20 10 L32 30"):v==="T"?(up?"M9 9 L9 29 L31 29 L31 9":"M9 31 L9 11 L31 11 L31 31"):"M6 20 L34 20";
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-label="${TSYN[v]}"><path d="${d}" fill="none" stroke="${col}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+/* display order: dial tracks top-down from the highest to track 1, so dial track 1 (أمامي) sits on cylinder track 1 */
+const tTrackLbl=(k,t,n)=>k==="c"?`${t+1}`:(n===2?(t===0?"أمامي":"خلفي"):(t===0&&n===1?"أمامي":`${t+1}`));
 function tSeqShare(seq,tracks){ const s=String(seq||"").replace(/[^1-9]/g,""); const sh=[]; for(let t=1;t<=tracks;t++) sh.push(s?([...s].filter(ch=>+ch===t).length/s.length):1/Math.max(tracks,1)); return sh; }
 function tDivNorm(d,c){ d=JSON.parse(JSON.stringify(d||{})); const ft=+c.feeders_total||0;
-  d.rep=Math.max(1,Math.min(60,+d.rep||(ft&&ft%12===0?12:Math.min(ft||12,12))));
+  d.rep=Math.max(1,Math.min(120,+d.rep||(ft&&ft%12===0?12:Math.min(ft||12,12))));
   const dbl=(c.rows||[]).some(r=>+r.beds>1)||/double|rib|inter|jacq|جاكار|انترلوك|ريب/i.test((c.machine_type||"")+" "+(c.name||""));
   const mdt=c.m_dtr!=null&&+c.m_dtr>=0&&+c.m_dtr<=4?+c.m_dtr:null, mct=c.m_ctr!=null&&+c.m_ctr>=1&&+c.m_ctr<=4?+c.m_ctr:null;
   d.dt=d.dt==null?(mdt??(dbl?2:0)):Math.max(0,Math.min(4,+d.dt)); d.ct=d.ct==null?(mct??2):Math.max(1,Math.min(4,+d.ct));
   d.dseq=d.dseq??(d.dt?"12".slice(0,d.dt):""); d.cseq=d.cseq??"12".slice(0,d.ct);
   d.g=d.g||{}; d.g.d=d.g.d||[]; d.g.c=d.g.c||[]; d.y=d.y||[]; d.l=d.l||[];
-  for(const [k,n] of [["d",d.dt],["c",d.ct]]){ d.g[k]=d.g[k].slice(0,n); while(d.g[k].length<n) d.g[k].push([]); d.g[k]=d.g[k].map(r=>{ r=r.slice(0,d.rep); while(r.length<d.rep) r.push("M"); return r; }); }
+  for(const [k,n] of [["d",d.dt],["c",d.ct]]){ d.g[k]=d.g[k].slice(0,n); while(d.g[k].length<n) d.g[k].push([]); d.g[k]=d.g[k].map(r=>{ r=r.slice(0,d.rep).map(x=>x||""); while(r.length<d.rep) r.push(""); return r; }); }
   for(const k of ["y","l"]){ d[k]=d[k].slice(0,d.rep); while(d[k].length<d.rep) d[k].push(null); }
   return d; }
-/* per feeder: share of needles knitting on each bed; per card row: feeders on the whole machine and the working-needle factor */
+/* per feeder: share of needles knitting on each bed; per card row: feeders on the whole machine and the working-needle factor. Empty cell = not written yet (counts as no needle) */
 function tDivCalc(d,c){ const ft=+c.feeders_total||0, reps=ft?ft/d.rep:1, sd=tSeqShare(d.dseq,d.dt), sc=tSeqShare(d.cseq,d.ct);
+  const on=x=>x&&x!=="M"; let empty=0; [...d.g.c,...d.g.d].forEach(r=>r.forEach(x=>{ if(!x) empty++; }));
   const fe=[...Array(d.rep).keys()].map(f=>{ const cy=d.g.c.reduce((a,r,t)=>a+(r[f]==="K"?sc[t]:0),0), di=d.g.d.reduce((a,r,t)=>a+(r[f]==="K"?sd[t]:0),0);
-    const any=d.g.c.some(r=>r[f]!=="M")||d.g.d.some(r=>r[f]!=="M"); return {cy,di,any,tuck:d.g.c.some(r=>r[f]==="T")||d.g.d.some(r=>r[f]==="T")}; });
+    const any=d.g.c.some(r=>on(r[f]))||d.g.d.some(r=>on(r[f])); return {cy,di,any,tuck:d.g.c.some(r=>r[f]==="T")||d.g.d.some(r=>r[f]==="T")}; });
   const per={}; const add=(ri,f,fac)=>{ if(ri==null||ri==="") return; const p=per[ri]=per[ri]||{n:0,facs:[]}; p.n++; p.facs.push(Math.round(fac*1000)/1000); };
   fe.forEach((x,f)=>{ add(d.y[f],f,x.cy+x.di); add(d.l[f],f,x.cy); });
   Object.values(per).forEach(p=>{ p.feeders=Math.round(p.n*reps); const cnt={}; p.facs.forEach(v=>cnt[v]=(cnt[v]||0)+1); p.fac=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0]; p.mixed=Object.keys(cnt).length>1; });
-  const warn=[]; if(ft&&ft%d.rep) warn.push(`المواكيك المستخدمة ${ft} مش بتتقسم على التكرار ${d.rep}.`);
-  fe.forEach((x,f)=>{ if(x.any&&(d.y[f]==null||d.y[f]==="")) warn.push(`المغذي ${f+1} شغال ومفيش عليه خيط.`); if(!x.any&&d.y[f]!=null&&d.y[f]!=="") warn.push(`المغذي ${f+1} عليه خيط وكل إبره ميس.`); });
+  const warn=[]; if(empty) warn.push(`فيه ${empty} خانة لسه فاضية (اكتب فيها طالعة أو نص طالعة أو ميس).`);
+  if(ft&&ft%d.rep) warn.push(`المواكيك المستخدمة ${ft} مش بتتقسم على التكرار ${d.rep}.`);
+  fe.forEach((x,f)=>{ if(x.any&&(d.y[f]==null||d.y[f]==="")) warn.push(`المغذي ${f+1} شغال ومفيش عليه خيط.`); if(!x.any&&d.y[f]!=null&&d.y[f]!=="") warn.push(`المغذي ${f+1} عليه خيط ومفيش إبر شغالة.`); });
   Object.entries(per).forEach(([ri,p])=>{ if(p.mixed) warn.push(`الخيط رقم ${+ri+1} بيشتغل بأشكال مختلفة على مغذياته، اتاخد الأكتر تكرار.`); });
-  return {fe,per,reps,warn}; }
-function tDivGrid(d,c,edit){ const R=c.rows||[], yl=i=>{ const r=R[i]; return r?`${esc(r.cnt||"")} ${esc(r.label||"")}`:""; };
+  return {fe,per,reps,warn,empty}; }
+function tDivGrid(d,c,edit,sel,hl){ const R=c.rows||[], yl=i=>{ const r=R[i]; return r?`${esc(r.cnt||"")} ${esc(r.label||"")}`:""; };
   const cols=[...Array(d.rep).keys()];
-  const bedRows=(k,label)=>d.g[k].map((r,t)=>`<tr class="bed-${k}"><th class="rl">${t===0?label:""} ${t+1}</th>${cols.map(f=>`<td class="sy ${(r[f]||"M").toLowerCase()}" data-b="${k}" data-t="${t}" data-f="${f}" title="${TSYN[r[f]||"M"]}">${TSYM[k][r[f]||"M"]}</td>`).join("")}</tr>`).join("");
-  const yarnOpts=(sel,lyc)=>`<option value="">—</option>`+R.map((r,i)=>(lyc?r.kind==="lycra":r.kind!=="lycra")?`<option value="${i}" ${String(sel)===String(i)?"selected":""}>${i+1}· ${esc(r.cnt||"")}</option>`:"").join("");
-  return `<div class="tdiv"><table><thead><tr><th class="rl">المغذي</th>${cols.map(f=>`<th class="cn">${f+1}</th>`).join("")}</tr></thead><tbody>
-    ${d.dt?bedRows("d","الديال"):""}${bedRows("c","السلندر")}
-    <tr><th class="rl">الخيط</th>${cols.map(f=>`<td class="yy">${edit?`<select data-y="${f}">${yarnOpts(d.y[f],false)}</select>`:yl(d.y[f])}</td>`).join("")}</tr>
-    ${R.some(r=>r.kind==="lycra")||d.l.some(x=>x!=null&&x!=="")?`<tr><th class="rl">ليكرا</th>${cols.map(f=>`<td class="yy">${edit?`<select data-l="${f}">${yarnOpts(d.l[f],true)}</select>`:yl(d.l[f])}</td>`).join("")}</tr>`:""}
+  const bedRows=(k,label)=>{ const n=d.g[k].length, order=k==="d"?[...Array(n).keys()].reverse():[...Array(n).keys()];
+    return order.map((t,ix)=>{ const r=d.g[k][t];
+      return `<tr class="bed-${k}${k==="d"&&t===0?" dsep":""}">${ix===0?`<th class="grp g${k}" rowspan="${n}"><span>${label}</span></th>`:""}<th class="rl">${tTrackLbl(k,t,n)}</th>${cols.map(f=>`<td class="sy${sel&&sel.k===k&&sel.t===t&&sel.f===f?" sel":""}${hl===f?" hl":""}" data-b="${k}" data-t="${t}" data-f="${f}" title="${r[f]?TSYN[r[f]]:"فاضي"}">${tGlyph(r[f],k)}</td>`).join("")}</tr>`; }).join(""); };
+  const yarnOpts=(sel,lyc)=>`<option value=""></option>`+R.map((r,i)=>(lyc?r.kind==="lycra":r.kind!=="lycra")?`<option value="${i}" ${String(sel)===String(i)?"selected":""}>${i+1}· ${esc(r.cnt||"")}</option>`:"").join("");
+  return `<div class="tdiv"><table><thead><tr><th class="rl" colspan="2">المغذي</th>${cols.map(f=>`<th class="cn${hl===f?" hl":""}" data-col="${f}">${f+1}</th>`).join("")}</tr></thead><tbody>
+    ${d.dt?bedRows("d","الدايل"):""}${bedRows("c","السلندر")}
+    <tr><th class="rl" colspan="2">الخيط</th>${cols.map(f=>`<td class="yy">${edit?`<select data-y="${f}">${yarnOpts(d.y[f],false)}</select>`:yl(d.y[f])}</td>`).join("")}</tr>
+    ${R.some(r=>r.kind==="lycra")||d.l.some(x=>x!=null&&x!=="")?`<tr><th class="rl" colspan="2">ليكرا</th>${cols.map(f=>`<td class="yy">${edit?`<select data-l="${f}">${yarnOpts(d.l[f],true)}</select>`:yl(d.l[f])}</td>`).join("")}</tr>`:""}
     </tbody></table></div>`; }
 function tDivSummary(d,c){ const k=tDivCalc(d,c), R=c.rows||[];
-  return `<div class="sub">التكرار ${d.rep} مغذي${c.feeders_total?` × ${Number.isInteger(k.reps)?k.reps:k.reps.toFixed(2)} = ${c.feeders_total} مغذي على الماكينة`:""}${d.dt?` · ترتيب إبر الديال ${esc(d.dseq||"—")}`:""} · ترتيب إبر السلندر ${esc(d.cseq||"—")}</div>
+  return `<div class="sub">التكرار ${d.rep} مغذي${c.feeders_total?` × ${Number.isInteger(k.reps)?k.reps:k.reps.toFixed(2)} = ${c.feeders_total} مغذي على الماكينة`:""}${d.dt?` · ترتيب إبر الدايل ${esc(d.dseq||"—")}`:""} · ترتيب إبر السلندر ${esc(d.cseq||"—")}</div>
     ${Object.keys(k.per).length?`<div class="sub">${Object.entries(k.per).map(([ri,p])=>{ const r=R[ri]; if(!r) return ""; const same=+r.feeders===p.feeders&&Math.abs((+r.beds||1)-p.fac)<0.01;
       return `<div>${+ri+1}· <b>${esc(r.cnt||"")} ${esc(r.label||"")}</b>: ${p.feeders} مغذي · إبر شغالة ×${+p.fac.toFixed(3)}${same?" ✓":` <span class="chip dmiss">الكارت: ${r.feeders??"—"} مغذي · ×${+(+r.beds||1).toFixed(3)}</span>`}</div>`; }).join("")}</div>`:""}
     ${k.warn.length?`<div class="msg warn">${k.warn.map(esc).join("<br>")}</div>`:""}`; }
 async function techDivEdit(c){
   await techMaster().catch(()=>{});
   const mc=((S.tm&&S.tm.machines)||[]).find(x=>x.code===c.machine); c.machine_type=mc&&mc.type||""; c.m_ctr=mc?mc.ctr:null; c.m_dtr=mc?mc.dtr:null;
-  let d=tDivNorm(c.division,c), tool="K", painting=false;
+  let d=tDivNorm(c.division,c), mode=innerWidth<700?"feed":"grid", sel={k:"c",t:0,f:0}, adv="down", zoom=(()=>{ try{ return +localStorage.getItem("dv_zoom")||52; }catch(_){ return 52; } })();
   sheet(`<div class="sheet-h"><h3>التقسيم الميكانيكي · ${esc(c.wo_ref||c.no)}</h3></div>
-    <div class="sub">اختار الرمز وارسم على الخانات (دوسة أو سحب). الصف الأزرق للديال (خلفي) والأبيض للسلندر (أمامي). تحت كل مغذي اختار الخيط من خيوط الكارت.</div>
-    <div class="row wrapbtns"><label class="grow"><span>عدد مغذيات التكرار</span><input type="number" id="dv_rep" value="${d.rep}" min="1" max="60" inputmode="numeric"></label>
-      <label class="grow"><span>مسارات الديال</span><select id="dv_dt">${[0,1,2,3,4].map(n=>`<option ${n===d.dt?"selected":""}>${n}</option>`).join("")}</select></label>
-      <label class="grow"><span>ترتيب إبر الديال</span><input type="text" id="dv_ds" value="${esc(d.dseq)}" placeholder="12" dir="ltr" inputmode="numeric"></label>
+    <div class="row wrapbtns"><label class="grow"><span>مسارات الدايل</span><select id="dv_dt">${[0,1,2,3,4].map(n=>`<option ${n===d.dt?"selected":""}>${n}</option>`).join("")}</select></label>
+      <label class="grow"><span>ترتيب إبر الدايل</span><input type="text" id="dv_ds" value="${esc(d.dseq)}" placeholder="12" dir="ltr" inputmode="numeric"></label>
       <label class="grow"><span>مسارات السلندر</span><select id="dv_ct">${[1,2,3,4].map(n=>`<option ${n===d.ct?"selected":""}>${n}</option>`).join("")}</select></label>
       <label class="grow"><span>ترتيب إبر السلندر</span><input type="text" id="dv_cs" value="${esc(d.cseq)}" placeholder="12" dir="ltr" inputmode="numeric"></label></div>
-    ${mc&&(mc.ctr!=null||mc.dtr!=null||mc.fing!=null)?`<div class="sub">سجل الماكينات لـ ${esc(mc.name)}: ${+mc.ctr===0?"السلندر <b>إلكتروني</b> (اختيار كل إبرة بييجي من رسمة الجاكارد، مش من مسارات)":`مسارات السلندر <b class="num">${mc.ctr??"—"}</b>`} · مسارات الديال <b class="num">${mc.dtr??"—"}</b>${mc.fing!=null?` · صوابع الاسترايب <b class="num">${mc.fing}</b>`:""}${c.division?"":" (الاختيار اتملا من السجل)"}</div>`:""}
-    <div class="sub">ترتيب الإبر: أرقام المسارات بالترتيب على الماكينة. «12» يعني إبرة 1 وإبرة 2 بالتبادل (نص الإبر لكل مسار)، «112» يعني 2 من 3 على مسار 1. ده اللي بيحدد الإبر الشغالة لكل خيط.</div>
-    <div class="tpal" id="dv_pal">${["K","T","M"].map(k=>`<button type="button" class="btn sm" data-tool="${k}" aria-pressed="${k===tool}">${TSYM.c[k]} / ${TSYM.d[k]} ${TSYN[k]}</button>`).join("")}</div>
-    <div id="dv_grid"></div><div id="dv_sum"></div><div id="dv_m"></div>
+    ${mc&&(mc.ctr!=null||mc.dtr!=null||mc.fing!=null)?`<div class="sub">سجل الماكينات لـ ${esc(mc.name)}: ${+mc.ctr===0?"السلندر <b>إلكتروني</b> (اختيار كل إبرة بييجي من رسمة الجاكارد، مش من مسارات)":`مسارات السلندر <b class="num">${mc.ctr??"—"}</b>`} · مسارات الدايل <b class="num">${mc.dtr??"—"}</b>${mc.fing!=null?` · صوابع الاسترايب <b class="num">${mc.fing}</b>`:""}${c.division?"":" (الاختيار اتملا من السجل)"}</div>`:""}
+    <details class="sub"><summary>يعني إيه ترتيب الإبر؟</summary>أرقام المسارات بالترتيب على الماكينة. «12» يعني إبرة 1 وإبرة 2 بالتبادل (نص الإبر لكل مسار)، «112» يعني 2 من 3 على مسار 1. ده اللي بيحدد الإبر الشغالة لكل خيط.</details>
+    <div class="dvbar"><div class="row"><span class="pill">التكرار <b class="num" id="dv_repn">${d.rep}</b> مغذي</span><button type="button" class="btn sm" id="dv_add">+ مغذي</button><button type="button" class="btn sm" id="dv_rm">− مغذي</button></div>
+      <div class="row"><button type="button" class="btn sm" id="dv_mode"></button><button type="button" class="btn sm" id="dv_zo" title="تصغير">−</button><button type="button" class="btn sm" id="dv_zi" title="تكبير">+</button><button type="button" class="btn sm" id="dv_full">⤢ ملء الشاشة</button></div></div>
+    <div id="dv_body"></div><div id="dv_sum"></div><div id="dv_m"></div>
     <div class="row wrapbtns"><button class="btn primary grow" id="dv_apply">طبّق على الكارت (المواكيك والإبر الشغالة) واحفظ</button><button class="btn" id="dv_save">احفظ التقسيم بس</button><button class="btn" id="dv_x">رجوع</button></div>`);
-  const draw=()=>{ $("#dv_grid").innerHTML=tDivGrid(d,c,true); $("#dv_sum").innerHTML=tDivSummary(d,c); };
-  const setCell=td=>{ const k=td.dataset.b, t=+td.dataset.t, f=+td.dataset.f; if(d.g[k][t][f]===tool) return; d.g[k][t][f]=tool; td.textContent=TSYM[k][tool]; td.className=`sy ${tool.toLowerCase()}`; td.title=TSYN[tool]; $("#dv_sum").innerHTML=tDivSummary(d,c); };
-  const g=$("#dv_grid");
-  g.onpointerdown=e=>{ const td=e.target.closest("td.sy"); if(!td) return; e.preventDefault(); painting=true; setCell(td); };
-  g.onpointermove=e=>{ if(!painting) return; const el=document.elementFromPoint(e.clientX,e.clientY); const td=el&&el.closest&&el.closest("#dv_grid td.sy"); if(td) setCell(td); };
-  document.addEventListener("pointerup",()=>painting=false);
-  g.onchange=e=>{ const y=e.target.closest("[data-y]"), l=e.target.closest("[data-l]"); if(y) d.y[+y.dataset.y]=y.value===""?null:+y.value; if(l) d.l[+l.dataset.l]=l.value===""?null:+l.value; $("#dv_sum").innerHTML=tDivSummary(d,c); };
-  $("#dv_pal").onclick=e=>{ const b=e.target.closest("[data-tool]"); if(!b) return; tool=b.dataset.tool; $("#dv_pal").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
-  const reshape=()=>{ d.rep=+$("#dv_rep").value||d.rep; d.dt=+$("#dv_dt").value; d.ct=+$("#dv_ct").value; d.dseq=$("#dv_ds").value.replace(/[^1-9]/g,""); d.cseq=$("#dv_cs").value.replace(/[^1-9]/g,""); d=tDivNorm(d,c); draw(); };
-  ["#dv_rep","#dv_dt","#dv_ct"].forEach(q=>$(q).onchange=reshape); ["#dv_ds","#dv_cs"].forEach(q=>$(q).oninput=()=>{ d.dseq=$("#dv_ds").value.replace(/[^1-9]/g,""); d.cseq=$("#dv_cs").value.replace(/[^1-9]/g,""); $("#dv_sum").innerHTML=tDivSummary(d,c); });
+  const sh=$("#sheet .sheet"); sh.classList.add("dvsheet");
+  const sum=()=>{ $("#dv_sum").innerHTML=tDivSummary(d,c); };
+  const keys=bed=>`<div class="dvkeys">${["K","T","M"].map(v=>`<button type="button" class="dvk" data-v="${v}">${tGlyph(v,bed,40)}<small>${TSYN[v]}</small></button>`).join("")}<button type="button" class="dvk" data-v=""><svg width="38" height="38" viewBox="0 0 40 40"><path d="M14 10h18v20H14l-8-10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M18 15l8 10M26 15l-8 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><small>فاضي</small></button>
+      <span class="grow"></span><button type="button" class="dvk dir${adv==="down"?" on":""}" data-adv="down"><b>⬇</b><small>بعدها لتحت</small></button><button type="button" class="dvk dir${adv==="next"?" on":""}" data-adv="next"><b>⬅</b><small>بعدها للمغذي الجاي</small></button></div>
+      <div class="sub">الخانة المختارة: <b>${sel.k==="d"?"الدايل "+tTrackLbl("d",sel.t,d.dt):"السلندر "+(sel.t+1)} · مغذي ${sel.f+1}</b>. من الكيبورد: K طالعة، T نص طالعة، M ميس، Delete فاضي، والأسهم للتنقل.</div>`;
+  /* row order as shown: dial tracks reversed, then cylinder */
+  const order=()=>[...[...Array(d.dt).keys()].reverse().map(t=>({k:"d",t})),...[...Array(d.ct).keys()].map(t=>({k:"c",t}))];
+  const move=(dr,df)=>{ const O=order(); let i=O.findIndex(o=>o.k===sel.k&&o.t===sel.t); if(i<0) i=0;
+    if(dr){ i+=dr; if(i>=O.length){ i=0; sel.f=Math.min(d.rep-1,sel.f+1); } if(i<0) i=0; }
+    sel={...O[i],f:Math.max(0,Math.min(d.rep-1,sel.f+df))}; };
+  const put=v=>{ if(!d.g[sel.k]||!d.g[sel.k][sel.t]) return; d.g[sel.k][sel.t][sel.f]=v; if(adv==="down") move(1,0); else move(0,1); drawGrid(); };
+  const drawGrid=()=>{ sh.style.setProperty("--dvc",zoom+"px");
+    $("#dv_body").innerHTML=`<div class="dvwrap">${tDivGrid(d,c,true,sel)}</div>${keys(sel.k)}`; sum(); };
+  const drawFeed=()=>{ const f=sel.f, R=c.rows||[];
+    const yarnOpts=(cur,lyc)=>`<option value=""></option>`+R.map((r,i)=>(lyc?r.kind==="lycra":r.kind!=="lycra")?`<option value="${i}" ${String(cur)===String(i)?"selected":""}>${i+1}· ${esc(r.cnt||"")} ${esc(r.label||"")}</option>`:"").join("");
+    $("#dv_body").innerHTML=`<div class="dvmini">${tDivGrid(d,c,false,null,f)}</div>
+      <div class="row dvnav"><button type="button" class="btn" id="dv_prev" ${f===0?"disabled":""}>→ مغذي ${f}</button><b>مغذي ${f+1} من ${d.rep}</b><button type="button" class="btn primary" id="dv_next" ${f>=d.rep-1?"disabled":""}>مغذي ${f+2} ←</button></div>
+      ${order().map(({k,t})=>{ const v=d.g[k][t][f]; return `<div class="dvfr"><b class="g${k}">${k==="d"?"دايل "+tTrackLbl("d",t,d.dt):"سلندر "+(t+1)}</b>${["K","T","M"].map(x=>`<button type="button" class="dvk${v===x?" on":""}" data-k="${k}" data-t="${t}" data-v="${x}" aria-label="${TSYN[x]}">${tGlyph(x,k,36)}</button>`).join("")}</div>`; }).join("")}
+      <label class="dvfy"><span>الخيط</span><select data-y="${f}">${yarnOpts(d.y[f],false)}</select></label>
+      ${R.some(r=>r.kind==="lycra")?`<label class="dvfy"><span>ليكرا</span><select data-l="${f}">${yarnOpts(d.l[f],true)}</select></label>`:""}
+      <div class="row wrapbtns"><button type="button" class="btn grow" id="dv_copy" ${f===0?"disabled":""}>⧉ زي المغذي اللي قبله</button><button type="button" class="btn grow" id="dv_clr">فضّي المغذي</button></div>`;
+    sum();
+    $("#dv_prev").onclick=()=>{ sel.f=Math.max(0,f-1); drawFeed(); }; $("#dv_next").onclick=()=>{ sel.f=Math.min(d.rep-1,f+1); drawFeed(); };
+    $("#dv_copy").onclick=()=>{ for(const k of ["c","d"]) d.g[k].forEach(r=>r[f]=r[f-1]); d.y[f]=d.y[f-1]; d.l[f]=d.l[f-1]; drawFeed(); };
+    $("#dv_clr").onclick=()=>{ for(const k of ["c","d"]) d.g[k].forEach(r=>r[f]=""); d.y[f]=null; d.l[f]=null; drawFeed(); };
+    $("#dv_body").querySelectorAll(".dvfr .dvk").forEach(b=>b.onclick=()=>{ const r=d.g[b.dataset.k][+b.dataset.t]; r[f]=r[f]===b.dataset.v?"":b.dataset.v; drawFeed(); });
+    $("#dv_body").querySelectorAll(".dvmini th.cn").forEach(th=>th.onclick=()=>{ sel.f=+th.dataset.col; drawFeed(); }); };
+  const draw=()=>{ $("#dv_mode").textContent=mode==="grid"?"📱 مغذي مغذي":"▦ الجدول كله"; $("#dv_repn").textContent=d.rep; if(sel.f>=d.rep) sel.f=d.rep-1; if(!d.g[sel.k]||!d.g[sel.k][sel.t]) sel={k:"c",t:0,f:sel.f}; mode==="grid"?drawGrid():drawFeed(); };
+  const body=$("#dv_body");
+  body.onclick=e=>{ if(mode!=="grid") return; const td=e.target.closest("td.sy"); if(td){ sel={k:td.dataset.b,t:+td.dataset.t,f:+td.dataset.f}; drawGrid(); return; }
+    const k=e.target.closest(".dvk[data-v]"); if(k){ put(k.dataset.v); return; } const a=e.target.closest("[data-adv]"); if(a){ adv=a.dataset.adv; drawGrid(); } };
+  body.onchange=e=>{ const y=e.target.closest("[data-y]"), l=e.target.closest("[data-l]"); if(y) d.y[+y.dataset.y]=y.value===""?null:+y.value; if(l) d.l[+l.dataset.l]=l.value===""?null:+l.value; sum(); };
+  const onKey=e=>{ if(!document.body.contains(body)){ document.removeEventListener("keydown",onKey); return; } if(mode!=="grid"||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||""))) return;
+    const K=e.key.toLowerCase(); const map={k:"K",t:"T",m:"M"};
+    if(map[K]){ e.preventDefault(); put(map[K]); } else if(K==="delete"||K==="backspace"||K===" "){ e.preventDefault(); put(""); }
+    else if(K==="arrowdown"){ e.preventDefault(); move(1,0); drawGrid(); } else if(K==="arrowup"){ e.preventDefault(); move(-1,0); drawGrid(); }
+    else if(K==="arrowleft"){ e.preventDefault(); move(0,1); drawGrid(); } else if(K==="arrowright"){ e.preventDefault(); move(0,-1); drawGrid(); } };
+  document.addEventListener("keydown",onKey);
+  const reshape=()=>{ d.dt=+$("#dv_dt").value; d.ct=+$("#dv_ct").value; d.dseq=$("#dv_ds").value.replace(/[^1-9]/g,""); d.cseq=$("#dv_cs").value.replace(/[^1-9]/g,""); d=tDivNorm(d,c); draw(); };
+  ["#dv_dt","#dv_ct"].forEach(q=>$(q).onchange=reshape); ["#dv_ds","#dv_cs"].forEach(q=>$(q).oninput=()=>{ d.dseq=$("#dv_ds").value.replace(/[^1-9]/g,""); d.cseq=$("#dv_cs").value.replace(/[^1-9]/g,""); sum(); });
+  $("#dv_add").onclick=()=>{ d.rep=Math.min(120,d.rep+1); d=tDivNorm(d,c); draw(); };
+  $("#dv_rm").onclick=()=>{ if(d.rep<=1) return; d.rep--; d=tDivNorm(d,c); draw(); };
+  const setZoom=z=>{ zoom=Math.max(32,Math.min(80,z)); try{ localStorage.setItem("dv_zoom",zoom); }catch(_){} sh.style.setProperty("--dvc",zoom+"px"); };
+  $("#dv_zi").onclick=()=>setZoom(zoom+8); $("#dv_zo").onclick=()=>setZoom(zoom-8);
+  $("#dv_full").onclick=()=>{ sh.classList.toggle("dvfull"); $("#dv_full").textContent=sh.classList.contains("dvfull")?"↙ رجّع الحجم":"⤢ ملء الشاشة"; };
+  $("#dv_mode").onclick=()=>{ mode=mode==="grid"?"feed":"grid"; draw(); };
   $("#dv_x").onclick=()=>openTechCard(c.id);
   const save=async(apply,btn)=>{ const k=tDivCalc(d,c);
-    const rows=(c.rows||[]).map((r,i)=>{ const p=apply&&k.per[i]; return {cnt:r.cnt,label:r.label,reading:r.reading,sl:r.sl,feeders:p?p.feeders:r.feeders,beds:p?String(+p.fac.toFixed(3)):String(+r.beds||1)}; });
+    const rows=(c.rows||[]).map((r,i)=>{ const p=apply&&k.per[i]; return {item:r.item||"",cnt:r.cnt,label:r.label,reading:r.reading,sl:r.sl,feeders:p?p.feeders:r.feeders,beds:p?String(+p.fac.toFixed(3)):String(+r.beds||1)}; });
     busyBtn(btn,true);
     try{ await rpc("fx_tech_card_save",{p_id:c.id,p_data:{wo_ref:c.wo_ref,name:c.name,spec:c.spec,sample_id:c.sample_id||"",machine:c.machine,inch:c.inch,gauge:c.gauge,needles:c.needles,feeders_total:c.feeders_total,gsm:c.gsm,width:c.width,slit:c.slit,note:c.note,rows,division:d}});
       toast(apply?"اتحفظ التقسيم واتطبق على الكارت":"اتحفظ التقسيم"); openTechCard(c.id); }
     catch(x){ busyBtn(btn,false); $("#dv_m").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
   $("#dv_apply").onclick=e=>save(true,e.target); $("#dv_save").onclick=e=>save(false,e.target);
-  draw();
+  setZoom(zoom); draw();
 }
 function tItemOpts(r){ const L=S.yarnAvail||[], c=String(r.cnt||"").trim(), lab=norm(r.label||"");
   const score=y=>{ const n=String(y.name||""); let v=0; if(c&&n.startsWith(c+" ")) v+=10; else if(c&&n.includes(c)) v+=5; if(lab&&lab.split(/\s+/).some(w=>w.length>2&&norm(n).includes(w))) v+=3; return v; };
