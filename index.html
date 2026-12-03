@@ -1017,7 +1017,7 @@ const DEV_KEY = "";
 const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261203152852";
+const APP_VERSION = "20261203161437";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1394,7 +1394,8 @@ function tSeqShare(seq,tracks){ const s=String(seq||"").replace(/[^1-9]/g,""); c
 function tDivNorm(d,c){ d=JSON.parse(JSON.stringify(d||{})); const ft=+c.feeders_total||0;
   d.rep=Math.max(1,Math.min(60,+d.rep||(ft&&ft%12===0?12:Math.min(ft||12,12))));
   const dbl=(c.rows||[]).some(r=>+r.beds>1)||/double|rib|inter|jacq|جاكار|انترلوك|ريب/i.test((c.machine_type||"")+" "+(c.name||""));
-  d.dt=d.dt==null?(dbl?2:0):Math.max(0,Math.min(4,+d.dt)); d.ct=d.ct==null?2:Math.max(1,Math.min(4,+d.ct));
+  const mdt=c.m_dtr!=null&&+c.m_dtr>=0&&+c.m_dtr<=4?+c.m_dtr:null, mct=c.m_ctr!=null&&+c.m_ctr>=1&&+c.m_ctr<=4?+c.m_ctr:null;
+  d.dt=d.dt==null?(mdt??(dbl?2:0)):Math.max(0,Math.min(4,+d.dt)); d.ct=d.ct==null?(mct??2):Math.max(1,Math.min(4,+d.ct));
   d.dseq=d.dseq??(d.dt?"12".slice(0,d.dt):""); d.cseq=d.cseq??"12".slice(0,d.ct);
   d.g=d.g||{}; d.g.d=d.g.d||[]; d.g.c=d.g.c||[]; d.y=d.y||[]; d.l=d.l||[];
   for(const [k,n] of [["d",d.dt],["c",d.ct]]){ d.g[k]=d.g[k].slice(0,n); while(d.g[k].length<n) d.g[k].push([]); d.g[k]=d.g[k].map(r=>{ r=r.slice(0,d.rep); while(r.length<d.rep) r.push("M"); return r; }); }
@@ -1427,7 +1428,7 @@ function tDivSummary(d,c){ const k=tDivCalc(d,c), R=c.rows||[];
     ${k.warn.length?`<div class="msg warn">${k.warn.map(esc).join("<br>")}</div>`:""}`; }
 async function techDivEdit(c){
   await techMaster().catch(()=>{});
-  const mc=((S.tm&&S.tm.machines)||[]).find(x=>x.code===c.machine); c.machine_type=mc&&mc.type||"";
+  const mc=((S.tm&&S.tm.machines)||[]).find(x=>x.code===c.machine); c.machine_type=mc&&mc.type||""; c.m_ctr=mc?mc.ctr:null; c.m_dtr=mc?mc.dtr:null;
   let d=tDivNorm(c.division,c), tool="K", painting=false;
   sheet(`<div class="sheet-h"><h3>التقسيم الميكانيكي · ${esc(c.wo_ref||c.no)}</h3></div>
     <div class="sub">اختار الرمز وارسم على الخانات (دوسة أو سحب). الصف الأزرق للديال (خلفي) والأبيض للسلندر (أمامي). تحت كل مغذي اختار الخيط من خيوط الكارت.</div>
@@ -1436,6 +1437,7 @@ async function techDivEdit(c){
       <label class="grow"><span>ترتيب إبر الديال</span><input type="text" id="dv_ds" value="${esc(d.dseq)}" placeholder="12" dir="ltr" inputmode="numeric"></label>
       <label class="grow"><span>مسارات السلندر</span><select id="dv_ct">${[1,2,3,4].map(n=>`<option ${n===d.ct?"selected":""}>${n}</option>`).join("")}</select></label>
       <label class="grow"><span>ترتيب إبر السلندر</span><input type="text" id="dv_cs" value="${esc(d.cseq)}" placeholder="12" dir="ltr" inputmode="numeric"></label></div>
+    ${mc&&(mc.ctr!=null||mc.dtr!=null)?`<div class="sub">سجل الماكينات لـ ${esc(mc.name)}: مسارات السلندر <b class="num">${mc.ctr??"—"}</b> · مسارات الديال <b class="num">${mc.dtr??"—"}</b>${c.division?"":" (الاختيار اتملا منه)"}</div>`:""}
     <div class="sub">ترتيب الإبر: أرقام المسارات بالترتيب على الماكينة. «12» يعني إبرة 1 وإبرة 2 بالتبادل (نص الإبر لكل مسار)، «112» يعني 2 من 3 على مسار 1. ده اللي بيحدد الإبر الشغالة لكل خيط.</div>
     <div class="tpal" id="dv_pal">${["K","T","M"].map(k=>`<button type="button" class="btn sm" data-tool="${k}" aria-pressed="${k===tool}">${TSYM.c[k]} / ${TSYM.d[k]} ${TSYN[k]}</button>`).join("")}</div>
     <div id="dv_grid"></div><div id="dv_sum"></div><div id="dv_m"></div>
@@ -4230,7 +4232,7 @@ async function openMachine(code){
    ${m.issues.length?`<div class="msg warn">⚠️ ${m.issues.map(esc).join(" · ")}. محتاج تصليح من القسم.</div>`:""}
    <div class="kvg"><span>الشركة</span><b>${esc(m.maker||"—")}</b><span>الموديل</span><b>${esc(m.model||"—")}</b><span>سنة الصنع</span><b class="num">${m.year||"—"}</b><span>SN</span><b class="num">${esc(m.sn||"—")}</b></div>
    <div class="flabel">السلندرات</div>
-   ${(m.cyl||[]).map(y=>`<div class="cylc ${y.mounted?"on":""}"><div class="g num">${y.gauge??"?"}</div><div class="grow"><b>${y.mounted?"متركّب دلوقتي":"في المخزن"} ${cd(y.code)}</b><div class="sub">${y.inch??"—"} بوصة · جوج ${y.gauge??"—"} · ${y.feeders??"—"} مكوك · ${y.needles!=null?fmt(y.needles):"—"} إبرة</div></div></div>`).join("")}
+   ${(m.cyl||[]).map(y=>`<div class="cylc ${y.mounted?"on":""}"><div class="g num">${y.gauge??"?"}</div><div class="grow"><b>${y.mounted?"متركّب دلوقتي":"في المخزن"} ${cd(y.code)}</b><div class="sub">${y.inch??"—"} بوصة · جوج ${y.gauge??"—"} · ${y.feeders??"—"} مكوك · ${y.needles!=null?fmt(y.needles):"—"} إبرة${y.ctr!=null?` · ${y.ctr} تراك سلندر`:""}${y.dtr!=null?` · ${y.dtr} تراك دايل`:""}</div></div></div>`).join("")}
    <div class="sub">السلندرات الإضافية وطلب تغيير السلندر (بموافقة التخطيط والإنتاج والإدارة) هيتضافوا لما تقرير السلندرات يوصل.</div>
    <div class="flabel">الخامات اللي تتنسج عليها (نوع ${esc(m.type)}) · <span class="num">${mats.length}</span></div>
    ${mats.length>8?`<div class="search">${ICONS.search}<input type="search" id="mmq" placeholder="ابحث في الخامات"></div>`:""}
@@ -4252,10 +4254,11 @@ function editMachine(m){ const c=m.cur;
    <label><span>النوع التفصيلي</span><input type="text" id="msub" value="${esc(m.sub||"")}" placeholder="مثلاً Single Strip أو Full Jacquard"></label>
    <div class="flabel">السلندر المتركّب ${cd(c.code||"")}</div>
    <div class="row"><label class="grow"><span>جوج (مفتوح مؤقتًا)</span><input type="number" inputmode="numeric" id="mgg" value="${c.gauge??""}"></label><label class="grow"><span>بوصة</span><input type="number" inputmode="decimal" id="min" value="${c.inch??""}"></label><label class="grow"><span>مكوك</span><input type="number" inputmode="numeric" id="mfd" value="${c.feeders??""}"></label><label class="grow"><span>إبرة</span><input type="number" inputmode="numeric" id="mnd" value="${c.needles??""}"></label></div>
+   <div class="row"><label class="grow"><span>تراكات السلندر</span><input type="number" inputmode="numeric" id="mct" value="${c.ctr??""}"></label><label class="grow"><span>تراكات الدايل</span><input type="number" inputmode="numeric" id="mdt" value="${c.dtr??""}"></label></div>
    <label><span>ملاحظات</span><input type="text" id="mnt" value="${esc(m.note||"")}"></label>
    <div id="mem"></div><div class="row"><button class="btn primary grow" id="msv">حفظ</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
   $("#msv").onclick=async()=>{ $("#msv").disabled=true;
-    try{ await rpc("fx_machine_save",{p_code:m.code,p_data:{name:$("#mn").value,maker:$("#mmk").value,model:$("#mmd").value,year:$("#myr").value,sn:$("#msn").value,sub:$("#msub").value,note:$("#mnt").value,cyl_code:c.code||"",inch:$("#min").value,feeders:$("#mfd").value,needles:$("#mnd").value,gauge:$("#mgg").value}});
+    try{ await rpc("fx_machine_save",{p_code:m.code,p_data:{name:$("#mn").value,maker:$("#mmk").value,model:$("#mmd").value,year:$("#myr").value,sn:$("#msn").value,sub:$("#msub").value,note:$("#mnt").value,cyl_code:c.code||"",inch:$("#min").value,feeders:$("#mfd").value,needles:$("#mnd").value,gauge:$("#mgg").value,ctr:$("#mct").value,dtr:$("#mdt").value}});
       S.mach=null; closeAllSheets(); toast("اتحفظ"); if(S.tab==="basics") viewBasics(); setTimeout(()=>openMachine(m.code),80); }
     catch(e){ $("#mem").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#msv").disabled=false; } };
 }
