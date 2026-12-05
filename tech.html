@@ -1067,7 +1067,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205113523";
+const APP_VERSION = "20261205113915";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1827,7 +1827,7 @@ async function openTechCard(id){
       ${R.map(r=>`<tr><td class="num">${esc(r.cnt||"")}</td><td>${esc(r.label||"")}${r.role!=null&&c.mdiv&&c.mdiv.roles&&c.mdiv.roles[r.role]?` <span class="chip s">${esc(c.mdiv.roles[r.role].n)}</span>`:""}${r.item_name?`<small class="sub" style="display:block">${esc(r.item_name)}</small>`:""}<small class="sub" style="display:block">Nm ${r.nm!=null?(+r.nm).toFixed(1):"؟"}</small></td><td class="num">${r.reading??""}</td><td class="num calc">${r.sl_calc??""}</td><td class="num">${r.feeders??""}</td><td class="num">${r.needles??""}</td>
         <td class="num pc">${r.pct!=null?r.pct+"%":""}${r.paper_pct!=null&&r.pct!=null&&Math.abs(r.paper_pct-r.pct)>0.05?`<span class="tdiff">الورق ${r.paper_pct}%</span>`:""}</td><td class="num">${r.sl??""}</td></tr>`).join("")}
       <tr class="tot"><td colspan="4" style="text-align:start">مجموع مواكيك الخيوط (من غير الليكرا)</td><td class="num">${fdMain}${c.feeders_total?` / ${c.feeders_total}`:""}</td><td></td><td class="num">${R.length?"100%":""}</td><td></td></tr></tbody></table></div>
-      <div class="th" style="border-top:1.5px solid var(--ink);border-bottom:0"><div><small>الوزن</small><b class="num">${c.gsm!=null?c.gsm+" جم":"—"}</b></div><div><small>العرض</small><b class="num">${c.width!=null?c.width+" سم":"—"}</b></div><div><small>الشق${c.wo_slit?" (من أمر الشغل)":""}</small><b>${esc(c.slit||"—")}</b></div></div>
+      <div class="th" style="border-top:1.5px solid var(--ink);border-bottom:0"><div><small>الوزن</small><b class="num">${c.gsm!=null?c.gsm+" جم":"—"}</b></div><div><small>العرض</small><b class="num">${c.width!=null?c.width+" سم":"—"}</b></div><div><small>إبرة الشق${c.wo_id?" (من أمر الشغل)":""}</small><b>${esc(c.slit||"—")}</b></div></div>
       <div class="th" style="border-top:1px solid var(--line);border-bottom:0"><div style="grid-column:span 2"><small>المكتب الفني</small><b>${esc(c.made_by||"—")}</b></div><div><small>مدير المصنع</small><b>${c.approved_at?`✓ ${esc(c.approved_by||"")}`:"لسه"}</b>${c.approved_at?`<small>${dt(c.approved_at)}</small>`:""}</div></div></div>
     ${R.length?`<details class="tfx"><summary>المعادلات بأرقام الكارت</summary>${tCalc({needles:c.needles,rows:R.map(r=>({...r}))}).rows.map((r,i)=>`<div class="sub" style="line-height:1.9;margin-top:8px"><b>${i+1}· ${esc(r.cnt||"")} ${esc(r.label||"")}</b>${tExplain(r)}</div>`).join("")}</details>`:""}
     ${c.feeders_total&&fdMain&&fdMain!==+c.feeders_total?`<div class="msg warn">مجموع مواكيك الخيوط ${fdMain} والمواكيك المستخدمة في الكارت ${c.feeders_total}. راجع التقسيم.</div>`:""}
@@ -1882,7 +1882,7 @@ async function techEdit(c,pre){
     <datalist id="t_ll">${["كومباكت","مسرح","ممشط","شانيه 8%","مخلوط","فسكوز","مودال","سيرو","بوليستر ابيض","بوليستر محلول","ليكرا"].map(x=>`<option value="${x}">`).join("")}</datalist>
     <div id="t_rows"></div>${LK?"":`<button type="button" class="btn sm" id="t_add">+ خيط</button>`}
     <div id="t_sum" class="sub"></div>
-    <div class="row wrapbtns"><label class="grow"><span>الوزن جم/م²</span><input type="number" id="t_gsm" value="${esc(st.gsm)}" inputmode="decimal"></label><label class="grow"><span>العرض سم</span><input type="number" id="t_w" value="${esc(st.width)}" inputmode="decimal"></label><label class="grow"><span>إبرة شق</span><input type="text" id="t_sl" value="${esc(st.slit)}" ${c&&c.wo_slit?"readonly class=\"lk\" title=\"من أمر الشغل\"":""}></label></div>
+    <div class="row wrapbtns"><label class="grow"><span>الوزن جم/م²</span><input type="number" id="t_gsm" value="${esc(st.gsm)}" inputmode="decimal"></label><label class="grow"><span>العرض سم</span><input type="number" id="t_w" value="${esc(st.width)}" inputmode="decimal"></label><label class="grow"><span>إبرة الشق${LK?" (من أمر الشغل)":""}</span><input type="text" id="t_sl" value="${esc(LK?(c.wo_slit||""):st.slit)}" ${LK?`readonly class="lk" placeholder="التخطيط لسه ما حددهاش"`:""}></label></div>
     <label><span>المواصفة اللي الكارت ده بتاعها</span>${LK?`<div class="lkv"><span class="num">${esc(st.spec)}</span> ${esc(st.name)}</div>`:`<div id="t_sp"></div>`}<small class="sub">الكارت المعتمد هو اللي بيظهر في أوامر التشغيل والمواصفة، ومنه بيتحسب صرف الغزل.</small></label>
     <label><span>ملاحظة</span><input type="text" id="t_note" value="${esc(st.note)}"></label>
     <div id="t_m2"></div><div class="row"><button class="btn primary grow" id="t_go">احفظ الكارت</button><button class="btn" id="t_x">رجوع</button></div>`);
