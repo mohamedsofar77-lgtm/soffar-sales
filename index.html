@@ -1069,7 +1069,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205130643";
+const APP_VERSION = "20261205132422";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4144,7 +4144,7 @@ async function viewWO(){
   $("#wloc").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.woLoc=b.dataset.k;$("#wloc").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
   $("#wtg").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.woTgt=b.dataset.t;viewWO()};
   $("#rf").onclick=()=>viewWO();
-  let list; try{ list=await rpc("fx_work_orders",{p_open_only:S.woOpen}); }catch(e){ $("#wlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  let list, stOk=[]; try{ [list,stOk]=await Promise.all([rpc("fx_work_orders",{p_open_only:S.woOpen}), rpc("fx_wo_status_opts").catch(()=>[])]); stOk=stOk||[]; }catch(e){ $("#wlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const canEdit = !S.me.preview && (S.me.realRole||S.me.role)!=="viewer";
   const draw=()=>{
     const t=norm($("#wq").value).split(" ").filter(Boolean);
@@ -4159,7 +4159,7 @@ async function viewWO(){
       <div class="tkp" role="img" aria-label="اتسلّم ${pct}%"><span style="width:${pct}%"></span><b class="num">${pct}%</b></div>
       ${w.note?`<div class="kv">${esc(w.note)}</div>`:""}
       ${(w.returns||[]).length?`<div class="ret">${w.returns.map(r=>`<div><b class="num">${fmt2(r.qty)}</b> كجم · ${esc(r.reason)}${r.note?` · ${esc(r.note)}`:""} <span class="sub">${dt(r.at)}</span></div>`).join("")}</div>`:""}
-      ${canEdit?`<div class="actions"><select data-st aria-label="حالة الأمر">${Object.entries(WO_ST).filter(([k])=>!["partial_return","returned"].includes(k)||k===w.status).map(([k,l])=>`<option value="${k}" ${k===w.status?"selected":""}>${l}</option>`).join("")}</select>${(+w.qty_returned)<(+w.qty_required)-0.001?`<button class="btn sm danger" data-ret>تسجيل مرتجع</button>`:""}</div><div data-m></div>`:""}
+      ${canEdit?`<div class="actions">${stOk.length?`<select data-st aria-label="مرحلة الأمر" title="بتظهر بس المراحل اللي قسمك مسؤول عنها">${Object.entries(WO_ST).filter(([k])=>k===w.status||stOk.includes(k)).map(([k,l])=>`<option value="${k}" ${k===w.status?"selected":""}>${l}</option>`).join("")}</select>`:""}${(+w.qty_returned)<(+w.qty_required)-0.001?`<button class="btn sm danger" data-ret>تسجيل مرتجع</button>`:""}</div><div data-m></div>`:""}
     </div>`}).join("");
   };
   $("#wq").oninput=draw; draw();
@@ -4168,7 +4168,7 @@ async function viewWO(){
     if(!e.target.closest(".actions,button,select,input")) openWODetail(w); };
   $("#wlist").onchange=async e=>{const s=e.target.closest("[data-st]");if(!s)return;const it=s.closest(".item"),m=it.querySelector("[data-m]");s.disabled=true;
     try{ await rpc("fx_set_work_order_status",{p_id:+it.dataset.id,p_status:s.value}); const w=list.find(x=>x.id==it.dataset.id); w.status=s.value; draw(); }
-    catch(err){ m.innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; s.disabled=false; } };
+    catch(err){ m.innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; const w=list.find(x=>x.id==it.dataset.id); if(w) s.value=w.status; s.disabled=false; } };
 }
 
 function openReturn(w){
