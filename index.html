@@ -1067,7 +1067,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205122429";
+const APP_VERSION = "20261205122827";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1587,7 +1587,8 @@ async function techDivEdit2(c,g){
   const save=async(apply,btn)=>{ busyBtn(btn,true);
     try{ await rpc("fx_mat_division_save",{p_material:g.material,p_div:d});
       if(apply&&c.id){ await rpc("fx_tech_card_save",{p_id:c.id,p_data:tCardPayload(c,tApplyDiv(d,c))}); }
-      toast(apply?"اتحفظ تقسيم الخامة واتطبق على الكارت":"اتحفظ تقسيم الخامة"); c.id?openTechCard(c.id):closeAllSheets(); }
+      toast(apply?"اتحفظ تقسيم الخامة واتطبق على الكارت":"اتحفظ تقسيم الخامة"); c.id?openTechCard(c.id):closeAllSheets();
+      if(!c.id){ if($("#tmd")) matDivCard($("#tmd")); if($("#tdmd")) matDivCard($("#tdmd")); } }
     catch(x){ busyBtn(btn,false); $("#dv_m").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
   if($("#dv_apply")) $("#dv_apply").onclick=e=>save(true,e.target); if($("#dv_save")) $("#dv_save").onclick=e=>save(false,e.target);
   if($("#dv_hist")) $("#dv_hist").onclick=async()=>{ let L; try{ L=await rpc("fx_mat_division_log",{p_material:g.material})||[]; }catch(x){ return toast(errText(x),true); }
@@ -1608,8 +1609,8 @@ function tBars(M){ if(!M||!M.length) return ""; const mx=Math.max(1,...M.map(x=>
   </svg><div class="tleg"><span><i class="b1"></i>كروت جديدة</span><span><i class="b2"></i>اتعتمدت</span></div></div>`; }
 async function viewTDash(){
   navRecord(); const v=$("#view");
-  v.innerHTML=header("لوحة المكتب الفني",refreshBtn())+`${TECH_APP?tModeSwitch():""}<div id="tdwq"></div><div id="tdb"><div class="state">بيحمّل…</div></div>`;
-  techMaster().then(()=>techWoQueue($("#tdwq"),5)).catch(()=>{});
+  v.innerHTML=header("لوحة المكتب الفني",refreshBtn())+`${TECH_APP?tModeSwitch():""}<div id="tdwq"></div><div id="tdmd"></div><div id="tdb"><div class="state">بيحمّل…</div></div>`;
+  techMaster().then(()=>techWoQueue($("#tdwq"),5)).catch(()=>{}); matDivCard($("#tdmd"));
   bindHeader(); tBindMode(v); $("#rf").onclick=()=>viewTDash();
   let d; try{ d=await rpc("fx_tech_dash"); }catch(e){ $("#tdb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const k=d.kpi||{}, P=d.pipeline||{}, Q=d.queue||{}, pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -1794,15 +1795,29 @@ async function planMachineQueue(box, after){
   box.onclick=async e=>{ const b=e.target.closest("[data-msave]"); if(!b) return; const it=b.closest("[data-w]"), v=it.querySelector("[data-ms]").value;
     if(!v){ toast("اختار الماكينة",true); return; } busyBtn(b,true);
     try{ await rpc("fx_wo_set_machine",{p_wo:+it.dataset.w,p_machine:v,p_slit:it.querySelector("[data-sl]").value.trim()||null}); toast("الأمر اتبعت للمكتب الفني على الماكينة"); planMachineQueue(box,after); after&&after(); }catch(x){ busyBtn(b,false); it.querySelector(".twm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
+/* tech office: materials and their mechanical division (new materials from planning come first) */
+async function matDivCard(box){
+  let q=S.mdq||"", t;
+  box.innerHTML=`<section class="card pad stack twoq"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">التقسيم الميكانيكي للخامات</h2><span class="sub" id="mdcn"></span></div>
+    <div class="sub">كل خامة ليها رسمة تقسيم واحدة، بتظهر في كل كروت مواصفاتها. أول ما التخطيط يكود خامة جديدة بتظهر هنا فوق ويوصلك تنبيه.</div>
+    <input type="search" id="mdq" placeholder="ابحث بكود الخامة أو اسمها أو نوع الماكينة…" value="${esc(q)}"><div id="mdl" class="stack"><div class="sub">بيحمّل…</div></div></section>`;
+  const load=async()=>{ let d; try{ d=await rpc("fx_mat_div_list",{p_q:q||null}); }catch(e){ $("#mdl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+    $("#mdcn").innerHTML=`<b class="num">${fmt(d.nodiv)}</b> خامة من غير تقسيم من <b class="num">${fmt(d.total)}</b>${d.new?` · <span class="chip st-requested">${d.new} جديدة</span>`:""}`;
+    $("#mdl").innerHTML=(d.items||[]).map(m=>`<div class="twq" data-mat="${esc(m.code)}"><div class="mid"><div class="t"><span class="num codev">${esc(m.code)}</span> <b>${esc(m.name||"")}</b>${m.machine_type?` <span class="chip s">${esc(m.machine_type)}</span>`:""}${m.is_new&&!m.has_div?` <span class="chip st-requested">جديدة</span>`:""}</div>
+      <div class="m">${m.has_div?`✓ عليها تقسيم${m.updated_at?` · ${dt(m.updated_at)}`:""}${m.updated_by?` · ${esc(m.updated_by)}`:""}`:`<span class="badc">لسه من غير تقسيم</span>`} · ${m.specs} مواصفة${m.open_wo?` · <b class="num">${m.open_wo}</b> أمر شغل مفتوح`:""}${m.is_new&&m.created_at?` · اتكودت ${dt(m.created_at)}`:""}</div></div>
+      <button class="btn sm ${m.has_div?"":"primary"}">${m.has_div?"افتح التقسيم":d.can_edit&&!S.me.preview?"ارسم التقسيم":"افتح"}</button></div>`).join("")||`<div class="sub">مفيش خامات بالبحث ده.</div>`; };
+  $("#mdq").oninput=e=>{ clearTimeout(t); t=setTimeout(()=>{ q=S.mdq=e.target.value.trim(); load(); },300); };
+  box.onclick=e=>{ const it=e.target.closest("[data-mat]"); if(it) matDivEdit(it.dataset.mat); };
+  load(); }
 async function viewTech(){
   navRecord(); const v=$("#view");
   v.innerHTML=header("المكتب الفني",refreshBtn())+`<div class="sub">كروت تشغيل الماكينات: قراءة الويسكو لكل خيط ← طول الغرزة ونسبة السحب أوتوماتيك. الكارت بيتعتمد من مدير المصنع، وأي تعديل بعد الاعتماد بيعمل نسخة جديدة.</div>
     <div class="row wrapbtns"><input type="search" id="tq" placeholder="ابحث برقم أمر الشغل، اسم الخامة، النمرة، الماكينة…" value="${esc(S.tq||"")}" style="flex:1;min-width:0">${""}<span id="tnewb"></span></div>
-    <div id="twq"></div><div class="section-h"><h2>كل الكروت</h2></div>
+    <div id="twq"></div><div id="tmd"></div><div class="section-h"><h2>كل الكروت</h2></div>
     <div id="tlist" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.tm=null; viewTech(); };
   let m; try{ m=await techMaster(); }catch(e){ $("#tlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  techWoQueue($("#twq"));
+  techWoQueue($("#twq")); matDivCard($("#tmd"));
   let t; $("#tq").oninput=e=>{ clearTimeout(t); t=setTimeout(()=>{ S.tq=e.target.value; load(); },300); };
   const load=async()=>{ let L; try{ L=await rpc("fx_tech_cards",{p_q:S.tq||""})||[]; }catch(e){ $("#tlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
     $("#tlist").innerHTML=L.length?`<section class="card">${L.map(x=>`<div class="row-i click" data-tc="${x.id}" role="button" tabindex="0"><div class="mid">
@@ -6322,6 +6337,7 @@ function drawInbox(){
 }
 async function openLink(kind,id){
   try{
+    if(kind==="matdiv"){ matDivEdit(String(id)); return; }
     if(kind==="wo"){ const l=await rpc("fx_work_orders",{p_open_only:false}); const w=(l||[]).find(x=>String(x.id)===String(id)); if(w) openWODetail(w); else toast("الأمر ده مش موجود",true); }
     else if(kind==="reservation"){ const l=await rpc("fx_reservations",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(r) openResDetail(r); else toast("الحجز ده مش ظاهر لك",true); }
     else if(kind==="so"){ openSO(+id); }
