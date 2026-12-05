@@ -775,6 +775,12 @@ input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-
 .sbw{display:flex;align-items:center;gap:6px;min-width:0;width:100%}.sbw>input{flex:1 1 auto;min-width:0;width:auto}.sbtn{flex:0 0 auto;height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--navy,#1f2a44);color:#fff;font:inherit;font-weight:700;cursor:pointer}.search .sbtn{height:40px;margin-inline-end:4px}.row>.sbw,.wrapbtns>.sbw{flex:1 1 220px}
 #pkp .pk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);background:var(--card,#fff);border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;text-align:start;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#pkp .pk b{font-size:1.5rem}#pkp .pk small{color:var(--muted)}#pkp .pk.late b{color:var(--bad,#b42318)}#pkp .pk.on{outline:2px solid var(--navy,#1f2a44);background:var(--indigo-soft,#eef2ff)}#pkp .pk:active{transform:scale(.98)}
 @media (max-width:600px){#pkp{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#pkp .pk{padding:8px 10px;border-radius:12px}#pkp .pk b{font-size:1.2rem}#pkp .pk small{font-size:.72rem;line-height:1.3}}
+:root{--card:var(--surface);--soft:var(--bg);--danger:var(--bad);--navy:#1f2a44}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#3b4f9e}:root:not([data-theme="light"]) .chip.st-waiting{background:#3a2c12;color:#f0c97a}}
+:root[data-theme="dark"]{--navy:#3b4f9e}:root[data-theme="dark"] .chip.st-waiting{background:#3a2c12;color:#f0c97a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg{background:#232a38}:root:not([data-theme="light"]) .seg button{color:#b8c0d2}:root:not([data-theme="light"]) .seg button[aria-pressed="true"],:root:not([data-theme="light"]) .bsubs button[aria-pressed="true"]{background:#3b4f9e;color:#fff}:root:not([data-theme="light"]) .chip.st-returned{background:#5c1c18;color:#ffb4ab}}
+:root[data-theme="dark"] .seg{background:#232a38}:root[data-theme="dark"] .seg button{color:#b8c0d2}:root[data-theme="dark"] .seg button[aria-pressed="true"],:root[data-theme="dark"] .bsubs button[aria-pressed="true"]{background:#3b4f9e;color:#fff}:root[data-theme="dark"] .chip.st-returned{background:#5c1c18;color:#ffb4ab}
+#pkp .pk,.pdet,.lkv,.sdesc{color:var(--ink)}#pkp .pk small,.pkv span,.sdesc{color:var(--muted)}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
@@ -1076,7 +1082,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205145749";
+const APP_VERSION = "20261205150131";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
