@@ -1067,7 +1067,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205113125";
+const APP_VERSION = "20261205113523";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1900,7 +1900,7 @@ async function techEdit(c,pre){
       <label><span>النمرة${LK?" (من المواصفة)":""}</span><input type="text" data-k="cnt" value="${esc(r.cnt)}" list="t_cl" placeholder="مثال 24/1" dir="ltr" ${LK?"readonly class=\"lk\"":""}></label>
       <label><span>النوع${LK?" (من المواصفة)":""}</span><input type="text" data-k="label" value="${esc(r.label)}" list="t_ll" placeholder="مثال كومباكت" ${LK?"readonly class=\"lk\"":""}></label>
       <label style="grid-column:1/-1"><span>دوره في تقسيم الخامة</span><select data-k="role">${roles?`<option value="">— مش متحدد —</option>${roles.map((x,i)=>`<option value="${i}" ${String(r.role)===String(i)?"selected":""}>${esc(x.n)}${x.k==="lycra"?" (ليكرا)":""}</option>`).join("")}`:`<option value="">مفيش تقسيم للخامة لسه</option>`}</select></label>
-      <label style="grid-column:1/-1"><span>صنف الغزل من المخزن (للصرف)</span><select data-k="item">${tItemOpts(r)}</select></label>
+      <label style="grid-column:1/-1"><span>صنف الغزل${LK?" (من المواصفة)":" من المخزن (للصرف)"}</span><select data-k="item" ${LK?"disabled class=\"lk\"":""}>${tItemOpts(r)}</select></label>
       <label><span>قراءة ويسكو</span><input type="number" data-k="reading" value="${esc(r.reading)}" inputmode="decimal"></label>
       <label><span>المواكيك</span><input type="number" data-k="feeders" value="${esc(r.feeders)}" inputmode="numeric"></label>
       <label><span>عدد الإبر الشغالة</span><input type="number" data-k="nd" value="${esc(r.nd)}" inputmode="numeric" placeholder="${esc($("#t_n")?$("#t_n").value:"")}"></label>
