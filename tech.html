@@ -1067,7 +1067,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205115141";
+const APP_VERSION = "20261205121056";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3396,6 +3396,7 @@ async function openSoCost(o){
        const sel=editC&&y.choose?`<select data-ch="${l.id}" data-i="${y.i}"><option value="">${y.item?"":"اختار النسبة…"}</option>${YI.filter(x=>x.code.startsWith((y.type||"")+"-")&&x.cnt===(y.cnt||"").replace(/\s/g,"")).map(x=>`<option value="${esc(x.code)}" ${x.code===y.item?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`:"";
        return `<tr><td class="num">${fmt2(y.pct)}%</td><td>${sel||esc(y.name||"")}${y.est?` <span class="lockc">تقديري (متوسط)</span>`:""}${y.price==null?` <span class="badc">مفيش سعر</span>`:""}</td><td class="num">${y.price!=null?fmt2(y.price):"—"}</td><td class="num">${+y.waste?fmt2(y.waste)+"%":"—"}</td><td class="num">${cost!=null?fmt2(cost):"—"}</td></tr>`; }).join("")}
      </tbody></table></div>
+     ${l.kind!=="yarn"&&(l.detail||[]).length?`<div class="sub" style="margin:4px 0 8px">${l.detail[0].src==="card"?`نسب الخيوط من كارت التشغيل المعتمد <button class="linkbtn num" data-tcard="${l.detail[0].card_id}">${esc(l.detail[0].card||"")}</button>`:"نسب الخيوط من المواصفة: مفيش كارت تشغيل معتمد للمواصفة دي لسه."}</div>`:""}
      <div class="kvg"><span>الغزل للكيلو</span><b class="num">${fmt2(l.yarn_kg||0)}</b><span>الهالك (من المواصفة)</span><b class="num">${fmt2(l.waste_kg||0)}</b>
        ${l.kind!=="yarn"?`<span>تكلفة التشغيل/كجم</span><b>${editC?`<input type="number" inputmode="decimal" step="0.01" data-run="${l.id}" value="${l.run_kg??""}" style="max-width:110px">`:`<span class="num">${l.run_kg!=null?fmt2(l.run_kg):"—"}</span>`}</b>`:""}
        ${l.kind==="finished"?`<span>صباغة وتجهيز/كجم</span><b>${editC?`<input type="number" inputmode="decimal" step="0.01" data-dye="${l.id}" value="${l.dye_kg??""}" style="max-width:110px">`:`<span class="num">${l.dye_kg!=null?fmt2(l.dye_kg):"—"}</span>`}</b>`:""}
@@ -3417,6 +3418,7 @@ async function openSoCost(o){
   if($("#scsave")) $("#scsave").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); closeSheet(); openSoCost(o); }catch(e){ err(e); } };
   if($("#scok")) $("#scok").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:true,p_note:$("#scn").value||""}); toast("اتعتمد الفوركاست واتبعت للإدارة"); back(); }catch(e){ err(e); } };
   if($("#scback")) $("#scback").onclick=async()=>{ if(!$("#scn").value.trim()) return $("#scm").innerHTML=`<div class="msg err">اكتب سبب الرجوع في الملاحظة.</div>`; try{ await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:false,p_note:$("#scn").value}); toast("اترجع للمبيعات"); back(); }catch(e){ err(e); } };
+  document.querySelectorAll("[data-tcard]").forEach(x=>x.onclick=()=>openTechCard(+x.dataset.tcard));
   /* margin follows the price while it is being typed, before saving */
   document.querySelectorAll("[data-price]").forEach(inp=>inp.oninput=()=>{ let v=0,cs=0;
     L.forEach(l=>{ const i=document.querySelector(`[data-price="${l.id}"]`), pr=i?(+i.value||0):(+l.price||0), tc=+l.total_kg||0; v+=pr*l.qty; cs+=tc*l.qty;
