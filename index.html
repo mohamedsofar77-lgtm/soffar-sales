@@ -764,6 +764,8 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 .tdc .th{height:130px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:var(--bg)} .tdc .th canvas{max-height:130px;width:auto;margin:0;border:0}
 .tdc b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tdc small{color:var(--muted);font-size:.72rem}
 .dvroles{display:flex;flex-direction:column;gap:6px;margin:6px 0}.dvrole{display:grid;grid-template-columns:minmax(0,1fr) 92px auto auto;gap:6px;align-items:center}.dvrole small{color:var(--muted);font-size:.75rem}
+.twoq{margin-bottom:12px}.twq{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}.twq .mid{flex:1;min-width:220px}.twq .t{font-weight:600}.twq .m{color:var(--muted);font-size:.85rem;margin-top:2px}
+input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-allowed}.lkv{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft,#f3f4f6)}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
@@ -1065,7 +1067,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205104115";
+const APP_VERSION = "20261205111801";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1606,7 +1608,8 @@ function tBars(M){ if(!M||!M.length) return ""; const mx=Math.max(1,...M.map(x=>
   </svg><div class="tleg"><span><i class="b1"></i>كروت جديدة</span><span><i class="b2"></i>اتعتمدت</span></div></div>`; }
 async function viewTDash(){
   navRecord(); const v=$("#view");
-  v.innerHTML=header("لوحة المكتب الفني",refreshBtn())+`${TECH_APP?tModeSwitch():""}<div id="tdb"><div class="state">بيحمّل…</div></div>`;
+  v.innerHTML=header("لوحة المكتب الفني",refreshBtn())+`${TECH_APP?tModeSwitch():""}<div id="tdwq"></div><div id="tdb"><div class="state">بيحمّل…</div></div>`;
+  techMaster().then(()=>techWoQueue($("#tdwq"),5)).catch(()=>{});
   bindHeader(); tBindMode(v); $("#rf").onclick=()=>viewTDash();
   let d; try{ d=await rpc("fx_tech_dash"); }catch(e){ $("#tdb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const k=d.kpi||{}, P=d.pipeline||{}, Q=d.queue||{}, pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -1693,8 +1696,8 @@ async function techCardBox(el, spec, qty, opt={}){
   if(!el||!spec) return; el.innerHTML=`<div class="sub">بيحمّل كارت التشغيل…</div>`;
   let r; try{ r=await rpc("fx_tech_for_spec",{p_spec:spec}); await ensureYarnAvail().catch(()=>{}); }catch(e){ el.innerHTML=""; return; }
   const c=r&&r.card, W=(r&&r.waste)||{}, q=+qty||0;
-  if(!c){ el.innerHTML=`<div class="msg warn"><b>مفيش كارت تشغيل للمواصفة دي.</b> نسب الغزل وطول الغرزة لسه مش متسجلين من المكتب الفني.${r&&r.can_edit&&!S.me.preview?` <button class="btn sm" data-tcnew>اعمل كارت</button>`:""}</div>`;
-    const b=el.querySelector("[data-tcnew]"); if(b) b.onclick=()=>techEdit(null,{spec,name:opt.name||""}); return; }
+  if(!c){ el.innerHTML=`<div class="msg warn"><b>مفيش كارت تشغيل للمواصفة دي.</b> نسب الغزل وطول الغرزة لسه مش متسجلين من المكتب الفني.${r&&r.can_edit?` الكارت بيتعمل من أمر الشغل عند المكتب الفني بعد ما التخطيط يختار الماكينة.`:""}</div>`;
+    return; }
   const G=new Map(); (c.rows||[]).filter(x=>x.pct!=null).forEach(x=>{ const k=x.item||(String(x.cnt||"")+"|"+String(x.label||"")); const g=G.get(k); if(g){ g.pct=Math.round((g.pct+ +x.pct)*100)/100; g.n++; } else G.set(k,{...x,pct:+x.pct,n:1}); });
   const R=[...G.values()];
   const rows=R.map(x=>{ const w=+(W[x.item]||0), need=q*x.pct/100*(1+w/100), av=x.item?((S.yarnAvail||[]).find(y=>y.code===x.item)||{}).av:null; return {...x,w,need,av}; });
@@ -1753,14 +1756,52 @@ async function woDesigns(box, w){
       await rpc("fx_wo_design_add",{p_wo:w.id,p_name:f.name,p_data:wacB64(buf),p_meta:{w:x.W,h:x.H,dec:x.dec,name:x.name,date:x.date,colors:x.colors}});
       toast("اترفعت الرسمة"); woDesigns(box,w); }catch(err){ toast(err.message||errText(err),true); } }; }
 async function techMaster(){ if(!S.tm) S.tm=await rpc("fx_tech_master"); return S.tm; }
+const canPickMachine=()=>!S.me.preview&&(S.me.realRole==="admin"||["planning","factory_manager","management","training"].includes(S.me.department));
+function woMachOpts(L,type,cur){ const ok=L.filter(m=>!type||!m.type||m.type===type), use=ok.length?ok:L;
+  return `<option value="">— اختار الماكينة —</option>`+use.map(m=>`<option value="${esc(m.code)}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.cur&&m.cur.inch?` · ${m.cur.inch}″ × ${m.cur.gauge}G`:""}${m.cur&&m.cur.feeders?` · ${m.cur.feeders} مغذي`:""}${m.type?` · ${esc(m.type)}`:""}</option>`).join(""); }
+/* tech office: work orders the planning sent to a machine, waiting for their card */
+async function techWoQueue(box, lim){
+  let L; try{ L=await rpc("fx_tech_wo_queue")||[]; }catch(e){ box.innerHTML=""; return []; }
+  const can=!S.me.preview&&S.tm&&S.tm.can&&S.tm.can.edit;
+  const show=lim?L.slice(0,lim):L;
+  box.innerHTML=`<section class="card pad stack twoq"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">أوامر شغل مستنية كارت <span class="chip ${L.length?"st-requested":""}">${L.length}</span></h2></div>
+    ${L.length?"":`<div class="sub">مفيش أوامر مستنية. أول ما التخطيط يختار ماكينة لأمر شغل، هيظهر هنا.</div>`}
+    ${show.map(w=>`<div class="twq" data-w="${w.id}"><div class="mid"><div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.draft_id?` <span class="chip">فيه مسودة</span>`:""}</div>
+      <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""} · <b>${esc(w.machine_name||w.machine)}</b></div><div class="twm"></div></div>
+      ${can?`<div class="row wrapbtns"><button class="btn primary sm" data-mk>${w.draft_id?"كمّل الكارت":"اعمل الكارت"}</button><button class="btn sm" data-back>رجّعه للتخطيط</button></div>`:`<button class="btn sm" data-wopen>افتح الأمر</button>`}</div>`).join("")}
+    ${lim&&L.length>lim?`<button class="btn sm" data-all>كل الأوامر (${L.length})</button>`:""}</section>`;
+  box.onclick=async e=>{ if(e.target.closest("[data-all]")){ goTab("tech"); return; }
+    const it=e.target.closest("[data-w]"); if(!it) return; const id=+it.dataset.w, msg=it.querySelector(".twm");
+    if(e.target.closest("[data-wopen]")) return openWOById(id);
+    const mk=e.target.closest("[data-mk]"); if(mk){ busyBtn(mk,true); try{ const c=await rpc("fx_tech_card_from_wo",{p_wo:id}); techEdit(c); busyBtn(mk,false); }catch(x){ busyBtn(mk,false); msg.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
+    if(e.target.closest("[data-back]")){ msg.innerHTML=`<div class="row" style="margin-top:6px"><input type="text" class="twr" placeholder="ليه الماكينة دي مش مناسبة؟ مثلاً الجوج مش مظبوط" style="flex:1;min-width:0"><button class="btn sm danger" data-back2>رجّعه</button></div>`; msg.querySelector(".twr").focus(); return; }
+    const b2=e.target.closest("[data-back2]"); if(b2){ const note=msg.querySelector(".twr").value.trim(); if(!note){ toast("اكتب السبب",true); return; } busyBtn(b2,true);
+      try{ await rpc("fx_tech_wo_return",{p_wo:id,p_note:note}); toast("رجع للتخطيط بالملاحظة"); techWoQueue(box,lim); }catch(x){ busyBtn(b2,false); msg.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } } };
+  return L; }
+/* planning: open internal work orders that still need a machine */
+async function planMachineQueue(box, after){
+  if(!canPickMachine()){ box.innerHTML=""; return; }
+  let L; try{ L=await rpc("fx_wo_machine_queue")||[]; await loadMachines(); }catch(e){ box.innerHTML=""; return; }
+  if(!L.length){ box.innerHTML=""; return; }
+  const M=(S.mach&&S.mach.list)||[];
+  box.innerHTML=`<section class="card pad stack twoq"><h2 style="margin:0">أوامر محتاجة ماكينة <span class="chip st-requested">${L.length}</span></h2>
+    <div class="sub">اختار الماكينة لكل أمر شغل داخلي، وبعدها يوصل للمكتب الفني يعمل كارت التشغيل.</div>
+    ${L.map(w=>`<div class="twq" data-w="${w.id}"><div class="mid"><div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.machine_type?` <span class="chip s">${esc(w.machine_type)}</span>`:""}</div>
+      <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}</div>
+      ${w.machine_note?`<div class="msg warn" style="margin-top:6px">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}<div class="twm"></div></div>
+      <div class="row" style="gap:6px"><select data-ms style="min-width:0;flex:1">${woMachOpts(M,w.machine_type,"")}</select><button class="btn primary sm" data-msave>احفظ</button></div></div>`).join("")}</section>`;
+  box.onclick=async e=>{ const b=e.target.closest("[data-msave]"); if(!b) return; const it=b.closest("[data-w]"), v=it.querySelector("[data-ms]").value;
+    if(!v){ toast("اختار الماكينة",true); return; } busyBtn(b,true);
+    try{ await rpc("fx_wo_set_machine",{p_wo:+it.dataset.w,p_machine:v}); toast("الأمر اتبعت للمكتب الفني على الماكينة"); planMachineQueue(box,after); after&&after(); }catch(x){ busyBtn(b,false); it.querySelector(".twm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
 async function viewTech(){
   navRecord(); const v=$("#view");
   v.innerHTML=header("المكتب الفني",refreshBtn())+`<div class="sub">كروت تشغيل الماكينات: قراءة الويسكو لكل خيط ← طول الغرزة ونسبة السحب أوتوماتيك. الكارت بيتعتمد من مدير المصنع، وأي تعديل بعد الاعتماد بيعمل نسخة جديدة.</div>
     <div class="row wrapbtns"><input type="search" id="tq" placeholder="ابحث برقم أمر الشغل، اسم الخامة، النمرة، الماكينة…" value="${esc(S.tq||"")}" style="flex:1;min-width:0">${""}<span id="tnewb"></span></div>
+    <div id="twq"></div><div class="section-h"><h2>كل الكروت</h2></div>
     <div id="tlist" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.tm=null; viewTech(); };
   let m; try{ m=await techMaster(); }catch(e){ $("#tlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  if(m.can&&m.can.edit&&!S.me.preview){ $("#tnewb").innerHTML=`<button class="btn primary" id="tnew">+ كارت جديد</button>`; $("#tnew").onclick=()=>techEdit(null); }
+  techWoQueue($("#twq"));
   let t; $("#tq").oninput=e=>{ clearTimeout(t); t=setTimeout(()=>{ S.tq=e.target.value; load(); },300); };
   const load=async()=>{ let L; try{ L=await rpc("fx_tech_cards",{p_q:S.tq||""})||[]; }catch(e){ $("#tlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
     $("#tlist").innerHTML=L.length?`<section class="card">${L.map(x=>`<div class="row-i click" data-tc="${x.id}" role="button" tabindex="0"><div class="mid">
@@ -1778,6 +1819,7 @@ async function openTechCard(id){
   const diff=R.some(r=>r.paper_pct!=null&&r.pct!=null&&Math.abs(r.paper_pct-r.pct)>0.05);
   sheet(`<div class="sheet-h"><h3>كارت ${esc(c.wo_ref||c.no)}</h3><span class="chip">${c.status==="approved"?"معتمد":c.status==="draft"?"مسودة":"نسخة قديمة"}${c.version>1?` · نسخة ${c.version}`:""}</span></div>
     ${c.status==="superseded"&&c.newer?`<div class="msg warn">فيه نسخة أحدث من الكارت ده. <button class="linkbtn" id="tnewer">افتحها</button></div>`:""}
+    ${c.wo_id?`<div class="sub">أمر الشغل <button class="linkbtn num" id="twoo">${esc(c.wo_ref||"")}</button>${c.customer_name?` · ${esc(c.customer_name)}`:""}${c.wo_qty?` · <b class="num">${fmt(c.wo_qty)}</b> كجم`:""}</div>`:`<div class="msg">الكارت ده قديم ومش مربوط بأمر شغل في البرنامج.</div>`}
     <div class="tcard"><div class="th"><div><small>رقم أمر الشغل</small><b class="num">${esc(c.wo_ref||"—")}</b></div><div style="grid-column:span 2"><small>اسم الخامة</small><b>${esc(c.name||"—")}</b>${c.spec?` <span class="num codev">${esc(c.spec)}</span>`:""}</div></div>
       <div class="th"><div><small>الماكينة</small><b>${esc(c.machine_name||"—")}</b>${c.maker?`<small>${esc(c.maker)}</small>`:""}</div><div><small>البوصة × الجوج</small><b class="num">${c.inch??"—"} × ${c.gauge??"—"}</b></div><div><small>عدد الإبر</small><b class="num">${c.needles??"—"}</b></div></div>
       <div style="overflow-x:auto"><table class="ttbl"><thead><tr><th>الفتلة</th><th>النوع</th><th>قراءة ويسكو<br>سم/لفة</th><th>طول غرزة ويسكو</th><th>المواكيك</th><th>نسبة السحب</th><th>طول غرزة</th></tr></thead><tbody>
@@ -1798,11 +1840,14 @@ async function openTechCard(id){
     ${c.sample_no?`<div class="sub">مربوط بالعينة <button class="linkbtn" id="tsmp">${esc(c.sample_no)}</button></div>`:""}
     ${c.note?`<div class="sub">ملاحظة: ${esc(c.note)}</div>`:""}
     <div id="tcm"></div>
-    <div class="row wrapbtns">${!ro&&can.edit?`<button class="btn primary" id="ted">تعديل</button>`:""}${!ro&&can.approve?`<button class="btn primary" id="tap">اعتماد مدير المصنع</button>`:""}${!ro&&can.revise?`<button class="btn" id="trv">نسخة جديدة للتعديل</button>`:""}${!ro&&can.edit?`<button class="btn danger" id="tdl">حذف المسودة</button>`:""}<button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
+    <div class="row wrapbtns">${!ro&&can.edit?`<button class="btn primary" id="ted">تعديل</button>`:""}${!ro&&can.ret?`<button class="btn" id="tret">الماكينة مش مناسبة؟ رجّعه للتخطيط</button>`:""}${!ro&&can.approve?`<button class="btn primary" id="tap">اعتماد مدير المصنع</button>`:""}${!ro&&can.revise?`<button class="btn" id="trv">نسخة جديدة للتعديل</button>`:""}${!ro&&can.edit?`<button class="btn danger" id="tdl">حذف المسودة</button>`:""}<button class="btn grow" onclick="closeAllSheets()">قفل</button></div>`);
   const err=e=>$("#tcm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`;
   techDesigns($("#tdz"), c);
   if($("#tdva")) $("#tdva").onclick=async e=>{ busyBtn(e.target,true); try{ const d=tDivNorm(c.mdiv,c); await rpc("fx_tech_card_save",{p_id:c.id,p_data:tCardPayload(c,tApplyDiv(d,c))}); toast("المواكيك والإبر الشغالة اتطبقت من تقسيم الخامة"); openTechCard(c.id); }catch(x){ busyBtn(e.target,false); err(x); } };
   if($("#tnewer")) $("#tnewer").onclick=()=>openTechCard(c.newer);
+  if($("#twoo")) $("#twoo").onclick=()=>openWOById(c.wo_id);
+  if($("#tret")) $("#tret").onclick=()=>{ $("#tcm").innerHTML=`<div class="row"><input type="text" id="tretn" placeholder="ليه الماكينة دي مش مناسبة؟" style="flex:1;min-width:0"><button class="btn danger" id="tret2">رجّعه للتخطيط</button></div><div class="sub">المسودة هتتمسح والأمر يرجع للتخطيط يختار ماكينة تانية.</div>`; $("#tretn").focus();
+    $("#tret2").onclick=async e=>{ const n=$("#tretn").value.trim(); if(!n) return toast("اكتب السبب",true); busyBtn(e.target,true); try{ await rpc("fx_tech_wo_return",{p_wo:c.wo_id,p_note:n}); toast("رجع للتخطيط"); closeAllSheets(); if(S.tab==="tech") viewTech(); }catch(x){ busyBtn(e.target,false); err(x); } }; };
   if($("#tsmp")) $("#tsmp").onclick=()=>openSample(c.sample_id);
   if($("#ted")) $("#ted").onclick=()=>techEdit(c);
   if($("#tdv")) $("#tdv").onclick=()=>techDivEdit(c);
@@ -1811,6 +1856,8 @@ async function openTechCard(id){
   if($("#tdl")) $("#tdl").onclick=()=>{ $("#tcm").innerHTML=`<div class="msg warn">متأكد تمسح المسودة؟ <button class="btn sm danger" id="tdl2">امسح</button></div>`; $("#tdl2").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_tech_card_delete",{p_id:c.id}); toast("اتمسحت"); closeAllSheets(); if(S.tab==="tech") viewTech(); }catch(x){ err(x); } }; };
 }
 async function techEdit(c,pre){
+  if(!c) return toast("كارت التشغيل بيتعمل من أمر شغل: افتح «أوامر شغل مستنية كارت» في المكتب الفني.",true);
+  const LK=!!c.wo_id;
   let m; try{ m=await techMaster(); await Promise.all([ensureSpecs().catch(()=>{}),ensureYarnAvail().catch(()=>{})]); }catch(e){ return toast(errText(e),true); }
   const st={id:c?c.id:null, wo_ref:c?c.wo_ref||"":"", name:c?c.name||"":(pre&&pre.name)||"", spec:c?c.spec||"":(pre&&pre.spec)||"", sample_id:c?c.sample_id:(pre&&pre.sample_id)||null,
     machine:c?c.machine||"":"", gauge:c?c.gauge??"":"", inch:c?c.inch??"":"", needles:c?c.needles??"":"", feeders_total:c?c.feeders_total??"":"",
@@ -1823,18 +1870,19 @@ async function techEdit(c,pre){
     if(roles){ const mains=roles.map((r,i)=>({...r,i})).filter(r=>r.k==="main"), ly=roles.findIndex(r=>r.k==="lycra"); let n=0;
       st.rows.forEach(r=>{ if(r.role!==""&&r.role!=null&&roles[+r.role]) return; const isL=/ليكرا|lycra|سباندكس/i.test(r.label||""); r.role=isL&&ly>=0?ly:(mains[n]?mains[n++].i:""); }); }
     drawRows(); };
-  sheet(`<div class="sheet-h"><h3>${c?`تعديل كارت ${esc(c.wo_ref||c.no)}`:"كارت تشغيل جديد"}</h3></div>
+  sheet(`<div class="sheet-h"><h3>${c?`كارت أمر الشغل ${esc(c.wo_ref||c.no)}`:"كارت تشغيل جديد"}</h3></div>
+    ${LK?`<div class="msg">أمر الشغل والخامة والماكينة جايين من التخطيط ومقفولين. البوصة والجوج من سجل الماكينة، والإبر والمواكيك تقدر تقللهم بس.</div>`:""}
     ${st.sample_id&&!c?`<div class="msg ok">الكارت ده هيتربط بالعينة.</div>`:""}
-    <div class="row wrapbtns"><label class="grow"><span>رقم أمر الشغل</span><input type="text" id="t_wo" value="${esc(st.wo_ref)}" placeholder="STK4055"></label><label class="grow"><span>اسم الخامة</span><input type="text" id="t_nm" value="${esc(st.name)}"></label></div>
-    <label><span>الماكينة</span><select id="t_m"><option value="">— اختار —</option>${M.map(x=>`<option value="${esc(x.code)}" ${x.code===st.machine?"selected":""}>${esc(x.name)} · ${x.inch}″ × ${x.gauge}G · ${x.needles} إبرة · ${x.feeders} مغذي${x.type?" · "+esc(x.type):""}</option>`).join("")}</select></label>
-    <div class="row wrapbtns"><label class="grow"><span>البوصة</span><input type="number" id="t_in" value="${esc(st.inch)}" inputmode="decimal"></label><label class="grow"><span>الجوج</span><input type="number" id="t_g" value="${esc(st.gauge)}" inputmode="numeric"></label><label class="grow"><span>عدد الإبر</span><input type="number" id="t_n" value="${esc(st.needles)}" inputmode="numeric"><small class="sub" id="t_nh"></small></label><label class="grow"><span>المواكيك المستخدمة في الكارت</span><input type="number" id="t_f" value="${esc(st.feeders_total)}" inputmode="numeric"><small class="sub" id="t_fh"></small></label></div>
+    <div class="row wrapbtns"><label class="grow"><span>رقم أمر الشغل</span><input type="text" id="t_wo" value="${esc(st.wo_ref)}" placeholder="STK4055" ${LK?"readonly class=\"lk\"":""}></label><label class="grow"><span>اسم الخامة</span><input type="text" id="t_nm" value="${esc(st.name)}" ${LK?"readonly class=\"lk\"":""}></label></div>
+    <label><span>الماكينة${LK?" (من التخطيط)":""}</span><select id="t_m" ${LK?"disabled class=\"lk\"":""}><option value="">— اختار —</option>${M.map(x=>`<option value="${esc(x.code)}" ${x.code===st.machine?"selected":""}>${esc(x.name)} · ${x.inch}″ × ${x.gauge}G · ${x.needles} إبرة · ${x.feeders} مغذي${x.type?" · "+esc(x.type):""}</option>`).join("")}</select></label>
+    <div class="row wrapbtns"><label class="grow"><span>البوصة</span><input type="number" id="t_in" value="${esc(st.inch)}" inputmode="decimal" ${LK&&st.inch!==""?"readonly class=\"lk\"":""}></label><label class="grow"><span>الجوج</span><input type="number" id="t_g" value="${esc(st.gauge)}" inputmode="numeric" ${LK&&st.gauge!==""?"readonly class=\"lk\"":""}></label><label class="grow"><span>عدد الإبر</span><input type="number" id="t_n" value="${esc(st.needles)}" inputmode="numeric"><small class="sub" id="t_nh"></small></label><label class="grow"><span>المواكيك المستخدمة في الكارت</span><input type="number" id="t_f" value="${esc(st.feeders_total)}" inputmode="numeric"><small class="sub" id="t_fh"></small></label></div>
     <div class="dsec">الخيوط</div><div class="sub">لكل خيط: النمرة، النوع، قراءة الويسكو (سم في اللفة للمغذي)، وعدد المواكيك. النسبة وطول الغرزة بيتحسبوا وأنت بتكتب. «الإبر الشغالة» هي إبر السلندر والديال اللي الخيط بيشتغل عليها: السلندر والديال في الريب والانترلوك، و2 من 3 في الدربي 2×1.</div>
     <datalist id="t_cl">${[...new Set(conv.map(x=>x[1]))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
     <datalist id="t_ll">${["كومباكت","مسرح","ممشط","شانيه 8%","مخلوط","فسكوز","مودال","سيرو","بوليستر ابيض","بوليستر محلول","ليكرا"].map(x=>`<option value="${x}">`).join("")}</datalist>
     <div id="t_rows"></div><button type="button" class="btn sm" id="t_add">+ خيط</button>
     <div id="t_sum" class="sub"></div>
     <div class="row wrapbtns"><label class="grow"><span>الوزن جم/م²</span><input type="number" id="t_gsm" value="${esc(st.gsm)}" inputmode="decimal"></label><label class="grow"><span>العرض سم</span><input type="number" id="t_w" value="${esc(st.width)}" inputmode="decimal"></label><label class="grow"><span>إبرة شق</span><input type="text" id="t_sl" value="${esc(st.slit)}"></label></div>
-    <label><span>المواصفة اللي الكارت ده بتاعها</span><div id="t_sp"></div><small class="sub">الكارت المعتمد هو اللي بيظهر في أوامر التشغيل والمواصفة، ومنه بيتحسب صرف الغزل.</small></label>
+    <label><span>المواصفة اللي الكارت ده بتاعها</span>${LK?`<div class="lkv"><span class="num">${esc(st.spec)}</span> ${esc(st.name)}</div>`:`<div id="t_sp"></div>`}<small class="sub">الكارت المعتمد هو اللي بيظهر في أوامر التشغيل والمواصفة، ومنه بيتحسب صرف الغزل.</small></label>
     <label><span>ملاحظة</span><input type="text" id="t_note" value="${esc(st.note)}"></label>
     <div id="t_m2"></div><div class="row"><button class="btn primary grow" id="t_go">احفظ الكارت</button><button class="btn" id="t_x">رجوع</button></div>`);
   const rowsEl=$("#t_rows");
@@ -1865,7 +1913,7 @@ async function techEdit(c,pre){
   ["#t_n","#t_f","#t_in","#t_g"].forEach(q=>$(q).oninput=drawOut);
   $("#t_x").onclick=()=>c&&c.id?openTechCard(c.id):closeAllSheets();
   drawRows(); if(!roles&&st.spec) loadRoles();
-  picker($("#t_sp"), S.specs||[], y=>specLbl(y), "اكتب كود المواصفة أو اسمها", y=>{ st.spec=y?y.code:""; loadRoles(); }, null, st.spec?(S.specs||[]).find(y=>y.code===st.spec)||{code:st.spec,name:st.spec}:null);
+  if($("#t_sp")) picker($("#t_sp"), S.specs||[], y=>specLbl(y), "اكتب كود المواصفة أو اسمها", y=>{ st.spec=y?y.code:""; loadRoles(); }, null, st.spec?(S.specs||[]).find(y=>y.code===st.spec)||{code:st.spec,name:st.spec}:null);
   $("#t_go").onclick=async e=>{ { const ft=+$("#t_f").value||0, mx=M.find(y=>y.code===$("#t_m").value), rf=mx?+mx.feeders||0:0;
       if(rf&&ft>rf) return toast(`مرفوض: المواكيك المستخدمة في الكارت (${ft}) أكتر من مواكيك الماكينة في سجل الماكينات (${rf}). الكارت يقدر يوقف مواكيك، لكن ما يزودش عن السجل.`,true); }
     { const mx=M.find(y=>y.code===$("#t_m").value), nd=+$("#t_n").value||0, cap=+$("#t_f").value||(mx?+mx.feeders||0:0);
@@ -1944,7 +1992,7 @@ async function openSample(id){
       <div class="flabel">المواصفة المقترحة</div>
       <label><span>مواصفة موجودة مطابقة (من غير تجربة)</span><div id="sa_sp"></div></label>
       <div class="row wrapbtns"><button class="btn" id="sa_new">أو اعمل مواصفة جديدة (مسودة تحت التجربة)</button></div><div class="sub" id="sa_ch"></div>
-      <div class="row wrapbtns"><button class="btn" id="sa_tc">كارت المكتب الفني (قراءات الويسكو)</button></div>
+      <div class="sub">كارت التشغيل بيتعمل من أمر شغل التجربة لما التخطيط يختار الماكينة.</div>
       <button class="btn primary" id="sa_go">احفظ التحليل وابعته</button>`;
     if(x.status==="trial"&&can.trial) act=!x.wo_id?`<div class="dsec">تجربة على الماكينة (الإنتاج)</div><div class="row wrapbtns"><label class="grow"><span>كمية التجربة كجم</span><input type="number" id="sa_q" value="25"></label><label class="grow"><span>الماكينة</span><input type="text" id="sa_m" list="sa_ml"></label></div>
         <datalist id="sa_ml">${((S.mach&&S.mach.list)||[]).map(m=>`<option value="${esc(m.code)}">${esc(m.name||"")}</option>`).join("")}</datalist><button class="btn primary" id="sa_go">ابدأ التجربة (أمر شغل تجربة)</button>`
@@ -1972,7 +2020,6 @@ async function openSample(id){
   if($("#sa_so")) $("#sa_so").onclick=()=>openSorder(x.sorder_id);
   if($("#sa_cx")) $("#sa_cx").onclick=()=>{ $("#smam").innerHTML=`<div class="row"><input type="text" id="sa_cxr" placeholder="سبب الإلغاء" style="flex:1;min-width:0"><button class="btn danger" id="sa_cxg">إلغاء</button></div>`; $("#sa_cxg").onclick=async e=>{ if(await step("cancel",{note:$("#sa_cxr").value},e.target)) reload("اتلغت"); }; };
   if(x.status==="new"&&$("#sa_go")) $("#sa_go").onclick=async e=>{ if(await step("receive",{where:$("#sa_w").value},e.target)) reload("اتبعتت للمكتب الفني"); };
-  if($("#sa_tc")) $("#sa_tc").onclick=()=>techEdit(null,{sample_id:x.id,name:x.title,gsm:x.gsm,width:x.width});
   if(x.status==="analysis"&&$("#sa_go")){ let pick=x.spec&&!x.spec_draft?{code:x.spec,draft:false}:x.spec&&x.spec_draft?{code:x.spec,draft:true}:null;
     const showPick=()=>{ $("#sa_ch").innerHTML=pick?`المختار: <b class="num">${esc(pick.code)}</b> ${pick.draft?"· مواصفة جديدة مسودة · هتروح للتجربة":"· مواصفة موجودة · هتروح للتكاليف على طول"}`:"لسه ما اخترتش مواصفة."; };
     await ensureSpecs().catch(()=>{});
@@ -4047,7 +4094,8 @@ async function viewWO(){
   <div class="bsubs" id="wloc">${[["","كل الأماكن"],["on_machine","على المكن"],["at_quality","في الجودة"],["greige_done","في مخزن الخام"],["at_dyehouse","في المصبغة"],["finished","في مخزن المجهز"],["requested","طلب جديد"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${(S.woLoc||"")===k}">${l}<span class="num" data-c="${k}"></span></button>`).join("")}</div>
   <div class="seg" id="wtg" style="margin-top:8px"><button data-t="" aria-pressed="${!S.woTgt}">الخطتين</button><button data-t="greige" aria-pressed="${S.woTgt==="greige"}">خطة الخام</button><button data-t="finished" aria-pressed="${S.woTgt==="finished"}">خطة المجهز</button></div>
   <div class="search">${ICONS.search}<input type="search" id="wq" placeholder="ابحث برقم الأمر أو العميل أو الصنف"></div>
-  <div class="card" id="wlist"><div class="state">بيحمّل…</div></div>`; bindHeader();
+  <div id="wmq"></div><div class="card" id="wlist"><div class="state">بيحمّل…</div></div>`; bindHeader();
+  planMachineQueue($("#wmq"),()=>viewWO());
   $("#wseg").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.woOpen=b.dataset.k==="1";viewWO()};
   $("#wloc").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.woLoc=b.dataset.k;$("#wloc").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
   $("#wtg").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.woTgt=b.dataset.t;viewWO()};
@@ -4062,7 +4110,7 @@ async function viewWO(){
     if(!rows.length){ $("#wlist").innerHTML=`<div class="state"><strong>مفيش أوامر هنا</strong></div>`; return; }
     $("#wlist").innerHTML=rows.map(w=>{const left=(+w.qty_required)-(+w.qty_delivered||0); const pct=(+w.qty_required)>0?Math.max(0,Math.min(100,Math.round((+w.qty_delivered||0)/(+w.qty_required)*100))):0; return `<div class="item tkt" data-ws="${esc(w.status)}" data-id="${w.id}">
       <div class="item-top"><div class="item-title"><span class="num">${esc(w.wo_no)}</span> · ${esc(w.customer_name||"")} ${cd(w.customer_code)}</div><span class="row" style="gap:6px">${w.overdue?`<span class="chip st-returned">متأخر</span>`:""}<span class="chip st-${w.status}">${WO_ST[w.status]||w.status}</span></span></div>
-      <div class="kv"><b>${esc(w.spec_name||"")}</b><span class="num">${esc(w.spec_code)}</span><span>${esc(w.color||"")}</span>${w.due_date?`<span class="${w.overdue?"badc":""}">التسليم ${new Date(w.due_date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}</span>`:""}${w.images?`<span>${ICONS.camera} ${w.images}</span>`:""}${w.warehouse_target?`<span class="chip ${w.warehouse_target==="greige"?"g":"f"}">${w.warehouse_target==="greige"?"يتسلم خام":"يتسلم مجهز"}</span>`:""}</div>
+      <div class="kv"><b>${esc(w.spec_name||"")}</b><span class="num">${esc(w.spec_code)}</span><span>${esc(w.color||"")}</span>${(w.production_type||"internal")==="internal"&&["requested","on_machine","partial_return"].includes(w.status)?(w.machine_code?`<span class="chip s">${esc(w.machine_name||w.machine_code)}</span>`:`<span class="chip st-returned">من غير ماكينة</span>`):""}${w.card?`<span class="chip">${w.card.status==="approved"?"كارت معتمد":"كارت مسودة"}</span>`:""}${w.due_date?`<span class="${w.overdue?"badc":""}">التسليم ${new Date(w.due_date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}</span>`:""}${w.images?`<span>${ICONS.camera} ${w.images}</span>`:""}${w.warehouse_target?`<span class="chip ${w.warehouse_target==="greige"?"g":"f"}">${w.warehouse_target==="greige"?"يتسلم خام":"يتسلم مجهز"}</span>`:""}</div>
       <div class="kv"><span>المطلوب <b class="num">${fmt(w.qty_required)}</b></span><span>اتسلّم <b class="num">${fmt(w.qty_delivered)}</b></span><span>الباقي <b class="num">${fmt(left)}</b> كجم</span>${+w.qty_returned?`<span>مرتجع <b class="num badc">${fmt(w.qty_returned)}</b> كجم</span>`:""}${w.requested_by_name?`<span>${esc(w.requested_by_name)} · ${dt(w.created_at)}</span>`:`<span class="sub">${dt(w.created_at)}</span>`}</div>
       <div class="tkp" role="img" aria-label="اتسلّم ${pct}%"><span style="width:${pct}%"></span><b class="num">${pct}%</b></div>
       ${w.note?`<div class="kv">${esc(w.note)}</div>`:""}
@@ -4171,7 +4219,11 @@ function openWODetail(w){
    ${dl([["العميل",`${esc(w.customer_name||"")} ${cd(w.customer_code)}`],["الصنف",`${esc(w.spec_name||"")} ${cd(w.spec_code)}`],["اللون",esc(w.color||"")],
      ["التسليم",w.warehouse_target?(w.warehouse_target==="greige"?"العميل هياخده خام":"العميل هياخده مجهز"):""],
      ["المطلوب",`<b class="num">${fmt2(w.qty_required)}</b> كجم`],["اتسلّم",`<span class="num">${fmt2(w.qty_delivered)}</span> كجم`],["الباقي",`<b class="num">${fmt2(left)}</b> كجم`],
+     ["الماكينة",(w.production_type||"internal")!=="internal"?"":w.machine_code?`<b>${esc(w.machine_name||w.machine_code)}</b>`:`<span class="badc">لسه التخطيط ما اختارش</span>`],
+     ["كارت التشغيل",w.card?`<button class="linkbtn" id="wcard">${esc(w.card.no)} · ${w.card.status==="approved"?"معتمد":"مسودة"}</button>`:""],
      ["المرتجع",+w.qty_returned?`<b class="num badc">${fmt2(w.qty_returned)}</b> كجم`:""],["طلبه",w.requested_by_name?`${esc(w.requested_by_name)} · ${dt(w.created_at)}`:""],["ملاحظة",esc(w.note||"")]])}
+   ${w.machine_note&&!w.machine_code?`<div class="msg warn">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}
+   ${canPickMachine()&&(w.production_type||"internal")==="internal"&&["requested","on_machine","partial_return"].includes(w.status)&&!(w.card&&w.card.status==="approved")?`<div class="row"><label class="grow"><span>${w.machine_code?"غيّر الماكينة":"اختار الماكينة"}</span><select id="wmach"><option>بيحمّل…</option></select></label><button class="btn" id="wmachs" style="align-self:flex-end">احفظ</button></div>`:""}
    <div class="row"><label class="grow"><span>مطلوب يتسلّم يوم ${w.overdue?`<span class="chip st-returned">متأخر</span>`:""}</span><input type="date" id="wdue" value="${esc(w.due_date||"")}"></label><button class="btn" id="wdues" style="align-self:flex-end">حفظ التاريخ</button></div>
    ${(w.events||[]).length?`<div class="dsec">المراحل</div><div class="tl">${w.events.map(e=>`<div class="tli"><span class="chip st-${e.status}">${WO_ST[e.status]||e.status}</span><span class="sub">${dt(e.at)}</span>${e.note?`<span class="sub">${esc(e.note)}</span>`:""}</div>`).join("")}</div>`:""}
    ${w.spec_code?`<div class="dsec">كارت التشغيل وصرف الغزل</div><div id="wtc"></div>`:""}
@@ -4180,6 +4232,10 @@ function openWODetail(w){
    ${(w.returns||[]).length?`<div class="dsec">سجل المرتجعات</div><div class="ret">${w.returns.map(r=>`<div><b class="num">${fmt2(r.qty)}</b> كجم · ${esc(r.reason)}${r.supplier?` · ${esc(r.supplier)}`:""}${r.note?` · ${esc(r.note)}`:""} <span class="sub">${dt(r.at)}</span>${r.images?` <button class="linkbtn" data-rimg="${r.id}">${ICONS.camera} ${r.images} صورة</button>`:""}</div>`).join("")}</div><div id="rgal2"></div>`:""}
    <div class="row">${["admin","warehouse","planning"].includes(S.me.role)&&(+w.qty_returned)<(+w.qty_required)-0.001?`<button class="btn danger" id="dret">تسجيل مرتجع</button>`:""}<button class="btn grow" onclick="closeSheet()">قفل</button></div>`);
   if($("#dret")) $("#dret").onclick=()=>openReturn(w);
+  if($("#wcard")) $("#wcard").onclick=()=>openTechCard(w.card.id);
+  if($("#wmach")) loadMachines().then(d=>{ $("#wmach").innerHTML=woMachOpts(d.list||[],"",w.machine_code||""); }).catch(()=>{});
+  if($("#wmachs")) $("#wmachs").onclick=async e=>{ const v=$("#wmach").value; if(!v) return toast("اختار الماكينة",true); busyBtn(e.target,true);
+    try{ await rpc("fx_wo_set_machine",{p_wo:w.id,p_machine:v}); w.machine_code=v; w.machine_name=((S.mach&&S.mach.by[v])||{}).name||v; w.machine_note=null; toast("الماكينة اتحفظت واتبعت للمكتب الفني"); openWODetail(w); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } };
   $("#sheet .sheet").insertAdjacentHTML("beforeend",`<button class="btn primary" id="wsend">${ICONS.send} ابعت الأمر لقسم</button>`);
   $("#wsend").onclick=()=>openSend("wo",String(w.id),`أمر ${w.wo_no} · ${w.customer_name||""} · ${w.spec_name||""} ${w.color||""} · ${fmt(w.qty_required)} كجم`);
   gallery($("#wgal"),"wo",w.id,{caption:"ديزاين"}); woDesigns($("#wjq"),w);
