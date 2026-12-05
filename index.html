@@ -1067,7 +1067,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205122827";
+const APP_VERSION = "20261205122909";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1802,6 +1802,7 @@ async function matDivCard(box){
     <div class="sub">كل خامة ليها رسمة تقسيم واحدة، بتظهر في كل كروت مواصفاتها. أول ما التخطيط يكود خامة جديدة بتظهر هنا فوق ويوصلك تنبيه.</div>
     <input type="search" id="mdq" placeholder="ابحث بكود الخامة أو اسمها أو نوع الماكينة…" value="${esc(q)}"><div id="mdl" class="stack"><div class="sub">بيحمّل…</div></div></section>`;
   const load=async()=>{ let d; try{ d=await rpc("fx_mat_div_list",{p_q:q||null}); }catch(e){ $("#mdl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+    if(!d||!$("#mdl")){ if($("#mdl")) $("#mdl").innerHTML=""; return; }
     $("#mdcn").innerHTML=`<b class="num">${fmt(d.nodiv)}</b> خامة من غير تقسيم من <b class="num">${fmt(d.total)}</b>${d.new?` · <span class="chip st-requested">${d.new} جديدة</span>`:""}`;
     $("#mdl").innerHTML=(d.items||[]).map(m=>`<div class="twq" data-mat="${esc(m.code)}"><div class="mid"><div class="t"><span class="num codev">${esc(m.code)}</span> <b>${esc(m.name||"")}</b>${m.machine_type?` <span class="chip s">${esc(m.machine_type)}</span>`:""}${m.is_new&&!m.has_div?` <span class="chip st-requested">جديدة</span>`:""}</div>
       <div class="m">${m.has_div?`✓ عليها تقسيم${m.updated_at?` · ${dt(m.updated_at)}`:""}${m.updated_by?` · ${esc(m.updated_by)}`:""}`:`<span class="badc">لسه من غير تقسيم</span>`} · ${m.specs} مواصفة${m.open_wo?` · <b class="num">${m.open_wo}</b> أمر شغل مفتوح`:""}${m.is_new&&m.created_at?` · اتكودت ${dt(m.created_at)}`:""}</div></div>
