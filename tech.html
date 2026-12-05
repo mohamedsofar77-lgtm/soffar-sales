@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>المكتب الفني · صفار جروب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=IBM+Plex+Sans:wght@600&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=IBM+Plex+Sans:wght@600&display=swap" media="print" onload="this.media='all'">
+<script src="supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <style>
 :root{
   --bg:#f3f4f7; --surface:#fff; --ink:#1b2033; --muted:#646b80; --line:#dfe2ea;
@@ -1074,7 +1074,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205143300";
+const APP_VERSION = "20261205145118";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1417,7 +1417,10 @@ function startUpdateCheck(){
 }
 function applyUpdate(v){
   if(S._updating) return;
-  const go=()=>{ S._updating=true; location.replace(location.pathname+"?v="+encodeURIComponent(v)); };
+  /* reload once per new version and keep the #k= key; if the page still comes back old (server cache), stop and offer a button instead of reloading again and again */
+  let tried=""; try{ tried=sessionStorage.getItem("soffar_upd_try")||""; }catch(e){}
+  const go=()=>{ S._updating=true; try{ sessionStorage.setItem("soffar_upd_try",v); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash); };
+  if(tried===v){ if(!document.getElementById("updbar")){ const b=document.createElement("div"); b.id="updbar"; b.innerHTML='<span>فيه تحديث جديد للتطبيق</span><button class="btn sm primary" type="button">حدّث دلوقتي</button>'; b.querySelector("button").onclick=()=>{ try{ sessionStorage.removeItem("soffar_upd_try"); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(v)+"&r="+Date.now()+location.hash); }; document.body.appendChild(b); } return; }
   const busy=!!document.querySelector("#sheet .sheet")||!!document.querySelector(".lightbox")||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
   if(!busy) return go();
   if(!document.getElementById("updbar")){ const b=document.createElement("div"); b.id="updbar"; b.innerHTML='<span>فيه تحديث جديد للتطبيق</span><button class="btn sm primary" type="button">حدّث دلوقتي</button>'; b.querySelector("button").onclick=go; document.body.appendChild(b); }
