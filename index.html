@@ -773,6 +773,8 @@ input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-
 .wdue{display:flex;flex-direction:column;gap:2px;flex:0 0 150px}.wdue small{color:var(--muted);font-size:.72rem}.chip.st-waiting{background:#fff4e0;color:#8a5a00}
 .pord[role=button]{cursor:pointer}.pdet{background:var(--soft,#f6f7f9);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.pkv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin-bottom:8px}.pkv span{color:var(--muted)}
 .sbw{display:flex;align-items:center;gap:6px;min-width:0;width:100%}.sbw>input{flex:1 1 auto;min-width:0;width:auto}.sbtn{flex:0 0 auto;height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--navy,#1f2a44);color:#fff;font:inherit;font-weight:700;cursor:pointer}.search .sbtn{height:40px;margin-inline-end:4px}.row>.sbw,.wrapbtns>.sbw{flex:1 1 220px}
+#pkp .pk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);background:var(--card,#fff);border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;text-align:start;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#pkp .pk b{font-size:1.5rem}#pkp .pk small{color:var(--muted)}#pkp .pk.late b{color:var(--bad,#b42318)}#pkp .pk.on{outline:2px solid var(--navy,#1f2a44);background:var(--indigo-soft,#eef2ff)}#pkp .pk:active{transform:scale(.98)}
+@media (max-width:600px){#pkp{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#pkp .pk{padding:8px 10px;border-radius:12px}#pkp .pk b{font-size:1.2rem}#pkp .pk small{font-size:.72rem;line-height:1.3}}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
@@ -1074,7 +1076,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205145118";
+const APP_VERSION = "20261205145749";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1843,16 +1845,24 @@ async function viewProd(){
   navRecord(); const v=$("#view");
   v.innerHTML=header("جدول الماكينات",refreshBtn())+`<div class="sub">التخطيط بيحط الأمر على الماكينة بتاريخ استلام الخام المتفق. الإنتاج بيدخّله على الماكينة في الوقت اللي يلحق بيه التاريخ، بشرط يكون عليه كارت تشغيل معتمد.</div>
     <div class="row wrapbtns"><input type="search" id="pq" placeholder="ابحث بالماكينة أو رقم الأمر أو الصنف…" style="flex:1;min-width:0" value="${esc(S.pq||"")}"><div class="seg" id="pf"><button data-k="busy" aria-pressed="${(S.pf||"busy")==="busy"}">عليها شغل</button><button data-k="all" aria-pressed="${S.pf==="all"}">كل الماكينات</button></div></div>
-    <div id="pkp" class="tkpis"></div><div id="pb" class="stack"><div class="state">بيحمّل…</div></div>`;
+    <div id="pkp" class="tkpis"></div><div id="pkf" class="sub"></div><div id="pb" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewProd();
   let d; try{ d=await rpc("fx_prod_board"); }catch(e){ $("#pb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const can=d.can&&!S.me.preview, MS=d.machines||[];
   const all=MS.flatMap(m=>(m.orders||[]).map(o=>({...o,m})));
-  $("#pkp").innerHTML=`<div><b class="num">${all.filter(o=>o.status==="on_machine").length}</b><small>أمر على المكن</small></div><div><b class="num">${all.filter(o=>o.status==="waiting").length}</b><small>أمر في الانتظار</small></div><div><b class="num">${all.filter(o=>o.status==="waiting"&&!(o.card&&o.card.status==="approved")).length}</b><small>مستني كارت معتمد</small></div><div><b class="num" style="color:var(--bad,#b42318)">${all.filter(o=>o.late).length}</b><small>متأخر عن التاريخ المتفق</small></div><div><b class="num">${MS.filter(m=>!(m.orders||[]).some(o=>o.status==="on_machine")).length}</b><small>ماكينة فاضية</small></div>`;
+  /* the five tiles are filters: tap one to see only its orders or machines, tap again to see everything */
+  const K=[["run","أمر على المكن",o=>o.status!=="waiting"],["wait","أمر في الانتظار",o=>o.status==="waiting"],["nocard","مستني كارت معتمد",o=>o.status==="waiting"&&!(o.card&&o.card.status==="approved")],["late","متأخر عن التاريخ المتفق",o=>o.late],["idle","ماكينة فاضية",null]];
+  const idle=m=>!(m.orders||[]).some(o=>o.status!=="waiting");
+  const drawK=()=>{ $("#pkp").innerHTML=K.map(([k,l,fn])=>`<button type="button" class="pk ${S.pk===k?"on":""} ${k==="late"?"late":""}" data-pk="${k}" aria-pressed="${S.pk===k}"><b class="num">${fn?all.filter(fn).length:MS.filter(idle).length}</b><small>${l}</small></button>`).join(""); };
+  drawK();
+  $("#pkp").onclick=e=>{ const b=e.target.closest("[data-pk]"); if(!b) return; S.pk=S.pk===b.dataset.pk?"":b.dataset.pk; drawK(); draw(); if(S.pk&&innerWidth<700) $("#pkf").scrollIntoView({behavior:"smooth",block:"start"}); };
   const days=x=>{ if(!x) return ""; const n=Math.round((new Date(x)-new Date(new Date().toDateString()))/864e5); return n<0?`<span class="badc">متأخر ${-n} يوم</span>`:n===0?`<b>النهارده</b>`:`باقي ${n} يوم`; };
   const draw=()=>{ const t=norm(S.pq||"").split(" ").filter(Boolean), f=S.pf||"busy";
-    const L=MS.filter(m=>(f==="all"||(m.orders||[]).length)&&t.every(w=>norm([m.code,m.name,m.type,...(m.orders||[]).flatMap(o=>[o.no,o.spec,o.spec_name,o.cust])].join(" ")).includes(w)));
-    $("#pb").innerHTML=L.length?L.map(m=>{ const O=m.orders||[], run=O.filter(o=>o.status!=="waiting"), wait=O.filter(o=>o.status==="waiting");
+    const kf=(K.find(x=>x[0]===S.pk)||[])[2], keepO=o=>!kf||kf(o);
+    const L=MS.filter(m=>(S.pk==="idle"?idle(m):S.pk?(m.orders||[]).some(keepO):(f==="all"||(m.orders||[]).length))&&t.every(w=>norm([m.code,m.name,m.type,...(m.orders||[]).flatMap(o=>[o.no,o.spec,o.spec_name,o.cust])].join(" ")).includes(w)));
+    if($("#pkf")) $("#pkf").innerHTML=S.pk?`بيعرض: <b>${esc((K.find(x=>x[0]===S.pk)||[])[1])}</b> · ${L.length} ماكينة <button type="button" class="linkbtn" id="pkx">اعرض الكل</button>`:"";
+    if($("#pkx")) $("#pkx").onclick=()=>{ S.pk=""; drawK(); draw(); };
+    $("#pb").innerHTML=L.length?L.map(m=>{ const O=(m.orders||[]).filter(keepO), run=O.filter(o=>o.status!=="waiting"), wait=O.filter(o=>o.status==="waiting");
       return `<section class="card pad stack pmach"><div class="row pmh" data-mh="${esc(m.code)}" role="button" tabindex="0" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;cursor:pointer"><b>${esc(m.name)} <span class="num codev">${esc(m.code)}</span> <span class="chev">▾</span></b><span class="sub">${esc(m.type||"")}${m.inch?` · ${m.inch}″ × ${m.gauge}G`:""}${m.feeders?` · ${m.feeders} مغذي`:""}</span></div><div class="pdet" data-md="${esc(m.code)}" hidden></div>
         ${run.length?run.map(o=>`<div class="pord run" data-w="${o.id}" role="button" tabindex="0"><span class="chip st-on_machine">على المكن</span> <span class="num codev">${esc(o.no)}</span> <b>${esc(o.spec_name||"")}</b> · ${esc(o.cust||"")} · <b class="num">${fmt(o.knit)}</b> كجم · ${days(o.due)}</div><div class="pdet" data-d="${o.id}" data-w="${o.id}" hidden></div>`).join(""):`<div class="sub">الماكينة فاضية دلوقتي.</div>`}
         ${wait.map((o,i)=>{ const ok=o.card&&o.card.status==="approved";
