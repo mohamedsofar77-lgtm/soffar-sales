@@ -1074,7 +1074,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205143147";
+const APP_VERSION = "20261205143300";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4365,8 +4365,8 @@ function openWODetail(w){
      ["كارت التشغيل",w.card?`<button class="linkbtn" id="wcard">${esc(w.card.no)} · ${w.card.status==="approved"?"معتمد":"مسودة"}</button>`:""],
      ["المرتجع",+w.qty_returned?`<b class="num badc">${fmt2(w.qty_returned)}</b> كجم`:""],["طلبه",w.requested_by_name?`${esc(w.requested_by_name)} · ${dt(w.created_at)}`:""],["ملاحظة",esc(w.note||"")]])}
    ${w.machine_note&&!w.machine_code?`<div class="msg warn">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}
-   ${canPickMachine()&&(w.production_type||"internal")==="internal"&&["requested","waiting"].includes(w.status)&&!(w.card&&w.card.status==="approved")?`<div class="row wrapbtns"><label class="grow"><span>${w.machine_code?"غيّر الماكينة":"اختار الماكينة"}</span><select id="wmach"><option>بيحمّل…</option></select></label><label class="grow"><span>الشق</span><input type="text" id="wslit" list="wslits" value="${esc(w.slit||"")}"></label><label style="flex:0 0 110px"><span>الهالك %</span><input type="number" id="wwaste" inputmode="decimal" value="${w.waste_pct??""}"></label><label class="grow"><span>الإنتاج يسلّم الخام يوم</span><input type="date" id="wgdue" value="${esc(w.greige_due||w.due_date||"")}"></label>${WSLITS}<button class="btn" id="wmachs" style="align-self:flex-end">احفظ</button></div>`:""}
-   <div class="row"><label class="grow"><span>مطلوب يتسلّم يوم ${w.overdue?`<span class="chip st-returned">متأخر</span>`:""}</span><input type="date" id="wdue" value="${esc(w.due_date||"")}"></label><button class="btn" id="wdues" style="align-self:flex-end">حفظ التاريخ</button></div>
+   ${canPickMachine()&&(w.production_type||"internal")==="internal"&&["requested","waiting"].includes(w.status)&&!(w.card&&w.card.status==="approved")?`<div class="row wrapbtns"><label class="grow"><span>${w.machine_code?"غيّر الماكينة":"اختار الماكينة"}</span><select id="wmach"><option>بيحمّل…</option></select></label><label class="grow"><span>الشق</span><input type="text" id="wslit" list="wslits" value="${esc(w.slit||"")}"></label><label style="flex:0 0 110px"><span>الهالك %</span><input type="number" id="wwaste" inputmode="decimal" value="${w.waste_pct??""}"></label><label class="grow"><span>الإنتاج يسلّم الخام يوم</span><input type="date" id="wgdue" value="${esc(w.greige_due||w.due_date||"")}"></label>${WSLITS}<button class="btn" id="wmachs" style="align-self:flex-end">احفظ الماكينة والتسليم</button></div>`:""}
+   <div class="row"><label class="grow"><span>مطلوب يتسلّم يوم ${w.overdue?`<span class="chip st-returned">متأخر</span>`:""}</span><input type="date" id="wdue" value="${esc(w.due_date||"")}"></label><button class="btn" id="wdues" style="align-self:flex-end">احفظ تاريخ العميل</button></div>
    ${(w.events||[]).length?`<div class="dsec">المراحل</div><div class="tl">${w.events.map(e=>`<div class="tli"><span class="chip st-${e.status}">${WO_ST[e.status]||e.status}</span><span class="sub">${dt(e.at)}</span>${e.note?`<span class="sub">${esc(e.note)}</span>`:""}</div>`).join("")}</div>`:""}
    ${w.spec_code?`<div class="dsec">كارت التشغيل وصرف الغزل</div><div id="wtc"></div>`:""}
    <div id="wjq"></div>
@@ -4376,8 +4376,13 @@ function openWODetail(w){
   if($("#dret")) $("#dret").onclick=()=>openReturn(w);
   if($("#wcard")) $("#wcard").onclick=()=>openTechCard(w.card.id);
   if($("#wmach")){ delete MOPT[w.id+"|"]; fillMachSel($("#wmach"),{wo:w.id},w.machine_code||""); }
-  if($("#wmachs")) $("#wmachs").onclick=async e=>{ const v=$("#wmach").value; if(!v) return toast("اختار الماكينة",true); busyBtn(e.target,true);
-    try{ await rpc("fx_wo_set_machine",{p_wo:w.id,p_machine:v,p_slit:$("#wslit").value.trim()||null,p_waste:$("#wwaste").value===""?null:+$("#wwaste").value,p_due:$("#wgdue").value||null}); w.greige_due=$("#wgdue").value||w.greige_due; w.status="waiting"; w.waste_pct=$("#wwaste").value===""?w.waste_pct:+$("#wwaste").value; w.slit=$("#wslit").value.trim()||w.slit; w.machine_code=v; w.machine_name=((S.mach&&S.mach.by[v])||{}).name||v; w.machine_note=null; toast("الماكينة اتحفظت واتبعت للمكتب الفني"); openWODetail(w); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } };
+  const wmMsg=(cls,html)=>{ const r=$("#wmachs")&&$("#wmachs").closest(".row"); if(!r) return; let m=$("#wmm"); if(!m){ r.insertAdjacentHTML("afterend",`<div id="wmm"></div>`); m=$("#wmm"); } m.innerHTML=`<div class="msg ${cls}">${html}</div>`; };
+  if($("#wmachs")) $("#wmachs").onclick=async e=>{ const v=$("#wmach").value; if(!v) return wmMsg("err","اختار الماكينة الأول."); busyBtn(e.target,true);
+    const mname=(($("#wmach").selectedOptions[0]||{}).textContent||v).split(" · ")[0];
+    try{ await rpc("fx_wo_set_machine",{p_wo:w.id,p_machine:v,p_slit:$("#wslit").value.trim()||null,p_waste:$("#wwaste").value===""?null:+$("#wwaste").value,p_due:$("#wgdue").value||null}); w.greige_due=$("#wgdue").value||w.greige_due; w.status="waiting"; w.waste_pct=$("#wwaste").value===""?w.waste_pct:+$("#wwaste").value; w.slit=$("#wslit").value.trim()||w.slit; w.machine_code=v; w.machine_name=mname; w.machine_note=null;
+      openWODetail(w); wmMsg("ok",`✓ اتحفظ: <b>${esc(mname)}</b>${w.slit?` · الشق ${esc(w.slit)}`:""}${w.waste_pct!=null?` · هالك ${fmt2(w.waste_pct)}%`:""}${w.greige_due?` · الإنتاج يسلّم ${dday(w.greige_due)}`:""}. الأمر بقى «في الانتظار» واتبعت للمكتب الفني والإنتاج.`);
+      if(S.tab==="wo") viewWO(); else if(S.tab==="prod") viewProd(); }
+    catch(x){ busyBtn(e.target,false); wmMsg("err",esc(errText(x))); } };
   $("#sheet .sheet").insertAdjacentHTML("beforeend",`<button class="btn primary" id="wsend">${ICONS.send} ابعت الأمر لقسم</button>`);
   $("#wsend").onclick=()=>openSend("wo",String(w.id),`أمر ${w.wo_no} · ${w.customer_name||""} · ${w.spec_name||""} ${w.color||""} · ${fmt(w.qty_required)} كجم`);
   gallery($("#wgal"),"wo",w.id,{caption:"ديزاين"}); woDesigns($("#wjq"),w);
