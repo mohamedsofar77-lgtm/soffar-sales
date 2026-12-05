@@ -1074,7 +1074,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205140641";
+const APP_VERSION = "20261205141326";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1764,6 +1764,13 @@ async function woDesigns(box, w){
       await rpc("fx_wo_design_add",{p_wo:w.id,p_name:f.name,p_data:wacB64(buf),p_meta:{w:x.W,h:x.H,dec:x.dec,name:x.name,date:x.date,colors:x.colors}});
       toast("اترفعت الرسمة"); woDesigns(box,w); }catch(err){ toast(err.message||errText(err),true); } }; }
 async function techMaster(){ if(!S.tm) S.tm=await rpc("fx_tech_master"); return S.tm; }
+/* machines that fit the order's material type, the ones that already ran it first, then the free ones */
+const MOPT={};
+async function machOptions(o){ const k=(o.wo||"")+"|"+(o.spec||""); if(!MOPT[k]) MOPT[k]=rpc("fx_wo_machine_options",{p_wo:o.wo||null,p_spec:o.spec||null}).catch(e=>{ delete MOPT[k]; throw e; }); return MOPT[k]; }
+async function fillMachSel(sel, o, cur){ if(!sel) return; let d; try{ d=await machOptions(o); }catch(e){ return; } if(!sel.isConnected) return;
+  const L=d.machines||[];
+  sel.innerHTML=`<option value="">— ${d.type?`ماكينة ${esc(d.type)} (${L.length})`:`كل الماكينات (${L.length})`} —</option>`+L.map(m=>`<option value="${esc(m.code)}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.inch?` · ${m.inch}″ × ${m.gauge}G`:""}${m.feeders?` · ${m.feeders} مغذي`:""} · ${m.had_card?"✓ اشتغلت الخامة دي · ":""}${m.running?"عليها شغل":"فاضية"}${m.waiting?` · ${m.waiting} مستني`:""}${+m.kg?` · ${fmt(m.kg)} كجم`:""}</option>`).join("");
+  let h=sel.parentElement.querySelector(".mtyph"); if(!d.type){ if(!h){ h=document.createElement("small"); h.className="mtyph badc"; sel.parentElement.appendChild(h); } h.textContent="الخامة ملهاش نوع ماكينة، حدده من الأساسيات ← الخامات"; } else if(h) h.remove(); }
 const WSLITS=`<datalist id="wslits"><option value="مفتوح بإبرة شق"><option value="مقفول (تيوب)"><option value="مفتوح من غير إبرة شق"></datalist>`;
 const canPickMachine=()=>!S.me.preview&&(S.me.realRole==="admin"||["planning","factory_manager","management","training"].includes(S.me.department));
 function woMachOpts(L,type,cur){ const ok=L.filter(m=>!type||!m.type||m.type===type), use=ok.length?ok:L;
@@ -1799,6 +1806,8 @@ async function planMachineQueue(box, after){
       <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}</div>
       ${w.machine_note?`<div class="msg warn" style="margin-top:6px">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}<div class="twm"></div></div>
       <div class="row wrapbtns" style="gap:6px"><select data-ms style="min-width:0;flex:2">${woMachOpts(M,w.machine_type,"")}</select><input type="text" data-sl list="wslits" placeholder="الشق" value="${esc(w.slit||"")}" style="min-width:0;flex:1"><input type="number" data-wp inputmode="decimal" placeholder="هالك %" value="${w.waste_pct??""}" style="min-width:0;flex:0 0 90px"><label class="wdue"><small>الإنتاج يسلّم الخام</small><input type="date" data-gd value="${esc(w.greige_due||w.due_date||"")}"></label><button class="btn primary sm" data-msave>احفظ</button></div></div>`).join("")}${WSLITS}</section>`;
+  for(const k in MOPT) delete MOPT[k];
+  box.querySelectorAll("[data-w]").forEach(it=>{ const w=L.find(x=>String(x.id)===it.dataset.w); if(w) fillMachSel(it.querySelector("[data-ms]"),{spec:w.spec_code},""); });
   box.onclick=async e=>{ const b=e.target.closest("[data-msave]"); if(!b) return; const it=b.closest("[data-w]"), v=it.querySelector("[data-ms]").value;
     if(!v){ toast("اختار الماكينة",true); return; } busyBtn(b,true);
     try{ await rpc("fx_wo_set_machine",{p_wo:+it.dataset.w,p_machine:v,p_slit:it.querySelector("[data-sl]").value.trim()||null,p_waste:it.querySelector("[data-wp]").value===""?null:+it.querySelector("[data-wp]").value,p_due:it.querySelector("[data-gd]").value||null}); toast("الأمر بقى «في الانتظار» على الماكينة، واتبعت للمكتب الفني والإنتاج"); planMachineQueue(box,after); after&&after(); }catch(x){ busyBtn(b,false); it.querySelector(".twm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
@@ -2114,7 +2123,7 @@ async function openSample(id){
     if(S._smpPick&&S._smpPick.id===id){ pick=S._smpPick.pick; S._smpPick=null; showPick(); }
     $("#sa_go").onclick=async e=>{ if(!pick) return $("#smam").innerHTML=`<div class="msg err">اختار مواصفة موجودة أو اعمل مواصفة جديدة.</div>`;
       if(await step("analysis",{spec:pick.code,draft:pick.draft,structure:$("#sa_st").value,machine_type:$("#sa_mt").value,yarns:$("#sa_y").value,inch:$("#sa_in").value,gauge:$("#sa_g").value,gsm:$("#sa_gsm").value,width:$("#sa_wd").value,note:$("#sa_n").value},e.target)) reload(pick.draft?"اتبعتت للتجربة على الماكينة":"اتبعتت للتكاليف"); }; }
-  if(x.status==="trial"){ if(!x.wo_id&&$("#sa_go")){ loadMachines().then(d=>{ if($("#sa_m")) $("#sa_m").innerHTML=woMachOpts(d.list||[],"",""); }).catch(()=>{}); $("#sa_go").onclick=async e=>{ if(!$("#sa_m").value) return toast("اختار الماكينة",true); const r=await step("trial_start",{qty:$("#sa_q").value,machine:$("#sa_m").value},e.target); if(r) reload("اتعمل أمر التجربة: في الانتظار، واتبعت للمكتب الفني والإنتاج"); }; }
+  if(x.status==="trial"){ if(!x.wo_id&&$("#sa_go")){ fillMachSel($("#sa_m"),{spec:x.spec||null},""); $("#sa_go").onclick=async e=>{ if(!$("#sa_m").value) return toast("اختار الماكينة",true); const r=await step("trial_start",{qty:$("#sa_q").value,machine:$("#sa_m").value},e.target); if(r) reload("اتعمل أمر التجربة: في الانتظار، واتبعت للمكتب الفني والإنتاج"); }; }
     if($("#sa_ok")) $("#sa_ok").onclick=async e=>{ if(await step("trial_done",{ok:true,gsm:$("#sa_tg").value,width:$("#sa_tw").value,note:$("#sa_tn").value},e.target)) reload("التجربة نجحت · راحت للتكاليف"); };
     if($("#sa_redo")) $("#sa_redo").onclick=async e=>{ if(await step("trial_done",{ok:false,gsm:$("#sa_tg").value,width:$("#sa_tw").value,note:$("#sa_tn").value||"التجربة محتاجة تعديل"},e.target)) reload("رجعت للمكتب الفني"); }; }
   if(x.status==="costing"&&$("#sa_go")) $("#sa_go").onclick=async e=>{ if(await step("cost",{cost:$("#sa_c").value,note:$("#sa_cn").value},e.target)) reload("العينة جاهزة للعميل"); };
@@ -4351,7 +4360,7 @@ function openWODetail(w){
    <div class="row">${["admin","warehouse","planning"].includes(S.me.role)&&(+w.qty_returned)<(+w.qty_required)-0.001?`<button class="btn danger" id="dret">تسجيل مرتجع</button>`:""}<button class="btn grow" onclick="closeSheet()">قفل</button></div>`);
   if($("#dret")) $("#dret").onclick=()=>openReturn(w);
   if($("#wcard")) $("#wcard").onclick=()=>openTechCard(w.card.id);
-  if($("#wmach")) loadMachines().then(d=>{ $("#wmach").innerHTML=woMachOpts(d.list||[],"",w.machine_code||""); }).catch(()=>{});
+  if($("#wmach")){ delete MOPT[w.id+"|"]; fillMachSel($("#wmach"),{wo:w.id},w.machine_code||""); }
   if($("#wmachs")) $("#wmachs").onclick=async e=>{ const v=$("#wmach").value; if(!v) return toast("اختار الماكينة",true); busyBtn(e.target,true);
     try{ await rpc("fx_wo_set_machine",{p_wo:w.id,p_machine:v,p_slit:$("#wslit").value.trim()||null,p_waste:$("#wwaste").value===""?null:+$("#wwaste").value,p_due:$("#wgdue").value||null}); w.greige_due=$("#wgdue").value||w.greige_due; w.status="waiting"; w.waste_pct=$("#wwaste").value===""?w.waste_pct:+$("#wwaste").value; w.slit=$("#wslit").value.trim()||w.slit; w.machine_code=v; w.machine_name=((S.mach&&S.mach.by[v])||{}).name||v; w.machine_note=null; toast("الماكينة اتحفظت واتبعت للمكتب الفني"); openWODetail(w); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } };
   $("#sheet .sheet").insertAdjacentHTML("beforeend",`<button class="btn primary" id="wsend">${ICONS.send} ابعت الأمر لقسم</button>`);
