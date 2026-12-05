@@ -772,6 +772,7 @@ input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-
 #pkp{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .wdue{display:flex;flex-direction:column;gap:2px;flex:0 0 150px}.wdue small{color:var(--muted);font-size:.72rem}.chip.st-waiting{background:#fff4e0;color:#8a5a00}
 .pord[role=button]{cursor:pointer}.pdet{background:var(--soft,#f6f7f9);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.pkv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin-bottom:8px}.pkv span{color:var(--muted)}
+.sbw{display:flex;align-items:center;gap:6px;min-width:0;width:100%}.sbw>input{flex:1 1 auto;min-width:0;width:auto}.sbtn{flex:0 0 auto;height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--navy,#1f2a44);color:#fff;font:inherit;font-weight:700;cursor:pointer}.search .sbtn{height:40px;margin-inline-end:4px}.row>.sbw,.wrapbtns>.sbw{flex:1 1 220px}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
 .simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sim);color:var(--sim-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5}
@@ -1073,7 +1074,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205135629";
+const APP_VERSION = "20261205140641";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3989,6 +3990,16 @@ function specMats(){ if(S._smats&&S._smatsOf===S.specs) return S._smats; const b
 /* one-line spec label: code · name · spec text (yarn) · season */
 function specLbl(v){ if(!v) return ""; const t=String(v.yarn||"").replace(/\s+/g," ").trim(); return `${v.code} · ${v.name}${t?" · "+(t.length>70?t.slice(0,68)+"…":t):""}${v.season?" · "+v.season:""}`; }
 async function ensureSpecs(){ if(!S.specs) S.specs=(await rpc("fx_specs")||[]).map(([code,name,season,yarn])=>({code,name,season,yarn,key:norm(code+" "+name+" "+(yarn||""))})); }
+/* every search box gets a «ابحث» button (and Enter) that runs the search right away */
+const SB_SEL='input[type=search],input[placeholder^="ابحث"],input[placeholder^="دوّر"],input[placeholder^="اكتب كود"],input[placeholder^="اكتب الكود"]';
+function sbRun(inp){ inp.dispatchEvent(new Event("input",{bubbles:true})); inp.dispatchEvent(new Event("change",{bubbles:true}));
+  inp.dispatchEvent(new KeyboardEvent("keyup",{key:"Enter",bubbles:true})); if(matchMedia("(pointer:coarse)").matches) inp.blur(); }
+function sbEnhance(root){ (root||document).querySelectorAll(SB_SEL).forEach(inp=>{ if(inp.dataset.sb||inp.closest(".sbw")||inp.dataset.nosb!==undefined||inp.type==="hidden") return; inp.dataset.sb="1";
+    const w=document.createElement("span"); w.className="sbw"; if(inp.style.flex){ w.style.flex=inp.style.flex; } inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
+    const b=document.createElement("button"); b.type="button"; b.className="sbtn"; b.textContent="ابحث"; b.setAttribute("aria-label","ابحث");
+    b.addEventListener("mousedown",e=>e.preventDefault()); b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); sbRun(inp); }; w.appendChild(b);
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); sbRun(inp); } }); }); }
+{ let q=0; new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; sbEnhance(document); }); }).observe(document.documentElement,{childList:true,subtree:true}); }
 function picker(container, items, label, placeholder, onPick, recent, initial){
   let picked=initial||null; if(picked) onPick(picked);
   const draw=()=>{
