@@ -1074,7 +1074,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261205141651";
+const APP_VERSION = "20261205143147";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1115,7 +1115,14 @@ const cd = c => c ? `<span class="num codev">${esc(c)}</span>` : "";
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"").replace(/\s+/g," ").trim();
 const dt = s => s ? new Date(s).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
-const errText = e => { const m = (e && (e.message||e.error_description)) || String(e||"");
+/* the database error as a short sentence: no codes, no "Failed to run sql query", no CONTEXT lines */
+const errClean = raw => { let m=String(raw||""); try{ const j=JSON.parse(m); if(j&&j.error) m=j.error.message||m; }catch(_){}
+  m=m.replace(/\\n/g,"\n").replace(/\\"/g,'"');
+  const x=m.match(/ERROR:\s*(?:[A-Z0-9]{5}:\s*)?([\s\S]*?)(?:\n|CONTEXT:|DETAIL:|HINT:|"\s*}|$)/); if(x&&x[1].trim()) m=x[1].trim();
+  return m.replace(/^Failed to run sql query:?\s*/i,"").trim(); };
+const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); let m = errClean(raw);
+  if (/[\u0600-\u06FF]/.test(m) && !/[{}]|ERROR|SQL/i.test(m)) { for (const k in ERR_AR) if (m===k) return ERR_AR[k]; return m; }
+  if (/duplicate key|violates|syntax error|does not exist|invalid input|permission denied|HttpException|function .*\(/i.test(m) && !Object.keys(ERR_AR).some(k=>m.includes(k))) return "الحفظ ما اتمّش بسبب مشكلة في البيانات. جرب تاني، ولو اتكررت ابعت صورة الشاشة للإدارة.";
   if (S.me && S.me.preview && /not_allowed|preview_only/.test(m)) return "دي نسخة مراجعة وتدريب، الحفظ مقفول فيها. تقدر تجرب الشاشات براحتك."; for (const k in ERR_AR) if (m.includes(k)) return ERR_AR[k]; if (/Failed to fetch|NetworkError/i.test(m)) return "مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني."; if (/JWT|expired/i.test(m)) return "الجلسة خلصت. اخرج وادخل تاني."; return m || "حصلت مشكلة. جرب تاني."; };
 
 /* جوا Claude: بنكلّم قاعدة البيانات عن طريق اتصال Supabase بتاعك. برا Claude: مباشرة بمكتبة Supabase. */
