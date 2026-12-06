@@ -784,6 +784,9 @@ input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-
 .grp{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}.grp .t{font-weight:600}.grp .m{color:var(--muted);font-size:.86rem}.grpi{display:flex;flex-direction:column;gap:4px}.gri{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.gri input{width:20px;height:20px}#grpp{gap:6px}
 .pl4{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 .lpk{display:flex;flex-direction:column;gap:8px}.lpy{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}.lpw{margin-top:4px}
+.ymg{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ymh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:9px 12px;background:var(--soft)}
+.ymr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);flex-wrap:wrap}.ymr .mid{flex:1;min-width:200px}.ymq{display:flex;align-items:center;gap:6px;flex-direction:row}.ymq input{width:100px}
+.ymt{width:100%;border-collapse:collapse;font-size:13px}.ymt th{font-size:11px;color:var(--muted);text-align:start;font-weight:600;padding:6px}.ymt td{padding:6px;border-top:1px solid var(--line);vertical-align:top}
 .tsbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft);margin:4px 0}.tsbar i{display:block;height:100%}
 .pltype{cursor:pointer;transition:border-color .15s}.pltype:hover,.pltype:focus-visible{border-color:var(--accent,var(--navy))}
 .plml{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}.plm+.plm{border-top:1px solid var(--line)}
@@ -1095,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261206144645";
+const APP_VERSION = "20261206161240";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1171,7 +1174,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1411,7 +1414,7 @@ function allSections(role){
   const sees=(...d)=>ALLD||d.includes(dp);
   if(canSell&&dp!=="production") L.push(["new","طلب تشغيل جديد",ICONS.new,"المبيعات"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
-  if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
+  if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
   if(sees("dyeing")) L.push(["fready","أوامر جاهزة للصباغة",ICONS.dye,"التخطيط المجهز"],["dye","الصباغة والتجهيز",ICONS.dye,"التخطيط المجهز"],["wofin","متابعة المجهز",ICONS.wo,"التخطيط المجهز"]);
   if(!sees("planning")&&!["production","dyeing"].includes(dp)&&role!=="sales") L.push(["wo","أوامر التشغيل",ICONS.wo,"الإنتاج"]);
   if(sees("quality")) L.push(["qc","دفعات مستنية الفحص",ICONS.box,"الجودة"]);
@@ -1419,6 +1422,7 @@ function allSections(role){
   L.push(["stock","مخزون القماش",ICONS.stock,"المخازن"]);
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
   if(["warehouse","admin","planning"].includes(role)) L.push(["yarn","مخزن الغزل",ICONS.yarn,"المخازن"]);
+  if(role==="warehouse"&&!sees("production")) L.push(["yarnm","غزل الماكينات وجردها",ICONS.yarn,"المخازن"]);
   if(S.fix&&S.fix.open) L.push(["fix","تصحيح البيانات (مفتوح مؤقتًا)",ICONS.note,"المتابعة"]);
   if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
   L.push(["reports","التقارير",ICONS.chart,"المتابعة"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["basics","الأساسيات والتكويد",ICONS.grid,"الإعدادات"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]);
@@ -2141,6 +2145,92 @@ async function viewTS(){
     if(b.hasAttribute("data-cancel")){ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent="متأكد إنك تلغيها؟"; return; } return go("fx_ts_cancel",{},"الدراسة اتلغت"); }
     if(b.hasAttribute("data-ok")) return go("fx_ts_decide",{p_ok:true,p_note:q(".tsdn").value.trim()||null},"اتعتمدت، وبقت المعدل القياسي");
     if(b.hasAttribute("data-no")) return go("fx_ts_decide",{p_ok:false,p_note:q(".tsdn").value.trim()||null},"اترفضت"); }; }
+/* ===== yarn on the machines (hybrid): daily issue request, balance per machine and lot, periodic count ===== */
+async function viewYM(){
+  navRecord(); const v=$("#view"); S.ymTab=S.ymTab||(S.me.role==="warehouse"?"count":"req");
+  v.innerHTML=header("غزل الماكينات",refreshBtn())+`<div class="sub">الغزل بيتصرف على رصيد كل ماكينة بالصنف واللوط. كل دفعة بتتسلّم للجودة بتخصم استهلاكها أوتوماتيك (الوزن × نسبة الغزلة × (1 + الهالك)). الجرد كل 15 يوم أو تقفيل الشهر بيصحح الرصيد ويطلّع الانحراف لكل ماكينة.</div>
+    <div class="seg" id="ymt"><button data-k="req" aria-pressed="${S.ymTab==="req"}">طلب صرف 24 ساعة</button><button data-k="bal" aria-pressed="${S.ymTab==="bal"}">رصيد الماكينات</button><button data-k="count" aria-pressed="${S.ymTab==="count"}">الجرد والانحراف</button></div><div id="ymb" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewYM();
+  $("#ymt").onclick=e=>{ const b=e.target.closest("[data-k]"); if(!b) return; S.ymTab=b.dataset.k; viewYM(); };
+  const box=$("#ymb"); if(S.ymTab==="bal") return ymBal(box); if(S.ymTab==="count") return ymCount(box); return ymReq(box); }
+async function ymReq(box){
+  let d; try{ d=await rpc("fx_yarn_daily_plan"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } d=d||{};
+  const can=d.can&&!S.me.preview, MS=d.machines||[], ST=d.stock||{}, T=d.today||[];
+  if(!MS.length){ box.innerHTML=`<div class="state"><strong>مفيش ماكينات عليها أوامر شغالة دلوقتي</strong></div>`; return; }
+  const G={}; MS.forEach(m=>(m.yarns||[]).forEach(y=>{ const k=y.item+"|"+y.lot; (G[k]=G[k]||{k,item:y.item,name:y.name,lot:y.lot,rows:[]}).rows.push({...y,m:m.code,mname:m.name}); }));
+  const GL=Object.values(G).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
+  const strays=MS.flatMap(m=>(m.strays||[]).map(x=>({...x,m:m.code,mname:m.name})));
+  box.innerHTML=`${T.length?`<div class="msg warn">اتعمل النهارده ${T.map(t=>`<b class="num">${esc(t.no)}</b> (${fmt(t.kg)} كجم)`).join("، ")}. الكميات اللي لسه ما اتصرفتش منه متخصومة تحت. أي طلب جديد هيبقى استثناء.</div>`:""}
+    <section class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0">احتياج الـ 24 ساعة الجاية</h2><span class="sub">${MS.length} ماكينة · ${GL.length} صنف × لوط · <b class="num" id="ymtot"></b> كجم</span></div>
+      <div class="sub">المطلوب = الاحتياج − رصيد الماكينة − طلبات لسه ما اتصرفتش. راجع وعدّل أي رقم قبل الإرسال.</div>
+      ${GL.map(g=>`<div class="ymg" data-g="${esc(g.k)}"><div class="ymh"><div><b>${esc(g.name||g.item)}</b> · لوط <b class="num">${esc(g.lot||"—")}</b></div><div class="row" style="gap:8px;align-items:center"><span>المطلوب <b class="num ymsum"></b> كجم</span><span class="ymst"></span></div></div>
+        ${g.rows.map(r=>`<div class="ymr" data-m="${esc(r.m)}" data-wo="${r.wo||""}" data-need="${r.need??""}" data-bal="${r.bal??""}"><div class="mid"><b>${esc(r.mname)}</b> <span class="sub">· أمر ${esc(r.wo_no||"")}</span>
+            <div class="sub">${r.unk?`<span class="badc">المعدل مش معروف: اكتب الكمية</span>`:`احتياج <span class="num">${fmt2(r.need)}</span> − رصيد <span class="num">${fmt2(Math.max(0,+r.bal))}</span>${+r.pending?` − طلبات مفتوحة <span class="num">${fmt2(r.pending)}</span>`:""}${+r.bal<0?` <span class="chip st-returned">الرصيد بالسالب ${fmt2(r.bal)}: راجعه في الجرد</span>`:""}`}</div>
+            ${r.mix?`<div class="badc" style="font-size:12px">على الماكينة لوط تاني من نفس الصنف (${esc(r.mix)}). رجّعه من «رصيد الماكينات» الأول.</div>`:""}</div>
+          <label class="ymq"><input type="number" inputmode="decimal" step="0.1" value="${r.mix?0:r.unk?"":(+r.net||0)}" ${can?"":"disabled"}> كجم</label></div>`).join("")}</div>`).join("")}
+      ${strays.length?`<div class="msg warn">غزل على ماكينات مش داخل في أي أمر شغال: ${strays.map(x=>`${esc(x.mname)} · ${esc(x.name||x.item)} لوط ${esc(x.lot||"—")} <b class="num">${fmt2(x.bal)}</b> كجم`).join("، ")}. رجّعه للمخزن من «رصيد الماكينات».</div>`:""}
+      ${can?`<label><span>ملاحظة (اختياري)</span><input id="ymn" placeholder="${T.length?"سبب الطلب الإضافي":""}"></label><div class="row"><button class="btn primary" id="ymgo">ابعت طلب الصرف للمخزن</button></div><div id="ymm"></div>`:""}</section>`;
+  const sums=()=>{ let tot=0; box.querySelectorAll(".ymg").forEach(gd=>{ let s=0; gd.querySelectorAll(".ymr input").forEach(i=>s+=+i.value||0); tot+=s; gd.querySelector(".ymsum").textContent=fmt2(Math.round(s*10)/10);
+      const av=ST[gd.dataset.g]; gd.querySelector(".ymst").innerHTML=av==null?"":s>av+0.05?`<span class="chip st-returned">المتاح ${fmt(av)} · ناقص ${fmt(Math.ceil(s-av))}</span>`:`<span class="chip so-approved">المتاح ${fmt(av)}</span>`; });
+    $("#ymtot").textContent=fmt(Math.round(tot)); };
+  sums(); box.oninput=e=>{ if(e.target.closest(".ymr")) sums(); };
+  if($("#ymgo")) $("#ymgo").onclick=async e=>{ const lines=[]; box.querySelectorAll(".ymg").forEach(gd=>{ const g=G[gd.dataset.g]; gd.querySelectorAll(".ymr").forEach(r=>{ const q=+r.querySelector("input").value||0; if(q>0) lines.push({m:r.dataset.m,wo:r.dataset.wo?+r.dataset.wo:null,item:g.item,lot:g.lot,qty:q,need:r.dataset.need===""?null:+r.dataset.need,bal:r.dataset.bal===""?null:+r.dataset.bal}); }); });
+    if(!lines.length) return $("#ymm").innerHTML=`<div class="msg err">مفيش كميات في الطلب.</div>`;
+    busyBtn(e.target,true);
+    try{ const x=await rpc("fx_yarn_daily_create",{p_lines:JSON.stringify(lines),p_note:$("#ymn").value.trim()||null}); toast(`اتبعت الطلب ${x.req_no} للمخزن · ${fmt(x.kg)} كجم`); ymReq(box); }
+    catch(x){ busyBtn(e.target,false); $("#ymm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
+async function ymBal(box){
+  let d; try{ d=await rpc("fx_mwip_board"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } d=d||{};
+  const can=(d.can||d.can_store)&&!S.me.preview, MS=(d.machines||[]).filter(m=>(m.rows||[]).length||m.wo);
+  box.innerHTML=`${d.last?`<div class="sub">آخر جرد معتمد: <b class="num">${esc(d.last.no)}</b> · ${dt(d.last.at)}</div>`:`<div class="msg warn">لسه ما اتعملش جرد افتتاحي. الأرصدة بتبدأ من أول صرف، والغزل اللي على الماكينات النهارده يتسجل في «الجرد» كجرد افتتاحي.</div>`}
+    <input type="search" id="ymq" placeholder="ابحث بالماكينة أو الصنف أو اللوط…">
+    <div id="yml" class="stack">${MS.length?MS.map(m=>`<section class="card pad stack ymc" data-key="${esc(norm([m.code,m.name,...(m.rows||[]).flatMap(r=>[r.name,r.lot])].join(" ")))}"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b>${esc(m.name)} <span class="num codev">${esc(m.code)}</span></b><span class="sub">${m.wo?`أمر <span class="num">${esc(m.wo.no)}</span> ${esc(m.wo.spec_name||"")}`:"مفيش أمر شغال"}</span></div>
+      ${(m.rows||[]).length?`<div style="overflow-x:auto"><table class="ymt"><thead><tr><th>الصنف · اللوط</th><th>اتصرف</th><th>اتستهلك</th><th>رجع</th><th>جرد</th><th>الرصيد</th><th></th></tr></thead><tbody>${m.rows.map(r=>`<tr data-m="${esc(m.code)}" data-item="${esc(r.item)}" data-lot="${esc(r.lot)}"><td>${esc(r.name||r.item)}<div class="sub">لوط <span class="num">${esc(r.lot||"—")}</span></div></td><td class="num">${fmt2(r.issued||0)}</td><td class="num">${fmt2(r.used||0)}</td><td class="num">${fmt2(r.ret||0)}</td><td class="num">${r.adj?fmt2(r.adj):"—"}</td>
+        <td class="num"><b>${fmt2(r.bal)}</b>${+r.bal<0?` <span class="chip st-returned">سالب</span>`:""}</td>
+        <td>${r.inuse?`<span class="chip so-approved">على الأمر الحالي</span>`:+r.bal>0.5?`<span class="chip st-returned">مش على الأمر الحالي</span>`:""}${can&&+r.bal>0.05&&r.lot?`<div class="row" style="gap:4px;margin-top:4px"><input type="number" class="ymrk" inputmode="decimal" placeholder="وزن الراجع" style="width:96px"><button class="btn sm" data-ret>رجّع للمخزن</button></div>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<div class="sub">مفيش غزل متسجل على الماكينة دي لسه.</div>`}<div class="ymm2"></div></section>`).join(""):`<div class="state"><strong>مفيش غزل على الماكينات لسه</strong></div>`}</div>`;
+  $("#ymq").oninput=e=>{ const t=norm(e.target.value).split(" ").filter(Boolean); box.querySelectorAll(".ymc").forEach(c=>c.hidden=!t.every(w=>c.dataset.key.includes(w))); };
+  $("#yml").onclick=async e=>{ const b=e.target.closest("[data-ret]"); if(!b) return; const tr=b.closest("tr"), msg=tr.closest(".ymc").querySelector(".ymm2"), kg=+tr.querySelector(".ymrk").value;
+    if(!(kg>0)) return msg.innerHTML=`<div class="msg err">اكتب وزن الغزل الراجع بعد ما يتوزن.</div>`; busyBtn(b,true);
+    try{ const x=await rpc("fx_mwip_return",{p_machine:tr.dataset.m,p_item:tr.dataset.item,p_lot:tr.dataset.lot,p_kg:kg,p_note:null}); toast(`اتسجل المرتجع ${x.doc} ورجع رصيد المخزن`); ymBal(box); }
+    catch(x){ busyBtn(b,false); msg.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
+async function ymCount(box){
+  let d; try{ d=await rpc("fx_mwip_count_get",{p_id:S.ymCount||null}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } d=d||{};
+  const c=d.count, can=d.can&&!S.me.preview, store=d.can_store&&!S.me.preview, L=d.list||[];
+  const pc=x=>x==null?"—":`<span class="${Math.abs(x)>3?"badc":""}">${x>0?"+":""}${fmt2(x)}%</span>`;
+  const open=c&&c.status==="open", sub=c&&c.status==="submitted", done=c&&c.status==="approved";
+  const startBox=can&&!(L.some(x=>["open","submitted"].includes(x.status)))?`<section class="card pad stack"><h2 style="margin:0">جرد جديد</h2><div class="sub">الإنتاج يوزن الكون اللي على كل ماكينة ويكتب الوزن، ومخزن الغزل يراجع ويعتمد. كل 15 يوم أو عند تقفيل الشهر.</div>
+      <div class="row wrapbtns"><button class="btn primary" id="ycs">ابدأ جرد</button>${L.length?"":`<button class="btn" id="yco">جرد افتتاحي (أول مرة)</button>`}</div><div id="ycm"></div></section>`:"";
+  if(!c){ box.innerHTML=startBox||`<div class="state">مفيش جرد لسه.</div>`; bindStart(); return; }
+  const lines=c.lines||[], T=c.total||{};
+  box.innerHTML=`${done?startBox:""}<section class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0">${c.opening?"جرد افتتاحي":"جرد"} <span class="num">${esc(c.no)}</span></h2>
+      <span class="chip ${done?"so-approved":sub?"so-pending":""}">${done?`اتعمد · ${esc(c.approved_by||"")} · ${dt(c.approved_at)}`:sub?"مستني اعتماد مخزن الغزل":"مفتوح للوزن"}</span></div>
+    ${c.note?`<div class="msg ${open?"warn":""}">${esc(c.note)}</div>`:""}
+    <div class="tkpis pl4"><div><b class="num">${T.done||0}/${T.all||0}</b><small>سطر اتوزن</small></div><div><b class="num">${T.diff!=null?fmt2(T.diff):"—"}</b><small>الفرق كجم</small></div><div><b class="num">${fmt2(T.used||0)}</b><small>اتستهلك من آخر جرد</small></div><div><b class="num">${pc(T.pct)}</b><small>الانحراف</small></div></div>
+    ${(done||sub)&&(c.by_machine||[]).length?`<div class="plh">الانحراف لكل ماكينة</div><div class="plg">${c.by_machine.map(x=>`<div><small>${esc(x.mname||x.m)}</small>${pc(x.pct)} · <span class="num">${fmt2(x.diff)}</span> كجم</div>`).join("")}</div>
+      <div class="plh">الانحراف لكل صنف غزل</div><div class="plg">${(c.by_item||[]).map(x=>`<div><small>${esc(x.name||x.item)}</small>${pc(x.pct)} · <span class="num">${fmt2(x.diff)}</span> كجم</div>`).join("")}</div>`:""}
+    <div style="overflow-x:auto"><table class="ymt"><thead><tr><th>الماكينة</th><th>الصنف · اللوط</th><th>الدفتري</th><th>الفعلي (وزن)</th><th>الفرق</th><th>الانحراف</th></tr></thead><tbody>
+      ${lines.map(l=>`<tr data-m="${esc(l.m)}" data-item="${esc(l.item)}" data-lot="${esc(l.lot)}"><td>${esc(l.mname||l.m)}</td><td>${esc(l.name||l.item)}<div class="sub">لوط <span class="num">${esc(l.lot||"—")}</span></div></td><td class="num">${fmt2(l.book)}</td>
+        <td>${open&&can?`<input type="number" class="yca" inputmode="decimal" step="0.1" value="${l.actual??""}" style="width:100px">`:`<span class="num">${l.actual!=null?fmt2(l.actual):"—"}</span>`}</td><td class="num">${l.diff!=null?fmt2(l.diff):"—"}</td><td>${pc(l.pct)}</td></tr>`).join("")||`<tr><td colspan="6" class="sub">مفيش أرصدة دفترية. ضيف سطور باللي على الماكينات.</td></tr>`}</tbody></table></div>
+    ${open&&can?`<details ${lines.length?"":"open"}><summary class="sub">+ غزل على ماكينة مش في الجدول</summary><div class="row wrapbtns" style="margin-top:6px"><select id="ycmac" style="flex:1 1 140px;min-width:0"><option value="">الماكينة…</option></select><select id="ycit" style="flex:2 1 200px;min-width:0"><option value="">صنف الغزل…</option></select><input id="yclot" placeholder="اللوط" style="flex:1 1 100px;min-width:0"><input id="ycw" type="number" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 100px;min-width:0"><button class="btn sm" id="ycadd">ضيف</button></div></details>
+      <label><span>ملاحظة</span><input id="ycn"></label><div class="row"><button class="btn primary" id="ycsub">ابعت الجرد لمخزن الغزل يعتمده</button></div>`:""}
+    ${sub&&store?`<label><span>ملاحظة أو سبب الرجوع</span><input id="ycdn"></label><div class="row wrapbtns"><button class="btn primary" id="ycok">اعتمد الجرد</button><button class="btn danger" id="ycno">رجّعه للإنتاج</button></div>`:""}
+    <div id="ycm2"></div></section>
+    ${L.length>1?`<details><summary class="sub">الجرود اللي فاتت</summary>${L.map(x=>`<button class="linkbtn" data-cid="${x.id}">${esc(x.no)} · ${x.status==="approved"?"اتعمد "+dt(x.approved_at):x.status==="submitted"?"مستني اعتماد":"مفتوح"}</button>`).join("<br>")}</details>`:""}`;
+  bindStart();
+  const msg=t=>$("#ycm2").innerHTML=t;
+  box.querySelectorAll("[data-cid]").forEach(b=>b.onclick=()=>{ S.ymCount=+b.dataset.cid; ymCount(box); });
+  box.querySelectorAll(".yca").forEach(i=>i.onchange=async()=>{ const tr=i.closest("tr"); i.disabled=true;
+    try{ await rpc("fx_mwip_count_set",{p_count:c.id,p_machine:tr.dataset.m,p_item:tr.dataset.item,p_lot:tr.dataset.lot,p_actual:i.value===""?null:+i.value}); const b0=+tr.children[2].textContent.replace(/,/g,""); if(i.value!==""){ tr.children[4].textContent=fmt2(Math.round((+i.value-b0)*10)/10); } i.disabled=false; }
+    catch(x){ i.disabled=false; msg(`<div class="msg err">${esc(errText(x))}</div>`); } });
+  if($("#ycmac")){ (async()=>{ try{ await loadMachines(); const M=(S.mach&&S.mach.list)||[]; $("#ycmac").insertAdjacentHTML("beforeend",M.map(m=>`<option value="${esc(m.code)}">${esc(m.name||m.code)}</option>`).join(""));
+      const b=await rpc("fx_mwip_board"); $("#ycit").insertAdjacentHTML("beforeend",((b&&b.items)||[]).map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join("")); }catch(e){} })();
+    $("#ycadd").onclick=async e=>{ const m=$("#ycmac").value, it=$("#ycit").value, w=$("#ycw").value; if(!m||!it||w==="") return msg(`<div class="msg err">اختار الماكينة والصنف واكتب الوزن.</div>`); busyBtn(e.target,true);
+      try{ await rpc("fx_mwip_count_set",{p_count:c.id,p_machine:m,p_item:it,p_lot:$("#yclot").value.trim(),p_actual:+w}); ymCount(box); }catch(x){ busyBtn(e.target,false); msg(`<div class="msg err">${esc(errText(x))}</div>`); } }; }
+  if($("#ycsub")) $("#ycsub").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_mwip_count_submit",{p_count:c.id,p_note:$("#ycn").value.trim()||null}); toast("الجرد اتبعت لمخزن الغزل"); ymCount(box); }catch(x){ busyBtn(e.target,false); msg(`<div class="msg err">${esc(errText(x))}</div>`); } };
+  const dec=ok=>async e=>{ busyBtn(e.target,true); try{ await rpc("fx_mwip_count_decide",{p_count:c.id,p_ok:ok,p_note:$("#ycdn").value.trim()||null}); toast(ok?"الجرد اتعمد والأرصدة اتصححت":"الجرد رجع للإنتاج"); ymCount(box); }catch(x){ busyBtn(e.target,false); msg(`<div class="msg err">${esc(errText(x))}</div>`); } };
+  if($("#ycok")) $("#ycok").onclick=dec(true); if($("#ycno")) $("#ycno").onclick=dec(false);
+  function bindStart(){ const go=op=>async e=>{ busyBtn(e.target,true); try{ const r=await rpc("fx_mwip_count_start",{p_opening:op}); S.ymCount=r&&r.id; toast("الجرد بدأ"); ymCount(box); }catch(x){ busyBtn(e.target,false); $("#ycm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+    if($("#ycs")) $("#ycs").onclick=go(false); if($("#yco")) $("#yco").onclick=go(true); } }
 /* ===== finishing planning ===== */
 async function viewFReady(){
   navRecord(); const v=$("#view");
@@ -2503,7 +2593,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, fready:viewFReady, qc:viewQC,
+function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qc:viewQC,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
@@ -5400,7 +5490,7 @@ async function attBadges(root, kind){ const els=[...root.querySelectorAll("[data
 function attSection(id, title, hint){ return `<div class="card attc"><div class="row" style="justify-content:space-between"><b>📎 ${esc(title)}</b>${hint?`<span class="sub">${esc(hint)}</span>`:""}</div><div id="${id}" style="margin-top:8px"></div></div>`; }
 
 /* ============ yarn store (مخزن الغزل) ============ */
-const YK = {machine:"للمكن", subcontract:"لمصنع تشغيل", yarn_dye:"لمصبغة خيوط"};
+const YK = {machine:"للمكن", subcontract:"لمصنع تشغيل", yarn_dye:"لمصبغة خيوط", daily:"احتياج يومي للماكينات"};
 const YST = {open:"جديد", partial:"صرف جزئي", done:"اتصرف", cancelled:"ملغي"};
 const YMV = {opening:"رصيد افتتاحي", receive:"استلام", issue:"صرف", return:"مرتجع", adjust:"جرد"};
 S.yTab = "stock"; S.yFam = ""; S.yQ = ""; S.yReqF = "open";
@@ -5701,19 +5791,19 @@ async function yReqs(box){
   let list; try{ list=await rpc("fx_yarn_reqs",{p_status:S.yReqF})||[]; }catch(e){ $("#yrl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   S.yReqs=list;
   $("#yrl").innerHTML=list.length?list.map(r=>{ const q=(r.lines||[]).reduce((a,l)=>a+(+l.qty),0), iss=(r.lines||[]).reduce((a,l)=>a+(+l.issued),0);
-    return `<div class="row-i click" data-r="${r.id}" role="button" tabindex="0"><div class="mid"><div class="t"><span class="num">${esc(r.no)}</span> · ${YK[r.kind]} ${r.kind==="machine"?`مكنة ${esc(r.machine||"")}`:esc(r.party_name||"")}</div>
-      <div class="m">أمر ${esc(r.wo_no)} · ${(r.lines||[]).length} سطر · ${esc(r.dept_name||"")} · ${dt(r.at)}</div></div>
+    return `<div class="row-i click" data-r="${r.id}" role="button" tabindex="0"><div class="mid"><div class="t"><span class="num">${esc(r.no)}</span> · ${YK[r.kind]} ${r.kind==="machine"?`مكنة ${esc(r.machine||"")}`:r.kind==="daily"?"":esc(r.party_name||"")}</div>
+      <div class="m">${r.kind==="daily"?`${new Set((r.lines||[]).flatMap(l=>(l.alloc||[]).map(a=>a.m))).size} ماكينة`:`أمر ${esc(r.wo_no)}`} · ${(r.lines||[]).length} سطر · ${esc(r.dept_name||"")} · ${dt(r.at)}</div></div>
       <div class="a"><span class="num">${fmt(iss)}/${fmt(q)}</span><small><span class="chip so-${r.status==="done"?"decided":r.status==="cancelled"?"cancelled":r.status==="partial"?"partial":"pending"}">${YST[r.status]}</span></small></div><span class="chev">‹</span></div>`; }).join(""):`<div class="state"><strong>مفيش طلبات هنا</strong></div>`;
   $("#yrl").querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>openYarnReq(S.yReqs.find(r=>String(r.id)===x.dataset.r)));
 }
 function openYarnReq(r){
   if(!r) return; const store=yCan("store"), live=["open","partial"].includes(r.status);
-  const canRet=store&&(r.lines||[]).some(l=>+l.issued-(+l.returned)>0.0005);
+  const canRet=store&&r.kind!=="daily"&&(r.lines||[]).some(l=>+l.issued-(+l.returned)>0.0005);
   const mine=S.me.role==="admin"||r.dept===S.me.department; const noIssue=(r.lines||[]).every(l=>+l.issued<=0);
   sheet(`<div class="dhead"><span class="chip">${YST[r.status]}</span><h2>طلب صرف ${esc(r.no)}</h2></div>
-    ${dl([["النوع",YK[r.kind]],["أمر الشغل",`<span class="num">${esc(r.wo_no)}</span>`],[r.kind==="machine"?"المكنة":"الجهة",r.kind==="machine"?esc(r.machine||""):esc(r.party_name||"")],["طلبه",`${esc(r.dept_name||"")} · ${dt(r.at)}`],["ملاحظة",esc(r.note||"")]])}
+    ${dl([["النوع",YK[r.kind]],["أمر الشغل",r.kind==="daily"?"":`<span class="num">${esc(r.wo_no)}</span>`],[r.kind==="machine"?"المكنة":"الجهة",r.kind==="machine"?esc(r.machine||""):r.kind==="daily"?"":esc(r.party_name||"")],["طلبه",`${esc(r.dept_name||"")} · ${dt(r.at)}`],["ملاحظة",esc(r.note||"")]])}
     <div class="stack">${(r.lines||[]).map(l=>{ const rem=Math.max(0,+l.qty-(+l.issued)), mx=Math.max(0,+l.qty*1.1-(+l.issued)), av=+l.avail||0, def=Math.min(rem,av);
-        return `<div class="card pad stack"><div><b>${esc(l.name)}</b><div class="sub">لوط <span class="num">${esc(l.lot)}</span> · في المخزن <span class="num">${kg2(av)}</span> كجم</div></div>
+        return `<div class="card pad stack"><div><b>${esc(l.name)}</b><div class="sub">لوط <span class="num">${esc(l.lot)}</span> · في المخزن <span class="num">${kg2(av)}</span> كجم</div>${(l.alloc||[]).length?`<div class="sub">${l.alloc.map(a=>`ماكينة <span class="num">${esc(a.m)}</span>${a.wo?` (أمر ${esc(a.wo)})`:""}: <b class="num">${kg2(a.qty)}</b>`).join(" · ")}</div>`:""}</div>
           <div class="kv"><span>المطلوب <b class="num">${kg2(l.qty)}</b></span><span>المسموح <span class="num">${kg2(l.qty*0.9)}–${kg2(l.qty*1.1)}</span></span><span>اتصرف <b class="num">${kg2(l.issued)}</b></span>${+l.returned?`<span>مرتجع <b class="num">${kg2(l.returned)}</b></span>`:""}</div>
           ${store&&live?`<label><span>اصرف دلوقتي (كجم)</span><input type="number" step="0.01" inputmode="decimal" data-iss="${l.id}" data-max="${Math.min(mx,av)}" value="${def>0?+def.toFixed(2):""}"></label>`:""}</div>`; }).join("")}</div>
     ${(r.docs||[]).length?`<div class="dsec">الأذونات</div><div class="sub">${r.docs.map(d=>`${esc(d.doc)} · ${YMV[d.kind]} ${kg2(d.qty)} كجم · ${dt(d.at)}`).join("<br>")}</div>`:""}
@@ -6802,6 +6892,8 @@ async function openLink(kind,id){
     else if(kind==="so"){ openSO(+id); }
     else if(kind==="sorder"){ openSorder(+id); }
     else if(kind==="yrecode"){ S.yTab="recode"; goTab("yarn"); }
+    else if(kind==="mwip"){ S.ymTab="count"; S.ymCount=+id||null; goTab("yarnm"); }
+    else if(kind==="ts"){ goTab("tstudy"); }
     else if(kind==="yreq"){ S.yTab="reqs"; S.yReqF="all"; goTab("yarn"); const l=await rpc("fx_yarn_reqs",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(!S.yarn) await loadYarn(); if(r) openYarnReq(r); }
     else if(kind==="dye"){ S.dTab="orders"; await loadDye(); goTab("dye"); openDye(+id); }
     else if(kind==="sample"){ goTab("samples"); setTimeout(()=>openSample(+id),300); }
