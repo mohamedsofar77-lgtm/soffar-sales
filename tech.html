@@ -782,7 +782,15 @@ input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-
 :root[data-theme="dark"] .seg{background:#232a38}:root[data-theme="dark"] .seg button{color:#b8c0d2}:root[data-theme="dark"] .seg button[aria-pressed="true"],:root[data-theme="dark"] .bsubs button[aria-pressed="true"]{background:#3b4f9e;color:#fff}:root[data-theme="dark"] .chip.st-returned{background:#5c1c18;color:#ffb4ab}
 #pkp .pk,.pdet,.lkv,.sdesc{color:var(--ink)}#pkp .pk small,.pkv span,.sdesc{color:var(--muted)}
 .grp{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}.grp .t{font-weight:600}.grp .m{color:var(--muted);font-size:.86rem}.grpi{display:flex;flex-direction:column;gap:4px}.gri{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.gri input{width:20px;height:20px}#grpp{gap:6px}
-.pl4{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.pl4{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.pltype{cursor:pointer;transition:border-color .15s}.pltype:hover,.pltype:focus-visible{border-color:var(--accent,var(--navy))}
+.plml{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}.plm+.plm{border-top:1px solid var(--line)}
+.plr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;flex-wrap:wrap}.plr.open{background:var(--soft)}.plr .chev{transition:transform .15s}.plr.open .chev{transform:rotate(180deg)}
+.pld{padding:4px 12px 14px}.plh{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.plg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:6px}.plg>div{background:var(--soft);border-radius:8px;padding:7px 10px;min-width:0;overflow-wrap:anywhere}.plg small{display:block;color:var(--muted);font-size:11px}
+.plo{border-top:1px dashed var(--line);margin-top:10px}.plb{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:13px}
+.tg{font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap}.tg.run{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.tg.wait{background:color-mix(in srgb,#d99a1e 18%,transparent);color:#b37a0c}.tg.idle{background:var(--soft);color:var(--muted)}.tg.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+:root[data-theme="dark"] .tg.wait{color:#f0c060}.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 #pdk{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#pdk .pk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;text-align:start}#pdk .pk b{font-size:1.5rem}#pdk .pk small{color:var(--muted)}#pdk .pk.late b{color:var(--bad)}
 .tpal{display:flex;gap:6px;flex-wrap:wrap}.tpal button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .tfx summary{cursor:pointer;color:var(--indigo);font-weight:700;font-size:.82rem;padding:4px 0}.tfx b{color:var(--ink)}
@@ -1085,7 +1093,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261206132208";
+const APP_VERSION = "20261206132938";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1972,10 +1980,45 @@ async function viewPLoad(){
   let d; try{ d=await rpc("fx_prod_board"); }catch(e){ $("#plb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const by={}; (d.machines||[]).forEach(m=>{ const k=m.type||"من غير نوع"; const g=by[k]=by[k]||{n:0,run:0,idle:0,wait:0,kg:0,late:0,ms:[]}; const O=m.orders||[], run=O.some(o=>o.status!=="waiting");
     g.n++; run?g.run++:g.idle++; g.wait+=O.filter(o=>o.status==="waiting").length; g.kg+=O.reduce((a,o)=>a+Math.max(0,(+o.knit||0)-(+o.handed||0)),0); g.late+=O.filter(o=>o.late).length; g.ms.push(m); });
-  $("#plb").innerHTML=Object.entries(by).sort((a,b)=>b[1].kg-a[1].kg).map(([k,g])=>`<section class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(k)}</h2><span class="sub">${g.n} ماكينة</span></div>
+  $("#plb").innerHTML=Object.entries(by).sort((a,b)=>b[1].kg-a[1].kg).map(([k,g])=>`<section class="card pad stack pltype" data-pt="${esc(k)}" role="button" tabindex="0"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(k)}</h2><span class="sub">${g.n} ماكينة · اضغط للتفاصيل ‹</span></div>
     <div class="tkpis pl4"><div><b class="num">${g.run}</b><small>شغالة</small></div><div><b class="num">${g.idle}</b><small>فاضية</small></div><div><b class="num">${g.wait}</b><small>أمر مستني</small></div><div><b class="num">${fmt(Math.round(g.kg))}</b><small>كجم باقي عليها</small></div></div>
     ${g.late?`<div class="msg warn">${g.late} أمر متأخر عن التاريخ المتفق على النوع ده.</div>`:""}
-    <div class="bar"><i style="width:${Math.round(g.run/g.n*100)}%"></i></div><div class="sub">${Math.round(g.run/g.n*100)}% من الماكينات شغالة</div></section>`).join("")||`<div class="state"><strong>مفيش ماكينات</strong></div>`; }
+    <div class="bar"><i style="width:${Math.round(g.run/g.n*100)}%"></i></div><div class="sub">${Math.round(g.run/g.n*100)}% من الماكينات شغالة</div></section>`).join("")||`<div class="state"><strong>مفيش ماكينات</strong></div>`;
+  S.plby=by; const op=e=>{ const c=e.target.closest("[data-pt]"); if(c) plTypeSheet(c.dataset.pt,"all"); };
+  $("#plb").onclick=op; $("#plb").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); op(e); } }; }
+/* machines of one type: each machine, its state, the order on it and its production */
+function plMState(m){ const O=m.orders||[]; return O.some(o=>o.status!=="waiting")?"run":O.length?"wait":"idle"; }
+function plTypeSheet(type,f){ const g=(S.plby||{})[type]; if(!g) return;
+  const ST={run:"شغالة",wait:"عليها أمر مستني",idle:"فاضية"}, rk={run:0,wait:1,idle:2};
+  const ms=g.ms.slice().sort((a,b)=>rk[plMState(a)]-rk[plMState(b)]||String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
+  const cnt=k=>ms.filter(m=>plMState(m)===k).length, L=f==="all"?ms:ms.filter(m=>plMState(m)===f);
+  const box=(l,v)=>`<div><small>${l}</small>${v}</div>`, dash="—";
+  const oHtml=o=>{ const knit=+o.knit||0, h=+o.handed||0, pc=knit?Math.min(100,Math.round(h/knit*100)):0, B=o.batches||[];
+    const qc=b=>b.qc==="ok"?`<span class="tg run">الجودة: سليمة</span>`:b.qc==="problem"?`<span class="tg bad">الجودة: فيها مشكلة</span>`:`<span class="tg idle">مستنية الفحص</span>`;
+    return `<div class="plo"><div class="plh">أمر الشغل <span class="num">${esc(o.no)}</span> · <span class="tg ${o.status==="waiting"?"wait":"run"}">${o.status==="waiting"?"مستني يدخل":esc(WO_ST[o.status]||o.status)}</span>${o.late?` <span class="tg bad">متأخر عن التاريخ المتفق</span>`:""}</div>
+      <div class="plg">${box("العميل",esc(o.cust||dash))}${box("أمر البيع",o.so?`<span class="num">${esc(o.so)}</span>`:"من غير أمر بيع")}${box("الخامة",`${esc(o.spec_name||"")} · <span class="num">${esc(o.spec||"")}</span>`)}${box("اللون",esc(o.color||dash))}</div>
+      ${o.spec_desc?`<div class="sub" style="margin:2px 2px 6px">${esc(o.spec_desc)}</div>`:""}
+      <div class="plg">${box("الكمية",`<span class="num">${fmt(knit||o.qty)}</span> كجم`)}${box("التسليم المتفق",o.agreed?dday(o.agreed):dash)}${box("تسليم العميل",o.so_due?dday(o.so_due):dash)}${box("هالك / إبرة شق",`${o.waste!=null?esc(o.waste)+"%":dash} / ${o.slit!=null?esc(o.slit):dash}`)}${box("كارت التشغيل",o.card?`<span class="num">${esc(o.card.no)}</span> · ${o.card.status==="approved"?"معتمد":o.card.status==="draft"?"مسودة":esc(o.card.status)}`:"لسه مفيش")}${box(o.status==="waiting"?"مستني من":"عليها من",o.since?dt(o.since):dash)}</div>
+      ${o.note?`<div class="sub">ملاحظة: ${esc(o.note)}</div>`:""}
+      <div class="plh" style="margin-top:10px">الإنتاج</div>
+      <div class="row" style="justify-content:space-between;font-size:13px"><span>اتسلّم للجودة <b class="num">${fmt(h)}</b> كجم · <b class="num">${+o.handed_rolls||0}</b> توب · <b class="num">${pc}%</b></span><span>باقي <b class="num">${fmt(Math.max(0,knit-h))}</b> كجم</span></div>
+      <div class="bar"><i style="width:${pc}%"></i></div>
+      ${B.length?`<div class="plb">${B.map(b=>`<div class="row" style="justify-content:space-between"><span>${dt(b.at)} · <b class="num">${fmt(b.kg)}</b> كجم${b.rolls?` · <span class="num">${b.rolls}</span> توب`:""}</span>${qc(b)}</div>`).join("")}${B.length>=6?`<div class="sub">آخر 6 دفعات بس</div>`:""}</div>`:`<div class="sub">لسه مفيش دفعات اتسلّمت للجودة.</div>`}
+      <div class="row"><button class="btn sm" data-plwo="${o.id}">افتح أمر الشغل</button></div></div>`; };
+  sheet(`<div class="sheet-h"><h3>ماكينات ${esc(type)} <span class="sub">· ${ms.length} ماكينة</span></h3></div>
+    <div class="seg" id="plf">${[["all","الكل",ms.length],["run","شغالة",cnt("run")],["wait","عليها أمر مستني",cnt("wait")],["idle","فاضية",cnt("idle")]].map(([k,l,n])=>`<button data-k="${k}" aria-pressed="${f===k}">${l} <span class="num">${n}</span></button>`).join("")}</div>
+    <div class="plml">${L.map(m=>{ const st=plMState(m), O=m.orders||[];
+      return `<div class="plm" data-m="${esc(m.code)}"><div class="plr" role="button" tabindex="0"><div><b>${esc(m.name||m.code)}</b> <span class="sub num">· ${esc(m.code)}</span></div>
+        <div class="row" style="gap:8px;align-items:center">${O.length?`<span class="sub">أمر <span class="num">${O.map(o=>esc(o.no)).join("، ")}</span></span>`:""}<span class="tg ${st}">${ST[st]}</span>${O.some(o=>o.late)?`<span class="tg bad">متأخر</span>`:""}<span class="chev">⌄</span></div></div>
+        <div class="pld" hidden><div class="plh">الماكينة</div>
+          <div class="plg">${box("الماركة / الموديل",esc([m.maker,m.model].filter(Boolean).join(" ")||dash))}${box("جيدج × بوصة",`<span class="num">${esc(m.gauge??dash)} × ${esc(m.inch??dash)}</span>`)}${box("إبر / مغذيات",`<span class="num">${esc(m.needles??dash)} / ${esc(m.feeders??dash)}</span>`)}${box("سنة الصنع",`<span class="num">${esc(m.year??dash)}</span>`)}</div>
+          ${O.length?O.map(oHtml).join(""):`<div class="sub" style="margin-top:8px">الماكينة فاضية، مفيش أوامر عليها.</div>`}</div></div>`; }).join("")||`<div class="state">مفيش ماكينات في الفلتر ده</div>`}</div>`+sheetClose);
+  const sh=$("#sheet");
+  sh.querySelector("#plf").onclick=e=>{ const b=e.target.closest("[data-k]"); if(b) plTypeSheet(type,b.dataset.k); };
+  const tog=r=>{ const d=r.parentElement.querySelector(".pld"); d.hidden=!d.hidden; r.classList.toggle("open",!d.hidden); };
+  sh.querySelector(".plml").onclick=e=>{ const w=e.target.closest("[data-plwo]"); if(w) return openWOById(+w.dataset.plwo); const r=e.target.closest(".plr"); if(r) tog(r); };
+  sh.querySelector(".plml").onkeydown=e=>{ const r=e.target.closest(".plr"); if(r&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); tog(r); } };
+  if(L.length===1) tog(sh.querySelector(".plr")); }
 /* ===== finishing planning ===== */
 async function viewFReady(){
   navRecord(); const v=$("#view");
