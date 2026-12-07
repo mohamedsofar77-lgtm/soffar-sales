@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261207143613";
+const APP_VERSION = "20261207145658";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1174,7 +1174,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1413,6 +1413,7 @@ function allSections(role){
   const dp=S.me.department||"", ALLD=role==="admin"||role==="viewer"||["management","factory_manager","training","review"].includes(dp)||!dp;
   const sees=(...d)=>ALLD||d.includes(dp);
   if(canSell&&dp!=="production") L.push(["new","طلب تشغيل جديد",ICONS.new,"المبيعات"]);
+  if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
   if(sees("dyeing")) L.push(["fready","أوامر جاهزة للصباغة",ICONS.dye,"التخطيط المجهز"],["dye","الصباغة والتجهيز",ICONS.dye,"التخطيط المجهز"],["wofin","متابعة المجهز",ICONS.wo,"التخطيط المجهز"]);
@@ -2147,12 +2148,12 @@ async function viewTS(){
     if(b.hasAttribute("data-no")) return go("fx_ts_decide",{p_ok:false,p_note:q(".tsdn").value.trim()||null},"اترفضت"); }; }
 /* ===== yarn on the machines (hybrid): daily issue request, balance per machine and lot, periodic count ===== */
 async function viewYM(){
-  navRecord(); const v=$("#view"); S.ymTab=S.ymTab||(S.me.role==="warehouse"?"count":"req");
+  navRecord(); const v=$("#view"); S.ymTab=S.ymTab||(S.me.role==="warehouse"?"count":S.me.department==="planning"?"close":"req");
   v.innerHTML=header("غزل الماكينات",refreshBtn())+`<div class="sub">الغزل بيتصرف على رصيد كل ماكينة بالصنف واللوط. كل دفعة بتتسلّم للجودة بتخصم استهلاكها أوتوماتيك (الوزن × نسبة الغزلة × (1 + الهالك)). الجرد كل 15 يوم أو تقفيل الشهر بيصحح الرصيد ويطلّع الانحراف لكل ماكينة.</div>
-    <div class="seg" id="ymt"><button data-k="req" aria-pressed="${S.ymTab==="req"}">طلب صرف 24 ساعة</button><button data-k="bal" aria-pressed="${S.ymTab==="bal"}">رصيد الماكينات</button><button data-k="count" aria-pressed="${S.ymTab==="count"}">الجرد والانحراف</button><button data-k="rep" aria-pressed="${S.ymTab==="rep"}">المقترح مقابل المطلوب</button></div><div id="ymb" class="stack"><div class="state">بيحمّل…</div></div>`;
+    <div class="seg" id="ymt"><button data-k="req" aria-pressed="${S.ymTab==="req"}">طلب صرف 24 ساعة</button><button data-k="bal" aria-pressed="${S.ymTab==="bal"}">رصيد الماكينات</button><button data-k="count" aria-pressed="${S.ymTab==="count"}">الجرد والانحراف</button><button data-k="rep" aria-pressed="${S.ymTab==="rep"}">المقترح مقابل المطلوب</button><button data-k="close" aria-pressed="${S.ymTab==="close"}">إقفال اللوطات</button></div><div id="ymb" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewYM();
   $("#ymt").onclick=e=>{ const b=e.target.closest("[data-k]"); if(!b) return; S.ymTab=b.dataset.k; viewYM(); };
-  const box=$("#ymb"); if(S.ymTab==="bal") return ymBal(box); if(S.ymTab==="count") return ymCount(box); if(S.ymTab==="rep") return ymRep(box); return ymReq(box); }
+  const box=$("#ymb"); if(S.ymTab==="bal") return ymBal(box); if(S.ymTab==="count") return ymCount(box); if(S.ymTab==="rep") return ymRep(box); if(S.ymTab==="close") return ymClose(box); return ymReq(box); }
 /* what the program suggested against what production asked for, and what the machines actually used */
 async function ymRep(box){
   const today=new Date().toISOString().slice(0,10), f0=S.ymrF||today.slice(0,8)+"01", t0=S.ymrT||today;
@@ -2169,8 +2170,36 @@ async function ymRep(box){
     <div class="plh">لكل صنف غزل</div><div style="overflow-x:auto"><table class="ymt"><thead><tr><th>الصنف</th><th>مقترح</th><th>مطلوب</th><th>الفرق</th><th>اتعدّل</th><th>الاستهلاك الفعلي</th><th></th></tr></thead><tbody>
       ${(d.items||[]).map(x=>`<tr><td>${esc(x.name||x.item)}</td><td class="num">${fmt2(x.sug)}</td><td class="num">${fmt2(x.qty)}</td><td class="num">${dif(+x.qty,+x.sug)} <small class="sub">${pct(+x.qty,+x.sug)}</small></td><td class="num">${x.changed}</td><td class="num">${+x.used?fmt2(x.used):"—"}</td><td>${near(+x.qty,+x.sug,+x.used)}</td></tr>`).join("")}</tbody></table></div>
     <details><summary class="sub">الطلبات (${(d.requests||[]).length})</summary>${(d.requests||[]).map(r=>`<div class="sub"><b class="num">${esc(r.no)}</b> · ${dt(r.at)} · مقترح ${fmt2(r.sug)} · مطلوب ${fmt2(r.qty)} · اتصرف ${fmt2(r.issued)}${r.note?` · ${esc(r.note)}`:""}</div>`).join("")}</details>`; }
+function lotCloseAsk(g, left, done){
+  const rows=g.rows.filter(r=>r.wo);
+  sheet(`<div class="sheet-h"><h3>طلب ضم باقي لوط</h3></div>
+    ${dl([["الصنف",esc(g.name||g.item)],["اللوط",`<span class="num">${esc(g.lot)}</span>`],["الباقي بعد الصرف",`<b class="num">${kg2(left)}</b> كجم`]])}
+    <label><span>يتضم على</span><select id="lcm">${(rows.length?rows:g.rows).map(r=>`<option value="${esc(r.m)}|${r.wo||""}">${esc(r.mname)} · أمر ${esc(r.wo_no||"—")}</option>`).join("")}</select></label>
+    <label><span>الكمية (كجم)</span><input id="lck" type="number" step="0.01" inputmode="decimal" value="${+left.toFixed(2)}"></label>
+    <label><span>ملاحظة للتخطيط (اختياري)</span><input id="lcn"></label>
+    <div class="sub">الطلب بيروح للتخطيط الخام يعتمده. بعد الاعتماد بيتعمل طلب صرف بالكمية دي للمخزن على نفس الأمر والماكينة.</div><div id="lcmsg"></div>
+    <div class="row"><button class="btn primary grow" id="lcgo">ابعت للتخطيط</button><button class="btn" onclick="closeSheet()">رجوع</button></div>`);
+  $("#lcgo").onclick=async e=>{ const [m,wo]=$("#lcm").value.split("|"); busyBtn(e.target,true);
+    try{ await rpc("fx_lot_close_request",{p_item:g.item,p_lot:g.lot,p_kg:+$("#lck").value,p_machine:m,p_wo:wo?+wo:null,p_note:$("#lcn").value.trim()||null}); closeSheet(); toast("طلب إقفال اللوط اتبعت للتخطيط"); if(done) done(); }
+    catch(x){ busyBtn(e.target,false); $("#lcmsg").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+}
+async function ymClose(box){
+  S.ymCloseF=S.ymCloseF||"pending"; let d; try{ d=await rpc("fx_lot_close_list",{p_status:S.ymCloseF})||{}; }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const L=d.list||[], can=d.can_decide&&!S.me.preview, ST={pending:["مستني التخطيط","so-pending"],approved:["اتعتمد","so-approved"],rejected:["اترفض","st-returned"]};
+  box.innerHTML=`<div class="sub">لما لوط هيفضل فيه لحد طن من غير أمر، الإنتاج بيطلب يضمه على أمر شغال، والتخطيط الخام بيعتمد. بعد الاعتماد بيتعمل طلب صرف للمخزن على نفس الأمر.</div>
+    <div class="bsubs" id="lcf"><button data-f="pending" aria-pressed="${S.ymCloseF==="pending"}">مستني الاعتماد</button><button data-f="all" aria-pressed="${S.ymCloseF==="all"}">آخر 45 يوم</button></div>
+    <div class="stack">${L.length?L.map(c=>`<section class="card pad stack" data-lc="${c.id}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(c.name||c.item)} · لوط <span class="num">${esc(c.lot)}</span></b><span class="chip ${ST[c.status][1]}">${ST[c.status][0]}</span></div>
+      <div class="kv"><span>يتضم <b class="num">${kg2(c.kg)}</b> كجم</span><span>على ${esc(c.mname)} <span class="num">${esc(c.m)}</span>${c.wo?` · أمر <span class="num">${esc(c.wo)}</span>`:""}</span><span>رصيد اللوط دلوقتي <b class="num">${kg2(c.lot_now||0)}</b></span></div>
+      <div class="sub">${esc(c.by||"")} · ${dt(c.at)}${c.note?" · "+esc(c.note):""}${c.dby?` · ${c.status==="approved"?"اعتمده":"رفضه"} ${esc(c.dby)} ${dt(c.dat)}`:""}${c.reason?" · "+esc(c.reason):""}${c.req?` · طلب الصرف <span class="num">${esc(c.req)}</span>`:""}</div>
+      ${c.status==="pending"&&can?`<div class="row" style="gap:6px;flex-wrap:wrap"><input data-lcr placeholder="سبب الرفض (لو هترفض)" style="flex:1;min-width:160px"><button class="btn primary" data-lcok>اعتمد</button><button class="btn danger" data-lcno>ارفض</button></div><div data-lcm></div>`:""}</section>`).join(""):`<div class="state">مفيش طلبات ${S.ymCloseF==="pending"?"مستنية الاعتماد":""}.</div>`}</div>`;
+  $("#lcf").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.ymCloseF=b.dataset.f; ymClose(box); };
+  box.querySelectorAll("[data-lc]").forEach(sec=>sec.onclick=async e=>{ const ok=e.target.closest("[data-lcok]"), no=e.target.closest("[data-lcno]"); if(!ok&&!no) return; const b=ok||no; busyBtn(b,true);
+    try{ const x=await rpc("fx_lot_close_decide",{p_id:+sec.dataset.lc,p_ok:!!ok,p_note:(sec.querySelector("[data-lcr]")||{}).value||null}); toast(ok?`اتعتمد · ${x.req} اتبعت للمخزن`:"اترفض"); ymClose(box); }
+    catch(x){ busyBtn(b,false); sec.querySelector("[data-lcm]").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } });
+}
 async function ymReq(box){
   let d; try{ d=await rpc("fx_yarn_daily_plan"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } d=d||{};
+  let UW={}, LC=[]; try{ UW=await rpc("fx_yarn_lot_units")||{}; }catch(e){} try{ LC=((await rpc("fx_lot_close_list",{p_status:"pending"}))||{}).list||[]; }catch(e){}
   const can=d.can&&!S.me.preview, MS=d.machines||[], ST=d.stock||{}, T=d.today||[];
   if(!MS.length){ box.innerHTML=`<div class="state"><strong>مفيش ماكينات عليها أوامر شغالة دلوقتي</strong></div>`; return; }
   const G={}; MS.forEach(m=>(m.yarns||[]).forEach(y=>{ const k=y.item+"|"+y.lot; (G[k]=G[k]||{k,item:y.item,name:y.name,lot:y.lot,rows:[]}).rows.push({...y,m:m.code,mname:m.name}); }));
@@ -2179,7 +2208,7 @@ async function ymReq(box){
   box.innerHTML=`${T.length?`<div class="msg warn">اتعمل النهارده ${T.map(t=>`<b class="num">${esc(t.no)}</b> (${fmt(t.kg)} كجم)`).join("، ")}. الكميات اللي لسه ما اتصرفتش منه متخصومة تحت. أي طلب جديد هيبقى استثناء.</div>`:""}
     <section class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0">احتياج الـ 24 ساعة الجاية</h2><span class="sub">${MS.length} ماكينة · ${GL.length} صنف × لوط · مقترح البرنامج <b class="num" id="ymts"></b> · طلب الإنتاج <b class="num" id="ymtot"></b> كجم</span></div>
       <div class="sub">المطلوب = الاحتياج − رصيد الماكينة − طلبات لسه ما اتصرفتش. راجع وعدّل أي رقم قبل الإرسال.</div>
-      ${GL.map(g=>`<div class="ymg" data-g="${esc(g.k)}"><div class="ymh"><div><b>${esc(g.name||g.item)}</b> · لوط <b class="num">${esc(g.lot||"—")}</b></div><div class="row" style="gap:8px;align-items:center"><span class="sub">المقترح <b class="num ymss"></b></span><span>طلب الإنتاج <b class="num ymsum"></b> كجم</span><span class="ymst"></span></div></div>
+      ${GL.map(g=>`<div class="ymg" data-g="${esc(g.k)}"><div class="ymh"><div><b>${esc(g.name||g.item)}</b> · لوط <b class="num">${esc(g.lot||"—")}</b></div><div class="row" style="gap:8px;align-items:center"><span class="sub">المقترح <b class="num ymss"></b></span><span>طلب الإنتاج <b class="num ymsum"></b> كجم</span><span class="ymst"></span></div></div><div class="ymround"></div>
         ${g.rows.map(r=>`<div class="ymr" data-m="${esc(r.m)}" data-wo="${r.wo||""}" data-need="${r.need??""}" data-bal="${r.bal??""}"><div class="mid"><b>${esc(r.mname)}</b> <span class="sub">· أمر ${esc(r.wo_no||"")}</span>
             <div class="sub">${r.unk?`<span class="badc">المعدل مش معروف: اكتب الكمية</span>`:`احتياج <span class="num">${fmt2(r.need)}</span> − رصيد <span class="num">${fmt2(Math.max(0,+r.bal))}</span>${+r.pending?` − طلبات مفتوحة <span class="num">${fmt2(r.pending)}</span>`:""}${+r.bal<0?` <span class="chip st-returned">الرصيد بالسالب ${fmt2(r.bal)}: راجعه في الجرد</span>`:""}`}</div>
             ${r.mix?`<div class="badc" style="font-size:12px">على الماكينة لوط تاني من نفس الصنف (${esc(r.mix)}). رجّعه من «رصيد الماكينات» الأول.</div>`:""}</div>
@@ -2190,9 +2219,13 @@ async function ymReq(box){
   const sums=()=>{ let tot=0, ts=0; box.querySelectorAll(".ymg").forEach(gd=>{ let s=0, sg=0; gd.querySelectorAll(".ymr").forEach(r=>{ const v=+r.querySelector("input").value||0, g=+r.querySelector(".ymsg").dataset.sug||0; s+=v; sg+=g;
         const df=Math.round((v-g)*10)/10, el=r.querySelector(".ymdf"); el.innerHTML=r.querySelector(".ymsg").dataset.sug===""?"":Math.abs(df)>=0.05?`<span class="chip ${df>0?"st-returned":"so-pending"}">${df>0?"+":""}${fmt2(df)}</span>`:""; });
       tot+=s; ts+=sg; gd.querySelector(".ymsum").textContent=fmt2(Math.round(s*10)/10); gd.querySelector(".ymss").textContent=fmt2(Math.round(sg*10)/10);
-      const av=ST[gd.dataset.g]; gd.querySelector(".ymst").innerHTML=av==null?"":s>av+0.05?`<span class="chip st-returned">المتاح ${fmt(av)} · ناقص ${fmt(Math.ceil(s-av))}</span>`:`<span class="chip so-approved">المتاح ${fmt(av)}</span>`; });
+      const av=ST[gd.dataset.g]; gd.querySelector(".ymst").innerHTML=av==null?"":s>av+0.05?`<span class="chip st-returned">المتاح ${fmt(av)} · ناقص ${fmt(Math.ceil(s-av))}</span>`:`<span class="chip so-approved">المتاح ${fmt(av)}</span>`;
+      const u=UW[gd.dataset.g], w=u?+u.w:45.36, units=s>0?Math.ceil(s/w-1e-9):0, act=Math.min(av??Infinity, units*w), left=av==null?null:Math.round((av-act)*100)/100, pend=LC.find(x=>x.item+"|"+x.lot===gd.dataset.g);
+      gd.querySelector(".ymround").innerHTML=(s>0&&u?`<div class="sub">هيتصرف فعليًا حوالي <b class="num">${kg2(act)}</b> كجم = <b class="num">${fmt(units)}</b> ${UNIT_AR[u.unit]||"وحدة"} (${kg2(w)} كجم) ${act>s+0.05?`<span class="chip so-pending">اتقرّب لفوق +${kg2(act-s)}</span>`:""}</div>`:"")+
+        (pend?`<div class="msg">طلب إقفال اللوط (${kg2(pend.kg)} كجم على ماكينة ${esc(pend.m)}) مستني اعتماد التخطيط.</div>`:s>0&&left!=null&&left>0.05&&left<=1000?`<div class="msg warn" style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span>بعد الصرف ده هيفضل في اللوط <b class="num">${kg2(left)}</b> كجم${u?` (حوالي ${fmt(Math.round(left/w))} ${UNIT_AR[u.unit]||"وحدة"})`:""} من غير أمر شغل. الأفضل تضمّهم على أمر.</span>${can?`<button type="button" class="btn sm" data-lclose="${esc(gd.dataset.g)}" data-left="${left}">اطلب ضم الباقي</button>`:""}</div>`:""); });
     $("#ymtot").textContent=fmt(Math.round(tot)); $("#ymts").textContent=fmt(Math.round(ts)); };
   sums(); box.oninput=e=>{ if(e.target.closest(".ymr")) sums(); };
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-lclose]"); if(!b) return; const g=G[b.dataset.lclose]; lotCloseAsk(g, +b.dataset.left, ()=>ymReq(box)); });
   if($("#ymgo")) $("#ymgo").onclick=async e=>{ const lines=[]; box.querySelectorAll(".ymg").forEach(gd=>{ const g=G[gd.dataset.g]; gd.querySelectorAll(".ymr").forEach(r=>{ const q=+r.querySelector("input").value||0, sg=r.querySelector(".ymsg").dataset.sug; if(q>0||+sg>0) lines.push({m:r.dataset.m,wo:r.dataset.wo?+r.dataset.wo:null,item:g.item,lot:g.lot,qty:q,sug:sg===""?null:+sg,need:r.dataset.need===""?null:+r.dataset.need,bal:r.dataset.bal===""?null:+r.dataset.bal}); }); });
     if(!lines.some(l=>l.qty>0)) return $("#ymm").innerHTML=`<div class="msg err">مفيش كميات في الطلب.</div>`;
     busyBtn(e.target,true);
@@ -5845,16 +5878,17 @@ async function yReqs(box){
 async function issuePacks(box, IPK){
   if(!box.dataset.item) return; let P=[]; try{ P=await rpc("fx_yarn_packs",{p_item:box.dataset.item,p_lot:box.dataset.lot})||[]; }catch(e){ return; }
   if(!P.length) return; const id=box.dataset.ipk, inp=document.querySelector(`[data-iss="${id}"]`), need=+box.dataset.need||0;
-  let left=need; const sel={};   // suggestion: remnants from production first, then the nearest whole number of uniform units
+  let left=box.dataset.close?Infinity:need; const sel={};   // lot-closing request: take every unit left. Otherwise: remnants from production first, then whole units ROUNDED UP (never below what production asked for)
   P.filter(p=>p.src==="return").forEach(p=>{ if(left>0.05){ sel[p.id]={n:p.cnt,kg:+p.kg}; left-=+p.kg; } });
-  const u=P.find(p=>p.mode==="uniform"&&p.src!=="return"); if(u&&left>0.05){ const n=Math.min(u.cnt,Math.max(0,Math.round(left/+u.unit_kg))); if(n) sel[u.id]={n,kg:n*u.unit_kg}; }
-  box.innerHTML=`<div class="flabel">اصرف بالوحدات <span class="sub">· البرنامج بيقرّب لأقرب وحدة كاملة، والبواقي الأول</span></div>`+P.map(p=>`<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap" data-pr="${p.id}">
+  P.filter(p=>p.src!=="return").sort((a,b)=>(a.mode==="uniform"?0:1)-(b.mode==="uniform"?0:1)).forEach(p=>{ if(left<=0.05) return; const w=p.mode==="uniform"?+p.unit_kg:+p.kg/p.cnt;
+    const n=Math.min(p.cnt,Math.ceil(left/w-1e-9)); if(n>0){ sel[p.id]={n,kg:n*w}; left-=n*w; } });
+  box.innerHTML=`<div class="flabel">اصرف بالوحدات <span class="sub">· البواقي الأول، والباقي بيتقرّب لأعلى لوحدة كاملة</span></div>`+P.map(p=>`<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap" data-pr="${p.id}">
       <span class="grow">${p.src==="return"?`<span class="chip st-returned">بواقي ${esc(p.doc||"")}</span> `:""}${p.mode==="uniform"?`${UNIT_AR[p.unit]} <b class="num">${kg2(p.unit_kg)}</b> كجم`:p.mode==="group"?`${UNIT_AR[p.unit]} أوزان مختلفة`:`${UNIT_AR[p.unit]} منفردة`} · موجود <b class="num">${fmt(p.cnt)}</b>${p.mode!=="uniform"?` (${kg2(p.kg)} كجم)`:""}</span>
       <input type="number" inputmode="numeric" step="1" min="0" max="${p.cnt}" data-pn style="width:72px" placeholder="عدد" value="${sel[p.id]?sel[p.id].n:""}">
       ${p.mode==="uniform"?`<span class="num" data-pk style="min-width:72px"></span>`:`<input type="number" inputmode="decimal" step="0.01" data-pkg style="width:96px" placeholder="وزنهم كجم" value="${sel[p.id]?+(+sel[p.id].kg).toFixed(2):""}">`}</div>`).join("")+`<div class="sub" data-pt></div>`;
   const calc=()=>{ let kg=0,n=0; box.querySelectorAll("[data-pr]").forEach(r=>{ const p=P.find(x=>String(x.id)===r.dataset.pr), c=+r.querySelector("[data-pn]").value||0; n+=c;
       if(p.mode==="uniform"){ const k=c*p.unit_kg; kg+=k; r.querySelector("[data-pk]").textContent=c?kg2(k)+" كجم":""; } else if(c) kg+=+r.querySelector("[data-pkg]").value||0; });
-    if(n){ inp.value=+kg.toFixed(2); inp.readOnly=true; } else inp.readOnly=false;
+    if(n){ inp.value=+kg.toFixed(2); inp.readOnly=true; } else inp.readOnly=false; inp.dispatchEvent(new Event("change",{bubbles:true}));
     box.querySelector("[data-pt]").innerHTML=n?`المصروف <b class="num">${kg2(kg)}</b> كجم · ${fmt(n)} وحدة${need?` · المطلوب ${kg2(need)}`:""}`:"لو مش هتصرف بالوحدات، اكتب الكيلو تحت."; };
   box.oninput=calc; calc();
   IPK[id]={ packs:()=>[...box.querySelectorAll("[data-pr]")].map(r=>{ const c=+r.querySelector("[data-pn]").value||0, g=r.querySelector("[data-pkg]"); return c?{id:+r.dataset.pr,n:c,kg:g?+g.value||0:undefined}:null; }).filter(Boolean),
@@ -5896,18 +5930,24 @@ function openYarnReq(r){
     ${dl([["النوع",YK[r.kind]],["أمر الشغل",r.kind==="daily"?"":`<span class="num">${esc(r.wo_no)}</span>`],[r.kind==="machine"?"المكنة":"الجهة",r.kind==="machine"?esc(r.machine||""):r.kind==="daily"?"":esc(r.party_name||"")],["طلبه",`${esc(r.dept_name||"")} · ${dt(r.at)}`],["ملاحظة",esc(r.note||"")]])}
     <div class="stack">${(r.lines||[]).map(l=>{ const rem=Math.max(0,+l.qty-(+l.issued)), mx=Math.max(0,+l.qty*1.1-(+l.issued)), av=+l.avail||0, def=Math.min(rem,av);
         return `<div class="card pad stack"><div><b>${esc(l.name)}</b><div class="sub">لوط <span class="num">${esc(l.lot)}</span> · في المخزن <span class="num">${kg2(av)}</span> كجم</div>${(l.alloc||[]).length?`<div class="sub">${l.alloc.map(a=>`ماكينة <span class="num">${esc(a.m)}</span>${a.wo?` (أمر ${esc(a.wo)})`:""}: <b class="num">${kg2(a.qty)}</b>${a.sug!=null?` <small>(مقترح البرنامج ${kg2(a.sug)})</small>`:""}`).join(" · ")}</div>`:""}</div>
-          <div class="kv"><span>المطلوب <b class="num">${kg2(l.qty)}</b></span><span>المسموح <span class="num">${kg2(l.qty*0.9)}–${kg2(l.qty*1.1)}</span></span><span>اتصرف <b class="num">${kg2(l.issued)}</b></span>${+l.returned?`<span>مرتجع <b class="num">${kg2(l.returned)}</b></span>`:""}</div>
-          ${store&&live?`<div class="stack" data-ipk="${l.id}" data-item="${esc(l.item||"")}" data-lot="${esc(l.lot)}" data-need="${def>0?+def.toFixed(2):0}"></div><label><span>اصرف دلوقتي (كجم)</span><input type="number" step="0.01" inputmode="decimal" data-iss="${l.id}" data-max="${Math.min(mx,av)}" value="${def>0?+def.toFixed(2):""}"></label>`:""}</div>`; }).join("")}</div>
+          <div class="kv"><span>المطلوب <b class="num">${kg2(l.qty)}</b></span><span>المسموح <span class="num">${r.lot_close?`لحد رصيد اللوط`:`${kg2(l.qty)}–${kg2(Math.max(l.qty*1.1,+l.qty+(+l.uw||45.36)))}`}</span></span>${r.lot_close?`<span class="chip so-pending">إقفال لوط · اعتماد التخطيط</span>`:""}<span>اتصرف <b class="num">${kg2(l.issued)}</b></span>${+l.returned?`<span>مرتجع <b class="num">${kg2(l.returned)}</b></span>`:""}</div>
+          ${store&&live?`<div class="stack" data-ipk="${l.id}" data-close="${r.lot_close?1:""}" data-item="${esc(l.item||"")}" data-lot="${esc(l.lot)}" data-need="${def>0?+def.toFixed(2):0}"></div><label><span>اصرف دلوقتي (كجم)</span><input type="number" step="0.01" inputmode="decimal" data-iss="${l.id}" data-max="${r.lot_close&&av<=1000?av:Math.min(Math.max(+l.qty*1.1,+l.qty+(+l.uw||45.36))-(+l.issued),av)}" data-min="${av+0.0005>=rem?rem:0}" value="${def>0?+def.toFixed(2):""}"></label><div data-lend="${l.id}" data-av="${av}" data-item="${esc(l.item||"")}" data-lot="${esc(l.lot)}"></div>`:""}</div>`; }).join("")}</div>
     ${(r.dropped||[]).length?`<div class="sub">اقترحها البرنامج والإنتاج شالها: ${r.dropped.map(x=>`ماكينة ${esc(x.m)} · ${esc(x.name||x.item)} لوط ${esc(x.lot||"—")} (${kg2(x.sug)})`).join("، ")}</div>`:""}
     ${(r.docs||[]).length?`<div class="dsec">الأذونات</div><div class="sub">${r.docs.map(d=>`${esc(d.doc)} · ${YMV[d.kind]} ${kg2(d.qty)} كجم · ${dt(d.at)}`).join("<br>")}</div>`:""}
     ${store&&live?`<label><span>ملاحظة على الإذن</span><input id="yin"></label>`:""}
     <div id="yim"></div>
     <div class="row wrapbtns">${store&&live?`<button class="btn primary grow" id="yiss">اعمل إذن صرف</button>`:""}${canRet?`<button class="btn" id="yret">إذن مرتجع</button>`:""}${mine&&live&&noIssue?`<button class="btn danger" id="ycx">إلغاء الطلب</button>`:""}<button class="btn" onclick="closeSheet()">قفل</button></div>`);
   const IPK={}; if(store&&live) document.querySelectorAll("[data-ipk]").forEach(b=>issuePacks(b, IPK));
+  const lend=()=>document.querySelectorAll("[data-lend]").forEach(el=>{ const q=+(document.querySelector(`[data-iss="${el.dataset.lend}"]`)||{}).value||0, left=Math.round((+el.dataset.av-q)*100)/100;
+    el.innerHTML=q>0&&left>0.05&&left<=1000?`<div class="msg warn" style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span>بعد الصرف ده هيفضل في اللوط <b class="num">${kg2(left)}</b> كجم من غير أمر شغل. بلّغ الإنتاج يطلب ضمّهم على أمر، والتخطيط يعتمد.</span><button type="button" class="btn sm" data-lendgo>ابلغ الإنتاج</button></div>`:""; });
+  if(store&&live){ lend(); document.querySelectorAll("[data-iss]").forEach(i=>{ i.addEventListener("input",lend); i.addEventListener("change",lend); });
+    document.querySelectorAll("[data-lend]").forEach(el=>el.onclick=async e=>{ const b=e.target.closest("[data-lendgo]"); if(!b) return; const q=+(document.querySelector(`[data-iss="${el.dataset.lend}"]`)||{}).value||0; busyBtn(b,true);
+      try{ await rpc("fx_lot_end_notify",{p_item:el.dataset.item,p_lot:el.dataset.lot,p_kg:+el.dataset.av-q,p_req:r.no}); b.textContent="اتبلّغ الإنتاج"; }catch(x){ busyBtn(b,false); toast(errText(x),true); } }); }
   if($("#yiss")) $("#yiss").onclick=async()=>{ const m=$("#yim"); const pbad=Object.values(IPK).map(x=>x.bad()).find(Boolean); if(pbad) return m.innerHTML=`<div class="msg err">${esc(pbad)}</div>`;
     const lines=[...document.querySelectorAll("[data-iss]")].map(i=>({line:+i.dataset.iss,qty:parseFloat(i.value)||0,max:+i.dataset.max,packs:IPK[i.dataset.iss]?IPK[i.dataset.iss].packs():undefined})).filter(x=>x.qty>0);
     if(!lines.length) return m.innerHTML=`<div class="msg err">اكتب الكمية اللي هتصرفها.</div>`;
-    const bad=lines.find(x=>x.qty>x.max+0.0005); if(bad) return m.innerHTML=`<div class="msg err">الكمية أكبر من المسموح (110% من المطلوب) أو من رصيد اللوط.</div>`;
+    const low=[...document.querySelectorAll("[data-iss]")].find(i=>(parseFloat(i.value)||0)>0&&(parseFloat(i.value)||0)<+i.dataset.min-0.0005); if(low) return m.innerHTML=`<div class="msg err">مينفعش تصرف أقل من طلب الإنتاج (${kg2(low.dataset.min)} كجم). قرّب لأعلى لوحدة كاملة.</div>`;
+    const bad=lines.find(x=>x.qty>x.max+0.0005); if(bad) return m.innerHTML=`<div class="msg err">الكمية أكبر من المسموح (المطلوب + وحدة كاملة، أو 110%) أو من رصيد اللوط.</div>`;
     $("#yiss").disabled=true;
     try{ const x=await rpc("fx_yarn_issue",{p_request:r.id,p_lines:lines.map(({line,qty,packs})=>({line,qty,packs:packs&&packs.length?packs:undefined})),p_note:$("#yin").value||null}); closeSheet(); toast(`اتعمل إذن الصرف ${x.doc}${x.status==="done"?" · الطلب اكتمل":""}`); await loadYarn(); S.yTab="reqs"; viewYarn(); }
     catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#yiss").disabled=false; } };
@@ -6988,6 +7028,8 @@ async function openLink(kind,id){
     else if(kind==="sorder"){ openSorder(+id); }
     else if(kind==="yrecode"){ S.yTab="recode"; goTab("yarn"); }
     else if(kind==="mwip"){ S.ymTab=id?"count":"bal"; S.ymCount=+id||null; goTab("yarnm"); }
+    else if(kind==="lotclose"){ S.ymTab="close"; S.ymCloseF="all"; goTab("yarnm"); }
+    else if(kind==="lotend"){ S.ymTab="req"; goTab("yarnm"); }
     else if(kind==="mret"){ S.yTab="mret"; S.yMretF="pending"; goTab("yarn"); }
     else if(kind==="ts"){ goTab("tstudy"); }
     else if(kind==="yreq"){ S.yTab="reqs"; S.yReqF="all"; goTab("yarn"); const l=await rpc("fx_yarn_reqs",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(!S.yarn) await loadYarn(); if(r) openYarnReq(r); }
