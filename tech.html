@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261207105509";
+const APP_VERSION = "20261207142029";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1174,7 +1174,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -2210,7 +2210,7 @@ async function ymBal(box){
   $("#ymq").oninput=e=>{ const t=norm(e.target.value).split(" ").filter(Boolean); box.querySelectorAll(".ymc").forEach(c=>c.hidden=!t.every(w=>c.dataset.key.includes(w))); };
   $("#yml").onclick=async e=>{ const b=e.target.closest("[data-ret]"); if(!b) return; const tr=b.closest("tr"), msg=tr.closest(".ymc").querySelector(".ymm2"), kg=+tr.querySelector(".ymrk").value;
     if(!(kg>0)) return msg.innerHTML=`<div class="msg err">اكتب وزن الغزل الراجع بعد ما يتوزن.</div>`; busyBtn(b,true);
-    try{ const x=await rpc("fx_mwip_return",{p_machine:tr.dataset.m,p_item:tr.dataset.item,p_lot:tr.dataset.lot,p_kg:kg,p_note:null}); toast(`اتسجل المرتجع ${x.doc} ورجع رصيد المخزن`); ymBal(box); }
+    try{ const x=await rpc("fx_mwip_return",{p_machine:tr.dataset.m,p_item:tr.dataset.item,p_lot:tr.dataset.lot,p_kg:kg,p_note:null}); toast(`اتسجل المرتجع ${x.doc} واتخصم من الماكينة · مستني استلام المخزن`); ymBal(box); }
     catch(x){ busyBtn(b,false); msg.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
 async function ymCount(box){
   let d; try{ d=await rpc("fx_mwip_count_get",{p_id:S.ymCount||null}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } d=d||{};
@@ -5523,8 +5523,9 @@ async function loadYarn(force){
   const col = Object.fromEntries((S.ym.colors||[]).map(c=>[c.code,c]));
   const items = (st.items||[]).map(([code,name,f,t,ratio,cnt,color])=>({code,name,f,t,ratio,cnt,color,fam:fam[f]||"",type:(typ[f+"-"+t]||{}).name||"",lots:[],main:0,out:0}));
   const byC = Object.fromEntries(items.map(i=>[i.code,i]));
+  const PK={}; (st.packs||[]).forEach(([item,lot,unit,full,rem,kg])=>PK[item+"|"+lot]={unit,full:+full||0,rem:+rem||0,kg:+kg||0});
   (st.lots||[]).forEach(([id,item,lot,loc,qty,sup,supN,src,at,locN])=>{ const it=byC[item]; if(!it) return;
-    const L={id,lot,loc,qty:+qty,sup,supN,src,at,locN}; it.lots.push(L); if(loc==="main") it.main+=L.qty; else it.out+=L.qty; });
+    const L={id,lot,loc,qty:+qty,sup,supN,src,at,locN,pk:loc==="main"?PK[item+"|"+lot]||null:null}; it.lots.push(L); if(loc==="main") it.main+=L.qty; else it.out+=L.qty; });
   items.forEach(i=>{ const c=col[i.color]||{}; i.key=norm([i.code,i.name,i.fam,i.type,c.scode,c.cartela,c.supplier_name,...i.lots.map(l=>l.lot)].filter(Boolean).join(" ")); });
   let mk={}; try{ mk=await rpc("fx_yarn_market")||{}; }catch(e){}
   const cur=mk.current||{}; items.forEach(i=>{ const c=cur[i.code]; i.mp=c?{price:+c[0],base:+c[1],markup:+c[2],date:c[3],label:c[4],note:c[5]}:null; });
@@ -5610,13 +5611,13 @@ const yCan = k => !!(S.me && S.me.preview) || !!(S.ym && S.ym.can && S.ym.can[k]
 async function viewYarn(){
   navRecord(); const v=$("#view");
   v.innerHTML = header("مخزن الغزل", refreshBtn()) + `<div class="sub">مواد أولية: الغزل المحلي والمستورد</div>` +
-    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["recode","استكمال الأكواد"],["market","أسعار السوق"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
+    `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["recode","استكمال الأكواد"],["market","أسعار السوق"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["mret","مرتجعات الإنتاج"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
      <div id="ybody" class="stack"><div class="state">بيحمّل الغزل…</div></div>`;
   bindHeader();
   $("#rf").onclick=()=>{ S.ym=null; S.yarn=null; viewYarn(); };
   $("#ytab").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.yTab=b.dataset.k; viewYarn(); };
   try{ if(!S.yarn) await loadYarn(); }catch(e){ $("#ybody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  ({stock:yStock, recode:yRecode, market:yMarket, reqs:yReqs, holds:yHolds, colors:yColors}[S.yTab]||yStock)($("#ybody"));
+  ({stock:yStock, recode:yRecode, market:yMarket, reqs:yReqs, holds:yHolds, mret:yMret, colors:yColors}[S.yTab]||yStock)($("#ybody"));
 }
 function yActions(){
   return `<div class="row wrapbtns">${yCan("store")?`<button class="btn primary" id="yrcv">+ إذن استلام غزل</button>`:""}${(yCan("req_machine")||yCan("req_out"))?`<button class="btn ${yCan("store")?"":"primary"}" id="ynewq">+ طلب صرف</button>`:""}</div>`;
@@ -5653,6 +5654,8 @@ function yStock(box){
   let tm; $("#yq").oninput=e=>{ clearTimeout(tm); tm=setTimeout(()=>{ S.yQ=e.target.value; draw(); },150); };
   $("#yfam").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.yFam=b.dataset.f; $("#yfam").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); draw(); };
 }
+function lotUnits(l){ const p=l.pk; if(!p) return l.loc==="main"?`<span class="sub">مش متسجلة</span>`:""; const rest=Math.round((l.qty-p.kg)*100)/100;
+  return `<span class="num">${unitN(p.full,p.unit)}</span>${p.rem?` + <span class="chip st-returned">${fmt(p.rem)} بواقي</span>`:""}${Math.abs(rest)>=0.5?`<div class="sub">${rest>0?`${kg2(rest)} كجم من غير وحدات`:`الوحدات أكتر من الرصيد بـ ${kg2(-rest)} كجم`}</div>`:""}`; }
 async function openYarnItem(code){
   const i=S.yarn.byC[code]; if(!i) return; const c=S.yarn.col[i.color]||{}; const admin=S.me.role==="admin";
   sheet(`<div class="dhead"><h2>${esc(i.name)}</h2></div>
@@ -5661,8 +5664,8 @@ async function openYarnItem(code){
       ["في المخزن",`<b class="num">${kg2(i.main)}</b> كجم`],["عند الغير",i.out>0.0005?`<b class="num">${kg2(i.out)}</b> كجم`:""],
       ["السعر السوقي",i.mp?`<b class="num">${fmt2(i.mp.price)}</b> ج/كجم <span class="sub">(لستة ${dday(i.mp.date)} ${fmt2(i.mp.base)} + ${fmt2(i.mp.markup)}%)${i.mp.note?" · "+esc(i.mp.note):""}</span>`:`<span class="badc">مفيش سعر في آخر لستة</span>`],
       ["القيمة السوقية للرصيد",i.mp&&i.main>0.0005?`<b class="num">${egp(i.main*i.mp.price)}</b> جنيه`:""]])}
-    <div class="dsec">اللوطات</div><div class="tbl"><table><thead><tr><th>اللوط</th><th>المكان</th><th>كجم</th><th>المورد</th>${admin?"<th></th>":""}</tr></thead><tbody>
-      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button> `:""}${S.fix&&S.fix.open||S.me.owner?`<button class="linkbtn" data-lfix="${l.id}">بيانات اللوط</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
+    <div class="dsec">اللوطات</div><div class="tbl"><table><thead><tr><th>اللوط</th><th>المكان</th><th>كجم</th><th>الوحدات</th><th>المورد</th>${admin?"<th></th>":""}</tr></thead><tbody>
+      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${lotUnits(l)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button> `:""}${S.fix&&S.fix.open||S.me.owner?`<button class="linkbtn" data-lfix="${l.id}">بيانات اللوط</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
     </tbody></table></div>
     <div class="dsec">الحركات</div><div id="ymv"><div class="sub">بيحمّل…</div></div>${sheetClose}`);
   document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{ const l=i.lots.find(x=>String(x.id)===b.dataset.adj); yAdjust(i,l); });
@@ -5724,10 +5727,31 @@ function yNewItem(back){
     try{ const x=await rpc("fx_yarn_item_save",{p_data:{fam:+f,tt:+t,ratio:r,cnt,color:c,name:yItemName(f,t,r,cnt,c)}}); await loadYarn(); back(x.code); }
     catch(e){ $("#nm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
 }
+/* ---------- units (كرتونة / شيكارة): uniform n×w, a group by total weight, single units ---------- */
+const UNIT_AR={carton:"كرتونة",sack:"شيكارة",cone:"كون"};
+const unitN=(n,u)=>`${fmt(n)} ${UNIT_AR[u]||"وحدة"}`;
+function parseWeights(t){ const out=[]; String(t||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).split(/[\s,،·+]+/).filter(Boolean).forEach(x=>{ const m=x.match(/^(\d+)[x×*](\d+(?:\.\d+)?)$/i); if(m){ for(let i=0;i<+m[1];i++) out.push(+m[2]); } else if(+x>0) out.push(+x); }); return out; }
+function packForm(box, st, opts){ opts=opts||{}; st.unit=st.unit||"carton";
+  box.innerHTML=`<div class="row" style="align-items:flex-end;gap:8px;flex-wrap:wrap"><label><span>الوحدة</span><select data-pu>${Object.entries(opts.units||{carton:"كرتونة",sack:"شيكارة"}).map(([k,l])=>`<option value="${k}" ${st.unit===k?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label><span>عدد موحد</span><input data-pf="un" type="number" inputmode="numeric" step="1" style="width:84px" value="${esc(st.un||"")}"></label><span style="padding-bottom:10px">×</span>
+      <label><span>وزن الوحدة الصافي (كجم)</span><input data-pf="uw" type="number" inputmode="decimal" step="0.01" style="width:110px" value="${esc(st.uw||"")}"></label></div>
+    <div class="row" style="align-items:flex-end;gap:8px;flex-wrap:wrap"><label><span>وحدات أوزانها مختلفة: العدد</span><input data-pf="gn" type="number" inputmode="numeric" step="1" style="width:84px" value="${esc(st.gn||"")}"></label>
+      <label><span>وزنها الإجمالي (كجم)</span><input data-pf="gk" type="number" inputmode="decimal" step="0.01" style="width:120px" value="${esc(st.gk||"")}"></label></div>
+    <label><span>أو كل وحدة بوزنها (اختياري)</span><input data-pf="sw" placeholder="43.2 41.8  أو  3x44" value="${esc(st.sw||"")}"></label>
+    <div class="kv" data-ptot></div>`;
+  const calc=()=>{ const un=+st.un||0, uw=+st.uw||0, gn=+st.gn||0, gk=+st.gk||0, sw=parseWeights(st.sw);
+    const kg=Math.round((un*uw+gk+sw.reduce((a,b)=>a+b,0))*1000)/1000, n=un+gn+sw.length;
+    box.querySelector("[data-ptot]").innerHTML=n?`<span>الإجمالي <b class="num">${kg2(kg)}</b> كجم</span><span><b class="num">${unitN(n,st.unit)}</b></span>${opts.compare!=null?(()=>{ const d=Math.round((opts.compare-kg)*100)/100; return Math.abs(d)>=0.01?`<span class="chip ${d>0?"st-returned":"so-pending"}">${d>0?"أقل":"أكتر"} من وزن الإنتاج بـ ${kg2(Math.abs(d))} كجم</span>`:`<span class="chip so-approved">نفس وزن الإنتاج</span>`; })():""}`:`<span class="sub">اكتب عدد الوحدات ووزنها</span>`;
+    if(opts.onchange) opts.onchange(kg,n); };
+  box.querySelector("[data-pu]").onchange=e=>{ st.unit=e.target.value; calc(); };
+  box.querySelectorAll("[data-pf]").forEach(i=>i.oninput=()=>{ st[i.dataset.pf]=i.value; calc(); }); calc();
+  return { packs:()=>{ const a=[]; if(+st.un||+st.uw) a.push({m:"uniform",n:+st.un||0,w:+st.uw||0}); if(+st.gn||+st.gk) a.push({m:"group",n:+st.gn||0,kg:+st.gk||0}); parseWeights(st.sw).forEach(k=>a.push({m:"single",kg:k})); return a; },
+    bad:()=>{ if((+st.un>0)!==(+st.uw>0)) return "اكتب عدد الوحدات الموحدة ووزن الوحدة الاتنين."; if((+st.gn>0)!==(+st.gk>0)) return "اكتب عدد الوحدات المختلفة ووزنها الإجمالي الاتنين."; if(!(+st.un||+st.gn||parseWeights(st.sw).length)) return "اكتب عدد الوحدات ووزنها."; return ""; },
+    unit:()=>st.unit }; }
 /* ---------- receive (إذن استلام) ---------- */
 async function yReceive(state){
   const sups=(await master("suppliers")).map(([code,name,type])=>({code,name,type}));
-  const st=state||{supplier:"",source:"local",date:new Date().toISOString().slice(0,10),note:"",lines:[{item:null,lot:"",qty:"",cost:""}]};
+  const st=state||{supplier:"",source:"local",date:new Date().toISOString().slice(0,10),note:"",lines:[{item:null,lot:"",cost:"",pk:{}}]};
   const render=()=>{
     sheet(`<div class="sheet-h"><h3>إذن استلام غزل</h3></div>
       <label><span>المورد</span><select id="rsup"><option value="">— اختار المورد —</option>${sups.sort((a,b)=>(/غزول/.test(b.type)?1:0)-(/غزول/.test(a.type)?1:0)).map(s=>`<option value="${esc(s.code)}" ${st.supplier===s.code?"selected":""}>${esc(s.name)} · ${esc(s.type||"")}</option>`).join("")}</select></label>
@@ -5739,22 +5763,24 @@ async function yReceive(state){
     const sync=()=>{ st.supplier=$("#rsup").value; st.date=$("#rdt").value; st.note=$("#rnote").value; };
     $("#rsrc").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.source=b.dataset.k; $("#rsrc").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
     const drawL=()=>{ $("#rlines").innerHTML=st.lines.map((l,ix)=>`<div class="card pad stack" data-i="${ix}"><div data-it></div>
-        <div class="row"><label class="grow"><span>اللوط</span><input data-f="lot" value="${esc(l.lot)}"></label><label class="grow"><span>كجم</span><input data-f="qty" type="number" step="0.01" inputmode="decimal" value="${esc(l.qty)}"></label><label class="grow"><span>تكلفة الكيلو (اختياري)</span><input data-f="cost" type="number" step="0.01" inputmode="decimal" value="${esc(l.cost)}"></label></div>
+        <div class="row"><label class="grow"><span>اللوط</span><input data-f="lot" value="${esc(l.lot)}"></label><label class="grow"><span>تكلفة الكيلو (اختياري)</span><input data-f="cost" type="number" step="0.01" inputmode="decimal" value="${esc(l.cost)}"></label></div><div class="stack" data-pk></div>
         ${st.lines.length>1?`<button type="button" class="linkbtn" data-del>شيل السطر</button>`:""}</div>`).join("");
       $("#rlines").querySelectorAll("[data-i]").forEach(box=>{ const l=st.lines[+box.dataset.i];
         picker(box.querySelector("[data-it]"), S.yarn.items, x=>`${x.name} · ${x.code}`, "اكتب كود أو اسم الصنف", p=>{ l.item=p?p.code:null; }, null, l.item?S.yarn.byC[l.item]:null);
         box.querySelectorAll("[data-f]").forEach(inp=>inp.oninput=()=>{ l[inp.dataset.f]=inp.value; });
+        l.pk=l.pk||{}; l.pf=packForm(box.querySelector("[data-pk]"), l.pk);
         const d=box.querySelector("[data-del]"); if(d) d.onclick=()=>{ st.lines.splice(+box.dataset.i,1); drawL(); }; }); };
     drawL();
-    $("#radd").onclick=()=>{ st.lines.push({item:null,lot:"",qty:"",cost:""}); drawL(); };
-    $("#rnew").onclick=()=>{ sync(); yNewItem(code=>{ if(code){ const e=st.lines.find(x=>!x.item); if(e) e.item=code; else st.lines.push({item:code,lot:"",qty:"",cost:""}); } render(); }); };
+    $("#radd").onclick=()=>{ st.lines.push({item:null,lot:"",cost:"",pk:{}}); drawL(); };
+    $("#rnew").onclick=()=>{ sync(); yNewItem(code=>{ if(code){ const e=st.lines.find(x=>!x.item); if(e) e.item=code; else st.lines.push({item:code,lot:"",cost:"",pk:{}}); } render(); }); };
     $("#rx").onclick=closeSheet;
     $("#rgo").onclick=async()=>{ sync(); const m=$("#rm");
       if(!st.supplier) return m.innerHTML=`<div class="msg err">اختار المورد.</div>`;
-      const ok=st.lines.filter(l=>l.item||l.qty||l.lot);
-      if(!ok.length||ok.some(l=>!l.item||!String(l.lot).trim()||!(parseFloat(l.qty)>0))) return m.innerHTML=`<div class="msg err">كل سطر محتاج صنف ولوط وكمية.</div>`;
+      const ok=st.lines.filter(l=>l.item||l.lot||(l.pf&&l.pf.packs().length));
+      if(!ok.length||ok.some(l=>!l.item||!String(l.lot).trim())) return m.innerHTML=`<div class="msg err">كل سطر محتاج صنف ولوط.</div>`;
+      const pb=ok.map(l=>l.pf.bad()).find(Boolean); if(pb) return m.innerHTML=`<div class="msg err">${esc(pb)}</div>`;
       $("#rgo").disabled=true;
-      try{ const r=await rpc("fx_yarn_receive",{p_data:{supplier:st.supplier,source:st.source,date:st.date,note:st.note,lines:ok.map(l=>({item:l.item,lot:String(l.lot).trim(),qty:parseFloat(l.qty),cost:l.cost===""?null:parseFloat(l.cost)}))}});
+      try{ const r=await rpc("fx_yarn_receive",{p_data:{supplier:st.supplier,source:st.source,date:st.date,note:st.note,lines:ok.map(l=>({item:l.item,lot:String(l.lot).trim(),unit:l.pf.unit(),packs:l.pf.packs(),cost:l.cost===""?null:parseFloat(l.cost)}))}});
         closeSheet(); toast(`اتسجل إذن الاستلام ${r.doc}`); await loadYarn(); viewYarn(); }
       catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; const g=$("#rgo"); if(g) g.disabled=false; } };
   };
@@ -5816,6 +5842,52 @@ async function yReqs(box){
       <div class="a"><span class="num">${fmt(iss)}/${fmt(q)}</span><small><span class="chip so-${r.status==="done"?"decided":r.status==="cancelled"?"cancelled":r.status==="partial"?"partial":"pending"}">${YST[r.status]}</span></small></div><span class="chev">‹</span></div>`; }).join(""):`<div class="state"><strong>مفيش طلبات هنا</strong></div>`;
   $("#yrl").querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>openYarnReq(S.yReqs.find(r=>String(r.id)===x.dataset.r)));
 }
+async function issuePacks(box, IPK){
+  if(!box.dataset.item) return; let P=[]; try{ P=await rpc("fx_yarn_packs",{p_item:box.dataset.item,p_lot:box.dataset.lot})||[]; }catch(e){ return; }
+  if(!P.length) return; const id=box.dataset.ipk, inp=document.querySelector(`[data-iss="${id}"]`), need=+box.dataset.need||0;
+  let left=need; const sel={};   // suggestion: remnants from production first, then the nearest whole number of uniform units
+  P.filter(p=>p.src==="return").forEach(p=>{ if(left>0.05){ sel[p.id]={n:p.cnt,kg:+p.kg}; left-=+p.kg; } });
+  const u=P.find(p=>p.mode==="uniform"&&p.src!=="return"); if(u&&left>0.05){ const n=Math.min(u.cnt,Math.max(0,Math.round(left/+u.unit_kg))); if(n) sel[u.id]={n,kg:n*u.unit_kg}; }
+  box.innerHTML=`<div class="flabel">اصرف بالوحدات <span class="sub">· البرنامج بيقرّب لأقرب وحدة كاملة، والبواقي الأول</span></div>`+P.map(p=>`<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap" data-pr="${p.id}">
+      <span class="grow">${p.src==="return"?`<span class="chip st-returned">بواقي ${esc(p.doc||"")}</span> `:""}${p.mode==="uniform"?`${UNIT_AR[p.unit]} <b class="num">${kg2(p.unit_kg)}</b> كجم`:p.mode==="group"?`${UNIT_AR[p.unit]} أوزان مختلفة`:`${UNIT_AR[p.unit]} منفردة`} · موجود <b class="num">${fmt(p.cnt)}</b>${p.mode!=="uniform"?` (${kg2(p.kg)} كجم)`:""}</span>
+      <input type="number" inputmode="numeric" step="1" min="0" max="${p.cnt}" data-pn style="width:72px" placeholder="عدد" value="${sel[p.id]?sel[p.id].n:""}">
+      ${p.mode==="uniform"?`<span class="num" data-pk style="min-width:72px"></span>`:`<input type="number" inputmode="decimal" step="0.01" data-pkg style="width:96px" placeholder="وزنهم كجم" value="${sel[p.id]?+(+sel[p.id].kg).toFixed(2):""}">`}</div>`).join("")+`<div class="sub" data-pt></div>`;
+  const calc=()=>{ let kg=0,n=0; box.querySelectorAll("[data-pr]").forEach(r=>{ const p=P.find(x=>String(x.id)===r.dataset.pr), c=+r.querySelector("[data-pn]").value||0; n+=c;
+      if(p.mode==="uniform"){ const k=c*p.unit_kg; kg+=k; r.querySelector("[data-pk]").textContent=c?kg2(k)+" كجم":""; } else if(c) kg+=+r.querySelector("[data-pkg]").value||0; });
+    if(n){ inp.value=+kg.toFixed(2); inp.readOnly=true; } else inp.readOnly=false;
+    box.querySelector("[data-pt]").innerHTML=n?`المصروف <b class="num">${kg2(kg)}</b> كجم · ${fmt(n)} وحدة${need?` · المطلوب ${kg2(need)}`:""}`:"لو مش هتصرف بالوحدات، اكتب الكيلو تحت."; };
+  box.oninput=calc; calc();
+  IPK[id]={ packs:()=>[...box.querySelectorAll("[data-pr]")].map(r=>{ const c=+r.querySelector("[data-pn]").value||0, g=r.querySelector("[data-pkg]"); return c?{id:+r.dataset.pr,n:c,kg:g?+g.value||0:undefined}:null; }).filter(Boolean),
+    bad:()=>{ for(const r of box.querySelectorAll("[data-pr]")){ const p=P.find(x=>String(x.id)===r.dataset.pr), c=+r.querySelector("[data-pn]").value||0;
+      if(c>p.cnt) return `عدد الوحدات أكبر من الموجود (${p.cnt}).`; if(c&&p.mode!=="uniform"&&!(+r.querySelector("[data-pkg]").value>0)) return "اكتب وزن الوحدات اللي اتصرفت من المجموعة أو البواقي."; } return ""; } };
+}
+async function yMret(box){
+  S.yMretF=S.yMretF||"pending"; let d; try{ d=await rpc("fx_mret_list",{p_status:S.yMretF})||{}; }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const L=d.list||[], can=d.can&&!S.me.preview;
+  box.innerHTML=`<div class="sub">الغزل اللي الإنتاج رجّعه من الماكينات. المخزن بيوزنه ويسجل عدد الكراتين أو الشكاير، وساعتها بس بيدخل اللوط كبواقي بتتصرف الأول.</div>
+    <div class="bsubs" id="mrf"><button data-f="pending" aria-pressed="${S.yMretF==="pending"}">مستني الاستلام</button><button data-f="all" aria-pressed="${S.yMretF==="all"}">آخر 45 يوم</button></div>
+    <div class="stack">${L.length?L.map(r=>`<section class="card pad stack" data-mr="${r.id}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(r.mname)} <span class="num codev">${esc(r.m)}</span></b><span class="chip ${r.status==="pending"?"so-pending":"so-approved"}">${r.status==="pending"?"مستني استلام المخزن":"اتستلم"}</span></div>
+      <div>${esc(r.name||r.item)} · لوط <span class="num">${esc(r.lot)}</span></div>
+      <div class="kv"><span>وزن الإنتاج <b class="num">${kg2(r.prod_kg)}</b> كجم</span>${r.status==="done"?`<span>وزن المخزن <b class="num">${kg2(r.store_kg)}</b> · ${unitN(r.cnt||0,r.unit)}</span>${Math.abs(r.prod_kg-r.store_kg)>=0.01?`<span class="chip st-returned">فرق ${kg2(r.prod_kg-r.store_kg)} كجم على الماكينة</span>`:""}`:""}</div>
+      <div class="sub"><span class="num">${esc(r.doc)}</span> · ${esc(r.by||"")} · ${dt(r.at)}${r.cat?` · استلمه ${esc(r.cby||"")} ${dt(r.cat)}`:""}${r.note?" · "+esc(r.note):""}${r.store_note?" · "+esc(r.store_note):""}</div>
+      ${r.status==="pending"&&can?`<button class="btn primary" data-mrgo>استلم ووزن</button>`:""}</section>`).join(""):`<div class="state">مفيش مرتجعات ${S.yMretF==="pending"?"مستنية الاستلام":""}.</div>`}</div>`;
+  $("#mrf").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.yMretF=b.dataset.f; yMret(box); };
+  box.querySelectorAll("[data-mrgo]").forEach(b=>b.onclick=()=>mretConfirm(L.find(x=>String(x.id)===b.closest("[data-mr]").dataset.mr), box));
+}
+function mretConfirm(r, back){
+  const st={unit:"carton"};
+  sheet(`<div class="sheet-h"><h3>استلام مرتجع ${esc(r.doc)}</h3></div>
+    ${dl([["الماكينة",`${esc(r.mname)} <span class="num">${esc(r.m)}</span>`],["الصنف",esc(r.name||r.item)],["اللوط",`<span class="num">${esc(r.lot)}</span>`],["وزن الإنتاج",`<b class="num">${kg2(r.prod_kg)}</b> كجم`]])}
+    <div class="flabel">الوزن الفعلي في المخزن</div><div class="stack" id="mrp"></div>
+    <label><span>ملاحظة (اختياري)</span><input id="mrn"></label><div id="mrm"></div>
+    <div class="row"><button class="btn primary grow" id="mrok">أكّد الاستلام وضيفه على اللوط</button><button class="btn" id="mrx">رجوع</button></div>`);
+  const pf=packForm($("#mrp"), st, {units:{carton:"كرتونة",sack:"شيكارة",cone:"كون"}, compare:+r.prod_kg});
+  $("#mrx").onclick=closeSheet;
+  $("#mrok").onclick=async e=>{ const bad=pf.bad(); if(bad) return $("#mrm").innerHTML=`<div class="msg err">${esc(bad)}</div>`; busyBtn(e.target,true);
+    try{ const x=await rpc("fx_mret_confirm",{p_id:r.id,p_unit:pf.unit(),p_packs:pf.packs(),p_note:$("#mrn").value.trim()||null}); closeSheet();
+      toast(`اتستلم ${r.doc} · ${kg2(x.kg)} كجم${Math.abs(x.diff)>=0.01?` · الفرق ${kg2(x.diff)} كجم رجع على الماكينة`:""}`); S.yarn=null; await loadYarn(); if(back) yMret(back); }
+    catch(x){ busyBtn(e.target,false); $("#mrm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+}
 function openYarnReq(r){
   if(!r) return; const store=yCan("store"), live=["open","partial"].includes(r.status);
   const canRet=store&&r.kind!=="daily"&&(r.lines||[]).some(l=>+l.issued-(+l.returned)>0.0005);
@@ -5825,17 +5897,19 @@ function openYarnReq(r){
     <div class="stack">${(r.lines||[]).map(l=>{ const rem=Math.max(0,+l.qty-(+l.issued)), mx=Math.max(0,+l.qty*1.1-(+l.issued)), av=+l.avail||0, def=Math.min(rem,av);
         return `<div class="card pad stack"><div><b>${esc(l.name)}</b><div class="sub">لوط <span class="num">${esc(l.lot)}</span> · في المخزن <span class="num">${kg2(av)}</span> كجم</div>${(l.alloc||[]).length?`<div class="sub">${l.alloc.map(a=>`ماكينة <span class="num">${esc(a.m)}</span>${a.wo?` (أمر ${esc(a.wo)})`:""}: <b class="num">${kg2(a.qty)}</b>${a.sug!=null?` <small>(مقترح البرنامج ${kg2(a.sug)})</small>`:""}`).join(" · ")}</div>`:""}</div>
           <div class="kv"><span>المطلوب <b class="num">${kg2(l.qty)}</b></span><span>المسموح <span class="num">${kg2(l.qty*0.9)}–${kg2(l.qty*1.1)}</span></span><span>اتصرف <b class="num">${kg2(l.issued)}</b></span>${+l.returned?`<span>مرتجع <b class="num">${kg2(l.returned)}</b></span>`:""}</div>
-          ${store&&live?`<label><span>اصرف دلوقتي (كجم)</span><input type="number" step="0.01" inputmode="decimal" data-iss="${l.id}" data-max="${Math.min(mx,av)}" value="${def>0?+def.toFixed(2):""}"></label>`:""}</div>`; }).join("")}</div>
+          ${store&&live?`<div class="stack" data-ipk="${l.id}" data-item="${esc(l.item||"")}" data-lot="${esc(l.lot)}" data-need="${def>0?+def.toFixed(2):0}"></div><label><span>اصرف دلوقتي (كجم)</span><input type="number" step="0.01" inputmode="decimal" data-iss="${l.id}" data-max="${Math.min(mx,av)}" value="${def>0?+def.toFixed(2):""}"></label>`:""}</div>`; }).join("")}</div>
     ${(r.dropped||[]).length?`<div class="sub">اقترحها البرنامج والإنتاج شالها: ${r.dropped.map(x=>`ماكينة ${esc(x.m)} · ${esc(x.name||x.item)} لوط ${esc(x.lot||"—")} (${kg2(x.sug)})`).join("، ")}</div>`:""}
     ${(r.docs||[]).length?`<div class="dsec">الأذونات</div><div class="sub">${r.docs.map(d=>`${esc(d.doc)} · ${YMV[d.kind]} ${kg2(d.qty)} كجم · ${dt(d.at)}`).join("<br>")}</div>`:""}
     ${store&&live?`<label><span>ملاحظة على الإذن</span><input id="yin"></label>`:""}
     <div id="yim"></div>
     <div class="row wrapbtns">${store&&live?`<button class="btn primary grow" id="yiss">اعمل إذن صرف</button>`:""}${canRet?`<button class="btn" id="yret">إذن مرتجع</button>`:""}${mine&&live&&noIssue?`<button class="btn danger" id="ycx">إلغاء الطلب</button>`:""}<button class="btn" onclick="closeSheet()">قفل</button></div>`);
-  if($("#yiss")) $("#yiss").onclick=async()=>{ const m=$("#yim"); const lines=[...document.querySelectorAll("[data-iss]")].map(i=>({line:+i.dataset.iss,qty:parseFloat(i.value)||0,max:+i.dataset.max})).filter(x=>x.qty>0);
+  const IPK={}; if(store&&live) document.querySelectorAll("[data-ipk]").forEach(b=>issuePacks(b, IPK));
+  if($("#yiss")) $("#yiss").onclick=async()=>{ const m=$("#yim"); const pbad=Object.values(IPK).map(x=>x.bad()).find(Boolean); if(pbad) return m.innerHTML=`<div class="msg err">${esc(pbad)}</div>`;
+    const lines=[...document.querySelectorAll("[data-iss]")].map(i=>({line:+i.dataset.iss,qty:parseFloat(i.value)||0,max:+i.dataset.max,packs:IPK[i.dataset.iss]?IPK[i.dataset.iss].packs():undefined})).filter(x=>x.qty>0);
     if(!lines.length) return m.innerHTML=`<div class="msg err">اكتب الكمية اللي هتصرفها.</div>`;
     const bad=lines.find(x=>x.qty>x.max+0.0005); if(bad) return m.innerHTML=`<div class="msg err">الكمية أكبر من المسموح (110% من المطلوب) أو من رصيد اللوط.</div>`;
     $("#yiss").disabled=true;
-    try{ const x=await rpc("fx_yarn_issue",{p_request:r.id,p_lines:lines.map(({line,qty})=>({line,qty})),p_note:$("#yin").value||null}); closeSheet(); toast(`اتعمل إذن الصرف ${x.doc}${x.status==="done"?" · الطلب اكتمل":""}`); await loadYarn(); S.yTab="reqs"; viewYarn(); }
+    try{ const x=await rpc("fx_yarn_issue",{p_request:r.id,p_lines:lines.map(({line,qty,packs})=>({line,qty,packs:packs&&packs.length?packs:undefined})),p_note:$("#yin").value||null}); closeSheet(); toast(`اتعمل إذن الصرف ${x.doc}${x.status==="done"?" · الطلب اكتمل":""}`); await loadYarn(); S.yTab="reqs"; viewYarn(); }
     catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#yiss").disabled=false; } };
   if($("#yret")) $("#yret").onclick=()=>yReturn(r);
   if($("#ycx")) $("#ycx").onclick=async ev=>{ const b=ev.target; if(!b.dataset.sure){ b.dataset.sure="1"; b.textContent="متأكد؟"; return; }
@@ -6913,7 +6987,8 @@ async function openLink(kind,id){
     else if(kind==="so"){ openSO(+id); }
     else if(kind==="sorder"){ openSorder(+id); }
     else if(kind==="yrecode"){ S.yTab="recode"; goTab("yarn"); }
-    else if(kind==="mwip"){ S.ymTab="count"; S.ymCount=+id||null; goTab("yarnm"); }
+    else if(kind==="mwip"){ S.ymTab=id?"count":"bal"; S.ymCount=+id||null; goTab("yarnm"); }
+    else if(kind==="mret"){ S.yTab="mret"; S.yMretF="pending"; goTab("yarn"); }
     else if(kind==="ts"){ goTab("tstudy"); }
     else if(kind==="yreq"){ S.yTab="reqs"; S.yReqF="all"; goTab("yarn"); const l=await rpc("fx_yarn_reqs",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(!S.yarn) await loadYarn(); if(r) openYarnReq(r); }
     else if(kind==="dye"){ S.dTab="orders"; await loadDye(); goTab("dye"); openDye(+id); }
