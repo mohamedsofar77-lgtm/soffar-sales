@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261206161936";
+const APP_VERSION = "20261207091217";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -6996,11 +6996,12 @@ async function bDepts(box){
    <section class="card pad stack"><h2>روابط الدخول</h2>
     <div class="sub">كل رابط بيدخّل صاحبه على التطبيق بصلاحيات قسمه من غير باسورد. ابعت لكل موظف رابط قسمه، ولو حد ساب الشغل اقفل رابطه.</div>
     ${base?"":`<div class="msg err">الروابط هتشتغل بعد ما التطبيق يترفع على الإنترنت. لحد كده تقدر تعمل المفاتيح.</div>`}
-    <div class="row"><label class="grow"><span>القسم</span><select id="kd">${ds.map(d=>`<option value="${d.code}">${esc(d.name)}</option>`).join("")}</select></label><label class="grow"><span>اسم الموظف أو الوصف</span><input type="text" id="kl" placeholder="مثلاً: أحمد مبيعات"></label><button class="btn primary" id="kadd" style="align-self:flex-end">اعمل رابط</button></div>
+    <div class="row"><label class="grow"><span>القسم</span><select id="kd">${ds.map(d=>`<option value="${d.code}">${esc(d.name)}</option>`).join("")}</select></label><label class="grow"><span>اسم الموظف أو الوصف</span><input type="text" id="kl" placeholder="مثلاً: أحمد مبيعات"></label><label style="flex:0 0 150px"><span>مدة الرابط</span><select id="kdays"><option value="">من غير مدة</option><option value="7">أسبوع</option><option value="14">أسبوعين</option><option value="30">شهر</option><option value="60">شهرين</option><option value="90">3 شهور</option></select></label><button class="btn primary" id="kadd" style="align-self:flex-end">اعمل رابط</button></div>
+    <div class="sub">رابط «تدريب · صلاحيات كاملة مؤقتة» بيدي صاحبه إدخال وتجربة في كل الأقسام، وبيتقفل لوحده بعد المدة. الأساسيات والتكويد والروابط والمستخدمين بتفضل قراءة بس.</div>
     <div id="knew"></div>
-    <div class="card">${keys.map(k=>`<div class="item" data-key="${esc(k.key)}"><div class="item-top"><div class="item-title">${esc(k.label||"من غير اسم")} · ${esc(k.dept_name)}</div><span class="chip ${k.active?"st-sold":"st-cancelled"}">${k.active?"شغال":"مقفول"}</span></div>
-      <div class="kv"><span>آخر استخدام ${k.last_used?dt(k.last_used):"لسه"}</span></div>
-      <div class="actions">${base?`<button class="btn sm" data-link>انسخ الرابط</button><button class="btn sm" data-walink>${ICONS.share} ابعته واتساب</button>${k.department==="tech_office"?`<button class="btn sm primary" data-techlink>انسخ رابط تطبيق المكتب الفني</button><button class="btn sm primary" data-techwa>${ICONS.share} ابعت تطبيق المكتب الفني واتساب</button>`:""}`:""}<button class="btn sm ${k.active?"danger":""}" data-toggle>${k.active?"اقفل الرابط":"افتح الرابط"}</button></div></div>`).join("")}</div>
+    <div class="card">${keys.map(k=>`<div class="item" data-key="${esc(k.key)}"><div class="item-top"><div class="item-title">${esc(k.label||"من غير اسم")} · ${esc(k.dept_name)}</div><span class="chip ${k.active&&!k.expired?"st-sold":"st-cancelled"}">${!k.active?"مقفول":k.expired?"انتهت مدته":"شغال"}</span></div>
+      <div class="kv"><span>آخر استخدام ${k.last_used?dt(k.last_used):"لسه"}</span>${k.expires_at?`<span>${k.expired?"انتهى":"بينتهي"} ${dt(k.expires_at)}</span>`:""}</div>
+      <div class="actions">${base?`<button class="btn sm" data-link>انسخ الرابط</button><button class="btn sm" data-walink>${ICONS.share} ابعته واتساب</button>${k.department==="tech_office"?`<button class="btn sm primary" data-techlink>انسخ رابط تطبيق المكتب الفني</button><button class="btn sm primary" data-techwa>${ICONS.share} ابعت تطبيق المكتب الفني واتساب</button>`:""}`:""}${k.expires_at?`<button class="btn sm" data-extend>مدّه شهر</button>`:""}<button class="btn sm ${k.active?"danger":""}" data-toggle>${k.active?"اقفل الرابط":"افتح الرابط"}</button></div></div>`).join("")}</div>
    </section>`;
   const link=k=>`${base}#k=${k}`;
   box.onclick=async e=>{
@@ -7013,8 +7014,10 @@ async function bDepts(box){
     if(e.target.closest("[data-techwa]")){ waSheet(null, `رابط تطبيق المكتب الفني (صفار جروب):\n${base}tech.html#k=${key}\nافتحه من الموبايل أو اللابتوب، ومن قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية». فيه الشغل الحقيقي ومحاكاة سنة شغل للتدريب.`); }
     if(e.target.closest("[data-techlink]")){ const tl=`${base}tech.html#k=${key}`; try{ await navigator.clipboard.writeText(tl); toast("رابط تطبيق المكتب الفني اتنسخ"); }catch(err){ waSheet(null, tl); } }
     if(e.target.closest("[data-toggle]")){ try{ await rpc("fx_key_toggle",{p_key:key}); bDepts(box); }catch(err){ toast(errText(err),true); } }
+    if(e.target.closest("[data-extend]")){ try{ await rpc("fx_key_extend",{p_key:key,p_days:30}); toast("الرابط اتمدّ شهر"); bDepts(box); }catch(err){ toast(errText(err),true); } }
   };
-  $("#kadd").onclick=async()=>{ try{ const x=await rpc("fx_key_create",{p_department:$("#kd").value,p_label:$("#kl").value}); toast("الرابط اتعمل"); await bDepts(box);
+  $("#kd").onchange=()=>{ if($("#kd").value==="training"&&!$("#kdays").value) $("#kdays").value="30"; };
+  $("#kadd").onclick=async()=>{ try{ const x=await rpc("fx_key_create",{p_department:$("#kd").value,p_label:$("#kl").value,p_days:$("#kdays").value?+$("#kdays").value:null}); toast("الرابط اتعمل"); await bDepts(box);
       $("#knew").innerHTML=base?`<div class="msg ok">الرابط الجديد: <span class="num linkline">${esc(link(x.key))}</span></div>`:""; }catch(err){ toast(errText(err),true); } };
 }
 
