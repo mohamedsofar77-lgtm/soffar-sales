@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261207142029";
+const APP_VERSION = "20261207143613";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5524,8 +5524,8 @@ async function loadYarn(force){
   const items = (st.items||[]).map(([code,name,f,t,ratio,cnt,color])=>({code,name,f,t,ratio,cnt,color,fam:fam[f]||"",type:(typ[f+"-"+t]||{}).name||"",lots:[],main:0,out:0}));
   const byC = Object.fromEntries(items.map(i=>[i.code,i]));
   const PK={}; (st.packs||[]).forEach(([item,lot,unit,full,rem,kg])=>PK[item+"|"+lot]={unit,full:+full||0,rem:+rem||0,kg:+kg||0});
-  (st.lots||[]).forEach(([id,item,lot,loc,qty,sup,supN,src,at,locN])=>{ const it=byC[item]; if(!it) return;
-    const L={id,lot,loc,qty:+qty,sup,supN,src,at,locN,pk:loc==="main"?PK[item+"|"+lot]||null:null}; it.lots.push(L); if(loc==="main") it.main+=L.qty; else it.out+=L.qty; });
+  (st.lots||[]).forEach(([id,item,lot,loc,qty,sup,supN,src,at,locN,maker,approx])=>{ const it=byC[item]; if(!it) return;
+    const L={id,lot,loc,qty:+qty,sup,supN,src,at,locN,maker,approx,pk:loc==="main"?PK[item+"|"+lot]||null:null}; it.lots.push(L); if(loc==="main") it.main+=L.qty; else it.out+=L.qty; });
   items.forEach(i=>{ const c=col[i.color]||{}; i.key=norm([i.code,i.name,i.fam,i.type,c.scode,c.cartela,c.supplier_name,...i.lots.map(l=>l.lot)].filter(Boolean).join(" ")); });
   let mk={}; try{ mk=await rpc("fx_yarn_market")||{}; }catch(e){}
   const cur=mk.current||{}; items.forEach(i=>{ const c=cur[i.code]; i.mp=c?{price:+c[0],base:+c[1],markup:+c[2],date:c[3],label:c[4],note:c[5]}:null; });
@@ -5665,7 +5665,7 @@ async function openYarnItem(code){
       ["السعر السوقي",i.mp?`<b class="num">${fmt2(i.mp.price)}</b> ج/كجم <span class="sub">(لستة ${dday(i.mp.date)} ${fmt2(i.mp.base)} + ${fmt2(i.mp.markup)}%)${i.mp.note?" · "+esc(i.mp.note):""}</span>`:`<span class="badc">مفيش سعر في آخر لستة</span>`],
       ["القيمة السوقية للرصيد",i.mp&&i.main>0.0005?`<b class="num">${egp(i.main*i.mp.price)}</b> جنيه`:""]])}
     <div class="dsec">اللوطات</div><div class="tbl"><table><thead><tr><th>اللوط</th><th>المكان</th><th>كجم</th><th>الوحدات</th><th>المورد</th>${admin?"<th></th>":""}</tr></thead><tbody>
-      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${lotUnits(l)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button> `:""}${S.fix&&S.fix.open||S.me.owner?`<button class="linkbtn" data-lfix="${l.id}">بيانات اللوط</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
+      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${lotUnits(l)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}${l.maker?`<div class="sub">المصنّع: ${esc(l.maker)}</div>`:""}${l.loc==="main"&&l.at?`<div class="sub">وصل ${dday(l.at)}${l.approx?` <span class="chip s" title="بيانات تجربة لحد رفع الرصيد الافتتاحي الحقيقي">تقريبي</span>`:""}</div>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button> `:""}${S.fix&&S.fix.open||S.me.owner?`<button class="linkbtn" data-lfix="${l.id}">بيانات اللوط</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
     </tbody></table></div>
     <div class="dsec">الحركات</div><div id="ymv"><div class="sub">بيحمّل…</div></div>${sheetClose}`);
   document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{ const l=i.lots.find(x=>String(x.id)===b.dataset.adj); yAdjust(i,l); });
@@ -5756,14 +5756,14 @@ async function yReceive(state){
     sheet(`<div class="sheet-h"><h3>إذن استلام غزل</h3></div>
       <label><span>المورد</span><select id="rsup"><option value="">— اختار المورد —</option>${sups.sort((a,b)=>(/غزول/.test(b.type)?1:0)-(/غزول/.test(a.type)?1:0)).map(s=>`<option value="${esc(s.code)}" ${st.supplier===s.code?"selected":""}>${esc(s.name)} · ${esc(s.type||"")}</option>`).join("")}</select></label>
       <div class="row"><div class="seg sm" id="rsrc"><button type="button" data-k="local" aria-pressed="${st.source==="local"}">محلي</button><button type="button" data-k="import" aria-pressed="${st.source==="import"}">مستورد</button></div><label class="grow"><span>التاريخ</span><input type="date" id="rdt" value="${esc(st.date)}"></label></div>
-      <div class="flabel">الأصناف</div><div id="rlines" class="stack"></div>
+      <div class="flabel">الأصناف</div><div id="rlines" class="stack"></div><datalist id="ymakers">${[...new Set((S.yarn&&S.yarn.items||[]).flatMap(i=>i.lots.map(l=>l.maker)).filter(Boolean))].sort().map(m=>`<option value="${esc(m)}">`).join("")}</datalist>
       <div class="row"><button type="button" class="btn sm" id="radd">+ سطر</button><button type="button" class="btn sm" id="rnew">+ صنف جديد مش في القائمة</button></div>
       <label><span>ملاحظة</span><input type="text" id="rnote" value="${esc(st.note)}"></label>
       <div id="rm"></div><div class="row"><button class="btn primary grow" id="rgo">سجّل الاستلام</button><button class="btn" id="rx">إلغاء</button></div>`);
     const sync=()=>{ st.supplier=$("#rsup").value; st.date=$("#rdt").value; st.note=$("#rnote").value; };
     $("#rsrc").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.source=b.dataset.k; $("#rsrc").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
     const drawL=()=>{ $("#rlines").innerHTML=st.lines.map((l,ix)=>`<div class="card pad stack" data-i="${ix}"><div data-it></div>
-        <div class="row"><label class="grow"><span>اللوط</span><input data-f="lot" value="${esc(l.lot)}"></label><label class="grow"><span>تكلفة الكيلو (اختياري)</span><input data-f="cost" type="number" step="0.01" inputmode="decimal" value="${esc(l.cost)}"></label></div><div class="stack" data-pk></div>
+        <div class="row"><label class="grow"><span>اللوط</span><input data-f="lot" value="${esc(l.lot)}"></label><label class="grow"><span>الشركة المصنعة</span><input data-f="maker" list="ymakers" value="${esc(l.maker||"")}" placeholder="مثلاً مصر للغزل والنسيج"></label><label class="grow"><span>تكلفة الكيلو (اختياري)</span><input data-f="cost" type="number" step="0.01" inputmode="decimal" value="${esc(l.cost)}"></label></div><div class="stack" data-pk></div>
         ${st.lines.length>1?`<button type="button" class="linkbtn" data-del>شيل السطر</button>`:""}</div>`).join("");
       $("#rlines").querySelectorAll("[data-i]").forEach(box=>{ const l=st.lines[+box.dataset.i];
         picker(box.querySelector("[data-it]"), S.yarn.items, x=>`${x.name} · ${x.code}`, "اكتب كود أو اسم الصنف", p=>{ l.item=p?p.code:null; }, null, l.item?S.yarn.byC[l.item]:null);
@@ -5780,7 +5780,7 @@ async function yReceive(state){
       if(!ok.length||ok.some(l=>!l.item||!String(l.lot).trim())) return m.innerHTML=`<div class="msg err">كل سطر محتاج صنف ولوط.</div>`;
       const pb=ok.map(l=>l.pf.bad()).find(Boolean); if(pb) return m.innerHTML=`<div class="msg err">${esc(pb)}</div>`;
       $("#rgo").disabled=true;
-      try{ const r=await rpc("fx_yarn_receive",{p_data:{supplier:st.supplier,source:st.source,date:st.date,note:st.note,lines:ok.map(l=>({item:l.item,lot:String(l.lot).trim(),unit:l.pf.unit(),packs:l.pf.packs(),cost:l.cost===""?null:parseFloat(l.cost)}))}});
+      try{ const r=await rpc("fx_yarn_receive",{p_data:{supplier:st.supplier,source:st.source,date:st.date,note:st.note,lines:ok.map(l=>({item:l.item,lot:String(l.lot).trim(),maker:(l.maker||"").trim()||null,unit:l.pf.unit(),packs:l.pf.packs(),cost:l.cost===""?null:parseFloat(l.cost)}))}});
         closeSheet(); toast(`اتسجل إذن الاستلام ${r.doc}`); await loadYarn(); viewYarn(); }
       catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; const g=$("#rgo"); if(g) g.disabled=false; } };
   };
