@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261208161410";
+const APP_VERSION = "20261208162251";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1174,7 +1174,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1417,7 +1417,7 @@ function allSections(role){
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
   if(sees("production","shift_head")) L.push(["shift","توزيع الورديات (العمال على الماكينات)",ICONS.clock,"الإنتاج"]);
-  if(sees("production")) L.push(["wrep","كفاءة العمال",ICONS.chart,"الإنتاج"]);
+  if(sees("production")) L.push(["wrep","كفاءة العمال",ICONS.chart,"الإنتاج"],["iot","عدادات الماكينات (واي فاي)",ICONS.clock,"الإنتاج"]);
   if(sees("dyeing")) L.push(["fready","أوامر جاهزة للصباغة",ICONS.dye,"التخطيط المجهز"],["dye","الصباغة والتجهيز",ICONS.dye,"التخطيط المجهز"],["wofin","متابعة المجهز",ICONS.wo,"التخطيط المجهز"]);
   if(!sees("planning")&&!["production","dyeing"].includes(dp)&&role!=="sales") L.push(["wo","أوامر التشغيل",ICONS.wo,"الإنتاج"]);
   if(sees("quality")) L.push(["qcw","فحص ووزن التوب (الباركود)",ICONS.box,"الجودة"],["qc","دفعات مستنية الفحص",ICONS.box,"الجودة"]);
@@ -2559,6 +2559,37 @@ const QCW_CSS=`
 @media print{body.prl *{visibility:hidden!important} body.prl #rlabel,body.prl #rlabel *{visibility:visible!important} body.prl #rlabel{position:fixed;left:0;top:0}}
 `;
 
+/* ============ Wi-Fi machine counters (pilot) ============ */
+let IOT_T=null;
+async function viewIoT(){
+  navRecord(); const v=$("#view"); clearTimeout(IOT_T);
+  v.innerHTML=header("عدادات الماكينات (واي فاي)",refreshBtn())+`<div class="sub">كل كارتة بتبعت عدد اللفات كل دقيقة. الصفحة بتتحدّث لوحدها كل 20 ثانية.</div><div id="iob" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewIoT();
+  let since={}; try{ since=JSON.parse(localStorage.getItem("iot_since")||"{}"); }catch(e){}
+  const first=Object.values(since).sort()[0]||null;
+  let d; try{ d=await rpc("fx_iot_board",{p_since:first}); }catch(e){ $("#iob").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const now=new Date(d.now).getTime(), canLink=S.me.role==="admin"||["factory_manager","production","management"].includes(S.me.department);
+  const sig=r=>r==null?"—":r>=-60?"ممتازة":r>=-70?"كويسة":r>=-80?"ضعيفة":"ضعيفة جدًا";
+  const ago=t=>{ if(!t) return "لسه مابعتتش"; const s=Math.round((now-new Date(t).getTime())/1000); return s<90?`من ${s} ثانية`:s<5400?`من ${Math.round(s/60)} دقيقة`:`من ${Math.round(s/3600)} ساعة`; };
+  $("#iob").innerHTML=(d.devices||[]).map(x=>{ const on=x.last_at&&now-new Date(x.last_at).getTime()<150000; const sp=x.spark||[], mx=Math.max(1,...sp);
+    const st=since[x.code];
+    return `<section class="card pad stack iod" data-d="${esc(x.code)}">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:1.1rem">${esc(x.mname||"مش مربوطة بماكينة")} <span class="num codev">${esc(x.code)}</span></b>
+        <span class="chip ${on?"so-approved":"so-pending"}">${on?"متصلة":"مش متصلة"} · آخر إشارة ${ago(x.last_at)}</span></div>
+      <div class="tkpis"><div><b class="num">${on?x.rpm:"—"}</b><small>لفة في آخر دقيقة</small></div><div><b class="num">${fmt(x.hour)}</b><small>لفة في آخر ساعة</small></div><div><b class="num">${fmt(x.today)}</b><small>لفة النهارده (من 7 الصبح)</small></div><div><b class="num">${x.run_min}</b><small>دقيقة شغل النهارده</small></div></div>
+      <div class="io-spark" title="اللفات كل دقيقة، آخر ساعة">${sp.map(n=>`<i style="height:${Math.max(2,Math.round(n/mx*44))}px"></i>`).join("")||`<span class="sub">مفيش قراءات في آخر ساعة</span>`}</div>
+      <div class="msg ${st?"ok":""}" style="margin:0">${st?`<b>مقارنة شغالة من ${hm(st)}:</b> البرنامج عدّ <b class="num" style="font-size:1.2rem">${fmt(x.since_revs!=null&&first===st?x.since_revs:"…")}</b> لفة. قارنها بفرق عدّاد الماكينة من نفس الوقت.`:"عشان تقارن بعدّاد الماكينة: اكتب قراية العدّاد في ورقة، ودوس «ابدأ مقارنة» في نفس اللحظة."}</div>
+      <div class="row wrapbtns"><button class="btn sm ${st?"":"primary"}" data-cmp="${esc(x.code)}">${st?"ابدأ مقارنة جديدة من دلوقتي":"ابدأ مقارنة"}</button>${st?`<button class="btn sm" data-cmpx="${esc(x.code)}">وقّف المقارنة</button>`:""}
+        ${canLink?`<select data-link="${esc(x.code)}" style="flex:0 1 200px"><option value="">اربطها بماكينة…</option>${(d.machines||[]).map(m=>`<option value="${esc(m[0])}" ${m[0]===x.machine?"selected":""}>${esc(m[1])}</option>`).join("")}</select>`:""}</div>
+      <div class="sub">الإشارة ${sig(x.rssi)}${x.rssi!=null?` (<span class="num">${x.rssi}</span> dBm)`:""}${x.ip?` · IP <span class="num">${esc(x.ip)}</span>`:""}${x.fw?` · نسخة ${esc(x.fw)}`:""} · ${x.ticks} رسالة النهارده</div>
+    </section>`; }).join("")||`<div class="state">مفيش كروت متسجلة</div>`;
+  $("#iob").querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{ since[b.dataset.cmp]=new Date().toISOString(); try{ localStorage.setItem("iot_since",JSON.stringify(since)); }catch(e){} toast("المقارنة بدأت. اكتب قراية عدّاد الماكينة دلوقتي"); viewIoT(); });
+  $("#iob").querySelectorAll("[data-cmpx]").forEach(b=>b.onclick=()=>{ delete since[b.dataset.cmpx]; try{ localStorage.setItem("iot_since",JSON.stringify(since)); }catch(e){} viewIoT(); });
+  $("#iob").querySelectorAll("[data-link]").forEach(s=>s.onchange=async()=>{ try{ await rpc("fx_iot_link",{p_dev:s.dataset.link,p_machine:s.value||null}); toast("اتربطت"); viewIoT(); }catch(e){ toast(errText(e),true); } });
+  if(!document.getElementById("iocss")){ const c=document.createElement("style"); c.id="iocss"; c.textContent=`.io-spark{display:flex;align-items:flex-end;gap:2px;height:48px;padding:2px 0;border-bottom:1px solid var(--line)}.io-spark i{flex:1;background:#1f3f8f;border-radius:2px 2px 0 0;min-width:2px}`; document.head.appendChild(c); }
+  IOT_T=setTimeout(()=>{ if(S.tab==="iot"&&!document.querySelector(".sheet-bg")) viewIoT(); },20000);
+}
+
 async function viewWRep(){
   navRecord(); const v=$("#view"); const td=new Date(); const iso=x=>x.toISOString().slice(0,10);
   if(!S.wrF){ S.wrF=iso(new Date(td.getFullYear(),td.getMonth(),1,12)); S.wrT=iso(new Date(td.getFullYear(),td.getMonth(),td.getDate(),12)); S.wrK="month"; }
@@ -2948,7 +2979,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, qc:viewQC, shift:viewShift, wrep:viewWRep,
+function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
