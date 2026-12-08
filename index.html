@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261208140020";
+const APP_VERSION = "20261208141422";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2327,13 +2327,13 @@ async function viewShift(){
   S.shDate=d.date; const can=d.can&&!S.me.preview, now=Date.now();
   const A=(d.assigns||[]).filter(a=>!a.cancelled), AC=(d.assigns||[]).filter(a=>a.cancelled);
   const covNow=m=>A.some(a=>a.machines.includes(m)&&new Date(a.start)<=now&&new Date(a.end)>now);
-  const busy=(d.machines||[]).filter(m=>m.wo), MN={}; (d.machines||[]).forEach(m=>MN[m.code]=m);
+  const busy=(d.machines||[]).filter(m=>m.wo), MN={}; (d.machines||[]).forEach(m=>MN[m.code]=m); const mS=c=>MN[c]?String(MN[c].name||c).replace(/^ماكينة\s+/,""):c;
   const unc=busy.filter(m=>!covNow(m.code)), isToday=d.date===d.today;
   const pat={}; A.forEach(a=>a.machines.forEach(m=>pat[m]=a.pattern));
   const m8=Object.keys(pat).filter(k=>pat[k]===8).sort(), m12=Object.keys(pat).filter(k=>pat[k]===12).sort();
   const slotCard=(p,s)=>{ const sl=(d.slots[p]||[])[s.slot-1]; const L=A.filter(a=>a.pattern===p&&a.slot===s.slot); const live=new Date(sl.start)<=now&&new Date(sl.end)>now, past=new Date(sl.end)<=now;
     return `<section class="card pad stack shc" data-p="${p}" data-s="${s.slot}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>وردية ${SLOT_AR[p][s.slot-1]} · ${p===8?"8 ساعات":"12 ساعة"}</b><span class="sub">${hm(sl.start)} ← ${hm(sl.end)} ${live?`<span class="chip so-approved">شغالة دلوقتي</span>`:past?`<span class="chip">خلصت</span>`:""}</span></div>
-      ${L.length?L.map(a=>`<div class="twq" data-a="${a.id}"><div class="mid"><div class="t"><b>${esc(a.worker)}</b> <span class="num codev">${esc(a.code||"")}</span> · ${a.machines.map(m=>`<span class="chip ${MN[m]&&MN[m].wo?"so-approved":""}">${esc(m)}</span>`).join(" ")}</div>
+      ${L.length?L.map(a=>`<div class="twq" data-a="${a.id}"><div class="mid"><div class="t"><b>${esc(a.worker)}</b> <span class="num codev">${esc(a.code||"")}</span> · ${a.machines.map(m=>`<span class="chip ${MN[m]&&MN[m].wo?"so-approved":""}" title="كود ${esc(m)}">${esc(mS(m))}</span>`).join(" ")}</div>
         <div class="m">${hm(a.start)} ← ${hm(a.end)}${a.note?` · ${esc(a.note)}`:""} · سجّله ${esc(a.by||"")} ${dt(a.at)}</div><div class="am"></div></div>
         ${can?`<div class="row wrapbtns"><button class="btn sm" data-end>العامل سلّم</button><button class="btn sm" data-cancel>إلغاء</button></div>`:""}</div>`).join(""):`<div class="sub">لسه محدش متوزّع على الوردية دي.</div>`}
       ${can?`<div class="sf"></div><button class="btn sm primary" data-add>+ وزّع عامل</button>`:""}</section>`; };
@@ -2341,12 +2341,12 @@ async function viewShift(){
       ${d.mgr&&!S.me.preview?`<button class="btn sm ${d.alerts==="on"?"":"primary"}" id="shal">${d.alerts==="on"?"تحذيرات التأخير شغالة · اقفلها":"شغّل تحذيرات التأخير"}</button>`:`<span class="chip">${d.alerts==="on"?"تحذيرات التأخير شغالة":"تحذيرات التأخير مقفولة"}</span>`}<button class="btn sm" id="shw">العمال (${(d.workers||[]).length})</button></div>
     <div id="shwl"></div>
     <div class="tkpis"><div><b class="num">${busy.length}</b><small>ماكينات عليها أوامر</small></div><div><b class="num" style="color:${isToday&&unc.length?"var(--bad)":"inherit"}">${isToday?unc.length:"—"}</b><small>شغالة من غير عامل دلوقتي</small></div><div><b class="num">${A.length}</b><small>توزيعات اليوم</small></div><div><b class="num" style="color:${d.unassigned_rolls?"var(--bad)":"inherit"}">${d.unassigned_rolls||0}</b><small>أتواب من غير عامل</small></div></div>
-    ${isToday&&unc.length?`<div class="msg err">ماكينات عليها أوامر ومفيش عامل متسجّل عليها دلوقتي: ${unc.map(m=>`<b class="num">${esc(m.code)}</b>`).join("، ")}</div>`:""}
-    ${m8.length||m12.length?`<div class="sub">نظام الماكينات اليوم: ${m8.length?`8 ساعات: ${m8.join("، ")}`:""}${m8.length&&m12.length?" · ":""}${m12.length?`12 ساعة: ${m12.join("، ")}`:""}. كل ماكينة بتفضل على نظام واحد طول اليوم.</div>`:""}
+    ${isToday&&unc.length?`<div class="msg err">ماكينات عليها أوامر ومفيش عامل متسجّل عليها دلوقتي: ${unc.map(m=>`<b>${esc(mS(m.code))}</b>`).join("، ")}</div>`:""}
+    ${m8.length||m12.length?`<div class="sub">نظام الماكينات اليوم: ${m8.length?`8 ساعات: ${m8.map(mS).join("، ")}`:""}${m8.length&&m12.length?" · ":""}${m12.length?`12 ساعة: ${m12.map(mS).join("، ")}`:""}. كل ماكينة بتفضل على نظام واحد طول اليوم.</div>`:""}
     <div class="section-h"><h2>نظام 8 ساعات</h2></div>${(d.slots["8"]||[]).map(s=>slotCard(8,s)).join("")}
     <div class="section-h"><h2>نظام 12 ساعة</h2></div>${(d.slots["12"]||[]).map(s=>slotCard(12,s)).join("")}
-    ${AC.length?`<details class="card pad"><summary class="sub">توزيعات اتلغت (${AC.length})</summary>${AC.map(a=>`<div class="m">${esc(a.worker)} · ${a.machines.join("، ")} · ${hm(a.start)} ← ${hm(a.end)}${a.cancel_note?` · ${esc(a.cancel_note)}`:""}</div>`).join("")}</details>`:""}
-    <datalist id="shml">${(d.machines||[]).map(m=>`<option value="${esc(m.code)}">${esc(m.name||"")}${m.wo?" · "+esc(m.wo):""}</option>`).join("")}</datalist>`;
+    ${AC.length?`<details class="card pad"><summary class="sub">توزيعات اتلغت (${AC.length})</summary>${AC.map(a=>`<div class="m">${esc(a.worker)} · ${a.machines.map(mS).join("، ")} · ${hm(a.start)} ← ${hm(a.end)}${a.cancel_note?` · ${esc(a.cancel_note)}`:""}</div>`).join("")}</details>`:""}
+`;
   const go=dd=>{ S.shDate=dd; viewShift(); };
   $("#shd").onchange=e=>go(e.target.value);
   $("#shb").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{ const x=new Date(d.date+"T12:00:00"); x.setDate(x.getDate()+ +b.dataset.day); go(x.toISOString().slice(0,10)); });
@@ -2356,16 +2356,28 @@ async function viewShift(){
   $("#shb").onclick=async e=>{
     const card=e.target.closest(".shc"); if(!card) return; const p=+card.dataset.p, s=+card.dataset.s, f=card.querySelector(".sf");
     if(e.target.closest("[data-add]")){ const W=(d.workers||[]).filter(w=>w.pattern===p), busyW=new Set(A.filter(a=>a.pattern===p&&a.slot===s).map(a=>a.worker_id));
-      f.innerHTML=`<div class="stack" style="gap:6px;border:1px dashed var(--line);border-radius:12px;padding:10px">
-        <label class="sub">العامل (عمال ${p} ساعات)</label><select class="sfw"><option value="">اختار العامل</option>${W.map(w=>`<option value="${w.id}" ${busyW.has(w.id)?"disabled":""}>${esc(w.name)} · ${esc(w.code||"")}${w.job&&w.job!=="عامل نسيج"?" · "+esc(w.job):""}${busyW.has(w.id)?" (متوزّع)":""}</option>`).join("")}</select>
-        <label class="sub">الماكينات (لحد 4): اكتب أرقامها بمسافة</label><input class="sfm" list="shml" inputmode="numeric" placeholder="مثلاً 1101 1102 1103"><div class="sfc sub"></div>
+      const taken={}; A.filter(a=>a.pattern===p&&a.slot===s).forEach(a=>a.machines.forEach(m=>taken[m]=a.worker.split(" ")[0]));
+      const TY=[["Single","سنجل"],["Double","دبل"],["Melton","ميلتون"],["Jacquard","جاكار"],["Collar and Cuff","ياقات"]], num=c=>{ const x=mS(c).match(/\d+/); return x?+x[0]:999; };
+      const tile=m=>{ const c=m.code, tk=taken[c], op=pat[c]&&pat[c]!==p; return `<button type="button" class="mt${m.wo?" wo":""}${tk||op?" tk":""}" data-m="${esc(c)}" aria-pressed="false" title="كود ${esc(c)}">${esc(mS(c))}<small>${tk?esc(tk):op?`نظام ${pat[c]} ساعة`:m.wo?"عليها أمر":"فاضية"}</small></button>`; };
+      f.innerHTML=`<style>.mtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}.mt{border:1.5px solid var(--line);background:var(--card,#fff);border-radius:10px;padding:8px 4px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:inherit}.mt small{font-size:11px;font-weight:400;color:var(--muted)}.mt.wo{border-color:var(--ok)}.mt.tk{opacity:.55;border-style:dashed}.mt[aria-pressed="true"]{background:var(--brand,#12263f);border-color:var(--brand,#12263f);color:#fff;opacity:1}.mt[aria-pressed="true"] small{color:#dfe6ef}.mtt{font-size:12px;color:var(--muted);margin:6px 0 2px}</style>
+        <div class="stack" style="gap:6px;border:1px dashed var(--line);border-radius:12px;padding:10px">
+        <label class="sub">العامل (عمال ${p===8?"8 ساعات":"12 ساعة"})</label><select class="sfw"><option value="">اختار العامل</option>${W.map(w=>`<option value="${w.id}" ${busyW.has(w.id)?"disabled":""}>${esc(w.name)} · ${esc(w.code||"")}${w.job&&w.job!=="عامل نسيج"?" · "+esc(w.job):""}${busyW.has(w.id)?" (متوزّع)":""}</option>`).join("")}</select>
+        <label class="sub">الماكينات: دوس على ماكينات العامل (لحد 4)، أو اكتب أرقامها المعتادة</label>
+        <div class="row wrapbtns"><input class="sfq" inputmode="numeric" placeholder="مثلاً 1 2 5" style="flex:1;min-width:0"><button type="button" class="btn sm" data-q>اختار</button></div>
+        <div class="sfc sub"></div>
+        ${TY.map(([t,l])=>{ const L=(d.machines||[]).filter(m=>m.type===t).sort((a,b)=>num(a.code)-num(b.code)); return L.length?`<div class="mtt">${l}</div><div class="mtg">${L.map(tile).join("")}</div>`:""; }).join("")}
+        <div class="sub">الإطار الأخضر: عليها أمر شغل. المتقطع: متوزّعة على حد تاني في الوردية دي أو نظامها مختلف النهارده.</div>
         <details><summary class="sub">بديل لجزء من الوردية بس؟</summary><div class="row wrapbtns"><label class="sub">من</label><input type="time" class="sff"><label class="sub">لحد</label><input type="time" class="sft"></div></details>
         <input class="sfn" placeholder="ملاحظة (اختياري)"><div class="row wrapbtns"><button class="btn sm primary" data-save>سجّل</button><button class="btn sm" data-x>إلغاء</button></div><div class="sfe"></div></div>`;
-      const mi=f.querySelector(".sfm"), mc=f.querySelector(".sfc"); mi.oninput=()=>{ const L=[...new Set(mi.value.split(/[\s,،]+/).filter(Boolean))]; mc.innerHTML=L.map(m=>MN[m]?`<span class="chip ${MN[m].wo?"so-approved":""}">${esc(m)}${MN[m].wo?" · "+esc(MN[m].wo):" · فاضية"}</span>`:`<span class="badc">${esc(m)} مش موجودة</span>`).join(" "); };
-      f.querySelector(".sfw").focus(); return; }
+      f._sel=new Set(); f.querySelector(".sfw").focus(); return; }
+    const mt=e.target.closest(".mt"); if(mt){ const sel=f._sel; const c=mt.dataset.m; if(sel.has(c)) sel.delete(c); else { if(sel.size>=4){ toast("العامل ماياخدش أكتر من 4 ماكينات",true); return; } sel.add(c); } mt.setAttribute("aria-pressed",sel.has(c)); f.querySelector(".sfc").innerHTML=sel.size?`اخترت: <b>${[...sel].map(mS).join("، ")}</b>`:""; return; }
+    if(e.target.closest("[data-q]")){ const sel=f._sel, bad=[]; String(f.querySelector(".sfq").value).replace(/[٠-٩]/g,x=>"٠١٢٣٤٥٦٧٨٩".indexOf(x)).split(/[\s,،]+/).filter(Boolean).forEach(t=>{ const tl=t.toLowerCase(), M=d.machines||[];
+        const hit=M.find(m=>mS(m.code)==="تريكو "+t)||M.find(m=>mS(m.code).toLowerCase()===tl||mS(m.code).toLowerCase().endsWith(" "+tl))||M.find(m=>m.code===t);
+        if(!hit){ bad.push(t); return; } if(!sel.has(hit.code)&&sel.size<4) sel.add(hit.code); });
+      f.querySelectorAll(".mt").forEach(b=>b.setAttribute("aria-pressed",sel.has(b.dataset.m))); f.querySelector(".sfc").innerHTML=(sel.size?`اخترت: <b>${[...sel].map(mS).join("، ")}</b>`:"")+(bad.length?` <span class="badc">مش لاقي: ${bad.map(esc).join("، ")}</span>`:""); f.querySelector(".sfq").value=""; return; }
     if(e.target.closest("[data-x]")){ f.innerHTML=""; return; }
-    const sv=e.target.closest("[data-save]"); if(sv){ const er=f.querySelector(".sfe"); const ms=[...new Set(f.querySelector(".sfm").value.split(/[\s,،]+/).filter(Boolean))];
-      if(!f.querySelector(".sfw").value){ er.innerHTML=`<div class="msg err">اختار العامل.</div>`; return; } if(!ms.length){ er.innerHTML=`<div class="msg err">اكتب رقم ماكينة واحدة على الأقل.</div>`; return; }
+    const sv=e.target.closest("[data-save]"); if(sv){ const er=f.querySelector(".sfe"); const ms=[...(f._sel||[])];
+      if(!f.querySelector(".sfw").value){ er.innerHTML=`<div class="msg err">اختار العامل.</div>`; return; } if(!ms.length){ er.innerHTML=`<div class="msg err">اختار ماكينة واحدة على الأقل.</div>`; return; }
       busyBtn(sv,true); try{ const r=await rpc("fx_shift_assign",{p:{date:d.date,pattern:p,slot:s,worker:+f.querySelector(".sfw").value,machines:ms,from:f.querySelector(".sff").value||null,to:f.querySelector(".sft").value||null,note:f.querySelector(".sfn").value||null}}); toast(r.relinked?`اتسجّل · واتربط ${r.relinked} توب بالعامل`:"اتسجّل التوزيع"); viewShift(); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
     const it=e.target.closest("[data-a]"); if(!it) return; const id=+it.dataset.a, am=it.querySelector(".am");
     if(e.target.closest("[data-end]")){ am.innerHTML=`<div class="row wrapbtns" style="margin-top:6px"><label class="sub">العامل سلّم الساعة</label><input type="time" class="ae"><button class="btn sm primary" data-end2>سجّل</button></div><div class="sub">بعدها وزّع العامل اللي استلم على باقي الوردية من «وزّع عامل ← بديل لجزء من الوردية».</div>`; return; }
@@ -2414,8 +2426,8 @@ async function viewWRep(){
   $("#wrb").onclick=async e=>{ const tr=e.target.closest("tr[data-w]"); if(!tr) return; const id=+tr.dataset.w, dr=$("#wrb").querySelector(`tr[data-d="${id}"]`); if(!dr.hidden){ dr.hidden=true; return; } dr.hidden=false; const c=dr.firstElementChild; c.innerHTML=`<div class="state">بيحمّل…</div>`;
     let w; try{ w=await rpc("fx_worker_detail",{p_worker:id,p_from:S.wrF,p_to:S.wrT}); }catch(x){ c.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; return; }
     const G={"1":"أولى","2":"تانية","3":"فرز"};
-    c.innerHTML=`<div class="stack" style="gap:6px"><b>الورديات</b>${(w.shifts||[]).map(s=>`<div class="m">${dday(s.date)} · ${s.pattern} ساعات · ${hm(s.start)} ← ${hm(s.end)} · ماكينات ${s.machines.join("، ")}</div>`).join("")||`<div class="sub">—</div>`}
-      <b>الأتواب</b>${(w.rolls||[]).map(r=>`<div class="m"><span class="num codev">${esc(r.no||"")}</span> · ماكينة ${esc(r.machine||"")} · <b class="num">${fmt2(r.kg)}</b> كجم${+r.share<1?` · نصيبه ${Math.round(r.share*100)}%`:""} · ${dt(r.at)} · ${r.grade?"درجة "+G[r.grade]:"لسه ماتفحصش"}${(r.defects||[]).length?" · "+r.defects.map(x=>`<span class="${x.worker?"badc":"chip"}">${esc(x.name)} × ${x.qty}</span>`).join(" "):""}</div>`).join("")||`<div class="sub">—</div>`}</div>`; };
+    c.innerHTML=`<div class="stack" style="gap:6px"><b>الورديات</b>${(w.shifts||[]).map(s=>`<div class="m">${dday(s.date)} · ${s.pattern} ساعات · ${hm(s.start)} ← ${hm(s.end)} · ماكينات ${esc(s.mnames||s.machines.join("، "))}</div>`).join("")||`<div class="sub">—</div>`}
+      <b>الأتواب</b>${(w.rolls||[]).map(r=>`<div class="m"><span class="num codev">${esc(r.no||"")}</span> · ${esc(r.mname||r.machine||"")} · <b class="num">${fmt2(r.kg)}</b> كجم${+r.share<1?` · نصيبه ${Math.round(r.share*100)}%`:""} · ${dt(r.at)} · ${r.grade?"درجة "+G[r.grade]:"لسه ماتفحصش"}${(r.defects||[]).length?" · "+r.defects.map(x=>`<span class="${x.worker?"badc":"chip"}">${esc(x.name)} × ${x.qty}</span>`).join(" "):""}</div>`).join("")||`<div class="sub">—</div>`}</div>`; };
 }
 
 /* QC: grade each roll and count its defects; defects the tech office marks as the worker's count against the worker */
