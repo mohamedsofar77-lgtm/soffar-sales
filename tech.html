@@ -805,6 +805,11 @@ input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-
 body.sim .side{box-shadow:inset 4px 0 0 var(--sim)}
 body.sim .hero{box-shadow:inset 0 0 0 2px var(--sim)}
 .icon-btn.simic{color:var(--sim)}
+.vsw{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;align-self:center;background:var(--card)}
+.vsw button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.9rem;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.vsw button.on.real{background:#0f7a4a;color:#fff}
+.vsw button.on.sim{background:#e08a00;color:#fff;font-size:1rem;letter-spacing:.01em}
+@media (max-width:560px){.vsw button{padding:5px 8px;font-size:.78rem}.vsw button.on.sim{font-size:.85rem}}
 .simk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .simk .k{background:var(--sim-soft);border-radius:10px;padding:10px 12px;min-width:0}
 .simk .k b{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}.simk .k span{font-size:.75rem;color:var(--muted)}
@@ -1098,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261208191845";
+const APP_VERSION = "20261208193032";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2451,7 +2456,7 @@ const DEF_SVG_DEFS="<svg width=\"0\" height=\"0\" style=\"position:absolute\" ar
 function qwCss(){ if(!document.getElementById("qwdefs")){ const dv=document.createElement("div"); dv.id="qwdefs"; dv.innerHTML=DEF_SVG_DEFS; document.body.appendChild(dv); }
   if(!document.getElementById("qwcss")){ const st=document.createElement("style"); st.id="qwcss"; st.textContent=QCW_CSS; document.head.appendChild(st); } }
 async function viewQCW(){
-  qwCss(); navRecord(); const v=$("#view");
+  qwCss(); navRecord(); { const ov=document.getElementById("qwfull"); if(ov&&S.tab!=="qcw"){ ov.remove(); document.body.classList.remove("qw-open"); } } const v=$("#view");
   v.innerHTML=header("فحص ووزن التوب",refreshBtn())+`<div class="sub">اختار الماكينة المكتوبة على تيكيت التوب، والعامل، واكتب الوزن والدرجة، واطبع الباركود.</div><div id="qwb" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewQCW();
   let d; try{ d=await rpc("fx_qc_station"); }catch(e){ $("#qwb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
@@ -2462,7 +2467,8 @@ async function viewQCW(){
   const TY=[["Single","سنجل"],["Double","دبل"],["Melton","ميلتون"],["Jacquard","جاكار"],["Collar and Cuff","ياقات"]];
   const T=d.today||{}, pf=+T.rolls?Math.round(+T.first/ +T.rolls*100):0;
   const draw=()=>{ const m=F.m?M[F.m]:null, o=m&&m.wo;
-    if(F.stage==="def"&&o){ drawDef(m,o); return; }
+    if(m&&o){ drawDef(m,o); return; }
+    { const ov=document.getElementById("qwfull"); if(ov) ov.remove(); document.body.classList.remove("qw-open"); }
     if(m&&F.w===undefined){ const nw=(m.workers||[]).find(x=>x.now); F.w=nw?nw.id:null; }
     const wl=m?[...new Map((m.workers||[]).map(x=>[x.id,x])).values()]:[];
     if(F.w&&!wl.some(x=>x.id===F.w)&&WK[F.w]) wl.push({id:F.w,name:WK[F.w].name,extra:true});
@@ -2496,34 +2502,47 @@ async function viewQCW(){
   const GC={holes:"#c0392b",vlines:"#1f5fbf",hbars:"#7b3fb5",drops:"#d35400",lycra:"#0e8a7d",stains:"#5d4a2f",yarnfx:"#8a6d00",spec:"#2f4858",roll:"#556b2f",_:"#555"};
   const RC={worker:"#b42318",mech:"#1f5fbf",yarn:"#8a6d00",tech:"#2f4858",handling:"#6b6b6b"};
   const drawDef=(m,o)=>{ if(!F.gManual) F.grade=sugg();
+    if(F.w===undefined){ const nw=(m.workers||[]).find(x=>x.now); F.w=nw?nw.id:null; }
+    const wl=[...new Map((m.workers||[]).map(x=>[x.id,x])).values()];
+    if(F.w&&!wl.some(x=>x.id===F.w)&&WK[F.w]) wl.push({id:F.w,name:WK[F.w].name,extra:true});
     const TT={}; (d.defect_types||[]).forEach(t=>TT[t.code]=t);
     const GS=new Set((d.defect_groups||[]).map(x=>x.code));
     const groups=[...(d.defect_groups||[]),{code:"_",name:"عيوب تانية متسجلة"}];
     const on=Object.entries(F.def).filter(([k,v])=>v>0&&TT[k]);
-    const byR={}; on.forEach(([k,v])=>{ const r=TT[k].resp||"_"; byR[r]=(byR[r]||0)+v; });
-    const tot=on.reduce((a,[k,v])=>a+v,0), wk=F.w&&WK[F.w]?WK[F.w].name:"حسب توزيع الوردية";
-    $("#qwb").innerHTML=`<div class="dq-top"><button class="btn sm" id="dqback">→ رجوع</button><b>${esc(m.name)}</b><span class="num">${esc(o.no)}</span><span>${esc(o.spec||"")}</span><span>العامل: ${esc(wk)}</span><span class="num">التوب ${esc(o.no)}/${o.rolls+1}</span><span class="dq-wt num">${esc(String(F.kg||""))} <small>كجم</small></span></div>
-    <div class="dq-lay"><div class="dq-grid">${groups.map(g=>{ const L=(d.defect_types||[]).filter(t=>g.code==="_"?!GS.has(t.grp):t.grp===g.code); if(!L.length) return ""; const c=GC[g.code]||"#555";
+    const tot=on.reduce((a,[k,v])=>a+v,0);
+    let ov=document.getElementById("qwfull"); if(!ov){ ov=document.createElement("div"); ov.id="qwfull"; document.body.appendChild(ov); }
+    ov.innerHTML=`<div class="dq-top"><button class="btn sm" id="dqback">→ الماكينات</button><b>${esc(m.name)}</b><span class="num">${esc(o.no)}</span><span>${esc(o.spec||"")}</span>${o.yarn?`<span>لوط الغزل <span class="num">${esc(o.yarn)}</span></span>`:""}<span>اتسجّل <span class="num">${o.rolls}</span> توب · <span class="num">${fmt(o.kg)}</span> من <span class="num">${fmt(o.req)}</span> كجم</span><span class="dq-new">التوب الجديد <span class="num">${esc(o.no)}/${o.rolls+1}</span></span></div>
+    <div class="dq-area">${groups.map(g=>{ const L=(d.defect_types||[]).filter(t=>g.code==="_"?!GS.has(t.grp):t.grp===g.code); if(!L.length) return ""; const c=GC[g.code]||"#555";
       return `<section class="dq-g" style="--c:${c}"><h4><i></i>${esc(g.name)}</h4><div class="dq-tl">${L.map(t=>{ const n=F.def[t.code]||0;
-        return `<button class="dq-k ${n?"on":""}" data-dp="${esc(t.code)}"><span class="dq-img">${DEF_IMG[t.code]||""}</span><b>${esc(t.name)}</b><small style="color:${RC[t.resp]||"#666"}">● ${RESP_AR[t.resp]||""}</small>${n?`<em class="num">${n}</em><span class="dq-m" data-dm="${esc(t.code)}">−</span>`:""}</button>`; }).join("")}</div></section>`; }).join("")}</div>
-    <aside class="dq-side"><div class="card pad"><div class="qw-st">العيوب المتعلّمة على التوب ده</div>
-      ${on.length?on.map(([k,v])=>`<div class="dq-r"><span>${esc(TT[k].name)}</span><span class="dq-c num" style="background:${GC[TT[k].grp]||"#555"}">${v}</span></div>`).join("")+`<div class="dq-r" style="border:0"><b>الإجمالي</b><b>${tot} ${tot===1?"عيب":"عيوب"}</b></div><div class="dq-h">${Object.entries(byR).map(([r,v])=>`على ${RESP_AR[r]||"غير محدد"}: ${v}`).join(" · ")}</div>`:`<div class="sub">مفيش عيوب. التوب ده A.</div>`}</div>
-      <div class="card pad"><div class="qw-st">الدرجة</div><div class="qw-g">${["1","2","3"].map(g=>`<button class="g${g} ${F.grade===g?"on":""}" data-g="${g}">${GR_AR[g]}</button>`).join("")}</div>
-        <div class="dq-h">${F.gManual?`الفاحص اختار ${GR_AR[F.grade]}. البرنامج كان مقترح ${GR_AR[sugg()]}. <button class="linkbtn" id="dqauto">رجّع الاقتراح</button>`:`مقترحة من البرنامج: A من غير عيوب، B من 1 لـ 6، C أكتر من 6 أو رسمة غلط أو تقصيف.`}</div></div>
-      <div class="card pad"><div class="qw-st">قرار التوب</div><div class="qw-chips">${DEC_AR.map(([k,l])=>`<button class="qw-c ${(F.dec||[]).includes(k)?"on":""}" data-dec="${k}">${l}</button>`).join("")}</div></div>
-      <textarea id="qwnote" rows="2" placeholder="عيوب تانية أو ملاحظات">${esc(F.note||"")}</textarea>
-      ${can?`<button class="btn primary qw-go" id="qwgo">حفظ وطباعة الباركود</button>`:""}<div id="qwmsg"></div></aside></div>`;
-    const B=$("#qwb");
-    $("#dqback").onclick=()=>{ F.stage=null; draw(); };
-    B.querySelectorAll("[data-dp]").forEach(b=>b.onclick=e=>{ if(e.target.closest("[data-dm]")) return; F.def[b.dataset.dp]=(F.def[b.dataset.dp]||0)+1; draw(); });
-    B.querySelectorAll("[data-dm]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.dm; F.def[k]=Math.max(0,(F.def[k]||0)-1); if(!F.def[k]) delete F.def[k]; draw(); });
-    B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ F.grade=b.dataset.g; F.gManual=F.grade!==sugg(); draw(); });
-    if($("#dqauto")) $("#dqauto").onclick=()=>{ F.gManual=false; draw(); };
-    B.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dec; F.dec=F.dec||[]; F.dec=F.dec.includes(k)?F.dec.filter(x=>x!==k):[...F.dec,k]; draw(); });
-    $("#qwnote").oninput=e=>{ F.note=e.target.value; };
-    if($("#qwgo")) $("#qwgo").onclick=save;
-    window.scrollTo(0,0);
+        return `<button class="dq-k ${n?"on":""}" data-dp="${esc(t.code)}"><span class="dq-img">${DEF_IMG[t.code]||""}</span><b title="${esc(t.name)}">${esc(t.name.replace(/\s*\(.*?\)/g,""))}</b><small style="color:${RC[t.resp]||"#666"}">● ${RESP_AR[t.resp]||""}</small>${n?`<em class="num">${n}</em><span class="dq-m" data-dm="${esc(t.code)}">−</span>`:""}</button>`; }).join("")}</div></section>`; }).join("")}</div>
+    <div class="dq-bar">
+      <div class="dq-f"><small><b>1</b>الصنف</small><div class="dq-v">${esc(o.spec||"")}</div><div class="sub">أمر <span class="num">${esc(o.no)}</span> · ${esc(m.name)}</div></div>
+      <div class="dq-f"><small><b>2</b>العامل (المكتوب على التيكيت)</small><div class="qw-chips">${wl.map(x=>`<button class="qw-c ${F.w===x.id?"on":""}" data-w="${x.id}">${esc(x.name)}${x.now?` · متوزّع دلوقتي`:x.extra?` · مش متوزّع`:""}</button>`).join("")}<button class="qw-c ${F.w===null?"on":""}" data-w="">حسب الوردية</button></div>
+        <input type="text" id="qwwk" list="qwwl" placeholder="+ عامل تاني: اكتب اسمه"><datalist id="qwwl">${(d.workers||[]).map(w=>`<option value="${esc(w[1])}">`).join("")}</datalist></div>
+      <div class="dq-f"><small><b>3</b>الوزن (كجم)</small><input id="qwkg" class="num dq-wt" inputmode="decimal" dir="ltr" placeholder="0.0" value="${esc(F.kg||"")}"></div>
+      <div class="dq-f"><small><b>4</b>الفاحص</small><input id="qwin" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist><div class="sub">بيفتكر الاسم على الجهاز ده</div></div>
+      <div class="dq-res"><div class="dq-sum"><b>العيوب:</b>${on.length?on.map(([k,v])=>`<span style="background:${GC[TT[k].grp]||"#555"}">${esc(TT[k].name)} ${v}</span>`).join("")+`<b class="num">= ${tot}</b>`:`<span class="sub" style="background:none;color:var(--muted)">مفيش</span>`}</div>
+        <div class="dq-gl"><small>الدرجة</small><div class="qw-g">${["1","2","3"].map(g=>`<button class="g${g} ${F.grade===g?"on":""}" data-g="${g}">${GR_AR[g]}</button>`).join("")}</div>${F.gManual?`<button class="linkbtn" id="dqauto" title="رجّع اقتراح البرنامج">↺ ${GR_AR[sugg()]}</button>`:""}</div>
+        <div class="qw-chips">${DEC_AR.map(([k,l])=>`<button class="qw-c ${(F.dec||[]).includes(k)?"on":""}" data-dec="${k}">${l}</button>`).join("")}</div>
+        <input type="text" id="qwnote" placeholder="عيوب تانية أو ملاحظات" value="${esc(F.note||"")}">
+        ${can?`<button class="btn primary qw-go" id="qwgo">حفظ وطباعة الباركود</button>`:`<div class="sub">التسجيل للجودة ومدير المصنع.</div>`}<div id="qwmsg"></div></div>
+    </div>`;
+    document.body.classList.add("qw-open");
+    const B=ov;
+    B.querySelector("#dqback").onclick=()=>{ F.m=null; F.w=undefined; F.def={}; F.kg=""; F.gManual=false; F.dec=[]; F.note=""; ov.remove(); document.body.classList.remove("qw-open"); draw(); };
+    B.querySelectorAll("[data-dp]").forEach(b=>b.onclick=e=>{ if(e.target.closest("[data-dm]")) return; F.def[b.dataset.dp]=(F.def[b.dataset.dp]||0)+1; keep(()=>drawDef(m,o)); });
+    B.querySelectorAll("[data-dm]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.dm; F.def[k]=Math.max(0,(F.def[k]||0)-1); if(!F.def[k]) delete F.def[k]; keep(()=>drawDef(m,o)); });
+    B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ F.grade=b.dataset.g; F.gManual=F.grade!==sugg(); keep(()=>drawDef(m,o)); });
+    if(B.querySelector("#dqauto")) B.querySelector("#dqauto").onclick=()=>{ F.gManual=false; keep(()=>drawDef(m,o)); };
+    B.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dec; F.dec=F.dec||[]; F.dec=F.dec.includes(k)?F.dec.filter(x=>x!==k):[...F.dec,k]; keep(()=>drawDef(m,o)); });
+    B.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ F.w=b.dataset.w?+b.dataset.w:null; keep(()=>drawDef(m,o)); });
+    B.querySelector("#qwwk").onchange=e=>{ const n=e.target.value.trim(); const w=(d.workers||[]).find(x=>x[1]===n); if(w){ F.w=w[0]; keep(()=>drawDef(m,o)); } else if(n) toast("الاسم ده مش في قايمة العمال",true); };
+    B.querySelector("#qwkg").oninput=e=>{ F.kg=e.target.value; };
+    B.querySelector("#qwin").onchange=e=>{ insp=e.target.value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} };
+    B.querySelector("#qwnote").oninput=e=>{ F.note=e.target.value; };
+    if(B.querySelector("#qwgo")) B.querySelector("#qwgo").onclick=e=>{ insp=B.querySelector("#qwin").value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} save(e); };
   };
+  const keep=fn=>{ const a=document.querySelector("#qwfull .dq-area"), y=a?a.scrollTop:0, oy=document.getElementById("qwfull")?document.getElementById("qwfull").scrollTop:0; fn(); const b=document.querySelector("#qwfull .dq-area"); if(b) b.scrollTop=y; const ov=document.getElementById("qwfull"); if(ov) ov.scrollTop=oy; };
   const save=async e=>{ const kg=parseFloat(String(F.kg||"").replace(",","."));
       const err=t=>{ $("#qwmsg").innerHTML=`<div class="msg err">${esc(t)}</div>`; };
       if(!(kg>0&&kg<=200)) return err("اكتب وزن التوب من الميزان.");
@@ -2531,10 +2550,10 @@ async function viewQCW(){
       busyBtn(e.target,true);
       try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,defects:F.def,decision:F.dec||[],note:(F.note||"").trim()||null}});
         toast(`اتسجّل ${r.roll.no} · ${r.roll.kg} كجم · ${GR_AR[r.roll.grade]}${r.mismatch?" · اتبعت تنبيه لمدير المصنع":""}`);
-        F.kg=""; F.def={}; F.grade="1"; F.gManual=false; F.dec=[]; F.note=""; F.stage=null; printRoll(r.roll); viewQCW();
+        F.kg=""; F.def={}; F.grade="1"; F.gManual=false; F.dec=[]; F.note=""; printRoll(r.roll); viewQCW();
       }catch(x){ busyBtn(e.target,false); err(errText(x)); } };
   const bind=()=>{ const B=$("#qwb");
-    B.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ F.m=b.dataset.m; F.w=undefined; F.def={}; draw(); $("#qwkg")&&$("#qwkg").focus(); });
+    B.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ F.m=b.dataset.m; F.w=undefined; F.def={}; F.kg=""; F.gManual=false; F.dec=[]; F.note=""; draw(); });
     $("#qwall").onclick=()=>{ F.all=!F.all; draw(); };
     $("#qwq").oninput=e=>{ F.q=e.target.value; const t=e.target.value.trim(); if(!t) return;
       const hit=(d.machines||[]).filter(x=>x.wo).find(x=>(String(x.name).match(/\d+(\/\d+)?/)||[""])[0]===t)||(d.machines||[]).find(x=>x.wo&&x.code===t);
@@ -2614,6 +2633,33 @@ const QCW_CSS=`
 .dq-c{color:#fff;border-radius:6px;padding:0 8px;font-weight:700}
 .dq-h{font-size:.75rem;color:#7a4a00;background:#fff4e0;border-radius:8px;padding:6px 8px;margin-top:6px}
 #qwdefs{position:absolute;width:0;height:0;overflow:hidden}
+#qwfull{position:fixed;inset:0;z-index:900;background:var(--bg,#eef1f5);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+body.qw-open{overflow:hidden}
+#qwfull .dq-top{border-radius:0;flex:none}
+#qwfull .dq-new{margin-inline-start:auto;background:#f2c230!important;color:#12263f;font-weight:700}
+.dq-area{flex:1;overflow:auto;padding:6px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start}
+#qwfull .dq-tl{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#qwfull .dq-img{height:58px}
+#qwfull .dq-k b{font-size:.7rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#qwfull .dq-k small{font-size:.58rem}
+#qwfull .dq-g h4{margin-bottom:4px}
+.dq-bar input{padding:4px 8px;min-height:0;font-size:.85rem}
+.dq-bar .dq-wt{font-size:1.7rem;padding:0 6px}
+.dq-bar .sub{font-size:.68rem}
+.dq-res .qw-chips{gap:4px}
+.dq-bar{flex:none;background:var(--card);border-top:3px solid #12263f;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1.1fr 1.6fr .8fr 1fr 1.8fr;gap:8px;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.dq-f{border:1px solid var(--line);border-radius:9px;padding:5px 8px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dq-f>small{font-size:.72rem;color:var(--muted);font-weight:700}.dq-f>small b{display:inline-block;background:#12263f;color:#fff;border-radius:50%;width:17px;height:17px;text-align:center;line-height:17px;font-size:.68rem;margin-inline-end:4px}
+.dq-v{font-weight:700;font-size:.9rem;line-height:1.3}
+.dq-f .qw-c{padding:3px 9px;font-size:.78rem}
+.dq-wt{font-size:1.9rem;font-weight:700;text-align:center;border:2px solid #1f3f8f;border-radius:8px;padding:2px 6px;width:100%}
+.dq-res{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dq-sum{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.78rem}.dq-sum span{border-radius:6px;padding:1px 7px;color:#fff;font-weight:700}
+.dq-gl{display:flex;gap:6px;align-items:center}.dq-gl small{font-weight:700;color:var(--muted)}.dq-gl .qw-g{flex:1}.dq-gl .qw-g button{padding:5px}
+.dq-res .qw-c{padding:3px 9px;font-size:.76rem}.dq-res .qw-go{padding:9px}
+@media (max-width:1000px){.dq-area{grid-template-columns:repeat(2,minmax(0,1fr))}.dq-bar{grid-template-columns:1fr 1fr}.dq-res{grid-column:1/-1}}
+@media (max-width:640px){#qwfull{overflow:auto;display:block}.dq-area{display:grid;grid-template-columns:1fr;overflow:visible}#qwfull .dq-tl{grid-template-columns:repeat(3,minmax(0,1fr))}.dq-bar{grid-template-columns:1fr}.dq-res .qw-go{position:sticky;bottom:6px}}
+
 
 .qw-r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.qw-r .qw-rx{flex-basis:100%}
 .chip.qg1{background:#e3f5ec;color:#0f7a4a}.chip.qg2{background:#fff2d6;color:#8a5a00}.chip.qg3{background:#fde4e4;color:#a12}
@@ -3020,7 +3066,7 @@ function header(title, extra=""){
   const today = new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `${SIM?simBar():""}<header class="hero">
     <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
-    <div class="row">${extra}${simAllowed()?`<button class="icon-btn simic" data-sim aria-label="${SIM?"ملاحظات المحاكاة":"نسخة المحاكاة"}" title="${SIM?"ملاحظات المحاكاة":"نسخة المحاكاة"}">${ICONS.flask}</button>`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
+    <div class="row">${extra}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
@@ -3036,6 +3082,7 @@ function bindHeader(){
   document.querySelectorAll("[data-go-guide]").forEach(x=>x.onclick=()=>goTab("guide"));
   document.querySelectorAll("[data-go-fix]").forEach(x=>x.onclick=()=>goTab("fix"));
   document.querySelectorAll("[data-sim]").forEach(x=>x.onclick=()=>TECH_APP?(location.hash=SIM?"nosim":"sim",location.reload()):SIM?goTab("simx"):simEnter());
+  document.querySelectorAll("[data-vsw]").forEach(x=>x.onclick=()=>{ const w=x.dataset.vsw; if((w==="sim")===!!SIM) return; if(TECH_APP){ location.hash=w==="sim"?"sim":"nosim"; location.reload(); return; } w==="sim"?simEnter():simExit(); });
   document.querySelectorAll("[data-simgo]").forEach(x=>x.onclick=()=>goTab("simx"));
   document.querySelectorAll("[data-simexit]").forEach(x=>x.onclick=()=>simExit());
   paintBell();
