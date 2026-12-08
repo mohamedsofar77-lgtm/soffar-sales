@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261208142739";
+const APP_VERSION = "20261208150137";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1113,9 +1113,9 @@ const WO_ST = {requested:"طلب جديد", merged:"اتجمع في أمر مج�
 const RETURN_REASONS = ["عيب صباغة","اختلاف لون","عيب نسيج","اختلاف وزن أو عرض","تأخير في التسليم","العميل لغى","كمية زيادة"];
 const ERR_AR = {
   bad_stage:"الأمر في مرحلة مينفعش فيها الحركة دي.", spec_required:"فيه جزء ناقص كود الصنف. كمّله من «تعديل» جنب الجزء قبل الاستلام.", dyehouse_required:"اختار المصبغة الأول.", already_received:"مينفعش تلغي أمر اتستلم منه.", already_imported:"الرصيد ده اتسجل قبل كده.",
-  yarn_short:"رصيد اللوط في مخزن الغزل مش مكفّي.", over_tolerance:"الصرف أكتر من 110% من الكمية المطلوبة.", request_closed:"الطلب ده اتقفل خلاص.",
+  yarn_short:"رصيد اللوط في مخزن كفر الدوار مش مكفّي.", over_tolerance:"الصرف أكتر من 110% من الكمية المطلوبة.", request_closed:"الطلب ده اتقفل خلاص.",
   over_issued:"المرتجع أكبر من اللي اتصرف.", wo_required:"اختار أمر الشغل.", party_required:"اختار الجهة اللي هيروح لها الغزل.", machine_required:"اكتب رقم المكنة.",
-  no_lines:"ضيف سطر واحد على الأقل.", bad_lot:"اختار لوط موجود في مخزن الغزل.", lot_required:"اكتب رقم اللوط.", bad_item:"اختار الصنف من القائمة.",
+  no_lines:"ضيف سطر واحد على الأقل.", bad_lot:"اختار لوط موجود في مخزن كفر الدوار.", lot_required:"اكتب رقم اللوط.", bad_item:"اختار الصنف من القائمة.",
   bad_ratio:"النسبة لازم 4 أرقام.", bad_count:"اكتب النمرة كده: 30/1.", already_issued:"مينفعش تلغي طلب اتصرف منه.", adj_reason:"اكتب سبب الجرد.",
   scode_too_long:"كود اللون عند المورد لحد 10 حروف بس.", bad_line:"سطر الطلب مش موجود.", bad_kind:"اختار نوع الطلب.", bad_color:"اختار اللون.",
   not_allowed:"مش مسموح لك تعمل الحركة دي.", bad_qty:"اكتب كمية صحيحة أكبر من صفر.", bad_customer:"اختار العميل من القائمة.",
@@ -1424,7 +1424,7 @@ function allSections(role){
   if(role!=="viewer"&&sees("tech_office","planning","production")) L.push(["tech","المكتب الفني (كروت التشغيل)",ICONS.grid,"المكتب الفني"],["tdash","لوحة المكتب الفني",ICONS.chart,"المكتب الفني"]);
   L.push(["stock","مخزون القماش",ICONS.stock,"المخازن"]);
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
-  if(["warehouse","admin","planning"].includes(role)) L.push(["yarn","مخزن الغزل",ICONS.yarn,"المخازن"]);
+  if(["warehouse","admin","planning"].includes(role)) L.push(["yarn","مخزن كفر الدوار",ICONS.yarn,"المخازن"]);
   if(role==="warehouse"&&!sees("production")) L.push(["yarnm","غزل الماكينات وجردها",ICONS.yarn,"المخازن"]);
   if(S.fix&&S.fix.open) L.push(["fix","تصحيح البيانات (مفتوح مؤقتًا)",ICONS.note,"المتابعة"]);
   if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
@@ -2252,12 +2252,12 @@ async function ymCount(box){
   const c=d.count, can=d.can&&!S.me.preview, store=d.can_store&&!S.me.preview, L=d.list||[];
   const pc=x=>x==null?"—":`<span class="${Math.abs(x)>3?"badc":""}">${x>0?"+":""}${fmt2(x)}%</span>`;
   const open=c&&c.status==="open", sub=c&&c.status==="submitted", done=c&&c.status==="approved";
-  const startBox=can&&!(L.some(x=>["open","submitted"].includes(x.status)))?`<section class="card pad stack"><h2 style="margin:0">جرد جديد</h2><div class="sub">الإنتاج يوزن الكون اللي على كل ماكينة ويكتب الوزن، ومخزن الغزل يراجع ويعتمد. كل 15 يوم أو عند تقفيل الشهر.</div>
+  const startBox=can&&!(L.some(x=>["open","submitted"].includes(x.status)))?`<section class="card pad stack"><h2 style="margin:0">جرد جديد</h2><div class="sub">الإنتاج يوزن الكون اللي على كل ماكينة ويكتب الوزن، ومخزن كفر الدوار يراجع ويعتمد. كل 15 يوم أو عند تقفيل الشهر.</div>
       <div class="row wrapbtns"><button class="btn primary" id="ycs">ابدأ جرد</button>${L.length?"":`<button class="btn" id="yco">جرد افتتاحي (أول مرة)</button>`}</div><div id="ycm"></div></section>`:"";
   if(!c){ box.innerHTML=startBox||`<div class="state">مفيش جرد لسه.</div>`; bindStart(); return; }
   const lines=c.lines||[], T=c.total||{};
   box.innerHTML=`${done?startBox:""}<section class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0">${c.opening?"جرد افتتاحي":"جرد"} <span class="num">${esc(c.no)}</span></h2>
-      <span class="chip ${done?"so-approved":sub?"so-pending":""}">${done?`اتعمد · ${esc(c.approved_by||"")} · ${dt(c.approved_at)}`:sub?"مستني اعتماد مخزن الغزل":"مفتوح للوزن"}</span></div>
+      <span class="chip ${done?"so-approved":sub?"so-pending":""}">${done?`اتعمد · ${esc(c.approved_by||"")} · ${dt(c.approved_at)}`:sub?"مستني اعتماد مخزن كفر الدوار":"مفتوح للوزن"}</span></div>
     ${c.note?`<div class="msg ${open?"warn":""}">${esc(c.note)}</div>`:""}
     <div class="tkpis pl4"><div><b class="num">${T.done||0}/${T.all||0}</b><small>سطر اتوزن</small></div><div><b class="num">${T.diff!=null?fmt2(T.diff):"—"}</b><small>الفرق كجم</small></div><div><b class="num">${fmt2(T.used||0)}</b><small>اتستهلك من آخر جرد</small></div><div><b class="num">${pc(T.pct)}</b><small>الانحراف</small></div></div>
     ${(done||sub)&&(c.by_machine||[]).length?`<div class="plh">الانحراف لكل ماكينة</div><div class="plg">${c.by_machine.map(x=>`<div><small>${esc(x.mname||x.m)}</small>${pc(x.pct)} · <span class="num">${fmt2(x.diff)}</span> كجم</div>`).join("")}</div>
@@ -2266,7 +2266,7 @@ async function ymCount(box){
       ${lines.map(l=>`<tr data-m="${esc(l.m)}" data-item="${esc(l.item)}" data-lot="${esc(l.lot)}"><td>${esc(l.mname||l.m)}</td><td>${esc(l.name||l.item)}<div class="sub">لوط <span class="num">${esc(l.lot||"—")}</span></div></td><td class="num">${fmt2(l.book)}</td>
         <td>${open&&can?`<input type="number" class="yca" inputmode="decimal" step="0.1" value="${l.actual??""}" style="width:100px">`:`<span class="num">${l.actual!=null?fmt2(l.actual):"—"}</span>`}</td><td class="num">${l.diff!=null?fmt2(l.diff):"—"}</td><td>${pc(l.pct)}</td></tr>`).join("")||`<tr><td colspan="6" class="sub">مفيش أرصدة دفترية. ضيف سطور باللي على الماكينات.</td></tr>`}</tbody></table></div>
     ${open&&can?`<details ${lines.length?"":"open"}><summary class="sub">+ غزل على ماكينة مش في الجدول</summary><div class="row wrapbtns" style="margin-top:6px"><select id="ycmac" style="flex:1 1 140px;min-width:0"><option value="">الماكينة…</option></select><select id="ycit" style="flex:2 1 200px;min-width:0"><option value="">صنف الغزل…</option></select><input id="yclot" placeholder="اللوط" style="flex:1 1 100px;min-width:0"><input id="ycw" type="number" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 100px;min-width:0"><button class="btn sm" id="ycadd">ضيف</button></div></details>
-      <label><span>ملاحظة</span><input id="ycn"></label><div class="row"><button class="btn primary" id="ycsub">ابعت الجرد لمخزن الغزل يعتمده</button></div>`:""}
+      <label><span>ملاحظة</span><input id="ycn"></label><div class="row"><button class="btn primary" id="ycsub">ابعت الجرد لمخزن كفر الدوار يعتمده</button></div>`:""}
     ${sub&&store?`<label><span>ملاحظة أو سبب الرجوع</span><input id="ycdn"></label><div class="row wrapbtns"><button class="btn primary" id="ycok">اعتمد الجرد</button><button class="btn danger" id="ycno">رجّعه للإنتاج</button></div>`:""}
     <div id="ycm2"></div></section>
     ${L.length>1?`<details><summary class="sub">الجرود اللي فاتت</summary>${L.map(x=>`<button class="linkbtn" data-cid="${x.id}">${esc(x.no)} · ${x.status==="approved"?"اتعمد "+dt(x.approved_at):x.status==="submitted"?"مستني اعتماد":"مفتوح"}</button>`).join("<br>")}</details>`:""}`;
@@ -2280,7 +2280,7 @@ async function ymCount(box){
       const b=await rpc("fx_mwip_board"); $("#ycit").insertAdjacentHTML("beforeend",((b&&b.items)||[]).map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join("")); }catch(e){} })();
     $("#ycadd").onclick=async e=>{ const m=$("#ycmac").value, it=$("#ycit").value, w=$("#ycw").value; if(!m||!it||w==="") return msg(`<div class="msg err">اختار الماكينة والصنف واكتب الوزن.</div>`); busyBtn(e.target,true);
       try{ await rpc("fx_mwip_count_set",{p_count:c.id,p_machine:m,p_item:it,p_lot:$("#yclot").value.trim(),p_actual:+w}); ymCount(box); }catch(x){ busyBtn(e.target,false); msg(`<div class="msg err">${esc(errText(x))}</div>`); } }; }
-  if($("#ycsub")) $("#ycsub").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_mwip_count_submit",{p_count:c.id,p_note:$("#ycn").value.trim()||null}); toast("الجرد اتبعت لمخزن الغزل"); ymCount(box); }catch(x){ busyBtn(e.target,false); msg(`<div class="msg err">${esc(errText(x))}</div>`); } };
+  if($("#ycsub")) $("#ycsub").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_mwip_count_submit",{p_count:c.id,p_note:$("#ycn").value.trim()||null}); toast("الجرد اتبعت لمخزن كفر الدوار"); ymCount(box); }catch(x){ busyBtn(e.target,false); msg(`<div class="msg err">${esc(errText(x))}</div>`); } };
   const dec=ok=>async e=>{ busyBtn(e.target,true); try{ await rpc("fx_mwip_count_decide",{p_count:c.id,p_ok:ok,p_note:$("#ycdn").value.trim()||null}); toast(ok?"الجرد اتعمد والأرصدة اتصححت":"الجرد رجع للإنتاج"); ymCount(box); }catch(x){ busyBtn(e.target,false); msg(`<div class="msg err">${esc(errText(x))}</div>`); } };
   if($("#ycok")) $("#ycok").onclick=dec(true); if($("#ycno")) $("#ycno").onclick=dec(false);
   function bindStart(){ const go=op=>async e=>{ busyBtn(e.target,true); try{ const r=await rpc("fx_mwip_count_start",{p_opening:op}); S.ymCount=r&&r.id; toast("الجرد بدأ"); ymCount(box); }catch(x){ busyBtn(e.target,false); $("#ycm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
@@ -3983,7 +3983,7 @@ async function soHoldSheet(x,o,rem,done){
   let pick=null;
   sheet(`<div class="sheet-h"><h3>احجز لوط · ${esc(o.no)}</h3></div>
    <div class="sub">${esc(x.item_name||x.item)}${x.maker?` · الشركة المصنعة المطلوبة: <b>${esc(x.maker)}</b>`:""} · الباقي <b class="num">${fmt2(rem)}</b> كجم</div>
-   <div class="card top-list" id="hl">${lots.length?lots.map((l,i)=>`<div class="row-i click ${+l.free<=0?"dim":""}" data-i="${i}" role="button" tabindex="0"><div class="mid"><div class="t">لوط <span class="num">${esc(l.lot)}</span>${l.match?` <span class="chip so-approved">نفس الشركة</span>`:""}</div><div class="m">${esc(l.sup||"مورد مش متسجل")}${l.at?` · استلام ${dday(l.at)}`:""} · الرصيد <span class="num">${fmt2(l.qty)}</span></div></div><div class="a"><b class="num">${fmt2(Math.max(0,l.free))}</b><small>متاح</small></div></div>`).join(""):`<div class="state"><strong>مفيش رصيد من الصنف ده في مخزن الغزل</strong></div>`}</div>
+   <div class="card top-list" id="hl">${lots.length?lots.map((l,i)=>`<div class="row-i click ${+l.free<=0?"dim":""}" data-i="${i}" role="button" tabindex="0"><div class="mid"><div class="t">لوط <span class="num">${esc(l.lot)}</span>${l.match?` <span class="chip so-approved">نفس الشركة</span>`:""}</div><div class="m">${esc(l.sup||"مورد مش متسجل")}${l.at?` · استلام ${dday(l.at)}`:""} · الرصيد <span class="num">${fmt2(l.qty)}</span></div></div><div class="a"><b class="num">${fmt2(Math.max(0,l.free))}</b><small>متاح</small></div></div>`).join(""):`<div class="state"><strong>مفيش رصيد من الصنف ده في مخزن كفر الدوار</strong></div>`}</div>
    <label><span>الكمية (كجم)</span><input type="number" inputmode="decimal" id="hq" value="${rem||""}"></label>
    <label><span>ملاحظة (اختياري)</span><input type="text" id="hn"></label><div id="hm"></div>
    <div class="row"><button class="btn primary grow" id="hgo" disabled>احجز</button></div>`);
@@ -5686,7 +5686,7 @@ async function attBadges(root, kind){ const els=[...root.querySelectorAll("[data
 /* a titled attachments section for a record page */
 function attSection(id, title, hint){ return `<div class="card attc"><div class="row" style="justify-content:space-between"><b>📎 ${esc(title)}</b>${hint?`<span class="sub">${esc(hint)}</span>`:""}</div><div id="${id}" style="margin-top:8px"></div></div>`; }
 
-/* ============ yarn store (مخزن الغزل) ============ */
+/* ============ yarn store (مخزن كفر الدوار) ============ */
 const YK = {machine:"للمكن", subcontract:"لمصنع تشغيل", yarn_dye:"لمصبغة خيوط", daily:"احتياج يومي للماكينات"};
 const YST = {open:"جديد", partial:"صرف جزئي", done:"اتصرف", cancelled:"ملغي"};
 const YMV = {opening:"رصيد افتتاحي", receive:"استلام", issue:"صرف", return:"مرتجع", adjust:"جرد"};
@@ -5701,8 +5701,8 @@ async function loadYarn(force){
   const items = (st.items||[]).map(([code,name,f,t,ratio,cnt,color])=>({code,name,f,t,ratio,cnt,color,fam:fam[f]||"",type:(typ[f+"-"+t]||{}).name||"",lots:[],main:0,out:0}));
   const byC = Object.fromEntries(items.map(i=>[i.code,i]));
   const PK={}; (st.packs||[]).forEach(([item,lot,unit,full,rem,kg])=>PK[item+"|"+lot]={unit,full:+full||0,rem:+rem||0,kg:+kg||0});
-  (st.lots||[]).forEach(([id,item,lot,loc,qty,sup,supN,src,at,locN,maker,approx])=>{ const it=byC[item]; if(!it) return;
-    const L={id,lot,loc,qty:+qty,sup,supN,src,at,locN,maker,approx,pk:loc==="main"?PK[item+"|"+lot]||null:null}; it.lots.push(L); if(loc==="main") it.main+=L.qty; else it.out+=L.qty; });
+  (st.lots||[]).forEach(([id,item,lot,loc,qty,sup,supN,src,at,locN,maker,approx,need])=>{ const it=byC[item]; if(!it) return;
+    const L={id,lot,loc,qty:+qty,sup,supN,src,at,locN,maker,approx,need,pk:loc==="main"?PK[item+"|"+lot]||null:null}; it.lots.push(L); if(loc==="main") it.main+=L.qty; else it.out+=L.qty; });
   items.forEach(i=>{ const c=col[i.color]||{}; i.key=norm([i.code,i.name,i.fam,i.type,c.scode,c.cartela,c.supplier_name,...i.lots.map(l=>l.lot)].filter(Boolean).join(" ")); });
   let mk={}; try{ mk=await rpc("fx_yarn_market")||{}; }catch(e){}
   const cur=mk.current||{}; items.forEach(i=>{ const c=cur[i.code]; i.mp=c?{price:+c[0],base:+c[1],markup:+c[2],date:c[3],label:c[4],note:c[5]}:null; });
@@ -5787,7 +5787,7 @@ async function yMarket(box){
 const yCan = k => !!(S.me && S.me.preview) || !!(S.ym && S.ym.can && S.ym.can[k]);
 async function viewYarn(){
   navRecord(); const v=$("#view");
-  v.innerHTML = header("مخزن الغزل", refreshBtn()) + `<div class="sub">مواد أولية: الغزل المحلي والمستورد</div>` +
+  v.innerHTML = header("مخزن كفر الدوار", refreshBtn()) + `<div class="sub">مواد أولية: الغزل المحلي والمستورد</div>` +
     `<div class="bsubs fwrap" id="ytab">${[["stock","الرصيد"],["recode","استكمال الأكواد"],["market","أسعار السوق"],["reqs","طلبات الصرف"],["holds","حجوزات العملاء"],["mret","مرتجعات الإنتاج"],["colors","ألوان الشانيه"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.yTab===k}">${l}</button>`).join("")}</div>
      <div id="ybody" class="stack"><div class="state">بيحمّل الغزل…</div></div>`;
   bindHeader();
@@ -5804,19 +5804,21 @@ function yStock(box){
   const Y=S.yarn, all=Y.items; const tot=all.reduce((a,i)=>a+i.main,0), out=all.reduce((a,i)=>a+i.out,0);
   const famKg={}; all.forEach(i=>{ famKg[i.f]=(famKg[i.f]||0)+i.main+i.out; });
   box.innerHTML = yActions() + `<div class="kpis">
-      <div class="kpi"><span>في مخزن الغزل</span><b class="num">${fmt(tot)}</b><small>كجم</small></div>
+      <div class="kpi"><span>في مخزن كفر الدوار</span><b class="num">${fmt(tot)}</b><small>كجم</small></div>
       <div class="kpi"><span>عند الغير</span><b class="num">${fmt(out)}</b><small>مصانع تشغيل ومصابغ</small></div>
+      ${(()=>{ const nl=all.reduce((a,i)=>a+i.lots.filter(l=>l.need).length,0); return nl?`<div class="kpi click" id="yneed" style="${S.yNeed?"outline:2px solid var(--accent)":""}"><span>لوطات محتاجة عد</span><b class="num">${nl}</b><small>${S.yNeed?"اضغط لعرض الكل":"العدد مش راكب على الوزن"}</small></div>`:""; })()}
       <div class="kpi"><span>أصناف</span><b class="num">${all.filter(i=>i.main+i.out>0.0005).length}</b><small>صنف</small></div>
       ${(()=>{ const K=yMktKpi(); return K.v?`<div class="kpi click" id="ymk"><span>القيمة السوقية</span><b class="num">${(Math.round(K.v/1e5)/10).toLocaleString("en-US")} م</b><small>جنيه · مسعّر ${K.pct}%</small></div>`:""; })()}</div>
     <div class="search">${ICONS.search}<input type="search" id="yq" placeholder="ابحث بالكود أو الاسم أو اللوط: 30/1 شانيه مخلوط 8" value="${esc(S.yQ)}"></div>
     <div class="bsubs" id="yfam"><button data-f="" aria-pressed="${!S.yFam}">الكل</button>${Object.entries(Y.fam).map(([f,n])=>`<button data-f="${f}" aria-pressed="${String(S.yFam)===f}">${esc(n)} <span class="num">${fmt(famKg[f]||0)}</span></button>`).join("")}</div>
     <div id="ylist" class="stack"></div>`;
   bindYActions(); if($("#ymk")) $("#ymk").onclick=()=>{ S.yTab="market"; viewYarn(); };
+  if($("#yneed")) $("#yneed").onclick=()=>{ S.yNeed=!S.yNeed; yStock(box); };
   const draw=()=>{
     const t=norm(S.yQ).split(" ").filter(Boolean);
-    const list=all.filter(i=>(!S.yFam||String(i.f)===String(S.yFam))&&t.every(w=>i.key.includes(w))&&(i.main+i.out>0.0005||t.length));
+    const list=all.filter(i=>(!S.yFam||String(i.f)===String(S.yFam))&&t.every(w=>i.key.includes(w))&&(i.main+i.out>0.0005||t.length)&&(!S.yNeed||i.lots.some(l=>l.need)));
     const fq=norm(S.yQ); if(fq){ const ex=list.filter(i=>norm(i.name).includes(fq)||norm(i.code).includes(fq)); if(ex.length) list.splice(0,list.length,...ex); }
-    if(!S.yFam&&!t.length){
+    if(!S.yFam&&!t.length&&!S.yNeed){
       $("#ylist").innerHTML=`<div class="fgrid">${Object.entries(Y.fam).map(([f,n])=>{ const its=all.filter(i=>String(i.f)===f&&i.main+i.out>0.0005);
         return `<button class="card pad famc" data-f="${f}"><span class="num codev">${String(f).padStart(2,"0")}</span><b>${esc(n)}</b><span class="num" style="font-size:1.2rem;font-weight:800">${fmt(famKg[f]||0)}</span><small>${its.length} صنف</small></button>`; }).join("")}</div>`;
       $("#ylist").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ S.yFam=b.dataset.f; yStock(box); }); return; }
@@ -5824,7 +5826,7 @@ function yStock(box){
     const groups={}; list.forEach(i=>{ (groups[i.f+"-"+i.t]=groups[i.f+"-"+i.t]||[]).push(i); });
     $("#ylist").innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],"en",{numeric:true})).map(([k,its])=>{ const sum=its.reduce((a,i)=>a+i.main+i.out,0);
       return `<section class="card top-list"><div class="row-i" style="background:var(--indigo-soft)"><div class="mid"><div class="t"><span class="num codev">${k.split("-").map(x=>x.padStart(2,"0")).join("-")}</span> ${esc(its[0].fam)} · <b>${esc(its[0].type)}</b></div></div><div class="a"><b class="num">${fmt(sum)}</b><small> كجم</small></div></div>
-        ${its.map(i=>`<div class="row-i click" data-code="${esc(i.code)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(i.name)}</div><div class="m"><span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(i.code)}</span> · ${i.lots.filter(l=>l.loc==="main").length} لوط${i.out>0.0005?` · <span class="badc">عند الغير ${fmt(i.out)}</span>`:""}</div></div><div class="a"><span class="num">${kg2(i.main)}</span><small> كجم${i.mp?` · <span class="num">${fmt2(i.mp.price)}</span> ج`:""}</small></div><span class="chev">‹</span></div>`).join("")}</section>`; }).join("");
+        ${its.map(i=>`<div class="row-i click" data-code="${esc(i.code)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(i.name)}</div><div class="m"><span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(i.code)}</span> · ${i.lots.filter(l=>l.loc==="main").length} لوط${i.lots.some(l=>l.need)?` · <span class="badc">محتاجة عد</span>`:""}${i.out>0.0005?` · <span class="badc">عند الغير ${fmt(i.out)}</span>`:""}</div></div><div class="a"><span class="num">${kg2(i.main)}</span><small> كجم${i.mp?` · <span class="num">${fmt2(i.mp.price)}</span> ج`:""}</small></div><span class="chev">‹</span></div>`).join("")}</section>`; }).join("");
     $("#ylist").querySelectorAll("[data-code]").forEach(r=>r.onclick=()=>openYarnItem(r.dataset.code));
   };
   draw();
@@ -5842,11 +5844,12 @@ async function openYarnItem(code){
       ["السعر السوقي",i.mp?`<b class="num">${fmt2(i.mp.price)}</b> ج/كجم <span class="sub">(لستة ${dday(i.mp.date)} ${fmt2(i.mp.base)} + ${fmt2(i.mp.markup)}%)${i.mp.note?" · "+esc(i.mp.note):""}</span>`:`<span class="badc">مفيش سعر في آخر لستة</span>`],
       ["القيمة السوقية للرصيد",i.mp&&i.main>0.0005?`<b class="num">${egp(i.main*i.mp.price)}</b> جنيه`:""]])}
     <div class="dsec">اللوطات</div><div class="tbl"><table><thead><tr><th>اللوط</th><th>المكان</th><th>كجم</th><th>الوحدات</th><th>المورد</th>${admin?"<th></th>":""}</tr></thead><tbody>
-      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${lotUnits(l)}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}${l.maker?`<div class="sub">المصنّع: ${esc(l.maker)}</div>`:""}${l.loc==="main"&&l.at?`<div class="sub">وصل ${dday(l.at)}${l.approx?` <span class="chip s" title="بيانات تجربة لحد رفع الرصيد الافتتاحي الحقيقي">تقريبي</span>`:""}</div>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button> `:""}${S.fix&&S.fix.open||S.me.owner?`<button class="linkbtn" data-lfix="${l.id}">بيانات اللوط</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
+      ${i.lots.map(l=>`<tr><td class="num">${esc(l.lot)}</td><td>${esc(l.locN)}</td><td class="num">${kg2(l.qty)}</td><td>${lotUnits(l)}${l.need?`<div><span class="chip so-pending" title="${esc(l.need)}">محتاجة عد</span><div class="sub">${esc(l.need)}</div>${yCan("store")||S.me.role==="admin"?`<button class="linkbtn" data-cdone="${l.id}">اتعدّت وصح</button>`:""}</div>`:""}</td><td>${esc(l.supN||"")}${l.src?` <span class="chip s">${l.src==="import"?"مستورد":"محلي"}</span>`:""}${l.maker?`<div class="sub">المصنّع: ${esc(l.maker)}</div>`:""}${l.loc==="main"&&l.at?`<div class="sub">وصل ${dday(l.at)}${l.approx?` <span class="chip s" title="بيانات تجربة لحد رفع الرصيد الافتتاحي الحقيقي">تقريبي</span>`:""}</div>`:""}</td>${admin?`<td>${l.loc==="main"?`<button class="linkbtn" data-adj="${l.id}">جرد</button> `:""}${S.fix&&S.fix.open||S.me.owner?`<button class="linkbtn" data-lfix="${l.id}">بيانات اللوط</button>`:""}</td>`:""}</tr>`).join("")||`<tr><td colspan="5">مفيش رصيد</td></tr>`}
     </tbody></table></div>
     <div class="dsec">الحركات</div><div id="ymv"><div class="sub">بيحمّل…</div></div>${sheetClose}`);
   document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{ const l=i.lots.find(x=>String(x.id)===b.dataset.adj); yAdjust(i,l); });
   document.querySelectorAll("[data-lfix]").forEach(b=>b.onclick=()=>yLotFix(i,+b.dataset.lfix));
+  document.querySelectorAll("[data-cdone]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_yarn_count_done",{p_id:+b.dataset.cdone}); toast("اتشالت علامة «محتاجة عد»"); await loadYarn(); openYarnItem(code); }catch(x){ busyBtn(b,false); toast(errText(x)); } });
   try{ const mv=await rpc("fx_yarn_moves",{p_item:code})||[]; const box=$("#ymv"); if(!box) return;
     box.innerHTML=mv.length?`<div class="tbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>اللوط</th><th>من ← إلى</th><th>كجم</th></tr></thead><tbody>${mv.slice(0,60).map(m=>`<tr><td>${dt(m.at)}</td><td>${YMV[m.kind]||m.kind} <span class="sub">${esc(m.doc||"")}${m.req?" · "+esc(m.req):""}</span></td><td class="num">${esc(m.lot)}</td><td>${esc(m.from||"—")} ← ${esc(m.to||"—")}</td><td class="num">${kg2(m.qty)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="sub">مفيش حركات.</div>`;
   }catch(e){ const box=$("#ymv"); if(box) box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; }
@@ -6100,7 +6103,7 @@ function openYarnReq(r){
     try{ await rpc("fx_yarn_req_cancel",{p_id:r.id}); closeSheet(); toast("الطلب اتلغى"); viewYarn(); }catch(e){ $("#yim").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } };
 }
 function yReturn(r){
-  sheet(`<div class="sheet-h"><h3>إذن مرتجع على ${esc(r.no)}</h3></div><div class="sub">الغزل اللي فاضل ${r.kind==="machine"?"على المكن":"عند "+esc(r.party_name||"")} ورجع مخزن الغزل.</div>
+  sheet(`<div class="sheet-h"><h3>إذن مرتجع على ${esc(r.no)}</h3></div><div class="sub">الغزل اللي فاضل ${r.kind==="machine"?"على المكن":"عند "+esc(r.party_name||"")} ورجع مخزن كفر الدوار.</div>
     <div class="stack">${(r.lines||[]).filter(l=>+l.issued>0).map(l=>`<div class="card pad stack"><div><b>${esc(l.name)}</b><div class="sub">لوط ${esc(l.lot)} · اتصرف ${kg2(l.issued)} · رجع قبل كده ${kg2(l.returned)}</div></div>
       <label><span>راجع دلوقتي (كجم)</span><input type="number" step="0.01" inputmode="decimal" data-ret="${l.id}" data-max="${+l.issued-(+l.returned)}"></label></div>`).join("")}</div>
     <label><span>ملاحظة</span><input id="yrn"></label><div id="yrm"></div>
