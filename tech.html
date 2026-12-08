@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261208150137";
+const APP_VERSION = "20261208161410";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1174,7 +1174,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1397,10 +1397,10 @@ function renderNoAccess(email){
 function tabsFor(role){
   if(TECH_APP) return [["tdash","اللوحة",ICONS.chart],["samples","العينات",ICONS.camera],["tech","الكروت",ICONS.grid],["tdes","الرسومات",ICONS.clip],["tmach","الماكينات",ICONS.box]];
   const P={admin:["stock","wo","dye"],sales:["find","order","sorders"],accounts:["ar","stock","res"],warehouse:["warehouse","yarn","dye"],planning:["wo","yarn","dye"],dyeing:["dye","wo","stock"],quality:["warehouse","stock","wo"]};
-  const DP={production:["prod","plate","wo"],planning:["pdash","pmq","wo"],dyeing:["fready","dye","wo"],quality:["qc","warehouse","stock"]};
+  const DP={production:["prod","plate","wo"],planning:["pdash","pmq","wo"],dyeing:["fready","dye","wo"],quality:["qcw","qc","warehouse"]};
   const prim=DP[S.me.department]||P[role]||["stock","res","wo"];
-  const lab={prod:"الماكينات",plate:"المتأخر",pdash:"التخطيط",pmq:"محتاجة ماكينة",fready:"جاهز للصباغة",qc:"الفحص",find:"البحث",cfind:"بالصورة",stock:"المخزون",wo:"التشغيل",dye:"الصباغة",order:"أمر بيع",sorders:"أوامر البيع",res:"الحجوزات",ar:"الحسابات",warehouse:role==="quality"?"الجودة":"المخزن",yarn:"الغزل"};
-  const ic={prod:ICONS.grid,plate:ICONS.bell,pdash:ICONS.chart,pmq:ICONS.wo,fready:ICONS.dye,qc:ICONS.box,find:ICONS.search,cfind:ICONS.camera,stock:ICONS.stock,wo:ICONS.wo,dye:ICONS.dye,order:ICONS.new,sorders:ICONS.res,res:ICONS.res,ar:ICONS.chart,warehouse:ICONS.box,yarn:ICONS.yarn};
+  const lab={qcw:"الوزن",prod:"الماكينات",plate:"المتأخر",pdash:"التخطيط",pmq:"محتاجة ماكينة",fready:"جاهز للصباغة",qc:"الفحص",find:"البحث",cfind:"بالصورة",stock:"المخزون",wo:"التشغيل",dye:"الصباغة",order:"أمر بيع",sorders:"أوامر البيع",res:"الحجوزات",ar:"الحسابات",warehouse:role==="quality"?"الجودة":"المخزن",yarn:"الغزل"};
+  const ic={qcw:ICONS.box,prod:ICONS.grid,plate:ICONS.bell,pdash:ICONS.chart,pmq:ICONS.wo,fready:ICONS.dye,qc:ICONS.box,find:ICONS.search,cfind:ICONS.camera,stock:ICONS.stock,wo:ICONS.wo,dye:ICONS.dye,order:ICONS.new,sorders:ICONS.res,res:ICONS.res,ar:ICONS.chart,warehouse:ICONS.box,yarn:ICONS.yarn};
   return [["home","الرئيسية",ICONS.home],...prim.map(k=>[k,lab[k],ic[k]]),["more","المزيد",ICONS.grid]];
 }
 function allSections(role){
@@ -1420,7 +1420,7 @@ function allSections(role){
   if(sees("production")) L.push(["wrep","كفاءة العمال",ICONS.chart,"الإنتاج"]);
   if(sees("dyeing")) L.push(["fready","أوامر جاهزة للصباغة",ICONS.dye,"التخطيط المجهز"],["dye","الصباغة والتجهيز",ICONS.dye,"التخطيط المجهز"],["wofin","متابعة المجهز",ICONS.wo,"التخطيط المجهز"]);
   if(!sees("planning")&&!["production","dyeing"].includes(dp)&&role!=="sales") L.push(["wo","أوامر التشغيل",ICONS.wo,"الإنتاج"]);
-  if(sees("quality")) L.push(["qc","دفعات مستنية الفحص",ICONS.box,"الجودة"]);
+  if(sees("quality")) L.push(["qcw","فحص ووزن التوب (الباركود)",ICONS.box,"الجودة"],["qc","دفعات مستنية الفحص",ICONS.box,"الجودة"]);
   if(role!=="viewer"&&sees("tech_office","planning","production")) L.push(["tech","المكتب الفني (كروت التشغيل)",ICONS.grid,"المكتب الفني"],["tdash","لوحة المكتب الفني",ICONS.chart,"المكتب الفني"]);
   L.push(["stock","مخزون القماش",ICONS.stock,"المخازن"]);
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
@@ -1943,8 +1943,8 @@ const lotsLine=o=>o.lots_missing?`<div class="m"><span class="badc">محتاج �
       return `<section class="card pad stack pmach"><div class="row pmh" data-mh="${esc(m.code)}" role="button" tabindex="0" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;cursor:pointer"><b>${esc(m.name)} <span class="num codev">${esc(m.code)}</span> <span class="chev">▾</span></b><span class="sub">${esc(m.type||"")}${m.inch?` · ${m.inch}″ × ${m.gauge}G`:""}${m.feeders?` · ${m.feeders} مغذي`:""}</span></div><div class="pdet" data-md="${esc(m.code)}" hidden></div>
         ${run.length?run.map(o=>{ const pc=+o.knit?Math.min(100,Math.round((+o.handed||0)/(+o.knit)*100)):0;
           return `<div class="pord run" data-w="${o.id}" role="button" tabindex="0"><div class="mid"><span class="chip st-on_machine">على المكن</span> <span class="num codev">${esc(o.no)}</span> <b>${esc(o.spec_name||"")}</b> · ${esc(o.cust||"")} · ${days(o.due)}
-            <div class="m">اتسلّم للجودة <b class="num">${fmt(o.handed||0)}</b> من <b class="num">${fmt(o.knit)}</b> كجم (${pc}%)${+o.handed_rolls?` · ${o.handed_rolls} توب`:""}${(o.batches||[]).length?` · آخر دفعة ${dt(o.batches[0].at)}`:""}</div>${rateLine(o,CH[o.id])}${lotsLine(o)}<div class="bar"><i style="width:${pc}%"></i></div><div class="pm"></div></div>
-            ${can?`<div class="row wrapbtns"><button class="btn sm primary" data-batch>سلّم دفعة للجودة</button><button class="btn sm" data-fin>الأمر خلص على الماكينة</button><button class="btn sm" data-lotret>اللوط مش مكفي</button></div>`:""}</div><div class="pdet" data-d="${o.id}" data-w="${o.id}" hidden></div>`; }).join(""):`<div class="sub">الماكينة فاضية دلوقتي.</div>`}
+            <div class="m">اتوزن عند الجودة <b class="num">${fmt(o.handed||0)}</b> من <b class="num">${fmt(o.knit)}</b> كجم (${pc}%)${+o.handed_rolls?` · ${o.handed_rolls} توب`:""}${(o.batches||[]).length?` · آخر دفعة ${dt(o.batches[0].at)}`:""}</div>${rateLine(o,CH[o.id])}${lotsLine(o)}<div class="bar"><i style="width:${pc}%"></i></div><div class="pm"></div></div>
+            ${can?`<div class="row wrapbtns"><button class="btn sm" data-fin>الأمر خلص على الماكينة</button><button class="btn sm" data-lotret>اللوط مش مكفي</button></div>`:""}</div><div class="pdet" data-d="${o.id}" data-w="${o.id}" hidden></div>`; }).join(""):`<div class="sub">الماكينة فاضية دلوقتي.</div>`}
         ${wait.map((o,i)=>{ const ok=o.card&&o.card.status==="approved";
           return `<div class="pord" data-w="${o.id}" data-m="${esc(m.code)}" data-t="${esc(m.type||"")}" role="button" tabindex="0"><div class="mid"><span class="chip">${i+1}</span> <span class="num codev">${esc(o.no)}</span> <b>${esc(o.spec_name||"")}</b> <span class="num">${esc(o.spec||"")}</span> · ${esc(o.cust||"")}
             <div class="m">كمية التشغيل <b class="num">${fmt(o.knit)}</b> كجم · التسليم المتفق ${o.due?dday(o.due):"—"} · ${days(o.due)} · ${ok?`<span class="chip so-approved">كارت معتمد ${esc(o.card.no)}</span>`:o.card?`<span class="chip so-pending">الكارت مسودة</span>`:`<span class="badc">لسه مفيش كارت</span>`}</div>${rateLine(o,CH[o.id])}${lotsLine(o)}<div class="pm"></div></div>
@@ -2400,6 +2400,165 @@ async function shiftWorkers(can){
     try{ await rpc("fx_worker_upsert",{p_data:{id:f.dataset.id?+f.dataset.id:null,name:f.querySelector(".wn").value,code:f.querySelector(".wc").value,pattern:+f.querySelector(".wp").value,job:f.querySelector(".wj").value,active:f.querySelector(".wa")?f.querySelector(".wa").checked:true,section:"نسيج دائري"}}); toast("اتحفظ"); delete box.dataset.open; shiftWorkers(can); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
 }
 /* ---------- worker efficiency report (factory manager / production) ---------- */
+const C128P="11011001100,11001101100,11001100110,10010011000,10010001100,10001001100,10011001000,10011000100,10001100100,11001001000,11001000100,11000100100,10110011100,10011011100,10011001110,10111001100,10011101100,10011100110,11001110010,11001011100,11001001110,11011100100,11001110100,11101101110,11101001100,11100101100,11100100110,11101100100,11100110100,11100110010,11011011000,11011000110,11000110110,10100011000,10001011000,10001000110,10110001000,10001101000,10001100010,11010001000,11000101000,11000100010,10110111000,10110001110,10001101110,10111011000,10111000110,10001110110,11101110110,11010001110,11000101110,11011101000,11011100010,11011101110,11101011000,11101000110,11100010110,11101101000,11101100010,11100011010,11101111010,11001000010,11110001010,10100110000,10100001100,10010110000,10010000110,10000101100,10000100110,10110010000,10110000100,10011010000,10011000010,10000110100,10000110010,11000010010,11001010000,11110111010,11000010100,10001111010,10100111100,10010111100,10010011110,10111100100,10011110100,10011110010,11110100100,11110010100,11110010010,11011011110,11011110110,11110110110,10101111000,10100011110,10001011110,10111101000,10111100010,11110101000,11110100010,10111011110,10111101110,11101011110,11110101110,11010000100,11010010000,11010011100,1100011101011".split(",");
+/* ============ quality: weigh & register each roll, print its 50×45 label ============ */
+function c128svg(txt){ const v=[104]; for(const ch of String(txt)){ const k=ch.charCodeAt(0)-32; v.push(k>=0&&k<95?k:0); }
+  let s=104; for(let i=1;i<v.length;i++) s+=i*v[i]; v.push(s%103); v.push(106);
+  const bits=v.map(x=>C128P[x]).join(""); let x=0, r="";
+  for(let i=0;i<bits.length;){ let j=i; while(j<bits.length&&bits[j]===bits[i]) j++; if(bits[i]==="1") r+=`<rect x="${x}" y="0" width="${j-i}" height="10"/>`; x+=j-i; i=j; }
+  return `<svg viewBox="0 0 ${x} 10" preserveAspectRatio="none" width="100%" height="100%" fill="#000">${r}</svg>`; }
+let QRLIB=null;
+function qrLib(){ if(window.qrcode) return Promise.resolve(window.qrcode); if(QRLIB) return QRLIB;
+  QRLIB=new Promise(res=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; s.onload=()=>res(window.qrcode||null); s.onerror=()=>{ QRLIB=null; res(null); }; document.head.appendChild(s); setTimeout(()=>res(window.qrcode||null),6000); });
+  return QRLIB; }
+function qrSvg(lib,txt){ try{ const q=lib(0,"M"); q.addData(unescape(encodeURIComponent(txt)),"Byte"); q.make(); const n=q.getModuleCount(); let p="";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) p+=`M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n} ${n}" width="100%" height="100%" shape-rendering="crispEdges"><path d="${p}" fill="#000"/></svg>`; }catch(e){ return ""; } }
+const GR_AR={"1":"أولى","2":"تانية","3":"فرز"};
+const dmy=s=>{ const d=new Date(s); const p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())}-${p(d.getMonth()+1)}-${String(d.getFullYear()).slice(2)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+async function rollLabelHTML(r){
+  qwCss();
+  const lib=await qrLib(); const q=lib?qrSvg(lib,[r.no,r.wo,r.spec||"",r.kg+"kg",GR_AR[r.grade]||r.grade,r.machine,r.yarn||"",dmy(r.at)].join("|")):"";
+  return `<div class="rl"><div class="rl-tp"><b>صفار جروب</b><span>SOFFAR GROUP</span></div>
+    <div class="rl-r"><div class="rl-nm"><h1>${esc(r.spec||"")}</h1><div class="rl-wg"><div class="rl-w"><small>صافي</small><b class="n">${esc(String(r.kg))}</b><i> كجم</i></div><div class="rl-g"><b>${esc(r.grade||"")}</b><small>${GR_AR[r.grade]||""}</small></div></div></div>${q?`<div class="rl-q">${q}</div>`:""}</div>
+    <div class="rl-kv"><div><span>أمر</span><b class="n">${esc(r.wo||"")}</b></div><div><span>ماكينة</span><b>${esc(r.machine||"")}</b></div>
+      <div><span>العامل</span><b>${esc(r.worker||"—")}</b></div><div><span>الفاحص</span><b>${esc(r.inspector||"")}</b></div>
+      <div class="rl-y"><span>لوط الغزل</span><b class="n">${esc(r.yarn||"—")}</b></div></div>
+    <div class="rl-bc">${c128svg(r.no)}</div><div class="rl-id"><span class="n">${esc(r.no)}</span><small class="n">${dmy(r.at)}</small></div>
+    <div class="rl-eg">صنع في مصر <em>MADE IN EGYPT</em></div></div>`; }
+async function printRoll(r){
+  let host=$("#rlabel"); if(!host){ host=document.createElement("div"); host.id="rlabel"; document.body.appendChild(host); }
+  host.innerHTML=await rollLabelHTML(r);
+  let st=$("#rlpage"); if(!st){ st=document.createElement("style"); st.id="rlpage"; document.head.appendChild(st); }
+  st.textContent="@page{size:50mm 45mm;margin:0}";
+  document.body.classList.add("prl");
+  const done=()=>{ document.body.classList.remove("prl"); st.textContent=""; window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done);
+  try{ window.print(); }catch(e){} setTimeout(done,4000);
+  try{ await rpc("fx_qc_roll_printed",{p_id:r.id}); }catch(e){}
+}
+async function showRollLabel(r){
+  sheet(`<div class="sheet-h"><h3>تيكيت التوب <span class="num">${esc(r.no)}</span></h3></div>
+    <div class="rl-prev"><div class="rl-scale">${await rollLabelHTML(r)}</div></div>
+    <div class="sub">المقاس 50 × 45 مم. الطباعة بتشتغل من نسخة الويب على كمبيوتر الجودة المتوصّل بطابعة الباركود، مش من جوه Claude.</div>
+    <div class="row wrapbtns"><button class="btn primary grow" id="rlp">اطبع التيكيت</button></div>${sheetClose}`);
+  $("#rlp").onclick=()=>printRoll(r);
+}
+function qwCss(){ if(!document.getElementById("qwcss")){ const st=document.createElement("style"); st.id="qwcss"; st.textContent=QCW_CSS; document.head.appendChild(st); } }
+async function viewQCW(){
+  qwCss(); navRecord(); const v=$("#view");
+  v.innerHTML=header("فحص ووزن التوب",refreshBtn())+`<div class="sub">اختار الماكينة المكتوبة على تيكيت التوب، والعامل، واكتب الوزن والدرجة، واطبع الباركود.</div><div id="qwb" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewQCW();
+  let d; try{ d=await rpc("fx_qc_station"); }catch(e){ $("#qwb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const can=d.can&&!S.me.preview, F=S.qw=S.qw||{grade:"1",def:{}}; const M={}; (d.machines||[]).forEach(m=>M[m.code]=m);
+  if(F.m&&!(M[F.m]&&M[F.m].wo)) F.m=null;
+  const WK={}; (d.workers||[]).forEach(w=>WK[w[0]]={id:w[0],name:w[1],code:w[2]});
+  let insp=""; try{ insp=localStorage.getItem("qc_insp")||""; }catch(e){}
+  const TY=[["Single","سنجل"],["Double","دبل"],["Melton","ميلتون"],["Jacquard","جاكار"],["Collar and Cuff","ياقات"]];
+  const T=d.today||{}, pf=+T.rolls?Math.round(+T.first/ +T.rolls*100):0;
+  const draw=()=>{ const m=F.m?M[F.m]:null, o=m&&m.wo;
+    if(m&&F.w===undefined){ const nw=(m.workers||[]).find(x=>x.now); F.w=nw?nw.id:null; }
+    const wl=m?[...new Map((m.workers||[]).map(x=>[x.id,x])).values()]:[];
+    if(F.w&&!wl.some(x=>x.id===F.w)&&WK[F.w]) wl.push({id:F.w,name:WK[F.w].name,extra:true});
+    $("#qwb").innerHTML=`<div class="qw-lay"><section class="card pad stack">
+      <div class="qw-st">1 · الماكينة المكتوبة على التيكيت</div>
+      <input type="text" id="qwq" placeholder="اكتب رقم الماكينة: 11" inputmode="numeric" value="${esc(F.q||"")}">
+      ${TY.map(([k,l])=>{ const L=(d.machines||[]).filter(x=>x.type===k&&(x.wo||F.all)); if(!L.length) return "";
+        return `<div class="sub">${l}</div><div class="qw-tiles">${L.map(x=>`<button class="qw-t ${x.code===F.m?"on":""} ${x.wo?"":"off"}" data-m="${esc(x.code)}" ${x.wo?"":"disabled"}>${esc(String(x.name).replace(/\s*\d+.*$/,"")||"")}<b class="num">${esc((String(x.name).match(/\d+(\/\d+)?/)||[x.code])[0])}</b><small class="num">${x.wo?esc(x.wo.no):"فاضية"}</small></button>`).join("")}</div>`; }).join("")}
+      <button class="linkbtn" id="qwall">${F.all?"اخفي الماكينات الفاضية":"اعرض الماكينات الفاضية كمان"}</button>
+      ${o?`<div class="qw-ord"><div><b>${esc(o.spec||"")}</b> · <span class="num">${esc(o.no)}</span><div class="sub">اتسجّل <span class="num">${o.rolls}</span> توب · <span class="num">${fmt(o.kg)}</span> كجم من <span class="num">${fmt(o.req)}</span>${o.yarn?` · لوط الغزل <span class="num">${esc(o.yarn)}</span>`:""}</div></div><div style="text-align:left"><div class="sub">التوب الجديد</div><b class="num">${esc(o.no)}/${o.rolls+1}</b></div></div>
+      <div class="qw-st">2 · العامل (الاسم المكتوب على التيكيت)</div>
+      <div class="qw-chips">${wl.map(x=>`<button class="qw-c ${F.w===x.id?"on":""}" data-w="${x.id}">${esc(x.name)}<small>${x.now?"متوزّع عليها دلوقتي":x.extra?"مش متوزّع عليها":"وردية تانية"}</small></button>`).join("")}
+        <button class="qw-c ${F.w===null?"on":""}" data-w="">حسب توزيع الوردية<small>البرنامج يحدده بالوقت</small></button></div>
+      <div class="row"><input type="text" id="qwwk" list="qwwl" placeholder="+ عامل تاني: اكتب اسمه" style="flex:1;min-width:0"><datalist id="qwwl">${(d.workers||[]).map(w=>`<option value="${esc(w[1])}">`).join("")}</datalist></div>
+      ${F.w&&!(m.workers||[]).some(x=>x.id===F.w&&x.now)?`<div class="msg warn">العامل ده مش متوزّع على ${esc(m.name)} دلوقتي. التوب هيتسجّل عادي، ومدير المصنع هيوصله تنبيه.</div>`:""}
+      <div class="qw-st">3 · الوزن</div>
+      <div class="qw-wt"><input id="qwkg" class="num" inputmode="decimal" dir="ltr" placeholder="0.0" value="${esc(F.kg||"")}"><span>كجم</span></div>
+      <div class="qw-st">4 · الدرجة والعيوب</div>
+      <div class="qw-g">${["1","2","3"].map(g=>`<button class="g${g} ${F.grade===g?"on":""}" data-g="${g}">${g} · ${GR_AR[g]}</button>`).join("")}</div>
+      <div class="qw-def">${(d.defect_types||[]).map(t=>`<div><span>${esc(t.name)}</span><span><button data-dm="${esc(t.code)}">−</button><b class="num">${F.def[t.code]||0}</b><button data-dp="${esc(t.code)}">+</button></span></div>`).join("")}</div>
+      <div class="qw-st">5 · الفاحص</div>
+      <input id="qwin" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+      ${can?`<button class="btn primary qw-go" id="qwgo">حفظ وطباعة الباركود</button>`:`<div class="sub">التسجيل للجودة ومدير المصنع.</div>`}
+      <div id="qwmsg"></div>`:`<div class="state">${(d.machines||[]).some(x=>x.wo)?"اختار الماكينة":"مفيش ماكينات عليها أوامر شغل دلوقتي"}</div>`}
+    </section>
+    <section class="card pad stack"><div class="tkpis"><div><b class="num">${T.rolls||0}</b><small>توب النهارده</small></div><div><b class="num">${fmt(T.kg||0)}</b><small>كجم</small></div><div><b class="num">${pf}%</b><small>نسبة الأولى</small></div></div>
+      <div class="qw-st">آخر توب اتسجّل</div>
+      ${(d.recent||[]).length?(d.recent||[]).map(r=>`<div class="qw-r" data-r="${r.id}"><div><b class="num">${esc(r.no)}</b> · ${esc(r.machine)}<div class="sub">${esc(r.worker||"من غير عامل")} · ${hm(r.at)} · ${esc(r.inspector||"")}${r.printed?"":` · <span class="badc">ماتطبعش</span>`}</div></div>
+        <div class="row" style="gap:6px;align-items:center"><b class="num">${esc(String(r.kg))}</b> كجم <span class="chip qg${r.grade}">${GR_AR[r.grade]||""}</span><button class="linkbtn" data-rp="${r.id}">التيكيت</button>${can?`<button class="linkbtn" data-rx="${r.id}">مسح</button>`:""}</div><div class="qw-rx"></div></div>`).join(""):`<div class="sub">لسه مفيش توب اتسجّل من شاشة الوزن.</div>`}
+    </section></div>`;
+    bind(); };
+  const bind=()=>{ const B=$("#qwb");
+    B.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ F.m=b.dataset.m; F.w=undefined; F.def={}; draw(); $("#qwkg")&&$("#qwkg").focus(); });
+    $("#qwall").onclick=()=>{ F.all=!F.all; draw(); };
+    $("#qwq").oninput=e=>{ F.q=e.target.value; const t=e.target.value.trim(); if(!t) return;
+      const hit=(d.machines||[]).filter(x=>x.wo).find(x=>(String(x.name).match(/\d+(\/\d+)?/)||[""])[0]===t)||(d.machines||[]).find(x=>x.wo&&x.code===t);
+      if(hit&&hit.code!==F.m){ F.m=hit.code; F.w=undefined; F.def={}; draw(); const q=$("#qwq"); q.focus(); q.setSelectionRange(q.value.length,q.value.length); } };
+    B.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ F.w=b.dataset.w?+b.dataset.w:null; draw(); });
+    if($("#qwwk")) $("#qwwk").onchange=e=>{ const n=e.target.value.trim(); const w=(d.workers||[]).find(x=>x[1]===n); if(w){ F.w=w[0]; draw(); } else if(n) toast("الاسم ده مش في قايمة العمال",true); };
+    if($("#qwkg")) $("#qwkg").oninput=e=>{ F.kg=e.target.value; };
+    B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ F.grade=b.dataset.g; draw(); });
+    B.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{ F.def[b.dataset.dp]=(F.def[b.dataset.dp]||0)+1; draw(); });
+    B.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{ F.def[b.dataset.dm]=Math.max(0,(F.def[b.dataset.dm]||0)-1); draw(); });
+    if($("#qwin")) $("#qwin").onchange=e=>{ insp=e.target.value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} };
+    if($("#qwgo")) $("#qwgo").onclick=async e=>{ const kg=parseFloat(String($("#qwkg").value).replace(",",".")); insp=$("#qwin").value.trim();
+      const err=t=>{ $("#qwmsg").innerHTML=`<div class="msg err">${esc(t)}</div>`; };
+      if(!(kg>0&&kg<=200)) return err("اكتب وزن التوب من الميزان.");
+      if(!insp) return err("اكتب اسم الفاحص.");
+      try{ localStorage.setItem("qc_insp",insp); }catch(x){}
+      busyBtn(e.target,true);
+      try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,defects:F.def}});
+        toast(`اتسجّل ${r.roll.no} · ${r.roll.kg} كجم${r.mismatch?" · اتبعت تنبيه لمدير المصنع":""}`);
+        F.kg=""; F.def={}; F.grade="1"; printRoll(r.roll); viewQCW();
+      }catch(x){ busyBtn(e.target,false); err(errText(x)); } };
+    B.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{ const r=(d.recent||[]).find(x=>String(x.id)===b.dataset.rp); if(r) showRollLabel(r); });
+    B.querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{ const box=b.closest(".qw-r").querySelector(".qw-rx");
+      box.innerHTML=`<div class="row wrapbtns" style="margin-top:6px"><input type="text" class="qwrs" placeholder="سبب المسح: مثلاً الوزن اتكتب غلط" style="flex:1;min-width:0"><button class="btn sm danger" data-rx2="${b.dataset.rx}">امسح التوب</button></div>`;
+      box.querySelector("[data-rx2]").onclick=async ev=>{ const rs=box.querySelector(".qwrs").value.trim(); if(!rs){ toast("اكتب سبب المسح",true); return; } busyBtn(ev.target,true);
+        try{ await rpc("fx_qc_roll_delete",{p_id:+b.dataset.rx,p_reason:rs}); toast("التوب اتمسح"); viewQCW(); }catch(x){ busyBtn(ev.target,false); toast(errText(x),true); } }; });
+  };
+  draw();
+}
+const QCW_CSS=`
+.qw-lay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.qw-lay{grid-template-columns:1fr}}
+.qw-st{font-weight:700;font-size:.85rem;color:var(--muted);margin-top:4px}
+.qw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.qw-t{border:1px solid var(--line);border-radius:10px;padding:6px 4px;background:var(--card);color:inherit;font:inherit;font-size:.78rem;display:flex;flex-direction:column;align-items:center;cursor:pointer;line-height:1.25}
+.qw-t b{font-size:1.15rem}.qw-t small{color:var(--muted);font-size:.7rem}
+.qw-t.on{background:#1f3f8f;color:#fff;border-color:#1f3f8f}.qw-t.on small{color:#c9d5f5}.qw-t.off{opacity:.4;cursor:default}
+.qw-ord{display:flex;justify-content:space-between;gap:10px;background:var(--indigo-soft,rgba(31,63,143,.08));border-radius:10px;padding:10px 12px}
+.qw-chips{display:flex;flex-wrap:wrap;gap:6px}
+.qw-c{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.qw-c small{display:block;font-size:.68rem;color:var(--muted)}.qw-c.on{background:#1f3f8f;color:#fff;border-color:#1f3f8f}.qw-c.on small{color:#c9d5f5}
+.qw-wt{display:flex;align-items:center;gap:10px}.qw-wt input{font-size:2.4rem;font-weight:700;text-align:center;max-width:220px;border:2px solid #1f3f8f;border-radius:12px;padding:4px 10px}
+.qw-g{display:flex;gap:6px}.qw-g button{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.qw-g .g1.on{background:#0f7a4a;color:#fff;border-color:#0f7a4a}.qw-g .g2.on{background:#b7791f;color:#fff;border-color:#b7791f}.qw-g .g3.on{background:#b42318;color:#fff;border-color:#b42318}
+.qw-def{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.qw-def>div{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:.85rem}
+.qw-def button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:6px;width:26px;height:26px;cursor:pointer}.qw-def b{display:inline-block;min-width:22px;text-align:center}
+.qw-go{font-size:1.05rem;padding:12px}
+.qw-r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.qw-r .qw-rx{flex-basis:100%}
+.chip.qg1{background:#e3f5ec;color:#0f7a4a}.chip.qg2{background:#fff2d6;color:#8a5a00}.chip.qg3{background:#fde4e4;color:#a12}
+.rl{width:50mm;height:45mm;background:#fff;color:#000;display:flex;flex-direction:column;overflow:hidden;font-size:2mm;direction:rtl;box-sizing:border-box}
+.rl .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.rl-tp{background:#000;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 2mm;height:4.6mm;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rl-tp b{font-size:2.5mm}.rl-tp span{font-size:1.5mm;letter-spacing:.14em;font-weight:700}
+.rl-r{display:flex;gap:1.2mm;padding:1.2mm 2mm 0}.rl-nm{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.rl-nm h1{font-size:3mm;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-wg{display:flex;gap:1mm}.rl-w{background:#000;color:#fff;border-radius:.8mm;padding:.3mm 1.2mm;text-align:center;flex:1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rl-w small{display:block;font-size:1.3mm}.rl-w b{font-size:4.2mm;line-height:1}.rl-w i{font-style:normal;font-size:1.6mm}
+.rl-g{border:.4mm solid #000;border-radius:.8mm;padding:0 1mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.rl-g b{font-size:3.4mm;line-height:1}.rl-g small{font-size:1.3mm;font-weight:700}
+.rl-q{width:12.5mm;height:12.5mm;flex:none}
+.rl-kv{display:grid;grid-template-columns:1fr 1fr;column-gap:1.6mm;padding:1mm 2mm 0;font-size:1.75mm;line-height:1.5}
+.rl-kv div{display:flex;justify-content:space-between;gap:1mm;border-bottom:.2mm dotted #888;white-space:nowrap;overflow:hidden}.rl-kv span{color:#333}.rl-kv b{overflow:hidden;text-overflow:ellipsis}
+.rl-bc{height:7.6mm;margin:1.1mm 2mm 0}.rl-id{display:flex;justify-content:space-between;padding:0 2mm;font-size:2mm;font-weight:700;letter-spacing:.06em;line-height:1.2}.rl-id small{font-size:1.75mm;font-weight:700;letter-spacing:0}.rl-kv .rl-y{grid-column:1/-1}
+.rl-eg{margin-top:auto;height:3.6mm;border-top:.35mm solid #000;display:flex;align-items:center;justify-content:center;gap:1.5mm;font-weight:700;font-size:1.8mm;flex:none}.rl-eg em{font-style:normal;letter-spacing:.16em;font-size:1.5mm}
+.rl-prev{display:flex;justify-content:center;padding:10px;background:#e9e6df;border-radius:10px;overflow:hidden}.rl-scale{zoom:1.9;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#rlabel{position:fixed;left:-9999px;top:0}
+@media print{body.prl *{visibility:hidden!important} body.prl #rlabel,body.prl #rlabel *{visibility:visible!important} body.prl #rlabel{position:fixed;left:0;top:0}}
+`;
+
 async function viewWRep(){
   navRecord(); const v=$("#view"); const td=new Date(); const iso=x=>x.toISOString().slice(0,10);
   if(!S.wrF){ S.wrF=iso(new Date(td.getFullYear(),td.getMonth(),1,12)); S.wrT=iso(new Date(td.getFullYear(),td.getMonth(),td.getDate(),12)); S.wrK="month"; }
@@ -2789,7 +2948,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qc:viewQC, shift:viewShift, wrep:viewWRep,
+function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
