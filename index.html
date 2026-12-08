@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261207145658";
+const APP_VERSION = "20261208140020";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1174,7 +1174,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1416,6 +1416,8 @@ function allSections(role){
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
+  if(sees("production","shift_head")) L.push(["shift","توزيع الورديات (العمال على الماكينات)",ICONS.clock,"الإنتاج"]);
+  if(sees("production")) L.push(["wrep","كفاءة العمال",ICONS.chart,"الإنتاج"]);
   if(sees("dyeing")) L.push(["fready","أوامر جاهزة للصباغة",ICONS.dye,"التخطيط المجهز"],["dye","الصباغة والتجهيز",ICONS.dye,"التخطيط المجهز"],["wofin","متابعة المجهز",ICONS.wo,"التخطيط المجهز"]);
   if(!sees("planning")&&!["production","dyeing"].includes(dp)&&role!=="sales") L.push(["wo","أوامر التشغيل",ICONS.wo,"الإنتاج"]);
   if(sees("quality")) L.push(["qc","دفعات مستنية الفحص",ICONS.box,"الجودة"]);
@@ -1952,9 +1954,9 @@ const lotsLine=o=>o.lots_missing?`<div class="m"><span class="badc">محتاج �
   let tq; $("#pq").oninput=e=>{ clearTimeout(tq); tq=setTimeout(()=>{ S.pq=e.target.value; draw(); },250); };
   $("#pf").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.pf=b.dataset.k; $("#pf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); draw(); };
   $("#pb").onclick=async e=>{ const it=e.target.closest("[data-w]"); if(!it) return; const id=+it.dataset.w, msg=it.querySelector(".pm");
-    if(e.target.closest("[data-batch]")){ msg.innerHTML=`<div class="row wrapbtns pbf" style="margin-top:6px"><input type="number" class="pbk" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 110px;min-width:0"><input type="number" class="pbr" inputmode="numeric" placeholder="عدد الأتواب" style="flex:1 1 110px;min-width:0"><input type="text" class="pbn" placeholder="ملاحظة (اختياري)" style="flex:2 1 160px;min-width:0"><button class="btn sm primary" data-batch2>ابعت الدفعة</button></div>`; msg.querySelector(".pbk").focus(); return; }
-    const b2=e.target.closest("[data-batch2]"); if(b2){ const kg=+msg.querySelector(".pbk").value; if(!(kg>0)){ msg.insertAdjacentHTML("beforeend",`<div class="msg err">اكتب وزن الدفعة.</div>`); return; } busyBtn(b2,true);
-      try{ const r=await rpc("fx_prod_batch_add",{p_wo:id,p_kg:kg,p_rolls:+msg.querySelector(".pbr").value||null,p_note:msg.querySelector(".pbn").value||null}); toast(`دفعة ${r.batches} اتبعتت للجودة`); viewProd(); }catch(x){ busyBtn(b2,false); msg.insertAdjacentHTML("beforeend",`<div class="msg err">${esc(errText(x))}</div>`); } return; }
+    if(e.target.closest("[data-batch]")){ msg.innerHTML=`<div class="stack pbf" style="margin-top:6px;gap:6px"><label class="sub">وزن كل توب بالكيلو، بمسافة بين كل توب والتاني</label><input type="text" class="pbk" inputmode="decimal" dir="ltr" placeholder="24.6 25 23.8" style="min-width:0"><div class="pbt sub"></div><div class="row wrapbtns"><input type="text" class="pbn" placeholder="ملاحظة (اختياري)" style="flex:2 1 160px;min-width:0"><button class="btn sm primary" data-batch2>ابعت الدفعة</button></div><div class="sub">اسم العامل بيتكتب على كل توب لوحده من توزيع الوردية.</div></div>`; const pk=msg.querySelector(".pbk"); pk.oninput=()=>{ const W=parseWeights(pk.value); msg.querySelector(".pbt").innerHTML=W.length?`<b class="num">${W.length}</b> توب · <b class="num">${fmt2(W.reduce((a,b)=>a+b,0))}</b> كجم`:""; }; pk.focus(); return; }
+    const b2=e.target.closest("[data-batch2]"); if(b2){ const W=parseWeights(msg.querySelector(".pbk").value); if(!W.length){ msg.insertAdjacentHTML("beforeend",`<div class="msg err">اكتب وزن كل توب.</div>`); return; } busyBtn(b2,true);
+      try{ const r=await rpc("fx_prod_rolls_save",{p_wo:id,p_weights:W,p_note:msg.querySelector(".pbn").value||null}); const nw=(r.rolls||[]).filter(x=>!x.worker).length, ws=[...new Set((r.rolls||[]).map(x=>x.worker).filter(Boolean))]; toast(`دفعة ${r.batches} اتبعتت للجودة · ${ws.length?ws.join("، "):""}${nw?` · ${nw} توب من غير عامل، سجّلوا توزيع الوردية`:""}`,!!nw); viewProd(); }catch(x){ busyBtn(b2,false); msg.insertAdjacentHTML("beforeend",`<div class="msg err">${esc(errText(x))}</div>`); } return; }
     const fin=e.target.closest("[data-fin]"); if(fin){ if(!fin.dataset.sure){ fin.dataset.sure=1; fin.textContent="متأكد؟ الماكينة هتفضى والأمر يروح «في الجودة»"; return; } busyBtn(fin,true);
       try{ await rpc("fx_prod_finish",{p_wo:id}); toast("الأمر خلص والماكينة فضيت"); viewProd(); }catch(x){ busyBtn(fin,false); msg.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
     if(e.target.closest("[data-lotret]")){ msg.innerHTML=`<div class="row wrapbtns" style="margin-top:6px"><input type="text" class="plr2" placeholder="إيه المشكلة؟ مثلاً لوط 25 الفعلي في المخزن 300 كجم بس" style="flex:1;min-width:0"><button class="btn sm danger" data-lotret2>رجّعه للتخطيط الخام</button></div>`; msg.querySelector(".plr2").focus(); return; }
@@ -2298,7 +2300,7 @@ async function viewQC(){
   navRecord(); const v=$("#view"); S.qcf=S.qcf||"pending";
   v.innerHTML=header("دفعات مستنية الفحص",refreshBtn())+`<div class="sub">الإنتاج بيسلّم الدفعات أول بأول من الماكينات. افحص كل دفعة وعلّم عليها. المخزن بيستلم ويوزن تاني يوم على بعضه زي العادة.</div>
     <div class="seg" id="qcf"><button data-k="pending" aria-pressed="${S.qcf==="pending"}">مستنية</button><button data-k="problem" aria-pressed="${S.qcf==="problem"}">فيها مشكلة</button><button data-k="ok" aria-pressed="${S.qcf==="ok"}">اتفحصت</button><button data-k="all" aria-pressed="${S.qcf==="all"}">الكل</button></div>
-    <div id="qck" class="tkpis"></div><div id="qcl" class="stack"><div class="state">بيحمّل…</div></div>`;
+    <div id="qck" class="tkpis"></div><div id="qcdt"></div><div id="qcl" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewQC();
   $("#qcf").onclick=e=>{ const b=e.target.closest("[data-k]"); if(!b) return; S.qcf=b.dataset.k; viewQC(); };
   let d; try{ d=await rpc("fx_qc_batches",{p_status:S.qcf}); }catch(e){ $("#qcl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } d=d||{};
@@ -2307,12 +2309,142 @@ async function viewQC(){
   const L=d.items||[];
   $("#qcl").innerHTML=L.length?`<section class="card pad stack">${L.map(b=>`<div class="twq" data-b="${b.id}"><div class="mid"><div class="t"><span class="num codev">${esc(b.wo_no)}</span> · دفعة ${b.seq} · <b class="num">${fmt(b.kg)}</b> كجم${b.rolls?` · ${b.rolls} توب`:""}</div>
       <div class="m">${esc(b.spec_name||"")} · ${esc(b.cust||"")} · ${esc(b.machine_name||b.machine_code||"")} · ${dt(b.at)}${b.note?` · ${esc(b.note)}`:""}</div>
-      ${b.qc_status!=="pending"?`<div class="m">${b.qc_status==="ok"?"✓ اتفحصت":`<span class="badc">فيها مشكلة: ${esc(b.qc_note||"")}</span>`} · ${esc(b.qc_by||"")} · ${dt(b.qc_at)}</div>`:""}<div class="qm"></div></div>
+      ${qcRolls(b,d,can)}${b.qc_status!=="pending"?`<div class="m">${b.qc_status==="ok"?"✓ اتفحصت":`<span class="badc">فيها مشكلة: ${esc(b.qc_note||"")}</span>`} · ${esc(b.qc_by||"")} · ${dt(b.qc_at)}</div>`:""}<div class="qm"></div></div>
       ${can&&b.qc_status==="pending"?`<div class="row wrapbtns"><button class="btn sm primary" data-ok>اتفحصت</button><button class="btn sm" data-bad>فيها مشكلة</button></div>`:""}</div>`).join("")}</section>`:`<div class="state"><strong>${S.qcf==="pending"?"مفيش دفعات مستنية فحص":"مفيش دفعات هنا"}</strong></div>`;
-  $("#qcl").onclick=async e=>{ const it=e.target.closest("[data-b]"); if(!it) return; const id=+it.dataset.b, m=it.querySelector(".qm");
+  qcDefTypes(d);
+  $("#qcl").onclick=async e=>{ if(await qcRollClick(e,d)) return; const it=e.target.closest("[data-b]"); if(!it) return; const id=+it.dataset.b, m=it.querySelector(".qm");
     if(e.target.closest("[data-bad]")){ m.innerHTML=`<div class="row" style="margin-top:6px"><input type="text" class="qn" placeholder="إيه المشكلة؟ مثلاً ثقوب أو خطوط" style="flex:1;min-width:0"><button class="btn sm danger" data-bad2>سجّل المشكلة</button></div>`; m.querySelector(".qn").focus(); return; }
     const ok=e.target.closest("[data-ok]"), bad=e.target.closest("[data-bad2]"); if(!ok&&!bad) return; const btn=ok||bad; busyBtn(btn,true);
     try{ await rpc("fx_qc_batch_set",{p_id:id,p_ok:!!ok,p_note:bad?m.querySelector(".qn").value:null}); toast(ok?"الدفعة اتفحصت":"اتسجلت المشكلة واتبعتت للإنتاج"); viewQC(); }catch(x){ busyBtn(btn,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
+/* ---------- shifts: who is on which machine, so every roll knows its worker ---------- */
+const hm=s=>s?new Date(s).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}):"";
+const SLOT_AR={8:["الأولى","التانية","التالتة"],12:["النهار","الليل"]};
+async function viewShift(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("توزيع الورديات",refreshBtn())+`<div class="sub">رئيس الوردية بيسجّل كل عامل على ماكيناته أول الوردية. أي توب الإنتاج يسلّمه بيتكتب عليه اسم العامل لوحده.</div><div id="shb" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewShift();
+  let d; try{ d=await rpc("fx_shift_board",{p_date:S.shDate||null}); }catch(e){ $("#shb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  S.shDate=d.date; const can=d.can&&!S.me.preview, now=Date.now();
+  const A=(d.assigns||[]).filter(a=>!a.cancelled), AC=(d.assigns||[]).filter(a=>a.cancelled);
+  const covNow=m=>A.some(a=>a.machines.includes(m)&&new Date(a.start)<=now&&new Date(a.end)>now);
+  const busy=(d.machines||[]).filter(m=>m.wo), MN={}; (d.machines||[]).forEach(m=>MN[m.code]=m);
+  const unc=busy.filter(m=>!covNow(m.code)), isToday=d.date===d.today;
+  const pat={}; A.forEach(a=>a.machines.forEach(m=>pat[m]=a.pattern));
+  const m8=Object.keys(pat).filter(k=>pat[k]===8).sort(), m12=Object.keys(pat).filter(k=>pat[k]===12).sort();
+  const slotCard=(p,s)=>{ const sl=(d.slots[p]||[])[s.slot-1]; const L=A.filter(a=>a.pattern===p&&a.slot===s.slot); const live=new Date(sl.start)<=now&&new Date(sl.end)>now, past=new Date(sl.end)<=now;
+    return `<section class="card pad stack shc" data-p="${p}" data-s="${s.slot}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>وردية ${SLOT_AR[p][s.slot-1]} · ${p===8?"8 ساعات":"12 ساعة"}</b><span class="sub">${hm(sl.start)} ← ${hm(sl.end)} ${live?`<span class="chip so-approved">شغالة دلوقتي</span>`:past?`<span class="chip">خلصت</span>`:""}</span></div>
+      ${L.length?L.map(a=>`<div class="twq" data-a="${a.id}"><div class="mid"><div class="t"><b>${esc(a.worker)}</b> <span class="num codev">${esc(a.code||"")}</span> · ${a.machines.map(m=>`<span class="chip ${MN[m]&&MN[m].wo?"so-approved":""}">${esc(m)}</span>`).join(" ")}</div>
+        <div class="m">${hm(a.start)} ← ${hm(a.end)}${a.note?` · ${esc(a.note)}`:""} · سجّله ${esc(a.by||"")} ${dt(a.at)}</div><div class="am"></div></div>
+        ${can?`<div class="row wrapbtns"><button class="btn sm" data-end>العامل سلّم</button><button class="btn sm" data-cancel>إلغاء</button></div>`:""}</div>`).join(""):`<div class="sub">لسه محدش متوزّع على الوردية دي.</div>`}
+      ${can?`<div class="sf"></div><button class="btn sm primary" data-add>+ وزّع عامل</button>`:""}</section>`; };
+  $("#shb").innerHTML=`<div class="row wrapbtns"><button class="btn sm" data-day="-1">‹ اليوم اللي قبله</button><input type="date" id="shd" value="${esc(d.date)}" style="flex:0 1 170px"><button class="btn sm" data-day="1">اليوم اللي بعده ›</button>${isToday?"":`<button class="btn sm" data-today>النهارده</button>`}
+      ${d.mgr&&!S.me.preview?`<button class="btn sm ${d.alerts==="on"?"":"primary"}" id="shal">${d.alerts==="on"?"تحذيرات التأخير شغالة · اقفلها":"شغّل تحذيرات التأخير"}</button>`:`<span class="chip">${d.alerts==="on"?"تحذيرات التأخير شغالة":"تحذيرات التأخير مقفولة"}</span>`}<button class="btn sm" id="shw">العمال (${(d.workers||[]).length})</button></div>
+    <div id="shwl"></div>
+    <div class="tkpis"><div><b class="num">${busy.length}</b><small>ماكينات عليها أوامر</small></div><div><b class="num" style="color:${isToday&&unc.length?"var(--bad)":"inherit"}">${isToday?unc.length:"—"}</b><small>شغالة من غير عامل دلوقتي</small></div><div><b class="num">${A.length}</b><small>توزيعات اليوم</small></div><div><b class="num" style="color:${d.unassigned_rolls?"var(--bad)":"inherit"}">${d.unassigned_rolls||0}</b><small>أتواب من غير عامل</small></div></div>
+    ${isToday&&unc.length?`<div class="msg err">ماكينات عليها أوامر ومفيش عامل متسجّل عليها دلوقتي: ${unc.map(m=>`<b class="num">${esc(m.code)}</b>`).join("، ")}</div>`:""}
+    ${m8.length||m12.length?`<div class="sub">نظام الماكينات اليوم: ${m8.length?`8 ساعات: ${m8.join("، ")}`:""}${m8.length&&m12.length?" · ":""}${m12.length?`12 ساعة: ${m12.join("، ")}`:""}. كل ماكينة بتفضل على نظام واحد طول اليوم.</div>`:""}
+    <div class="section-h"><h2>نظام 8 ساعات</h2></div>${(d.slots["8"]||[]).map(s=>slotCard(8,s)).join("")}
+    <div class="section-h"><h2>نظام 12 ساعة</h2></div>${(d.slots["12"]||[]).map(s=>slotCard(12,s)).join("")}
+    ${AC.length?`<details class="card pad"><summary class="sub">توزيعات اتلغت (${AC.length})</summary>${AC.map(a=>`<div class="m">${esc(a.worker)} · ${a.machines.join("، ")} · ${hm(a.start)} ← ${hm(a.end)}${a.cancel_note?` · ${esc(a.cancel_note)}`:""}</div>`).join("")}</details>`:""}
+    <datalist id="shml">${(d.machines||[]).map(m=>`<option value="${esc(m.code)}">${esc(m.name||"")}${m.wo?" · "+esc(m.wo):""}</option>`).join("")}</datalist>`;
+  const go=dd=>{ S.shDate=dd; viewShift(); };
+  $("#shd").onchange=e=>go(e.target.value);
+  $("#shb").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{ const x=new Date(d.date+"T12:00:00"); x.setDate(x.getDate()+ +b.dataset.day); go(x.toISOString().slice(0,10)); });
+  const tb=$("#shb").querySelector("[data-today]"); if(tb) tb.onclick=()=>go(null);
+  if($("#shal")) $("#shal").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_shift_alerts_set",{p_on:d.alerts!=="on"}); toast(d.alerts==="on"?"التحذيرات اتقفلت":"التحذيرات اشتغلت"); viewShift(); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } };
+  $("#shw").onclick=()=>shiftWorkers(can);
+  $("#shb").onclick=async e=>{
+    const card=e.target.closest(".shc"); if(!card) return; const p=+card.dataset.p, s=+card.dataset.s, f=card.querySelector(".sf");
+    if(e.target.closest("[data-add]")){ const W=(d.workers||[]).filter(w=>w.pattern===p), busyW=new Set(A.filter(a=>a.pattern===p&&a.slot===s).map(a=>a.worker_id));
+      f.innerHTML=`<div class="stack" style="gap:6px;border:1px dashed var(--line);border-radius:12px;padding:10px">
+        <label class="sub">العامل (عمال ${p} ساعات)</label><select class="sfw"><option value="">اختار العامل</option>${W.map(w=>`<option value="${w.id}" ${busyW.has(w.id)?"disabled":""}>${esc(w.name)} · ${esc(w.code||"")}${w.job&&w.job!=="عامل نسيج"?" · "+esc(w.job):""}${busyW.has(w.id)?" (متوزّع)":""}</option>`).join("")}</select>
+        <label class="sub">الماكينات (لحد 4): اكتب أرقامها بمسافة</label><input class="sfm" list="shml" inputmode="numeric" placeholder="مثلاً 1101 1102 1103"><div class="sfc sub"></div>
+        <details><summary class="sub">بديل لجزء من الوردية بس؟</summary><div class="row wrapbtns"><label class="sub">من</label><input type="time" class="sff"><label class="sub">لحد</label><input type="time" class="sft"></div></details>
+        <input class="sfn" placeholder="ملاحظة (اختياري)"><div class="row wrapbtns"><button class="btn sm primary" data-save>سجّل</button><button class="btn sm" data-x>إلغاء</button></div><div class="sfe"></div></div>`;
+      const mi=f.querySelector(".sfm"), mc=f.querySelector(".sfc"); mi.oninput=()=>{ const L=[...new Set(mi.value.split(/[\s,،]+/).filter(Boolean))]; mc.innerHTML=L.map(m=>MN[m]?`<span class="chip ${MN[m].wo?"so-approved":""}">${esc(m)}${MN[m].wo?" · "+esc(MN[m].wo):" · فاضية"}</span>`:`<span class="badc">${esc(m)} مش موجودة</span>`).join(" "); };
+      f.querySelector(".sfw").focus(); return; }
+    if(e.target.closest("[data-x]")){ f.innerHTML=""; return; }
+    const sv=e.target.closest("[data-save]"); if(sv){ const er=f.querySelector(".sfe"); const ms=[...new Set(f.querySelector(".sfm").value.split(/[\s,،]+/).filter(Boolean))];
+      if(!f.querySelector(".sfw").value){ er.innerHTML=`<div class="msg err">اختار العامل.</div>`; return; } if(!ms.length){ er.innerHTML=`<div class="msg err">اكتب رقم ماكينة واحدة على الأقل.</div>`; return; }
+      busyBtn(sv,true); try{ const r=await rpc("fx_shift_assign",{p:{date:d.date,pattern:p,slot:s,worker:+f.querySelector(".sfw").value,machines:ms,from:f.querySelector(".sff").value||null,to:f.querySelector(".sft").value||null,note:f.querySelector(".sfn").value||null}}); toast(r.relinked?`اتسجّل · واتربط ${r.relinked} توب بالعامل`:"اتسجّل التوزيع"); viewShift(); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
+    const it=e.target.closest("[data-a]"); if(!it) return; const id=+it.dataset.a, am=it.querySelector(".am");
+    if(e.target.closest("[data-end]")){ am.innerHTML=`<div class="row wrapbtns" style="margin-top:6px"><label class="sub">العامل سلّم الساعة</label><input type="time" class="ae"><button class="btn sm primary" data-end2>سجّل</button></div><div class="sub">بعدها وزّع العامل اللي استلم على باقي الوردية من «وزّع عامل ← بديل لجزء من الوردية».</div>`; return; }
+    const e2=e.target.closest("[data-end2]"); if(e2){ const t=am.querySelector(".ae").value; if(!t){ toast("اختار الساعة",true); return; } busyBtn(e2,true); try{ await rpc("fx_shift_end",{p_id:id,p_at:t}); toast("اتسجّل وقت التسليم"); viewShift(); }catch(x){ busyBtn(e2,false); am.insertAdjacentHTML("beforeend",`<div class="msg err">${esc(errText(x))}</div>`); } return; }
+    if(e.target.closest("[data-cancel]")){ am.innerHTML=`<div class="row wrapbtns" style="margin-top:6px"><input class="ac" placeholder="سبب الإلغاء"><button class="btn sm danger" data-cancel2>ألغِ التوزيع</button></div>`; return; }
+    const c2=e.target.closest("[data-cancel2]"); if(c2){ busyBtn(c2,true); try{ await rpc("fx_shift_cancel",{p_id:id,p_note:am.querySelector(".ac").value||null}); toast("التوزيع اتلغى"); viewShift(); }catch(x){ busyBtn(c2,false); am.insertAdjacentHTML("beforeend",`<div class="msg err">${esc(errText(x))}</div>`); } }
+  };
+}
+async function shiftWorkers(can){
+  const box=$("#shwl"); if(box.dataset.open){ box.innerHTML=""; delete box.dataset.open; return; } box.dataset.open=1; box.innerHTML=`<div class="state">بيحمّل…</div>`;
+  let W; try{ W=await rpc("fx_workers"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const form=w=>`<div class="stack wf" data-id="${w?w.id:""}" style="gap:6px;border:1px dashed var(--line);border-radius:12px;padding:10px"><div class="row wrapbtns"><input class="wn" placeholder="اسم العامل" value="${esc(w?w.name:"")}" style="flex:2 1 180px"><input class="wc" placeholder="الكود" value="${esc(w?w.code||"":"")}" style="flex:1 1 80px"><select class="wp"><option value="8" ${w&&w.pattern===12?"":"selected"}>8 ساعات</option><option value="12" ${w&&w.pattern===12?"selected":""}>12 ساعة</option></select><input class="wj" placeholder="الوظيفة" value="${esc(w?w.job||"":"عامل نسيج")}" style="flex:1 1 120px">${w?`<label class="sub"><input type="checkbox" class="wa" ${w.active?"checked":""}> شغّال</label>`:""}</div><div class="row wrapbtns"><button class="btn sm primary" data-ws>حفظ</button></div><div class="we"></div></div>`;
+  const draw=q=>{ const t=norm(q||"").split(" ").filter(Boolean); const L=W.filter(w=>t.every(x=>norm([w.name,w.code,w.job].join(" ")).includes(x)));
+    box.querySelector("#wl").innerHTML=L.map(w=>`<div class="twq" data-w="${w.id}"><div class="mid"><div class="t"><b>${esc(w.name)}</b> <span class="num codev">${esc(w.code||"")}</span> · ${w.pattern} ساعات${w.active?"":` <span class="badc">موقوف</span>`}</div><div class="m">${esc(w.job||"")}${w.section?" · "+esc(w.section):""}</div><div class="wm"></div></div>${can?`<button class="btn sm" data-we>تعديل</button>`:""}</div>`).join("")||`<div class="sub">مفيش عامل بالاسم ده.</div>`; };
+  box.innerHTML=`<section class="card pad stack"><div class="row wrapbtns"><input type="search" id="wq" placeholder="ابحث بالاسم أو الكود" style="flex:1;min-width:0">${can?`<button class="btn sm primary" id="wadd">+ عامل جديد</button>`:""}</div><div id="wnew"></div><div id="wl" class="stack"></div></section>`;
+  draw(""); box.querySelector("#wq").oninput=e=>draw(e.target.value);
+  if(box.querySelector("#wadd")) box.querySelector("#wadd").onclick=()=>{ box.querySelector("#wnew").innerHTML=form(null); };
+  box.onclick=async e=>{ const ed=e.target.closest("[data-we]"); if(ed){ const it=ed.closest("[data-w]"); it.querySelector(".wm").innerHTML=form(W.find(w=>w.id===+it.dataset.w)); return; }
+    const sv=e.target.closest("[data-ws]"); if(!sv) return; const f=sv.closest(".wf"), er=f.querySelector(".we"); busyBtn(sv,true);
+    try{ await rpc("fx_worker_save",{p:{id:f.dataset.id?+f.dataset.id:null,name:f.querySelector(".wn").value,code:f.querySelector(".wc").value,pattern:+f.querySelector(".wp").value,job:f.querySelector(".wj").value,active:f.querySelector(".wa")?f.querySelector(".wa").checked:true,section:"نسيج دائري"}}); toast("اتحفظ"); delete box.dataset.open; shiftWorkers(can); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+}
+/* ---------- worker efficiency report (factory manager / production) ---------- */
+async function viewWRep(){
+  navRecord(); const v=$("#view"); const td=new Date(); const iso=x=>x.toISOString().slice(0,10);
+  if(!S.wrF){ S.wrF=iso(new Date(td.getFullYear(),td.getMonth(),1,12)); S.wrT=iso(new Date(td.getFullYear(),td.getMonth(),td.getDate(),12)); S.wrK="month"; }
+  v.innerHTML=header("كفاءة العمال",refreshBtn())+`<div class="sub">الإنتاج بيتحسب لكل عامل من الأتواب اللي اتسلّمت وهو على الماكينة. والتوب اللي عدّى على ورديتين بيتقسم بالوقت. المقارنة بالكيلو في الساعة والكفاءة، مش بالكيلو في الوردية، عشان عمال الـ 8 والـ 12 ساعة يتقارنوا بعدل.</div>
+    <div class="row wrapbtns"><div class="seg" id="wrk"><button data-k="today" aria-pressed="${S.wrK==="today"}">النهارده</button><button data-k="week" aria-pressed="${S.wrK==="week"}">آخر 7 أيام</button><button data-k="month" aria-pressed="${S.wrK==="month"}">الشهر ده</button><button data-k="last" aria-pressed="${S.wrK==="last"}">الشهر اللي فات</button></div><input type="date" id="wrf" value="${S.wrF}" style="flex:0 1 160px"><span class="sub">لحد</span><input type="date" id="wrt" value="${S.wrT}" style="flex:0 1 160px"></div>
+    <div id="wrb" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewWRep();
+  $("#wrk").onclick=e=>{ const b=e.target.closest("[data-k]"); if(!b) return; const k=b.dataset.k, n=new Date(td.getFullYear(),td.getMonth(),td.getDate(),12); S.wrK=k;
+    if(k==="today"){ S.wrF=S.wrT=iso(n); } else if(k==="week"){ const f=new Date(n); f.setDate(f.getDate()-6); S.wrF=iso(f); S.wrT=iso(n); } else if(k==="month"){ S.wrF=iso(new Date(n.getFullYear(),n.getMonth(),1,12)); S.wrT=iso(n); } else { S.wrF=iso(new Date(n.getFullYear(),n.getMonth()-1,1,12)); S.wrT=iso(new Date(n.getFullYear(),n.getMonth(),0,12)); } viewWRep(); };
+  $("#wrf").onchange=e=>{ S.wrF=e.target.value; S.wrK=""; viewWRep(); }; $("#wrt").onchange=e=>{ S.wrT=e.target.value; S.wrK=""; viewWRep(); };
+  let d; try{ d=await rpc("fx_worker_report",{p_from:S.wrF,p_to:S.wrT}); }catch(e){ $("#wrb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const L=d.items||[]; if(!L.length){ $("#wrb").innerHTML=`<div class="state"><strong>مفيش توزيع ورديات في الفترة دي</strong><div class="sub">التقرير بيشتغل لما رؤساء الورديات يسجّلوا العمال على الماكينات، والإنتاج يسلّم الأتواب بأوزانها.</div></div>`; return; }
+  const tk=L.reduce((s,x)=>s+(+x.kg||0),0), th=L.reduce((s,x)=>s+(+x.hours||0),0), E=L.filter(x=>x.eff!=null), F=L.filter(x=>x.first_pct!=null);
+  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null;
+  const eA=avg(E.map(x=>+x.eff)), fA=F.length?(F.reduce((s,x)=>s+ +x.first_pct,0)/F.length).toFixed(1):null;
+  const col=(v,g,w)=>v==null?"":v>=g?"var(--ok)":v>=w?"var(--warn,#b7791f)":"var(--bad)";
+  $("#wrb").innerHTML=`<div class="tkpis"><div><b class="num">${L.length}</b><small>عامل</small></div><div><b class="num">${fmt(tk)}</b><small>كجم اتسلّمت</small></div><div><b class="num">${th?fmt2(tk/th):"—"}</b><small>كيلو في الساعة (متوسط)</small></div><div><b class="num">${eA!=null?eA+"%":"—"}</b><small>متوسط الكفاءة</small></div><div><b class="num">${fA!=null?fA+"%":"—"}</b><small>درجة أولى</small></div></div>
+    ${d.late&&d.late.length?`<div class="msg err">توزيع الوردية اتأخر ووصل تحذير لمدير المصنع ${d.late.length} مرة في الفترة دي.</div>`:""}
+    <section class="card pad" style="overflow-x:auto"><table class="ymt"><thead><tr><th>#</th><th>العامل</th><th>ورديات</th><th>ساعات</th><th>كجم</th><th>كجم/ساعة</th><th>الكفاءة</th><th>درجة أولى</th><th>عيوب عليه / 100 كجم</th></tr></thead><tbody>
+    ${L.map((x,i)=>`<tr class="click" data-w="${x.id}"><td class="num">${i+1}</td><td><b>${esc(x.name)}</b> <span class="num codev">${esc(x.code||"")}</span><div class="sub">${x.pattern} ساعات</div></td><td class="num">${x.shifts}</td><td class="num">${fmt2(x.hours)}</td><td class="num">${fmt2(x.kg||0)}</td><td class="num">${+x.hours?fmt2((+x.kg||0)/ +x.hours):"—"}</td>
+      <td class="num" style="color:${col(x.eff,95,85)}">${x.eff!=null?x.eff+"%":`<span class="sub" title="الماكينة لسه مالهاش معدل من دراسة الوقت">—</span>`}</td><td class="num" style="color:${col(x.first_pct,98,95)}">${x.first_pct!=null?x.first_pct+"%":"—"}</td><td class="num" style="color:${x.wdef100==null?"":+x.wdef100<=1?"var(--ok)":+x.wdef100<=3?"var(--warn,#b7791f)":"var(--bad)"}">${x.wdef100!=null?fmt2(x.wdef100):"—"}</td></tr><tr class="wrd" data-d="${x.id}" hidden><td colspan="9"></td></tr>`).join("")}
+    </tbody></table></section>
+    <div class="sub">الكفاءة = الإنتاج الفعلي ÷ المعيار من دراسة الوقت لكل ماكينة. الماكينة اللي مالهاش دراسة وقت بتظهر «—». الجودة بتحسب العيوب اللي على العامل بس (المكتب الفني بيحددها من أنواع العيوب).</div>`;
+  $("#wrb").onclick=async e=>{ const tr=e.target.closest("tr[data-w]"); if(!tr) return; const id=+tr.dataset.w, dr=$("#wrb").querySelector(`tr[data-d="${id}"]`); if(!dr.hidden){ dr.hidden=true; return; } dr.hidden=false; const c=dr.firstElementChild; c.innerHTML=`<div class="state">بيحمّل…</div>`;
+    let w; try{ w=await rpc("fx_worker_detail",{p_worker:id,p_from:S.wrF,p_to:S.wrT}); }catch(x){ c.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; return; }
+    const G={"1":"أولى","2":"تانية","3":"فرز"};
+    c.innerHTML=`<div class="stack" style="gap:6px"><b>الورديات</b>${(w.shifts||[]).map(s=>`<div class="m">${dday(s.date)} · ${s.pattern} ساعات · ${hm(s.start)} ← ${hm(s.end)} · ماكينات ${s.machines.join("، ")}</div>`).join("")||`<div class="sub">—</div>`}
+      <b>الأتواب</b>${(w.rolls||[]).map(r=>`<div class="m"><span class="num codev">${esc(r.no||"")}</span> · ماكينة ${esc(r.machine||"")} · <b class="num">${fmt2(r.kg)}</b> كجم${+r.share<1?` · نصيبه ${Math.round(r.share*100)}%`:""} · ${dt(r.at)} · ${r.grade?"درجة "+G[r.grade]:"لسه ماتفحصش"}${(r.defects||[]).length?" · "+r.defects.map(x=>`<span class="${x.worker?"badc":"chip"}">${esc(x.name)} × ${x.qty}</span>`).join(" "):""}</div>`).join("")||`<div class="sub">—</div>`}</div>`; };
+}
+
+/* QC: grade each roll and count its defects; defects the tech office marks as the worker's count against the worker */
+const GRADE_AR={"1":"أولى","2":"تانية","3":"فرز"};
+function qcRolls(b,d,can){ const R=b.roll_list||[]; if(!R.length) return "";
+  return `<div class="qrl">${R.map(r=>`<div class="qr" data-r="${r.id}"><span class="num codev">${esc(r.no||"")}</span> · <b class="num">${fmt2(r.kg)}</b> كجم · ${(r.workers||[]).length?r.workers.map(w=>esc(w.name)+(+w.s<1?` (${Math.round(w.s*100)}%)`:"")).join(" + "):`<span class="badc">من غير عامل</span>`}
+    · ${r.grade?`<span class="chip ${r.grade==="1"?"so-approved":""}">${GRADE_AR[r.grade]}</span>`:`<span class="sub">لسه ماتفحصش</span>`}${r.defects?" "+Object.entries(r.defects).map(([k,q])=>{ const t=(d.defect_types||[]).find(x=>x.code===k)||{}; return `<span class="${t.worker?"badc":"chip"}">${esc(t.name||k)} × ${q}</span>`; }).join(" "):""}
+    ${can?` <button class="linkbtn" data-rq>${r.grade?"تعديل":"افحص التوب"}</button>`:""}<div class="qre"></div></div>`).join("")}</div>`; }
+async function qcRollClick(e,d){
+  const row=e.target.closest(".qr"); if(!row) return false; const id=+row.dataset.r, box=row.querySelector(".qre");
+  const roll=(d.items||[]).flatMap(b=>b.roll_list||[]).find(r=>r.id===id)||{};
+  if(e.target.closest("[data-rq]")){ const T=(d.defect_types||[]).filter(t=>t.active), cur=roll.defects||{};
+    box.innerHTML=`<div class="stack" style="gap:6px;margin-top:6px;border:1px dashed var(--line);border-radius:12px;padding:10px"><div class="seg qg">${["1","2","3"].map(g=>`<button type="button" data-g="${g}" aria-pressed="${(roll.grade||"1")===g}">${GRADE_AR[g]}</button>`).join("")}</div>
+      <div class="sub">العيوب (الأحمر على العامل)</div><div class="row wrapbtns">${T.map(t=>`<span class="qd ${t.worker?"badc":"chip"}" data-c="${t.code}" style="cursor:pointer;user-select:none">${esc(t.name)} <b class="num qn">${cur[t.code]||0}</b> <button type="button" class="linkbtn" data-m>−</button></span>`).join("")}</div>
+      <div class="sub">اضغط على العيب يزيد واحد، و − ينقص.</div><div class="row wrapbtns"><button class="btn sm primary" data-rs>حفظ</button></div><div class="qrm"></div></div>`; return true; }
+  const g=e.target.closest(".qg [data-g]"); if(g){ row.querySelectorAll(".qg [data-g]").forEach(x=>x.setAttribute("aria-pressed",x===g)); return true; }
+  const qd=e.target.closest(".qd"); if(qd){ const n=qd.querySelector(".qn"); n.textContent=Math.max(0,+n.textContent+(e.target.closest("[data-m]")?-1:1)); return true; }
+  const sv=e.target.closest("[data-rs]"); if(sv){ const def={}; row.querySelectorAll(".qd").forEach(x=>{ const q=+x.querySelector(".qn").textContent; if(q>0) def[x.dataset.c]=q; });
+    const gr=(row.querySelector('.qg [aria-pressed="true"]')||{}).dataset; busyBtn(sv,true);
+    try{ await rpc("fx_roll_qc_set",{p_roll:id,p_grade:gr?gr.g:"1",p_defects:def}); toast("اتسجّل فحص التوب"); viewQC(); }catch(x){ busyBtn(sv,false); row.querySelector(".qrm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return true; }
+  return true; }
+function qcDefTypes(d){ const box=$("#qcdt"); if(!box) return; const can=d.dcan&&!S.me.preview;
+  box.innerHTML=`<details class="card pad"><summary class="sub">أنواع العيوب (${(d.defect_types||[]).filter(t=>t.active).length}) · الأحمر بيتحسب على العامل</summary><div class="stack" style="gap:6px;margin-top:8px">${(d.defect_types||[]).map(t=>`<div class="row wrapbtns dtr" data-c="${t.code}"><span class="${t.worker?"badc":"chip"}">${esc(t.name)}</span><span class="sub">${t.worker?"على العامل":"مش على العامل"}${t.active?"":" · موقوف"}</span>${can?`<button class="linkbtn" data-dw>${t.worker?"خليه مش على العامل":"خليه على العامل"}</button><button class="linkbtn" data-da>${t.active?"أوقفه":"شغّله"}</button>`:""}</div>`).join("")}
+    ${can?`<div class="row wrapbtns"><input id="dtn" placeholder="اسم عيب جديد" style="flex:1;min-width:0"><label class="sub"><input type="checkbox" id="dtw"> على العامل</label><button class="btn sm primary" id="dtadd">أضف</button></div>`:`<div class="sub">المكتب الفني أو الجودة أو مدير المصنع بيعدّلوا القايمة.</div>`}</div></details>`;
+  const save=async p=>{ try{ await rpc("fx_defect_type_save",{p}); toast("اتحفظ"); viewQC(); }catch(x){ toast(errText(x),true); } };
+  box.onclick=e=>{ const r=e.target.closest(".dtr"); const T=r&&(d.defect_types||[]).find(t=>t.code===r.dataset.c);
+    if(e.target.closest("[data-dw]")) return save({code:T.code,name:T.name,worker:!T.worker,active:T.active});
+    if(e.target.closest("[data-da]")) return save({code:T.code,name:T.name,worker:T.worker,active:!T.active});
+    if(e.target.closest("#dtadd")){ const n=$("#dtn").value.trim(); if(!n){ toast("اكتب اسم العيب",true); return; } save({name:n,worker:$("#dtw").checked}); } }; }
 async function viewTech(){
   navRecord(); const v=$("#view");
   v.innerHTML=header("المكتب الفني",refreshBtn())+`<div class="sub">كروت تشغيل الماكينات: قراءة الويسكو لكل خيط ← طول الغرزة ونسبة السحب أوتوماتيك. الكارت بيتعتمد من مدير المصنع، وأي تعديل بعد الاعتماد بيعمل نسخة جديدة.</div>
@@ -2645,7 +2777,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qc:viewQC,
+function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
@@ -7022,6 +7154,7 @@ async function openLink(kind,id){
   try{
     if(kind==="matdiv"){ matDivEdit(String(id)); return; }
     if(kind==="qc"){ goTab("qc"); return; }
+    if(kind==="shift"){ S.shDate=null; goTab("shift"); return; }
     if(kind==="wo"){ const l=await rpc("fx_work_orders",{p_open_only:false}); const w=(l||[]).find(x=>String(x.id)===String(id)); if(w) openWODetail(w); else toast("الأمر ده مش موجود",true); }
     else if(kind==="reservation"){ const l=await rpc("fx_reservations",{p_status:"all"}); const r=(l||[]).find(x=>String(x.id)===String(id)); if(r) openResDetail(r); else toast("الحجز ده مش ظاهر لك",true); }
     else if(kind==="so"){ openSO(+id); }
