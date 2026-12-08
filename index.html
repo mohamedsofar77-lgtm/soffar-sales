@@ -1098,7 +1098,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261208141422";
+const APP_VERSION = "20261208142739";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2378,7 +2378,7 @@ async function viewShift(){
     if(e.target.closest("[data-x]")){ f.innerHTML=""; return; }
     const sv=e.target.closest("[data-save]"); if(sv){ const er=f.querySelector(".sfe"); const ms=[...(f._sel||[])];
       if(!f.querySelector(".sfw").value){ er.innerHTML=`<div class="msg err">اختار العامل.</div>`; return; } if(!ms.length){ er.innerHTML=`<div class="msg err">اختار ماكينة واحدة على الأقل.</div>`; return; }
-      busyBtn(sv,true); try{ const r=await rpc("fx_shift_assign",{p:{date:d.date,pattern:p,slot:s,worker:+f.querySelector(".sfw").value,machines:ms,from:f.querySelector(".sff").value||null,to:f.querySelector(".sft").value||null,note:f.querySelector(".sfn").value||null}}); toast(r.relinked?`اتسجّل · واتربط ${r.relinked} توب بالعامل`:"اتسجّل التوزيع"); viewShift(); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
+      busyBtn(sv,true); try{ const r=await rpc("fx_shift_save",{p_data:{date:d.date,pattern:p,slot:s,worker:+f.querySelector(".sfw").value,machines:ms,from:f.querySelector(".sff").value||null,to:f.querySelector(".sft").value||null,note:f.querySelector(".sfn").value||null}}); toast(r.relinked?`اتسجّل · واتربط ${r.relinked} توب بالعامل`:"اتسجّل التوزيع"); viewShift(); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
     const it=e.target.closest("[data-a]"); if(!it) return; const id=+it.dataset.a, am=it.querySelector(".am");
     if(e.target.closest("[data-end]")){ am.innerHTML=`<div class="row wrapbtns" style="margin-top:6px"><label class="sub">العامل سلّم الساعة</label><input type="time" class="ae"><button class="btn sm primary" data-end2>سجّل</button></div><div class="sub">بعدها وزّع العامل اللي استلم على باقي الوردية من «وزّع عامل ← بديل لجزء من الوردية».</div>`; return; }
     const e2=e.target.closest("[data-end2]"); if(e2){ const t=am.querySelector(".ae").value; if(!t){ toast("اختار الساعة",true); return; } busyBtn(e2,true); try{ await rpc("fx_shift_end",{p_id:id,p_at:t}); toast("اتسجّل وقت التسليم"); viewShift(); }catch(x){ busyBtn(e2,false); am.insertAdjacentHTML("beforeend",`<div class="msg err">${esc(errText(x))}</div>`); } return; }
@@ -2397,7 +2397,7 @@ async function shiftWorkers(can){
   if(box.querySelector("#wadd")) box.querySelector("#wadd").onclick=()=>{ box.querySelector("#wnew").innerHTML=form(null); };
   box.onclick=async e=>{ const ed=e.target.closest("[data-we]"); if(ed){ const it=ed.closest("[data-w]"); it.querySelector(".wm").innerHTML=form(W.find(w=>w.id===+it.dataset.w)); return; }
     const sv=e.target.closest("[data-ws]"); if(!sv) return; const f=sv.closest(".wf"), er=f.querySelector(".we"); busyBtn(sv,true);
-    try{ await rpc("fx_worker_save",{p:{id:f.dataset.id?+f.dataset.id:null,name:f.querySelector(".wn").value,code:f.querySelector(".wc").value,pattern:+f.querySelector(".wp").value,job:f.querySelector(".wj").value,active:f.querySelector(".wa")?f.querySelector(".wa").checked:true,section:"نسيج دائري"}}); toast("اتحفظ"); delete box.dataset.open; shiftWorkers(can); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+    try{ await rpc("fx_worker_upsert",{p_data:{id:f.dataset.id?+f.dataset.id:null,name:f.querySelector(".wn").value,code:f.querySelector(".wc").value,pattern:+f.querySelector(".wp").value,job:f.querySelector(".wj").value,active:f.querySelector(".wa")?f.querySelector(".wa").checked:true,section:"نسيج دائري"}}); toast("اتحفظ"); delete box.dataset.open; shiftWorkers(can); }catch(x){ busyBtn(sv,false); er.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
 }
 /* ---------- worker efficiency report (factory manager / production) ---------- */
 async function viewWRep(){
@@ -2452,7 +2452,7 @@ async function qcRollClick(e,d){
 function qcDefTypes(d){ const box=$("#qcdt"); if(!box) return; const can=d.dcan&&!S.me.preview;
   box.innerHTML=`<details class="card pad"><summary class="sub">أنواع العيوب (${(d.defect_types||[]).filter(t=>t.active).length}) · الأحمر بيتحسب على العامل</summary><div class="stack" style="gap:6px;margin-top:8px">${(d.defect_types||[]).map(t=>`<div class="row wrapbtns dtr" data-c="${t.code}"><span class="${t.worker?"badc":"chip"}">${esc(t.name)}</span><span class="sub">${t.worker?"على العامل":"مش على العامل"}${t.active?"":" · موقوف"}</span>${can?`<button class="linkbtn" data-dw>${t.worker?"خليه مش على العامل":"خليه على العامل"}</button><button class="linkbtn" data-da>${t.active?"أوقفه":"شغّله"}</button>`:""}</div>`).join("")}
     ${can?`<div class="row wrapbtns"><input id="dtn" placeholder="اسم عيب جديد" style="flex:1;min-width:0"><label class="sub"><input type="checkbox" id="dtw"> على العامل</label><button class="btn sm primary" id="dtadd">أضف</button></div>`:`<div class="sub">المكتب الفني أو الجودة أو مدير المصنع بيعدّلوا القايمة.</div>`}</div></details>`;
-  const save=async p=>{ try{ await rpc("fx_defect_type_save",{p}); toast("اتحفظ"); viewQC(); }catch(x){ toast(errText(x),true); } };
+  const save=async p=>{ try{ await rpc("fx_defect_save",{p_data:p}); toast("اتحفظ"); viewQC(); }catch(x){ toast(errText(x),true); } };
   box.onclick=e=>{ const r=e.target.closest(".dtr"); const T=r&&(d.defect_types||[]).find(t=>t.code===r.dataset.c);
     if(e.target.closest("[data-dw]")) return save({code:T.code,name:T.name,worker:!T.worker,active:T.active});
     if(e.target.closest("[data-da]")) return save({code:T.code,name:T.name,worker:T.worker,active:!T.active});
