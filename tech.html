@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209100840";
+const APP_VERSION = "20261209100950";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2779,6 +2779,8 @@ async function viewIoT(){
       <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:1.1rem">${esc(x.mname||"مش مربوطة بماكينة")} <span class="num codev">${esc(x.code)}</span></b>
         <span class="chip ${on?"so-approved":"so-pending"}">${on?"متصلة":"مش متصلة"} · آخر إشارة ${ago(x.last_at)}</span></div>
       <div class="tkpis"><div><b class="num">${on?x.rpm:"—"}</b><small>لفة في آخر دقيقة</small></div><div><b class="num">${fmt(x.hour)}</b><small>لفة في آخر ساعة</small></div><div><b class="num">${fmt(x.today)}</b><small>لفة النهارده (من 7 الصبح)</small></div><div><b class="num">${x.run_min}</b><small>دقيقة شغل النهارده</small></div></div>
+      <div class="tkpis"><div><b class="num">${x.roll_revs!=null?fmt(x.roll_revs):"—"}</b><small>لفات التوب اللي على الماكينة${x.last_cut_at?` (من ${hm(x.last_cut_at)})`:""}</small></div><div><b class="num">${x.cuts_today||0}</b><small>توب اتفصل النهارده</small></div>
+        <div><b class="num" style="color:${!x.inv?"var(--mut)":x.inv.fault?"var(--bad)":x.inv.run?"var(--ok)":"inherit"}">${!x.inv?"—":!x.inv.ok?"مفيش رد":x.inv.fault?"عطل "+x.inv.fault:x.inv.run?fmt2(x.inv.hz)+" Hz":"واقف"}</b><small>الإنفرتر${!x.inv?" (مش متوصل)":""}</small></div></div>
       <div class="io-spark" title="اللفات كل دقيقة، آخر ساعة">${sp.map(n=>`<i style="height:${Math.max(2,Math.round(n/mx*44))}px"></i>`).join("")||`<span class="sub">مفيش قراءات في آخر ساعة</span>`}</div>
       <div class="msg ${st?"ok":""}" style="margin:0">${st?`<b>مقارنة شغالة من ${hm(st)}:</b> البرنامج عدّ <b class="num" style="font-size:1.2rem">${fmt(x.since_revs!=null&&first===st?x.since_revs:"…")}</b> لفة. قارنها بفرق عدّاد الماكينة من نفس الوقت.`:"عشان تقارن بعدّاد الماكينة: اكتب قراية العدّاد في ورقة، ودوس «ابدأ مقارنة» في نفس اللحظة."}</div>
       <div class="row wrapbtns"><button class="btn sm ${st?"":"primary"}" data-cmp="${esc(x.code)}">${st?"ابدأ مقارنة جديدة من دلوقتي":"ابدأ مقارنة"}</button>${st?`<button class="btn sm" data-cmpx="${esc(x.code)}">وقّف المقارنة</button>`:""}
