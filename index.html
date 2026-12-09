@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209162104";
+const APP_VERSION = "20261209162402";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1835,12 +1835,20 @@ const MOPT={};
 async function machOptions(o){ const k=(o.wo||"")+"|"+(o.spec||""); if(!MOPT[k]) MOPT[k]=rpc("fx_wo_machine_options",{p_wo:o.wo||null,p_spec:o.spec||null}).catch(e=>{ delete MOPT[k]; throw e; }); return MOPT[k]; }
 async function fillMachSel(sel, o, cur){ if(!sel) return; let d; try{ d=await machOptions(o); }catch(e){ return; } if(!d||!sel.isConnected) return;
   const L=d.machines||[];
-  sel.innerHTML=`<option value="">— ${d.type?`ماكينة ${esc(d.type)} (${L.length})`:`كل الماكينات (${L.length})`} —</option>`+L.map(m=>`<option value="${esc(m.code)}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.inch?` · ${m.inch}″ × ${m.gauge}G`:""}${m.feeders?` · ${m.feeders} مغذي`:""} · ${m.had_card?"✓ اشتغلت الخامة دي · ":""}${m.running?"عليها شغل":"فاضية"}${m.waiting?` · ${m.waiting} مستني`:""}${+m.kg?` · ${fmt(m.kg)} كجم`:""}</option>`).join("");
-  let h=sel.parentElement.querySelector(".mtyph"); if(!d.type){ if(!h){ h=document.createElement("small"); h.className="mtyph badc"; sel.parentElement.appendChild(h); } h.textContent="الخامة ملهاش نوع ماكينة، حدده من الأساسيات ← الخامات"; } else if(h) h.remove(); }
-const WSLITS=`<datalist id="wslits"><option value="مقفول بإبرة شق"><option value="مقفول بدون إبرة شق"><option value="مفتوح"></datalist>`;
+  sel.innerHTML=`<option value="">— ${d.type?`ماكينة ${esc(d.type)} (${L.length})`:`كل الماكينات (${L.length})`} —</option>`+L.map(m=>`<option value="${esc(m.code)}" data-body="${esc(m.body||"")}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.body?` · ${BODY_AR[m.body]}`:""}${m.inch?` · ${m.inch}″ × ${m.gauge}G`:""}${m.feeders?` · ${m.feeders} مغذي`:""} · ${m.had_card?"✓ اشتغلت الخامة دي · ":""}${m.running?"عليها شغل":"فاضية"}${m.waiting?` · ${m.waiting} مستني`:""}${+m.kg?` · ${fmt(m.kg)} كجم`:""}</option>`).join("");
+  let h=sel.parentElement.querySelector(".mtyph"); if(!d.type){ if(!h){ h=document.createElement("small"); h.className="mtyph badc"; sel.parentElement.appendChild(h); } h.textContent="الخامة ملهاش نوع ماكينة، حدده من الأساسيات ← الخامات"; } else if(h) h.remove(); slitSync(sel); }
+const WSLITS=`<datalist id="wslits"><option value="مقفول بإبرة شق"><option value="مقفول بدون إبرة شق"><option value="مفتوح"></datalist><datalist id="wslitc"><option value="مقفول بإبرة شق"><option value="مقفول بدون إبرة شق"></datalist>`;
+const BODY_AR={open:"مفتوح",closed:"مقفول"};
+/* slit follows the machine body: open machine -> no slit choice (saved as مفتوح), closed -> the two closed choices, unknown -> all three */
+function slitSync(sel){ if(!sel) return; const inp=sel.id==="wmach"?document.getElementById("wslit"):sel.closest(".row")&&sel.closest(".row").querySelector("[data-sl]"); if(!inp) return;
+  const o=sel.selectedOptions[0], b=o&&o.dataset.body||"", box=inp.id==="wslit"?inp.closest("label"):inp;
+  if(!document.getElementById("wslitc")) document.body.insertAdjacentHTML("beforeend",`<div hidden>${WSLITS}</div>`);
+  if(b==="open"){ inp.value="مفتوح"; box.hidden=true; }
+  else { box.hidden=false; if(b==="closed"){ inp.setAttribute("list","wslitc"); if(inp.value==="مفتوح") inp.value=""; } else inp.setAttribute("list","wslits"); } }
+document.addEventListener("change",e=>{ const t=e.target; if(t&&t.matches&&t.matches("select[data-ms],#wmach")) slitSync(t); });
 const canPickMachine=()=>!S.me.preview&&(S.me.realRole==="admin"||["planning","factory_manager","management","training"].includes(S.me.department));
 function woMachOpts(L,type,cur){ const ok=L.filter(m=>!type||!m.type||m.type===type), use=ok.length?ok:L;
-  return `<option value="">— اختار الماكينة —</option>`+use.map(m=>`<option value="${esc(m.code)}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.cur&&m.cur.inch?` · ${m.cur.inch}″ × ${m.cur.gauge}G`:""}${m.cur&&m.cur.feeders?` · ${m.cur.feeders} مغذي`:""}${m.type?` · ${esc(m.type)}`:""}</option>`).join(""); }
+  return `<option value="">— اختار الماكينة —</option>`+use.map(m=>`<option value="${esc(m.code)}" data-body="${esc(m.body||"")}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.body?` · ${BODY_AR[m.body]}`:""}${m.cur&&m.cur.inch?` · ${m.cur.inch}″ × ${m.cur.gauge}G`:""}${m.cur&&m.cur.feeders?` · ${m.cur.feeders} مغذي`:""}${m.type?` · ${esc(m.type)}`:""}</option>`).join(""); }
 /* tech office: work orders the planning sent to a machine, waiting for their card */
 async function techWoQueue(box, lim){
   let L; try{ L=await rpc("fx_tech_wo_queue")||[]; }catch(e){ box.innerHTML=""; return []; }
@@ -6006,7 +6014,7 @@ async function bMachines(box){
       return `<div class="card pad mcard click" data-mc="${esc(m.code)}" role="button" tabindex="0"><div class="mh"><div class="grow"><div class="t">${esc(m.name)} ${cd(m.code)}</div>
         <div class="sub">${[m.maker,m.model,m.year,m.sn&&("SN "+m.sn)].filter(Boolean).map(esc).join(" · ")}</div></div><span class="chip ch-m">${esc(m.sub||m.type)}</span></div>
         <div class="mspec"><div><b class="num">${c.inch??"—"}</b><small>بوصة</small></div><div><b class="num">${c.gauge??"—"}</b><small>جوج</small></div><div><b class="num">${c.feeders??"—"}</b><small>مكوك</small></div><div><b class="num">${c.needles!=null?fmt(c.needles):"—"}</b><small>إبرة</small></div></div>
-        <div class="chips"><span class="chip ${m.dept==="نسيج مستطيل"?"ch-r":"ch-d"}">${esc(m.dept.replace("نسيج","تريكو"))}</span>${(m.cyl||[]).length>1?`<span class="chip ch-r">${m.cyl.length} سلندر</span>`:""}<span class="chip ch-a">${nm} خامة ${esc(m.type)}</span>${m.issues.map(i=>`<span class="lockc">⚠️ ${esc(i)}</span>`).join("")}</div></div>`; }).join(""):`<div class="state"><strong>مفيش نتايج</strong></div>`;
+        <div class="chips"><span class="chip ${m.dept==="نسيج مستطيل"?"ch-r":"ch-d"}">${esc(m.dept.replace("نسيج","تريكو"))}</span>${(m.cyl||[]).length>1?`<span class="chip ch-r">${m.cyl.length} سلندر</span>`:""}${m.body?`<span class="chip ${m.body==="open"?"ch-r":"ch-d"}">${BODY_AR[m.body]}</span>`:`<span class="lockc">⚠️ مفتوح ولا مقفول؟</span>`}<span class="chip ch-a">${nm} خامة ${esc(m.type)}</span>${m.issues.map(i=>`<span class="lockc">⚠️ ${esc(i)}</span>`).join("")}</div></div>`; }).join(""):`<div class="state"><strong>مفيش نتايج</strong></div>`;
   };
   bindToolbar(draw); draw();
   $("#mdept").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.mDept=b.dataset.k; S.mType=""; $("#mdept").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); draw(); };
@@ -6041,6 +6049,7 @@ function editMachine(m){ const c=m.cur;
    <label><span>اسم الماكينة (زي ما بيتقال في المصنع)</span><input type="text" id="mn" value="${esc(m.name)}"></label>
    <div class="row"><label class="grow"><span>الشركة</span><input type="text" id="mmk" value="${esc(m.maker||"")}"></label><label class="grow"><span>الموديل</span><input type="text" id="mmd" value="${esc(m.model||"")}"></label></div>
    <div class="row"><label class="grow"><span>سنة الصنع</span><input type="number" inputmode="numeric" id="myr" value="${m.year||""}"></label><label class="grow"><span>SN</span><input type="text" id="msn" value="${esc(m.sn||"")}"></label></div>
+   <label><span>جسم الماكينة</span><select id="mbody"><option value="">— مش متحدد —</option><option value="closed" ${m.body==="closed"?"selected":""}>مقفول (تيوب)</option><option value="open" ${m.body==="open"?"selected":""}>مفتوح</option></select></label>
    <label><span>النوع التفصيلي</span><input type="text" id="msub" value="${esc(m.sub||"")}" placeholder="مثلاً Single Strip أو Full Jacquard"></label>
    <div class="flabel">السلندر المتركّب ${cd(c.code||"")}</div>
    <div class="row"><label class="grow"><span>جوج (مفتوح مؤقتًا)</span><input type="number" inputmode="numeric" id="mgg" value="${c.gauge??""}"></label><label class="grow"><span>بوصة</span><input type="number" inputmode="decimal" id="min" value="${c.inch??""}"></label><label class="grow"><span>مكوك</span><input type="number" inputmode="numeric" id="mfd" value="${c.feeders??""}"></label><label class="grow"><span>إبرة</span><input type="number" inputmode="numeric" id="mnd" value="${c.needles??""}"></label></div>
@@ -6048,7 +6057,7 @@ function editMachine(m){ const c=m.cur;
    <label><span>ملاحظات</span><input type="text" id="mnt" value="${esc(m.note||"")}"></label>
    <div id="mem"></div><div class="row"><button class="btn primary grow" id="msv">حفظ</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
   $("#msv").onclick=async()=>{ $("#msv").disabled=true;
-    try{ await rpc("fx_machine_save",{p_code:m.code,p_data:{name:$("#mn").value,maker:$("#mmk").value,model:$("#mmd").value,year:$("#myr").value,sn:$("#msn").value,sub:$("#msub").value,note:$("#mnt").value,cyl_code:c.code||"",inch:$("#min").value,feeders:$("#mfd").value,needles:$("#mnd").value,gauge:$("#mgg").value,ctr:$("#mct").value,dtr:$("#mdt").value,...($("#mfg")?{fing:$("#mfg").value}:{})}});
+    try{ await rpc("fx_machine_save",{p_code:m.code,p_data:{name:$("#mn").value,maker:$("#mmk").value,model:$("#mmd").value,year:$("#myr").value,sn:$("#msn").value,sub:$("#msub").value,body:$("#mbody").value,note:$("#mnt").value,cyl_code:c.code||"",inch:$("#min").value,feeders:$("#mfd").value,needles:$("#mnd").value,gauge:$("#mgg").value,ctr:$("#mct").value,dtr:$("#mdt").value,...($("#mfg")?{fing:$("#mfg").value}:{})}});
       S.mach=null; closeAllSheets(); toast("اتحفظ"); if(S.tab==="basics") viewBasics(); setTimeout(()=>openMachine(m.code),80); }
     catch(e){ $("#mem").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#msv").disabled=false; } };
 }
