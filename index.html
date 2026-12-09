@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209100603";
+const APP_VERSION = "20261209100840";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2431,7 +2431,7 @@ async function rollLabelHTML(r){
   qwCss();
   const lib=await qrLib(); const q=lib?qrSvg(lib,[r.no,r.wo,r.spec||"",r.kg+"kg","Grade "+(GR_AR[r.grade]||r.grade),r.machine,r.yarn||"",dmy(r.at),r.shift?"Shift "+r.shift:""].join("|")):"";
   return `<div class="rl"><div class="rl-tp"><b>صفار جروب</b><span>SOFFAR GROUP</span></div>
-    <div class="rl-r"><div class="rl-nm"><h1>${esc(r.spec||"")}</h1><div class="rl-w"><small>صافي</small><b class="n">${esc(String(r.kg))}</b><i>كجم</i></div></div><div class="rl-g"><b>${GR_AR[r.grade]||esc(r.grade||"")}</b><small>الدرجة</small></div>${q?`<div class="rl-q">${q}</div>`:""}</div>
+    <div class="rl-r"><div class="rl-nm"><h1>${esc(r.spec||"")}</h1><div class="rl-g"><small>الدرجة</small><b>${GR_AR[r.grade]||esc(r.grade||"")}</b></div></div><div class="rl-w"><small>صافي</small><b class="n" style="font-size:${String(r.kg).length<=3?6:String(r.kg).length===4?5:4.2}mm">${esc(String(r.kg))}</b><i>كجم</i></div>${q?`<div class="rl-q">${q}</div>`:""}</div>
     <div class="rl-kv"><div><span>أمر</span><b class="n">${esc(r.wo||"")}</b></div><div><span>ماكينة</span><b>${esc(r.machine||"")}</b></div>
       <div><span>العامل</span><b>${esc(r.worker||"—")}</b></div><div><span>الفاحص</span><b>${esc(r.inspector||"")}</b></div>
       <div class="rl-y"><span>لوط الغزل</span><b class="n">${esc(r.yarn||"—")}</b></div></div>
@@ -2748,9 +2748,9 @@ body.qw-open{overflow:hidden}
 .rl-tp b{font-size:2.5mm}.rl-tp span{font-size:1.5mm;letter-spacing:.14em;font-weight:700}
 .rl-r{display:flex;gap:1mm;padding:1mm 2mm 0;align-items:stretch}.rl-nm{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:.6mm;min-width:0}
 .rl-nm h1{font-size:2.9mm;line-height:1.15;margin:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rl-w{align-self:flex-start;background:#000;color:#fff;border-radius:.7mm;padding:.2mm 1.2mm;display:flex;align-items:baseline;gap:.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rl-w small{font-size:1.4mm}.rl-w b{font-size:3.2mm;line-height:1.1}.rl-w i{font-style:normal;font-size:1.4mm}
-.rl-g{width:8.6mm;flex:none;border:.5mm solid #000;border-radius:1mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.rl-g b{font-size:6.4mm;line-height:1;font-weight:900}.rl-g small{font-size:1.3mm;font-weight:700}
+.rl-w{width:15mm;flex:none;background:#000;color:#fff;border-radius:1mm;text-align:center;display:flex;flex-direction:column;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rl-w small{font-size:1.4mm;font-weight:700}.rl-w b{font-size:6mm;line-height:1;font-weight:900}.rl-w i{font-style:normal;font-size:1.5mm;font-weight:700}
+.rl-g{align-self:flex-start;border:.4mm solid #000;border-radius:.7mm;padding:0 1.2mm;display:flex;align-items:baseline;gap:.8mm}.rl-g small{font-size:1.4mm;font-weight:700}.rl-g b{font-size:3.2mm;line-height:1.1;font-weight:900}
 .rl-q{width:13.6mm;height:13.6mm;flex:none;padding:.5mm;border:.35mm solid #000;border-radius:1mm;box-sizing:border-box}
 .rl-kv{display:grid;grid-template-columns:1fr 1fr;column-gap:1.6mm;padding:1mm 2mm 0;font-size:1.75mm;line-height:1.5}
 .rl-kv div{display:flex;justify-content:space-between;gap:1mm;border-bottom:.2mm dotted #888;white-space:nowrap;overflow:hidden}.rl-kv span{color:#333}.rl-kv b{overflow:hidden;text-overflow:ellipsis}
