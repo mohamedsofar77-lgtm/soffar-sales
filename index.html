@@ -1088,6 +1088,7 @@ button.kpi:hover,.quick button:hover,.fam-card:hover,.item.tkt:hover,.tklist .ro
 .swc small{font-size:11.5px;color:var(--muted)}
 .swbig{width:72px;height:72px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .swbig.tcx{border-radius:12px}.swbig.approx{outline:2px dashed var(--line);outline-offset:2px}
+input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:default}
 </style>
 </head>
 <body>
@@ -1103,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209162402";
+const APP_VERSION = "20261209162745";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1873,9 +1874,15 @@ async function lotPicker(box, woId, o){ o=o||{}; box.innerHTML=`<div class="sub"
   let d; try{ d=await rpc("fx_wo_yarn_opts",{p_wo:woId}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return null; }
   const Y=(d&&d.yarns)||[], edit=!!(d&&d.can)&&!o.readonly&&!S.me.preview;
   if(!Y.length){ box.innerHTML=`<div class="sub">المواصفة دي مفيهاش غزلات متسجلة.</div>`; return {get:()=>null,missing:()=>""}; }
-  const knit=()=>{ const ww=o.woWaste?o.woWaste():null; return (+d.knit||0)*(ww==null?1:(1+ww/100)/(1+(+d.wo_waste||0)/100)); };
-  const wv=y=>{ const i=box.querySelector(`[data-yw="${y.sy}"]`); return i&&i.value!==""?+i.value:(+y.waste||0); };
-  const req=y=>Math.round(knit()*(+y.pct)/100*(1+wv(y)/100)*10)/10;
+  /* each yarn has its own waste (spec, or changed for this order); the order's waste is their weighted average by the yarn %.
+     A spec with no yarn waste at all falls back to the order's own waste. */
+  const yi=y=>box.querySelector(`[data-yw="${y.sy}"]`);
+  const hasW=()=>Y.some(y=>y.spec_waste!=null||(yi(y)&&yi(y).value!==""));
+  const woW=()=>{ const ww=o.woWaste?o.woWaste():null; return ww==null?(+d.wo_waste||0):ww; };
+  const wv=y=>{ const i=yi(y); if(i&&i.value!=="") return +i.value; if(!i) return +y.waste||0; return hasW()?(+y.spec_waste||0):woW(); };
+  const qty=()=>d.qty!=null?+d.qty:(+d.knit||0)/(1+(+d.wo_waste||0)/100);
+  const req=y=>Math.round(qty()*(+y.pct)/100*(1+wv(y)/100)*10)/10;
+  const avgW=()=>{ const sp=Y.reduce((a,y)=>a+(+y.pct||0),0); return sp?Math.round(Y.reduce((a,y)=>a+(+y.pct||0)*wv(y),0)/sp*100)/100:0; };
   const nm=y=>`${y.count?`<span class="num">${esc(y.count)}</span> `:""}${esc(y.yarn||y.item)}`;
   box.innerHTML=`${d.lot_note?`<div class="msg warn">الإنتاج رجّعه عشان لوط الغزل: ${esc(d.lot_note)}</div>`:""}
     <div class="lpk">${Y.map(y=>`<div class="lpy" data-y="${y.sy}"><div class="lph"><span><b>${nm(y)}</b> <span class="sub">· ${fmt2(y.pct)}%</span></span><span>مطلوب <b class="num lrq"></b> كجم</span></div>
@@ -1887,7 +1894,9 @@ async function lotPicker(box, woId, o){ o=o||{}; box.innerHTML=`<div class="sub"
     const sel=row.querySelector("select"); if(!sel) return; const cur=sel.value||String(y.lot_id||"");
     sel.innerHTML=`<option value="">— اختار لوط —</option>`+(y.lots||[]).map(l=>{ const ok=+l.avail>=r-1e-9; return `<option value="${l.id}" ${ok?"":"disabled"} ${String(l.id)===cur&&ok?"selected":""}>لوط ${esc(l.lot)} · متاح ${fmt(l.avail)} كجم${ok?"":" · مش مكفي"}</option>`; }).join("");
     if(!(y.lots||[]).some(l=>+l.avail>=r-1e-9)) row.querySelector(".lpw").insertAdjacentHTML("beforeend",` · <span class="badc">مفيش لوط مكفي في المخزن من الصنف ده</span>`); });
-  draw(); box.oninput=e=>{ if(e.target.matches("[data-yw]")) draw(); }; if(o.woWaste&&o.wasteInput) o.wasteInput.addEventListener("input",draw);
+  const syncW=()=>{ const wi=o.wasteInput; if(!wi) return; if(hasW()){ wi.value=avgW(); wi.readOnly=true; wi.classList.add("wauto"); wi.title="محسوبة أوتوماتيك من هالك كل فتلة × نسبتها في المواصفة"; } else { wi.readOnly=false; wi.classList.remove("wauto"); wi.title="المواصفة مفيهاش هالك للفتل، اكتبه يدوي أو سجّله من المواصفة ← الهالك لكل فتلة"; } };
+  const draw0=draw; const drawAll=()=>{ syncW(); draw0(); };
+  drawAll(); box.oninput=e=>{ if(e.target.matches("[data-yw]")) drawAll(); }; if(o.woWaste&&o.wasteInput) o.wasteInput.addEventListener("input",()=>{ if(!o.wasteInput.readOnly) draw0(); });
   return { get:()=>edit?JSON.stringify(Y.map(y=>{ const sel=box.querySelector(`[data-yl="${y.sy}"]`), wi=box.querySelector(`[data-yw="${y.sy}"]`); return {sy:y.sy,lot:sel&&sel.value?+sel.value:null,waste:wi&&wi.value!==""?+wi.value:null}; })):null,
     missing:()=>Y.filter(y=>{ const sel=box.querySelector(`[data-yl="${y.sy}"]`); return sel?!sel.value:!y.lot_id; }).map(y=>y.yarn||y.item).join("، ") }; }
 /* planning: split one order into several work orders (one per machine / yarn lot / delivery) */
@@ -2044,7 +2053,7 @@ async function planMachineQueue(box, after, only){
     ${L.map(w=>`<div class="twq" data-w="${w.id}" data-key="${esc(norm([w.wo_no,w.customer_name,w.spec_name,w.spec_code,w.color,w.machine_type,w.slit].join(" ")))}"><div class="mid"><div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.machine_type?` <span class="chip s">${esc(w.machine_type)}</span>`:""}</div>
       <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}${w.split_of?` · <span class="chip st-waiting">جزء ${w.split_seq} من <span class="num">${esc(w.split_no||"")}</span> (إجمالي <span class="num">${fmt(w.split_total)}</span> كجم)</span> <button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button>`:["requested","waiting"].includes(w.status)?` · <button class="linkbtn" data-split="${w.id}">✂ قسّم على كذا أمر شغل</button>`:""}</div>
       ${w.machine_note?`<div class="msg warn" style="margin-top:6px">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}${w.lot_note?`<div class="msg warn" style="margin-top:6px">الإنتاج رجّعه عشان لوط الغزل: ${esc(w.lot_note)}</div>`:w.lots_missing?`<div class="m"><span class="chip st-requested">محتاج لوط غزل</span>${w.machine_code?` · على ماكينة <span class="num">${esc(w.machine_code)}</span>`:""}</div>`:""}${(w.sibs||[]).length?`<div class="row wrapbtns" style="margin-top:6px;align-items:center;gap:6px"><small>الماكينة:</small><select data-after style="min-width:0;flex:1"><option value="">ماكينة تانية (يشتغل بالتوازي)</option>${w.sibs.map(x=>`<option value="${x.id}" data-mc="${esc(x.machine)}" ${String(w.after_wo)===String(x.id)?"selected":""}>نفس ماكينة ${esc(x.no)} (${esc(x.mname||x.machine)}) · يبدأ بعد ما يخلص</option>`).join("")}</select></div>`:""}<div class="lotbox"></div><div class="twm"></div></div>
-      <div class="row wrapbtns" style="gap:6px"><select data-ms style="min-width:0;flex:2">${woMachOpts(M,w.machine_type,"")}</select><input type="text" data-sl list="wslits" placeholder="الشق" value="${esc(w.slit||"")}" style="min-width:0;flex:1"><input type="number" data-wp inputmode="decimal" placeholder="هالك %" value="${w.waste_pct??""}" style="min-width:0;flex:0 0 90px"><label class="wdue"><small>الإنتاج يسلّم الخام</small><input type="date" data-gd value="${esc(w.greige_due||w.due_date||"")}"></label><button class="btn sm" data-lots>لوط الغزل</button><button class="btn primary sm" data-msave>احفظ</button></div></div>`).join("")}${WSLITS}</section>`;
+      <div class="row wrapbtns" style="gap:6px"><select data-ms style="min-width:0;flex:2">${woMachOpts(M,w.machine_type,"")}</select><input type="text" data-sl list="wslits" placeholder="الشق" value="${esc(w.slit||"")}" style="min-width:0;flex:1"><input type="number" data-wp inputmode="decimal" placeholder="هالك %" value="${w.auto_waste??w.waste_pct??""}" ${w.auto_waste!=null?`readonly class="wauto" title="محسوبة أوتوماتيك من هالك كل فتلة × نسبتها في المواصفة"`:""} style="min-width:0;flex:0 0 90px"><label class="wdue"><small>الإنتاج يسلّم الخام</small><input type="date" data-gd value="${esc(w.greige_due||w.due_date||"")}"></label><button class="btn sm" data-lots>لوط الغزل</button><button class="btn primary sm" data-msave>احفظ</button></div></div>`).join("")}${WSLITS}</section>`;
   box.insertAdjacentHTML("beforeend",""); const sec=box.querySelector("section"); if(sec) sec.insertAdjacentHTML("beforeend",`<div class="sub mqnone" hidden>مفيش أوامر محتاجة ماكينة بالبحث ده.</div>`);
   if(typeof box.onfilter==="function") box.onfilter();
   for(const k in MOPT) delete MOPT[k];
