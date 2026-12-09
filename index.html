@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261208194340";
+const APP_VERSION = "20261209093551";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2756,7 +2756,7 @@ body.qw-open{overflow:hidden}
 .rl-eg{margin-top:auto;height:3.6mm;border-top:.35mm solid #000;display:flex;align-items:center;justify-content:center;gap:1.5mm;font-weight:700;font-size:1.8mm;flex:none}.rl-eg em{font-style:normal;letter-spacing:.16em;font-size:1.5mm}
 .rl-prev{display:flex;justify-content:center;padding:10px;background:#e9e6df;border-radius:10px;overflow:hidden}.rl-scale{zoom:1.9;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #rlabel{position:fixed;left:-9999px;top:0}
-@media print{body.prl *{visibility:hidden!important} body.prl #rlabel,body.prl #rlabel *{visibility:visible!important} body.prl #rlabel{position:fixed;left:0;top:0}}
+@media print{html:has(body.prl),body.prl{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important} body.prl>*:not(#rlabel){display:none!important} body.prl #rlabel,body.prl #rlabel *{visibility:visible!important} body.prl #rlabel{display:block!important;position:static!important;left:auto!important;top:auto!important;width:50mm;height:45mm;overflow:hidden} body.prl #rlabel .rl{height:44.6mm;break-after:avoid;page-break-after:avoid;box-shadow:none}}
 `;
 
 /* ============ Wi-Fi machine counters (pilot) ============ */
