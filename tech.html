@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209160434";
+const APP_VERSION = "20261209162104";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1837,7 +1837,7 @@ async function fillMachSel(sel, o, cur){ if(!sel) return; let d; try{ d=await ma
   const L=d.machines||[];
   sel.innerHTML=`<option value="">— ${d.type?`ماكينة ${esc(d.type)} (${L.length})`:`كل الماكينات (${L.length})`} —</option>`+L.map(m=>`<option value="${esc(m.code)}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.inch?` · ${m.inch}″ × ${m.gauge}G`:""}${m.feeders?` · ${m.feeders} مغذي`:""} · ${m.had_card?"✓ اشتغلت الخامة دي · ":""}${m.running?"عليها شغل":"فاضية"}${m.waiting?` · ${m.waiting} مستني`:""}${+m.kg?` · ${fmt(m.kg)} كجم`:""}</option>`).join("");
   let h=sel.parentElement.querySelector(".mtyph"); if(!d.type){ if(!h){ h=document.createElement("small"); h.className="mtyph badc"; sel.parentElement.appendChild(h); } h.textContent="الخامة ملهاش نوع ماكينة، حدده من الأساسيات ← الخامات"; } else if(h) h.remove(); }
-const WSLITS=`<datalist id="wslits"><option value="مفتوح بإبرة شق"><option value="مقفول (تيوب)"><option value="مفتوح من غير إبرة شق"></datalist>`;
+const WSLITS=`<datalist id="wslits"><option value="مقفول بإبرة شق"><option value="مقفول بدون إبرة شق"><option value="مفتوح"></datalist>`;
 const canPickMachine=()=>!S.me.preview&&(S.me.realRole==="admin"||["planning","factory_manager","management","training"].includes(S.me.department));
 function woMachOpts(L,type,cur){ const ok=L.filter(m=>!type||!m.type||m.type===type), use=ok.length?ok:L;
   return `<option value="">— اختار الماكينة —</option>`+use.map(m=>`<option value="${esc(m.code)}" ${m.code===cur?"selected":""}>${esc(m.name)}${m.cur&&m.cur.inch?` · ${m.cur.inch}″ × ${m.cur.gauge}G`:""}${m.cur&&m.cur.feeders?` · ${m.cur.feeders} مغذي`:""}${m.type?` · ${esc(m.type)}`:""}</option>`).join(""); }
