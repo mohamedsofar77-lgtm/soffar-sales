@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209115145";
+const APP_VERSION = "20261209144000";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1114,7 +1114,7 @@ const sb = !window.supabase ? null : window.supabase.createClient(SUPABASE_URL, 
 
 const ROLE_AR = {admin:"مدير", sales:"مبيعات", warehouse:"مخزن", planning:"التخطيط الخام", dyeing:"التخطيط المجهز", quality:"الجودة", viewer:"مراجعة"};
 const RES_ST = {reserved:"محجوز", sold:"اتباع", cancelled:"ملغي", expired:"انتهى"};
-const WO_ST = {requested:"طلب جديد", merged:"اتجمع في أمر مجمع", waiting:"في الانتظار", on_machine:"على المكن", at_quality:"في الجودة", greige_done:"في مخزن الخام", at_dyehouse:"في المصبغة", finished:"في مخزن المجهز", delivered:"اتسلّم", partial_return:"مرتجع جزئي", returned:"مرتجع", closed:"مقفول", cancelled:"ملغي"};
+const WO_ST = {requested:"طلب جديد", merged:"اتجمع في أمر مجمع", split:"اتقسم على أوامر شغل", waiting:"في الانتظار", on_machine:"على المكن", at_quality:"في الجودة", greige_done:"في مخزن الخام", at_dyehouse:"في المصبغة", finished:"في مخزن المجهز", delivered:"اتسلّم", partial_return:"مرتجع جزئي", returned:"مرتجع", closed:"مقفول", cancelled:"ملغي"};
 const RETURN_REASONS = ["عيب صباغة","اختلاف لون","عيب نسيج","اختلاف وزن أو عرض","تأخير في التسليم","العميل لغى","كمية زيادة"];
 const ERR_AR = {
   bad_stage:"الأمر في مرحلة مينفعش فيها الحركة دي.", spec_required:"فيه جزء ناقص كود الصنف. كمّله من «تعديل» جنب الجزء قبل الاستلام.", dyehouse_required:"اختار المصبغة الأول.", already_received:"مينفعش تلغي أمر اتستلم منه.", already_imported:"الرصيد ده اتسجل قبل كده.",
@@ -1880,6 +1880,32 @@ async function lotPicker(box, woId, o){ o=o||{}; box.innerHTML=`<div class="sub"
   draw(); box.oninput=e=>{ if(e.target.matches("[data-yw]")) draw(); }; if(o.woWaste&&o.wasteInput) o.wasteInput.addEventListener("input",draw);
   return { get:()=>edit?JSON.stringify(Y.map(y=>{ const sel=box.querySelector(`[data-yl="${y.sy}"]`), wi=box.querySelector(`[data-yw="${y.sy}"]`); return {sy:y.sy,lot:sel&&sel.value?+sel.value:null,waste:wi&&wi.value!==""?+wi.value:null}; })):null,
     missing:()=>Y.filter(y=>{ const sel=box.querySelector(`[data-yl="${y.sy}"]`); return sel?!sel.value:!y.lot_id; }).map(y=>y.yarn||y.item).join("، ") }; }
+/* planning: split one order into several work orders (one per machine / yarn lot / delivery) */
+function woSplitSheet(w,after){
+  const T=+w.qty_required; let P=[Math.round(T/2),T-Math.round(T/2)];
+  sheet(`<div class="stack"><h2 style="margin:0">تقسيم أمر <span class="num">${esc(w.wo_no)}</span></h2>
+    <div class="sub">${esc(w.spec_name||"")} · ${esc(w.customer_name||"")} · <b class="num">${fmt(T)}</b> كجم</div>
+    <div class="msg">كل جزء بيبقى أمر شغل لوحده (${esc(w.wo_no)}-A، ${esc(w.wo_no)}-B…) وبيظهر في «أوامر محتاجة ماكينة» عشان تختار له الماكينة ولوط الغزل والشق والهالك وتاريخ التسليم. السيلز بيشوف الأمر الأصلي برقم واحد وإجمالي اللي اتنتج من كل الأجزاء.</div>
+    <div class="row wrapbtns" style="align-items:flex-end"><label><small>قسّم بالتساوي على</small><select id="spn">${[2,3,4,5,6,8,10].map(n=>`<option value="${n}">${n} أجزاء</option>`).join("")}</select></label><button class="btn sm" id="speq">قسّم بالتساوي</button></div>
+    <div id="spl" class="stack"></div>
+    <div class="row wrapbtns"><button class="btn sm" id="spadd">+ جزء</button><span class="grow"></span><span id="sptot"></span></div>
+    <label><small>ملاحظة (اختياري، بتتكتب على كل الأجزاء)</small><input type="text" id="spnote" placeholder="مثلًا: كل لوط على ماكينة، أو دفعات للمصبغة"></label>
+    <div id="spm"></div><button class="btn primary" id="spgo">قسّم الأمر</button></div>`);
+  const L=()=>$("#spl"), sum=()=>P.reduce((a,x)=>a+(+x||0),0);
+  const draw=()=>{ L().innerHTML=P.map((q,i)=>`<div class="row" style="align-items:center;gap:8px"><span class="chip num" style="min-width:2.4em;text-align:center">${String.fromCharCode(65+i)}</span><input type="number" inputmode="decimal" class="num" data-pi="${i}" value="${q}" style="flex:1;min-width:0"><span>كجم</span>${P.length>2?`<button class="btn sm" data-px="${i}" aria-label="شيل">✕</button>`:""}</div>`).join(""); tot(); };
+  const tot=()=>{ const d=Math.round((T-sum())*100)/100; $("#sptot").innerHTML=Math.abs(d)<0.5?`<span class="chip so-approved">المجموع <b class="num">${fmt(sum())}</b> = الأمر ✓</span>`:`<span class="chip st-returned">${d>0?"باقي":"زيادة"} <b class="num">${fmt(Math.abs(d))}</b> كجم</span>${d>0?` <button class="linkbtn" id="sprest">حطّه في آخر جزء</button>`:""}`;
+    if($("#sprest")) $("#sprest").onclick=()=>{ P[P.length-1]=Math.round(((+P[P.length-1]||0)+d)*100)/100; draw(); }; };
+  L().oninput=e=>{ const i=e.target.dataset.pi; if(i==null) return; P[+i]=e.target.value===""?"":+e.target.value; tot(); };
+  L().onclick=e=>{ const x=e.target.closest("[data-px]"); if(x){ P.splice(+x.dataset.px,1); draw(); } };
+  $("#spadd").onclick=()=>{ if(P.length>=12) return; const d=Math.max(0,Math.round((T-sum())*100)/100); P.push(d||""); draw(); };
+  $("#speq").onclick=()=>{ const n=+$("#spn").value, b=Math.floor(T/n*100)/100; P=Array.from({length:n},(_,i)=>i<n-1?b:Math.round((T-b*(n-1))*100)/100); draw(); };
+  $("#spgo").onclick=async e=>{ if(P.some(x=>!(+x>0))) return $("#spm").innerHTML=`<div class="msg err">كل جزء لازم يكون له كمية.</div>`;
+    if(Math.abs(T-sum())>=0.5) return $("#spm").innerHTML=`<div class="msg err">مجموع الأجزاء لازم يساوي ${fmt(T)} كجم.</div>`;
+    busyBtn(e.target,true); try{ const r=await rpc("fx_wo_split",{p_id:w.id,p_data:{parts:P.map(Number),note:$("#spnote").value.trim()||null}});
+      toast("اتقسم على "+(r.parts||[]).length+" أوامر: "+(r.parts||[]).map(x=>x.no).join("، ")); closeAllSheets(); after&&after(); }
+    catch(x){ busyBtn(e.target,false); $("#spm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+  draw(); }
+function woPartsHTML(parts){ return (parts||[]).length?`<div class="tbl"><table><thead><tr><th>الجزء</th><th>الماكينة</th><th>الكمية</th><th>اتنتج</th><th>الحالة</th></tr></thead><tbody>${parts.map(x=>`<tr><td><button class="linkbtn num" data-op="${x.id}">${esc(x.no)}</button></td><td>${esc(x.mname||x.machine||"—")}</td><td class="num">${fmt(x.qty)}</td><td class="num">${fmt(x.delivered||0)}</td><td><span class="chip st-${esc(x.status)}">${esc(WO_ST[x.status]||x.status)}</span></td></tr>`).join("")}</tbody></table></div>`:""; }
 /* planning: open internal work orders that still need a machine */
 async function planMachineQueue(box, after){
   if(!canPickMachine()){ box.innerHTML=""; return; }
@@ -1889,7 +1915,7 @@ async function planMachineQueue(box, after){
   box.innerHTML=`<section class="card pad stack twoq"><h2 style="margin:0">أوامر محتاجة ماكينة أو لوط غزل <span class="chip st-requested mqn" data-all="${L.length}">${L.length}</span></h2>
     <div class="sub">اختار الماكينة ولوط الغزل لكل أمر شغل داخلي. الأمر مش بيروح «في الانتظار» غير لما يكون لكل غزلة لوط.</div>
     ${L.map(w=>`<div class="twq" data-w="${w.id}" data-key="${esc(norm([w.wo_no,w.customer_name,w.spec_name,w.spec_code,w.color,w.machine_type,w.slit].join(" ")))}"><div class="mid"><div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.machine_type?` <span class="chip s">${esc(w.machine_type)}</span>`:""}</div>
-      <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}</div>
+      <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}${w.split_of?` · <span class="chip st-waiting">جزء ${w.split_seq} من <span class="num">${esc(w.split_no||"")}</span> (إجمالي <span class="num">${fmt(w.split_total)}</span> كجم)</span> <button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button>`:["requested","waiting"].includes(w.status)?` · <button class="linkbtn" data-split="${w.id}">✂ قسّم على كذا أمر شغل</button>`:""}</div>
       ${w.machine_note?`<div class="msg warn" style="margin-top:6px">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}${w.lot_note?`<div class="msg warn" style="margin-top:6px">الإنتاج رجّعه عشان لوط الغزل: ${esc(w.lot_note)}</div>`:w.lots_missing?`<div class="m"><span class="chip st-requested">محتاج لوط غزل</span>${w.machine_code?` · على ماكينة <span class="num">${esc(w.machine_code)}</span>`:""}</div>`:""}<div class="lotbox"></div><div class="twm"></div></div>
       <div class="row wrapbtns" style="gap:6px"><select data-ms style="min-width:0;flex:2">${woMachOpts(M,w.machine_type,"")}</select><input type="text" data-sl list="wslits" placeholder="الشق" value="${esc(w.slit||"")}" style="min-width:0;flex:1"><input type="number" data-wp inputmode="decimal" placeholder="هالك %" value="${w.waste_pct??""}" style="min-width:0;flex:0 0 90px"><label class="wdue"><small>الإنتاج يسلّم الخام</small><input type="date" data-gd value="${esc(w.greige_due||w.due_date||"")}"></label><button class="btn sm" data-lots>لوط الغزل</button><button class="btn primary sm" data-msave>احفظ</button></div></div>`).join("")}${WSLITS}</section>`;
   box.insertAdjacentHTML("beforeend",""); const sec=box.querySelector("section"); if(sec) sec.insertAdjacentHTML("beforeend",`<div class="sub mqnone" hidden>مفيش أوامر محتاجة ماكينة بالبحث ده.</div>`);
@@ -1899,6 +1925,10 @@ async function planMachineQueue(box, after){
   const LP={}, openLots=async it=>{ const id=it.dataset.w; if(LP[id]) return LP[id]; const wp=it.querySelector("[data-wp]");
     LP[id]=await lotPicker(it.querySelector(".lotbox"),+id,{woWaste:()=>wp.value===""?null:+wp.value,wasteInput:wp}); return LP[id]; };
   box.onclick=async e=>{ const lb=e.target.closest("[data-lots]"); if(lb){ await openLots(lb.closest("[data-w]")); lb.hidden=true; return; }
+    const sp=e.target.closest("[data-split]"); if(sp){ const w=L.find(x=>String(x.id)===sp.dataset.split); if(w) woSplitSheet(w,()=>{ planMachineQueue(box,after); after&&after(); }); return; }
+    const us=e.target.closest("[data-unsplit]"); if(us){ const it=us.closest("[data-w]"), m=it.querySelector(".twm");
+      if(us.dataset.ok!=="1"){ us.dataset.ok="1"; us.textContent="متأكد؟ دوس تاني"; m.innerHTML=`<div class="msg warn">فك التقسيم هيلغي كل أجزاء <b class="num">${esc(us.dataset.pno)}</b> ويرجّعه أمر واحد من غير ماكينة.</div>`; return; }
+      busyBtn(us,true); try{ await rpc("fx_wo_unsplit",{p_id:+us.dataset.unsplit}); toast("اتفك التقسيم ورجع أمر واحد"); planMachineQueue(box,after); after&&after(); }catch(x){ busyBtn(us,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
     const b=e.target.closest("[data-msave]"); if(!b) return; const it=b.closest("[data-w]"), v=it.querySelector("[data-ms]").value;
     if(!v){ toast("اختار الماكينة",true); return; }
     const w0=L.find(x=>String(x.id)===it.dataset.w)||{}; let lp=LP[it.dataset.w];
@@ -4499,7 +4529,7 @@ function soFul(x,o){
   } else {
     const rs=x.res||[], ws=x.wos||[];
     h+=rs.map(r=>`<div class="sofu-r"><span class="kchip">حجز <span class="num">#${r.id}</span></span><span>${esc(r.color||"")}</span><span><b class="num">${fmt2(r.qty)}</b> كجم</span>${+r.delivered?`<span>اتسلّم <b class="num">${fmt2(r.delivered)}</b></span>`:""}<span class="chip ${r.status==="reserved"?"so-pending":r.status==="sold"?"so-approved":"so-cancelled"}">${RST[r.status]||r.status}</span><span class="grow"></span><button class="linkbtn" data-ro="${r.id}">افتح</button></div>`).join("");
-    h+=ws.map(w=>`<div class="sofu-r"><span class="kchip">تشغيل <span class="num">${esc(w.no)}</span></span><span><b class="num">${fmt2(w.qty)}</b> كجم</span>${+w.delivered?`<span>اتنتج <b class="num">${fmt2(w.delivered)}</b></span>`:""}<span class="chip so-pending">${esc(WO_ST[w.status]||w.status)}</span><span class="grow"></span><button class="linkbtn" data-wo="${w.id}">افتح</button></div>`).join("");
+    h+=ws.map(w=>`<div class="sofu-r"><span class="kchip">تشغيل <span class="num">${esc(w.no)}</span></span><span><b class="num">${fmt2(w.qty)}</b> كجم</span>${+w.delivered?`<span>اتنتج <b class="num">${fmt2(w.delivered)}</b></span>`:""}<span class="chip so-pending">${esc(w.status==="split"?`على ${(w.parts||[]).length} ماكينات`:WO_ST[w.status]||w.status)}</span><span class="grow"></span><button class="linkbtn" data-wo="${w.id}">افتح</button></div>${w.status==="split"?(w.parts||[]).map(x=>`<div class="sofu-r" style="padding-inline-start:22px"><span class="sub">↳ <span class="num">${esc(x.no)}</span></span><span>${esc(x.mname||"لسه من غير ماكينة")}</span><span><b class="num">${fmt2(x.qty)}</b> كجم</span>${+x.delivered?`<span>اتنتج <b class="num">${fmt2(x.delivered)}</b></span>`:""}<span class="chip so-pending">${esc(WO_ST[x.status]||x.status)}</span></div>`).join(""):""}`).join("");
     if(!rs.length&&!ws.length) h+=`<div class="sub">لسه ما اتحجزش من المخزن ولا اتطلب تشغيل.</div>`;
     if(can) h+=`<div class="row"><button class="btn sm" data-fr="${x.id}" data-rem="${rem}">+ احجز من المخزن</button><button class="btn sm" data-fw="${x.id}" data-rem="${rem}">+ اطلب تشغيل</button></div>`;
     if(rs.some(r=>r.status==="reserved")) h+=`<div class="sub">المخزن بيصرف الأتواب على الحجز من شاشة الصرف، والتسليم بيتسجل هنا وبتتعمل فاتورة مسودة للحسابات أوتوماتيك.</div>`;
@@ -5401,7 +5431,7 @@ async function viewWO(){
     if(!rows.length){ $("#wlist").innerHTML=`<div class="state"><strong>${t.length?"مفيش أوامر بالبحث ده":"مفيش أوامر هنا"}</strong></div>`; return; }
     $("#wlist").innerHTML=rows.map(w=>{const left=(+w.qty_required)-(+w.qty_delivered||0); const pct=(+w.qty_required)>0?Math.max(0,Math.min(100,Math.round((+w.qty_delivered||0)/(+w.qty_required)*100))):0; return `<div class="item tkt" data-ws="${esc(w.status)}" data-id="${w.id}">
       <div class="item-top"><div class="item-title"><span class="num">${esc(w.wo_no)}</span> · ${esc(w.customer_name||"")} ${cd(w.customer_code)}</div><span class="row" style="gap:6px">${w.overdue?`<span class="chip st-returned">متأخر</span>`:""}<span class="chip st-${w.status}">${WO_ST[w.status]||w.status}</span></span></div>
-      <div class="kv"><b>${esc(w.spec_name||"")}</b><span class="num">${esc(w.spec_code)}</span><span>${esc(w.color||"")}</span>${w.is_group?`<span class="chip st-waiting">مجمع · ${(w.group_items||[]).length} طلبات</span>`:""}${w.merged_into?`<span class="chip">اتجمع في <span class="num">${esc(w.merged_no||"")}</span></span>`:""}${w.prod_late?`<span class="chip st-returned">متأخر عن الإنتاج</span>`:""}${(w.production_type||"internal")==="internal"&&["requested","waiting","on_machine","partial_return"].includes(w.status)?(w.machine_code?`<span class="chip s">${esc(w.machine_name||w.machine_code)}</span>`:`<span class="chip st-returned">من غير ماكينة</span>`):""}${w.card?`<span class="chip">${w.card.status==="approved"?"كارت معتمد":"كارت مسودة"}</span>`:""}${w.due_date?`<span class="${w.overdue?"badc":""}">التسليم ${new Date(w.due_date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}</span>`:""}${w.images?`<span>${ICONS.camera} ${w.images}</span>`:""}${w.warehouse_target?`<span class="chip ${w.warehouse_target==="greige"?"g":"f"}">${w.warehouse_target==="greige"?"يتسلم خام":"يتسلم مجهز"}</span>`:""}</div>
+      <div class="kv"><b>${esc(w.spec_name||"")}</b><span class="num">${esc(w.spec_code)}</span><span>${esc(w.color||"")}</span>${w.is_group?`<span class="chip st-waiting">مجمع · ${(w.group_items||[]).length} طلبات</span>`:""}${w.merged_into?`<span class="chip">اتجمع في <span class="num">${esc(w.merged_no||"")}</span></span>`:""}${w.status==="split"?`<span class="chip st-waiting">متقسم على ${(w.split_parts||[]).length} أوامر</span>`:""}${w.split_of?`<span class="chip">جزء من <span class="num">${esc(w.split_no||"")}</span></span>`:""}${w.prod_late?`<span class="chip st-returned">متأخر عن الإنتاج</span>`:""}${(w.production_type||"internal")==="internal"&&["requested","waiting","on_machine","partial_return"].includes(w.status)?(w.machine_code?`<span class="chip s">${esc(w.machine_name||w.machine_code)}</span>`:`<span class="chip st-returned">من غير ماكينة</span>`):""}${w.card?`<span class="chip">${w.card.status==="approved"?"كارت معتمد":"كارت مسودة"}</span>`:""}${w.due_date?`<span class="${w.overdue?"badc":""}">التسليم ${new Date(w.due_date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}</span>`:""}${w.images?`<span>${ICONS.camera} ${w.images}</span>`:""}${w.warehouse_target?`<span class="chip ${w.warehouse_target==="greige"?"g":"f"}">${w.warehouse_target==="greige"?"يتسلم خام":"يتسلم مجهز"}</span>`:""}</div>
       <div class="kv"><span>المطلوب <b class="num">${fmt(w.qty_required)}</b></span><span>اتسلّم <b class="num">${fmt(w.qty_delivered)}</b></span><span>الباقي <b class="num">${fmt(left)}</b> كجم</span>${+w.qty_returned?`<span>مرتجع <b class="num badc">${fmt(w.qty_returned)}</b> كجم</span>`:""}${w.requested_by_name?`<span>${esc(w.requested_by_name)} · ${dt(w.created_at)}</span>`:`<span class="sub">${dt(w.created_at)}</span>`}</div>
       <div class="tkp" role="img" aria-label="اتسلّم ${pct}%"><span style="width:${pct}%"></span><b class="num">${pct}%</b></div>
       ${w.note?`<div class="kv">${esc(w.note)}</div>`:""}
@@ -5536,6 +5566,8 @@ function openWODetail(w){
    ${(w.events||[]).length?`<div class="dsec">المراحل</div><div class="tl">${w.events.map(e=>`<div class="tli"><span class="chip st-${e.status}">${WO_ST[e.status]||e.status}</span><span class="sub">${dt(e.at)}</span>${e.note?`<span class="sub">${esc(e.note)}</span>`:""}</div>`).join("")}</div>`:""}
    ${w.spec_code?`<div class="dsec">كارت التشغيل وصرف الغزل</div><div id="wtc"></div>`:""}
    ${w.is_group?`<div class="dsec">طلبات الأمر المجمع وتوزيع الإنتاج</div><div id="wgrp"></div>`:""}
+   ${w.status==="split"?`<div class="dsec">الأمر اتقسم على ${(w.split_parts||[]).length} أوامر شغل</div><div id="wparts">${woPartsHTML(w.split_parts)}</div>`:""}
+   ${w.split_of?`<div class="msg">الأمر ده جزء من <button class="linkbtn num" id="wspar">${esc(w.split_no||"")}</button>. السيلز بيتابع الأمر الأصلي.</div>`:""}
    ${w.merged_into?`<div class="msg">الطلب ده اتجمع في الأمر <button class="linkbtn num" id="wpar">${esc(w.merged_no||"")}</button> مع طلبات تانية لنفس الصنف. الإنتاج والكارت والماكينة على الأمر المجمع.</div>`:""}
    <div id="wjq"></div>
    <div class="dsec">الديزاين والعينة والمستندات</div><div id="wgal"></div>
@@ -5544,6 +5576,8 @@ function openWODetail(w){
   if($("#dret")) $("#dret").onclick=()=>openReturn(w);
   if($("#wcard")) $("#wcard").onclick=()=>openTechCard(w.card.id);
   if($("#wpar")) $("#wpar").onclick=()=>openWOById(w.merged_into);
+  if($("#wspar")) $("#wspar").onclick=()=>openWOById(w.split_of);
+  if($("#wparts")) $("#wparts").onclick=e=>{ const b=e.target.closest("[data-op]"); if(b) openWOById(b.dataset.op); };
   if($("#wgrp")) woGroupBox($("#wgrp"),w);
   if($("#wmach")){ delete MOPT[w.id+"|"]; fillMachSel($("#wmach"),{wo:w.id},w.machine_code||""); }
   let wLP=null; if($("#wlots")) lotPicker($("#wlots"),w.id,$("#wwaste")?{woWaste:()=>$("#wwaste").value===""?null:+$("#wwaste").value,wasteInput:$("#wwaste")}:{readonly:true}).then(x=>wLP=x);
