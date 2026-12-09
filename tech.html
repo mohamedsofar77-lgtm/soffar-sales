@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209093551";
+const APP_VERSION = "20261209100256";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2427,13 +2427,13 @@ const DEC_AR=[["light","صباغة فواتح"],["dark","صباغة غوامق"]
 const dmy=s=>{ const d=new Date(s); const p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())}-${p(d.getMonth()+1)}-${String(d.getFullYear()).slice(2)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 async function rollLabelHTML(r){
   qwCss();
-  const lib=await qrLib(); const q=lib?qrSvg(lib,[r.no,r.wo,r.spec||"",r.kg+"kg","Grade "+(GR_AR[r.grade]||r.grade),r.machine,r.yarn||"",dmy(r.at)].join("|")):"";
+  const lib=await qrLib(); const q=lib?qrSvg(lib,[r.no,r.wo,r.spec||"",r.kg+"kg","Grade "+(GR_AR[r.grade]||r.grade),r.machine,r.yarn||"",dmy(r.at),r.shift?"Shift "+r.shift:""].join("|")):"";
   return `<div class="rl"><div class="rl-tp"><b>صفار جروب</b><span>SOFFAR GROUP</span></div>
     <div class="rl-r"><div class="rl-nm"><h1>${esc(r.spec||"")}</h1><div class="rl-wg"><div class="rl-w"><small>صافي</small><b class="n">${esc(String(r.kg))}</b><i> كجم</i></div><div class="rl-g"><b>${GR_AR[r.grade]||esc(r.grade||"")}</b><small>الدرجة</small></div></div></div>${q?`<div class="rl-q">${q}</div>`:""}</div>
     <div class="rl-kv"><div><span>أمر</span><b class="n">${esc(r.wo||"")}</b></div><div><span>ماكينة</span><b>${esc(r.machine||"")}</b></div>
       <div><span>العامل</span><b>${esc(r.worker||"—")}</b></div><div><span>الفاحص</span><b>${esc(r.inspector||"")}</b></div>
       <div class="rl-y"><span>لوط الغزل</span><b class="n">${esc(r.yarn||"—")}</b></div></div>
-    <div class="rl-bc">${c128svg(r.no)}</div><div class="rl-id"><span class="n">${esc(r.no)}</span><small class="n">${dmy(r.at)}</small></div>
+    <div class="rl-bc">${c128svg(r.no)}</div><div class="rl-id"><span class="n">${esc(r.no)}</span><small><span class="n">${dmy(r.at)}</span>${r.shift?` <i class="rl-sh">· وردية <span class="n">${esc(r.shift)}</span></i>`:""}</small></div>
     <div class="rl-eg">صنع في مصر <em>MADE IN EGYPT</em></div></div>`; }
 async function printRoll(r){
   let host=$("#rlabel"); if(!host){ host=document.createElement("div"); host.id="rlabel"; document.body.appendChild(host); }
@@ -2752,7 +2752,7 @@ body.qw-open{overflow:hidden}
 .rl-q{width:12.5mm;height:12.5mm;flex:none}
 .rl-kv{display:grid;grid-template-columns:1fr 1fr;column-gap:1.6mm;padding:1mm 2mm 0;font-size:1.75mm;line-height:1.5}
 .rl-kv div{display:flex;justify-content:space-between;gap:1mm;border-bottom:.2mm dotted #888;white-space:nowrap;overflow:hidden}.rl-kv span{color:#333}.rl-kv b{overflow:hidden;text-overflow:ellipsis}
-.rl-bc{height:7.6mm;margin:1.1mm 2mm 0}.rl-id{display:flex;justify-content:space-between;padding:0 2mm;font-size:2mm;font-weight:700;letter-spacing:.06em;line-height:1.2}.rl-id small{font-size:1.75mm;font-weight:700;letter-spacing:0}.rl-kv .rl-y{grid-column:1/-1}
+.rl-bc{height:7.6mm;margin:1.1mm 2mm 0}.rl-id{display:flex;justify-content:space-between;padding:0 2mm;font-size:2mm;font-weight:700;letter-spacing:.06em;line-height:1.2}.rl-id small{font-size:1.75mm;font-weight:700;letter-spacing:0}.rl-sh{font-style:normal;font-weight:400}.rl-kv .rl-y{grid-column:1/-1}
 .rl-eg{margin-top:auto;height:3.6mm;border-top:.35mm solid #000;display:flex;align-items:center;justify-content:center;gap:1.5mm;font-weight:700;font-size:1.8mm;flex:none}.rl-eg em{font-style:normal;letter-spacing:.16em;font-size:1.5mm}
 .rl-prev{display:flex;justify-content:center;padding:10px;background:#e9e6df;border-radius:10px;overflow:hidden}.rl-scale{zoom:1.9;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #rlabel{position:fixed;left:-9999px;top:0}
