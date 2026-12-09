@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209164746";
+const APP_VERSION = "20261209165436";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5914,18 +5914,22 @@ async function bMaterials(box){
 const FAMS=["ميلتون","سمر ميلتون","سنجل وبراسولا","سنجل ليكرا","بيكيه","دبل بيكيه ودبل فيس","انتربوي وانترلوك","ريب ودربي","كشمير وسيرما وبسكوته","جاكار وتكستشر","ياقات وأساور وكمر","موديلات خاصة"];
 async function editMaterial(r, after){
   const g=await master("guide").catch(()=>null)||{}; const C=await loadCoding().catch(()=>null);
+  if(r&&C&&C.mats){ const cm=C.mats.find(x=>x.code===r.code); if(cm) r={...r,mtype:r.mtype??cm.mtype,dept:r.dept??cm.dept,note:r.note??cm.note,jq:r.jq??cm.jq}; }
   sheet(`<h2>${r?"تعديل خامة":"خامة جديدة"}</h2>
    <div class="codebox"><span>كود الخامة</span><b class="num">${esc(r?r.code:((g.next||{}).material||(C&&C.next)||""))}</b><small>${r?"المواصفات بتاعتها بتبدأ بالكود ده":"بيتعمل تلقائي، وبعدين تضيف لها مواصفات (إصدارات)"}</small></div>
    <label><span>اسم الخامة (القماش)</span><input type="text" id="en" value="${esc(r?r.name:"")}" placeholder="مثلاً: بيكيه شانيه"></label>
    <label><span>العائلة (الكارت اللي الخامة بتظهر تحته في الرصيد)</span><input type="text" id="efam" list="famlist" value="${esc(r?r.fam:"")}" placeholder="اختار أو اكتب عائلة جديدة"><datalist id="famlist">${FAMS.map(f=>`<option value="${esc(f)}">`).join("")}</datalist></label>
    <label><span>قسم النسيج</span><div class="seg" id="edept">${WDEPTS.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${(r&&r.dept)===x}">${esc(x)}</button>`).join("")}</div></label>
    <label><span>نوع الماكينة</span><input type="text" id="emt" list="mtlist" value="${esc(r&&r.mtype||"")}" placeholder="Single / Double / Jacquard / Melton / Collar and Cuff"><datalist id="mtlist">${MTYPES.map(f=>`<option value="${esc(f)}">`).join("")}</datalist></label>
+   <label id="ejql" ${(r&&r.mtype||"")==="Jacquard"?"":"hidden"}><span>نوع الجاكار</span><div class="seg" id="ejq">${[["full","فول جاكار (49 و50)"],["transfer","ترانسفير جاكار (51 و52)"]].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${(r&&r.jq)===k}">${l}</button>`).join("")}</div></label>
    <label><span>ملاحظات</span><input type="text" id="enote" value="${esc(r&&r.note||"")}"></label>
    <div id="em"></div><div class="row"><button class="btn primary grow" id="es">حفظ</button><button class="btn" id="ex">إلغاء</button></div>`);
-  $("#ex").onclick=closeSheet; let dept=r&&r.dept||"";
+  $("#ex").onclick=closeSheet; let dept=r&&r.dept||"", jq=r&&r.jq||"";
+  $("#emt").oninput=()=>{ $("#ejql").hidden=$("#emt").value.trim()!=="Jacquard"; };
+  $("#ejq").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; jq=jq===b.dataset.v?"":b.dataset.v; $("#ejq").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===jq)); };
   $("#edept").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; dept=b.dataset.v; $("#edept").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
   $("#es").onclick=async()=>{ if(!dept){ $("#em").innerHTML=`<div class="msg err">اختار قسم النسيج.</div>`; return; } $("#es").disabled=true;
-    try{ const x=await rpc("fx_save_material",{p_code:r?r.code:null,p_name:$("#en").value,p_family:$("#efam").value.trim()||null,p_dept:dept,p_mtype:$("#emt").value.trim()||null,p_note:$("#enote").value.trim()||null}); S.stock=null; S.cod=null; dropMaster("materials"); closeAllSheets(); toast(r?"اتحفظ":`اتضافت بالكود ${x.code}`); if(after) after(x.code); else viewBasics(); }
+    try{ const x=await rpc("fx_save_material",{p_code:r?r.code:null,p_name:$("#en").value,p_family:$("#efam").value.trim()||null,p_dept:dept,p_mtype:$("#emt").value.trim()||null,p_note:$("#enote").value.trim()||null}); const isJ=$("#emt").value.trim()==="Jacquard"; if((isJ&&jq!==(r&&r.jq||""))||(!isJ&&r&&r.jq)) await rpc("fx_material_jacq_set",{p_code:x.code,p_type:isJ?jq:""}); S.stock=null; S.cod=null; dropMaster("materials"); closeAllSheets(); toast(r?"اتحفظ":`اتضافت بالكود ${x.code}`); if(after) after(x.code); else viewBasics(); }
     catch(e){ $("#em").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#es").disabled=false; } };
 }
 
@@ -5933,7 +5937,7 @@ async function editMaterial(r, after){
 const WDEPTS=["نسيج دائري","نسيج مستطيل"], MTYPES=["Single","Double","Jacquard","Melton","Collar and Cuff"];
 const YC=["#2f4f86","#c9a15a","#7d9bd1","#0b6b3a","#8a8f99","#b45c8a","#5a8f8a","#d07a3a","#6b4fa0","#a0a33a"];
 async function loadCoding(force){ if(force||!S.cod){ const d=await rpc("fx_coding");
-  const mats=d.mats.map(([code,name,fam,dept,mtype,note])=>({code,name,fam:fam||"",dept:dept||"",mtype:mtype||"",note:note||"",vers:[]}));
+  const mats=d.mats.map(([code,name,fam,dept,mtype,note,jq])=>({code,name,fam:fam||"",dept:dept||"",mtype:mtype||"",note:note||"",jq:jq||"",vers:[]}));
   const byM=Object.fromEntries(mats.map(m=>[m.code,m]));
   const specs=d.specs.map(([code,mat,ver,name,season,note,gauge,inch,yarns,used])=>({code,mat,ver,name,season:season||"",note:note||"",gauge:gauge??null,inch:inch??null,used:+used||0,yarns:(yarns||[]).map(([pct,yarn_count,yarn,yarn_code,structure,yarn_item,yarn_type])=>({pct:+pct,yarn_count,yarn,yarn_code,structure,yarn_item,yarn_type}))}));
   specs.forEach(s=>{ const m=byM[s.mat]; if(m) m.vers.push(s); });
@@ -5966,7 +5970,7 @@ async function bCoding(box){
     $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} خامة`;
     $("#clist").innerHTML=f.length?f.slice(0,S.bLimit).map(m=>{ const open=S.cOpen===m.code; const sc={}; m.vers.forEach(v=>{ const k=seasonLbl(v.season)||"—"; sc[k]=(sc[k]||0)+1; });
       return `<div class="card pad mcard" data-m="${esc(m.code)}"><div class="mh" data-tog role="button" tabindex="0"><div class="grow"><div class="t">${esc(m.name)} ${cd(m.code)}</div>
-        <div class="chips">${m.dept?`<span class="chip ${m.dept==="نسيج مستطيل"?"ch-r":"ch-d"}">${esc(m.dept)}</span>`:`<span class="chip">من غير قسم</span>`}${m.mtype?`<span class="chip ch-m">${esc(m.mtype)}</span>`:""}${m.fam?`<span class="chip f">${esc(m.fam)}</span>`:""}${Object.entries(sc).map(([k,n])=>`<span class="chip ${seasonCls(k)}">${esc(k)} ${n}</span>`).join("")}</div></div>
+        <div class="chips">${m.dept?`<span class="chip ${m.dept==="نسيج مستطيل"?"ch-r":"ch-d"}">${esc(m.dept)}</span>`:`<span class="chip">من غير قسم</span>`}${m.mtype?`<span class="chip ch-m">${esc(m.mtype==="Jacquard"&&m.jq?JQ_AR[m.jq]:m.mtype)}</span>`:""}${m.mtype==="Jacquard"&&!m.jq?`<span class="lockc">⚠️ فول ولا ترانسفير؟</span>`:""}${m.fam?`<span class="chip f">${esc(m.fam)}</span>`:""}${Object.entries(sc).map(([k,n])=>`<span class="chip ${seasonCls(k)}">${esc(k)} ${n}</span>`).join("")}</div></div>
         <span class="sub">${m.vers.length} إصدار ${open?"▾":"◂"}</span></div>
         ${open?`<div class="stack">${m.vers.map(v=>verCard(v,C,true)).join("")||`<div class="sub">لسه مافيش إصدارات.</div>`}
           ${machLine(m)}
@@ -5993,14 +5997,16 @@ async function bCoding(box){
 }
 
 /* ---- machines ---- */
-function machFor(matCode){ const C=S.cod, M=S.mach; if(!C||!M) return []; const m=C.byM[matCode]; if(!m||!m.mtype) return []; return M.list.filter(x=>x.type===m.mtype&&(!m.dept||x.dept===m.dept)); }
+const JQ_AR={full:"فول جاكار",transfer:"ترانسفير جاكار"}, JQ_SUB={full:"Full Jacquard",transfer:"Transfer Jacquard"};
+const jqOk=(m,x)=>!(m.mtype==="Jacquard"&&m.jq)||x.sub===JQ_SUB[m.jq];
+function machFor(matCode){ const C=S.cod, M=S.mach; if(!C||!M) return []; const m=C.byM[matCode]; if(!m||!m.mtype) return []; return M.list.filter(x=>x.type===m.mtype&&(!m.dept||x.dept===m.dept)&&jqOk(m,x)); }
 function machOpts(matCode,k){ return [...new Set(machFor(matCode).map(x=>x.cur[k]).filter(v=>v!=null))].sort((a,b)=>a-b).map(v=>`<option value="${v}">`).join(""); }
 function machHint(matCode){ const l=machFor(matCode); if(!l.length) return ""; const g={}; l.forEach(x=>{ const k=`${x.cur.inch}″ · جوج ${x.cur.gauge}`; g[k]=(g[k]||0)+1; }); return "الماكينات المتاحة لنوع الخامة دي: "+Object.entries(g).map(([k,n])=>`${k} (${n})`).join("، ")+". المواصفات القديمة من غير جوج وبوصة عادي."; }
 async function loadMachines(force){ if(force||!S.mach){ const d=await rpc("fx_machines");
   const ms=(d.machines||[]).map(m=>{ const cy=(m.cyl||[]).find(c=>c.mounted)||(m.cyl||[])[0]||{}; return {...m,cur:cy,issues:m.issues||[],key:norm([m.code,m.name,m.maker,m.model,m.sn,m.type,m.sub,"جوج "+cy.gauge].join(" "))}; });
   S.mach={can:!!d.can&&!S.me.preview,temp:!!d.temp,list:ms,by:Object.fromEntries(ms.map(m=>[m.code,m])),matCounts:d.mat_counts||{}}; } return S.mach; }
 function machLine(m){ const M=S.mach; if(!M) return ""; if(!m.mtype) return `<div class="sub">⚙️ نوع الماكينة مش متحدد للخامة دي.</div>`;
-  const ok=M.list.filter(x=>x.type===m.mtype&&x.active!==false&&(!m.dept||x.dept===m.dept));
+  const ok=M.list.filter(x=>x.type===m.mtype&&x.active!==false&&(!m.dept||x.dept===m.dept)&&jqOk(m,x));
   if(!ok.length) return `<div class="msg warn">⚙️ مفيش ماكينة ${esc(m.mtype)} في المصنع للخامة دي.</div>`;
   const g={}; ok.forEach(x=>{ const k=x.cur.gauge||"?"; (g[k]=g[k]||[]).push(x); });
   return `<div class="mline"><div class="sub">⚙️ بتتنسج على <b class="num">${ok.length}</b> ماكينة ${esc(m.mtype)}:</div>${Object.keys(g).sort((a,b)=>a-b).map(k=>`<div class="mg"><span class="chip ch-m">جوج ${esc(k)}</span>${g[k].map(x=>`<button class="pill" data-mach="${esc(x.code)}">${esc(x.name.replace("ماكينة تريكو","تريكو"))}</button>`).join("")}</div>`).join("")}</div>`; }
@@ -6033,7 +6039,7 @@ async function bMachines(box){
 }
 async function openMachine(code){
   const M=await loadMachines(); const m=M.by[code]; if(!m) return toast("الماكينة مش موجودة",true);
-  const C=await loadCoding(); const mats=C.mats.filter(x=>x.mtype===m.type&&(!x.dept||x.dept===m.dept));
+  const C=await loadCoding(); const mats=C.mats.filter(x=>x.mtype===m.type&&(!x.dept||x.dept===m.dept)&&jqOk(x,m));
   let q=""; const c=m.cur;
   sheet(`<h2>${esc(m.name)}</h2>
    <div class="codebox"><span>كود الماكينة</span><b class="num">${esc(m.code)}</b><small>${esc(m.dept.replace("نسيج","تريكو"))} · ${esc(m.type)}${m.sub?` (${esc(m.sub)})`:""}${m.old!=null?` · الكود القديم ${m.old}`:""}</small></div>
