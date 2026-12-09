@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209152615";
+const APP_VERSION = "20261209160434";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1419,6 +1419,7 @@ function allSections(role){
   const sees=(...d)=>ALLD||d.includes(dp);
   if(canSell&&dp!=="production") L.push(["new","طلب تشغيل جديد",ICONS.new,"المبيعات"]);
   if(S.me.sales_manager&&!sees("planning")) L.push(["holds","أوامر شغل لم تُستكمل",ICONS.wo,"المبيعات"]);
+  if(SIM&&sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل (تجربة)",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
@@ -1932,6 +1933,70 @@ function woSplitSheet(w,after){
     catch(x){ busyBtn(e.target,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
   draw(); }
 function woPartsHTML(parts){ return (parts||[]).length?`<div class="tbl"><table><thead><tr><th>الجزء</th><th>الماكينة</th><th>الكمية</th><th>اتنتج</th><th>الحالة</th></tr></thead><tbody>${parts.map(x=>`<tr><td><button class="linkbtn num" data-op="${x.id}">${esc(x.no)}</button></td><td>${esc(x.mname||x.machine||"—")}</td><td class="num">${fmt(x.qty)}</td><td class="num">${fmt(x.delivered||0)}</td><td><span class="chip st-${esc(x.status)}">${esc(WO_ST[x.status]||x.status)}</span></td></tr>`).join("")}</tbody></table></div>`:""; }
+/* planning board (trial, simulation only): one main card per order, a small ticket per part */
+const WB_ST=[["need","محتاج ماكينة ولوط","#5f5e5a"],["wait","في الانتظار","#185FA5"],["run","على المكن","#0F6E56"],["hold","لم يُستكمل","#b5730b"]];
+async function viewWOBoard(){
+  navRecord(); const v=$("#view"); S.wbS=S.wbS||"need";
+  v.innerHTML=header("لوحة كروت أوامر الشغل",refreshBtn())+`<div class="msg warn">تجربة في نسخة المحاكاة. كل أمر كارت، وكل جزء تيكت صغير: دوس على التيكت تفتح خطوته الجاية.</div>
+    <div class="search">${ICONS.search}<input type="search" id="wbq" placeholder="ابحث برقم الأمر أو العميل أو الصنف…" value="${esc(S.wbq||"")}"></div><div class="wbstg" id="wbs"></div><div id="wbl" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewWOBoard();
+  let A,Q; try{ [A,Q]=await Promise.all([rpc("fx_work_orders",{p_open_only:true}),rpc("fx_wo_machine_queue")]); }catch(e){ $("#wbl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  A=(A||[]).filter(w=>(w.production_type||"internal")==="internal"&&!["merged","cancelled"].includes(w.status)); Q=Q||[];
+  const QI=new Set(Q.map(x=>+x.id)), byId=Object.fromEntries(A.map(w=>[+w.id,w])), QM=Object.fromEntries(Q.map(x=>[+x.id,x]));
+  const stOf=w=>QI.has(+w.id)?"need":w.status==="waiting"?"wait":["on_machine","partial_return"].includes(w.status)?"run":w.status==="split"?"split":"other";
+  const roots=A.filter(w=>!w.split_of).map(w=>{ const parts=w.status==="split"?(w.split_parts||[]).map(p=>byId[+p.id]||{id:p.id,wo_no:p.no,qty_required:p.qty,qty_delivered:p.delivered,status:p.status,machine_name:p.mname}):[w];
+      const st=new Set(parts.map(stOf)); if(+w.hold_qty>0) st.add("hold"); return {w,parts,st}; })
+    .filter(r=>[...r.st].some(x=>["need","wait","run","hold"].includes(x)))
+    .sort((a,b)=>String(a.w.due_date||"9999").localeCompare(String(b.w.due_date||"9999"))||a.w.id-b.w.id);
+  const cnt=k=>roots.filter(r=>r.st.has(k)).length;
+  const drawS=()=>{ $("#wbs").innerHTML=WB_ST.map(([k,l,c])=>`<button type="button" data-s="${k}" class="${S.wbS===k?"on":""}" style="--c:${c}">${l} <b class="num">${cnt(k)}</b></button>`).join("")+`<button type="button" data-s="all" class="${S.wbS==="all"?"on":""}" style="--c:#444">الكل <b class="num">${roots.length}</b></button>`; };
+  const col=st=>({need:"#5f5e5a",wait:"#185FA5",run:"#0F6E56",hold:"#b5730b"}[st]||"#888");
+  const lab=w=>({need:"محتاج ماكينة/لوط",wait:"في الانتظار",run:"على المكن"}[stOf(w)]||WO_ST[w.status]||w.status);
+  const tk=(r,w)=>{ const st=stOf(w), pc=+w.qty_required?Math.min(100,Math.round((+w.qty_delivered||0)/(+w.qty_required)*100)):0, q=QM[+w.id];
+    return `<button type="button" class="wbt" data-t="${w.id}" style="--c:${col(st)}"><b class="num">${esc(r.parts.length>1||w.split_of?String(w.wo_no).split("-").pop():w.wo_no)} · ${fmt(w.qty_required)}</b>
+      <small>${esc(w.machine_name||w.machine_code||(q&&q.machine_code)||"من غير ماكينة")}${q&&q.lots_missing?" · محتاج لوط":""}${w.after_wo?" · بعد جزء":""}</small><span class="wbc">${esc(lab(w))}${st==="run"?` ${pc}%`:""}</span></button>`; };
+  const holdTk=w=>`<button type="button" class="wbt" data-h="${w.id}" style="--c:#b5730b;border-style:dashed"><b class="num">الباقي · ${fmt(w.hold_qty)}</b><small>${esc(w.hold_reason||"")}</small><span class="wbc">معلّق${w.hold_due?" · "+esc(dday(w.hold_due)):""}</span></button>`;
+  const draw=()=>{ const t=norm(S.wbq||"").split(" ").filter(Boolean);
+    const L=roots.filter(r=>(S.wbS==="all"||r.st.has(S.wbS))&&t.every(x=>norm([r.w.wo_no,r.w.customer_name,r.w.spec_name,r.w.spec_code,r.w.color].join(" ")).includes(x)));
+    $("#wbl").innerHTML=L.length?L.map(r=>{ const w=r.w, T=+w.qty_required||1, seg=st=>r.parts.filter(p=>stOf(p)===st).reduce((a,p)=>a+(+p.qty_required||0),0);
+      const bars=[["run",seg("run")],["wait",seg("wait")],["need",seg("need")],["hold",+w.hold_qty||0]].filter(x=>x[1]>0).map(([k,q])=>`<i style="width:${q/T*100}%;background:${col(k)}"></i>`).join("");
+      const single=w.status!=="split";
+      return `<section class="card pad wbk" data-r="${w.id}"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start">
+        <div><b class="num codev">${esc(w.wo_no)}</b> <b>${esc(w.spec_name||"")}</b> <span class="num sub">${esc(w.spec_code||"")}</span><div class="sub">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?" · "+esc(w.color):""}${w.due_date?` · تسليم العميل ${esc(dday(w.due_date))}`:""}</div></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">${single?`<span class="chip">الخطوة الجاية: ${esc(stOf(w)==="need"?"ماكينة ولوط":stOf(w)==="wait"?"كارت ودخول المكن":"تسليم للجودة")}</span>`:`<span class="chip st-waiting">متقسّم ${r.parts.length}</span>`}${+w.hold_qty>0?holdChip(w):""}</div></div>
+        <div class="wbbar">${bars}</div>
+        <div class="wbts">${r.parts.map(p=>tk(r,p)).join("")}${+w.hold_qty>0?holdTk(w):""}</div>
+        <div class="wbp" hidden></div>
+        <div class="row wrapbtns" style="margin-top:8px">${single&&QI.has(+w.id)&&["requested","waiting"].includes(w.status)?`<button class="btn sm" data-sp="${w.id}">✂ قسّم</button>`:""}${+w.hold_qty>0?`<button class="btn sm" data-run="${w.id}">▶ شغّل من الباقي</button>`:""}<button class="btn sm" data-op="${w.id}">افتح الأمر</button></div></section>`; }).join(""):`<div class="state"><strong>مفيش أوامر في المرحلة دي</strong></div>`; };
+  drawS(); draw();
+  const reload=()=>viewWOBoard();
+  $("#wbs").onclick=e=>{ const b=e.target.closest("[data-s]"); if(!b) return; S.wbS=b.dataset.s; drawS(); draw(); };
+  let tq; $("#wbq").oninput=e=>{ clearTimeout(tq); tq=setTimeout(()=>{ S.wbq=e.target.value; draw(); },250); };
+  $("#wbl").onclick=async e=>{ const k=e.target.closest("[data-r]"); if(!k) return; const r=roots.find(x=>String(x.w.id)===k.dataset.r), P=k.querySelector(".wbp");
+    const op=e.target.closest("[data-op]"); if(op){ openWODetail(r.w); return; }
+    const sp=e.target.closest("[data-sp]"); if(sp){ const q=QM[+sp.dataset.sp]||r.w; woSplitSheet({...r.w,...q},reload); return; }
+    const ru=e.target.closest("[data-run]"); if(ru){ const w=r.w; woSplitSheet({id:w.id,status:"split",wo_no:w.wo_no,spec_name:w.spec_name,customer_name:w.customer_name,qty_required:w.qty_required,hold_qty:w.hold_qty,hold_reason:w.hold_reason,hold_due:w.hold_due,next_seq:r.parts.length},reload); return; }
+    if(e.target.closest(".wbp")) return;
+    const hb=e.target.closest("[data-h]"), tb=e.target.closest("[data-t]"); if(!hb&&!tb) return;
+    const key=hb?"h"+hb.dataset.h:"t"+tb.dataset.t; k.querySelectorAll(".wbt").forEach(x=>x.classList.toggle("sel",x===(hb||tb)&&P.dataset.k!==key));
+    if(P.dataset.k===key&&!P.hidden){ P.hidden=true; P.dataset.k=""; return; } P.dataset.k=key; P.hidden=false;
+    if(hb){ const w=r.w; P.innerHTML=`<div class="wbkv"><div><small>السبب</small><b>${esc(w.hold_reason||"—")}</b></div><div><small>متوقع</small><b>${w.hold_due?esc(dday(w.hold_due)):"—"}</b></div><div><small>الكمية</small><b class="num">${fmt(w.hold_qty)} كجم</b></div></div>
+      <div class="row wrapbtns" style="margin-top:8px"><button class="btn sm primary" data-run="${w.id}">▶ شغّل من الباقي</button><button class="btn sm" onclick="goTab('holds')">أجّل / غيّر اللوط / إلغاء</button></div>`; return; }
+    const w=byId[+tb.dataset.t]||r.parts.find(p=>String(p.id)===tb.dataset.t)||{}, st=stOf(w);
+    if(st==="need"){ P.innerHTML=`<div class="sub">بيحمّل…</div>`; await planMachineQueue(P,reload,[+w.id]); if(!P.innerHTML.trim()) P.innerHTML=`<div class="sub">الجزء ده مش محتاج ماكينة.</div>`; return; }
+    const pc=+w.qty_required?Math.min(100,Math.round((+w.qty_delivered||0)/(+w.qty_required)*100)):0;
+    P.innerHTML=`<div class="wbkv"><div><small>الماكينة</small><b>${esc(w.machine_name||w.machine_code||"—")}</b></div><div><small>الكارت</small><b>${w.card?(w.card.status==="approved"?"معتمد":"مسودة"):"لسه مفيش"}</b></div>
+      <div><small>اتنتج</small><b class="num">${fmt(w.qty_delivered||0)} / ${fmt(w.qty_required)} (${pc}%)</b></div><div><small>الخطوة الجاية</small><b>${st==="wait"?(w.card&&w.card.status==="approved"?"الإنتاج يدخّله على المكن":"المكتب الفني يعتمد الكارت"):st==="run"?"الإنتاج يخلّصه ويسلّم للجودة":esc(WO_ST[w.status]||w.status)}</b></div></div>
+      <div class="row wrapbtns" style="margin-top:8px"><button class="btn sm" data-op2="${w.id}">افتح الجزء</button></div>`;
+    const o2=P.querySelector("[data-op2]"); if(o2) o2.onclick=()=>openWOById(w.id); };
+}
+const WB_CSS=`.wbstg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.wbstg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;color:inherit;font:inherit}.wbstg button b{margin-inline-start:6px}.wbstg button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.wbbar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--bg2,#eef1f4);margin:10px 0}
+.wbts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wbt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;border:1.5px solid var(--c);border-inline-start-width:5px;border-radius:10px;padding:8px 10px;background:var(--card);cursor:pointer;color:inherit;font:inherit}
+.wbt small{color:var(--muted);font-size:.78rem}.wbt .wbc{font-size:.75rem;color:var(--c);font-weight:700}.wbt.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.wbp{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}.wbkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.wbkv>div{background:var(--bg2,#f4f6f9);border-radius:8px;padding:6px 8px}.wbkv small{display:block;color:var(--muted);font-size:.72rem}`;
+try{ document.head.insertAdjacentHTML("beforeend",`<style>${WB_CSS}</style>`); }catch(e){}
 const holdChip=w=>+w.hold_qty>0?`<span class="chip" style="background:#e08a00;color:#fff">⏸ ناقص <span class="num">${fmt(w.hold_qty)}</span> كجم معلّق</span>`:"";
 async function viewHolds(){
   navRecord(); const v=$("#view");
@@ -1960,13 +2025,14 @@ async function viewHolds(){
     const dc=e.target.closest("[data-dec]"); if(dc){ busyBtn(dc,true); try{ await rpc("fx_wo_hold_cancel_decide",{p_req:+dc.dataset.r,p_ok:dc.dataset.dec==="1",p_note:(it.querySelector("[data-dn]")||{}).value||null}); toast(dc.dataset.dec==="1"?"اتلغى الباقي واتقلّلت كمية الأمر":"اترفض الطلب"); viewHolds(); }catch(er){ busyBtn(dc,false); m.innerHTML=`<div class="msg err">${esc(errText(er))}</div>`; } } };
 }
 /* planning: open internal work orders that still need a machine */
-async function planMachineQueue(box, after){
+async function planMachineQueue(box, after, only){
   if(!canPickMachine()){ box.innerHTML=""; return; }
   let L; try{ L=await rpc("fx_wo_machine_queue")||[]; await loadMachines(); }catch(e){ box.innerHTML=""; return; }
+  if(only) L=L.filter(w=>only.includes(+w.id));
   if(!L.length){ box.innerHTML=""; return; }
   const M=(S.mach&&S.mach.list)||[];
-  box.innerHTML=`<section class="card pad stack twoq"><h2 style="margin:0">أوامر محتاجة ماكينة أو لوط غزل <span class="chip st-requested mqn" data-all="${L.length}">${L.length}</span></h2>
-    <div class="sub">اختار الماكينة ولوط الغزل لكل أمر شغل داخلي. الأمر مش بيروح «في الانتظار» غير لما يكون لكل غزلة لوط.</div>
+  box.innerHTML=`<section class="${only?"stack twoq":"card pad stack twoq"}">${only?"":`<h2 style="margin:0">أوامر محتاجة ماكينة أو لوط غزل <span class="chip st-requested mqn" data-all="${L.length}">${L.length}</span></h2>
+    <div class="sub">اختار الماكينة ولوط الغزل لكل أمر شغل داخلي. الأمر مش بيروح «في الانتظار» غير لما يكون لكل غزلة لوط.</div>`}
     ${L.map(w=>`<div class="twq" data-w="${w.id}" data-key="${esc(norm([w.wo_no,w.customer_name,w.spec_name,w.spec_code,w.color,w.machine_type,w.slit].join(" ")))}"><div class="mid"><div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.machine_type?` <span class="chip s">${esc(w.machine_type)}</span>`:""}</div>
       <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}${w.split_of?` · <span class="chip st-waiting">جزء ${w.split_seq} من <span class="num">${esc(w.split_no||"")}</span> (إجمالي <span class="num">${fmt(w.split_total)}</span> كجم)</span> <button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button>`:["requested","waiting"].includes(w.status)?` · <button class="linkbtn" data-split="${w.id}">✂ قسّم على كذا أمر شغل</button>`:""}</div>
       ${w.machine_note?`<div class="msg warn" style="margin-top:6px">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}${w.lot_note?`<div class="msg warn" style="margin-top:6px">الإنتاج رجّعه عشان لوط الغزل: ${esc(w.lot_note)}</div>`:w.lots_missing?`<div class="m"><span class="chip st-requested">محتاج لوط غزل</span>${w.machine_code?` · على ماكينة <span class="num">${esc(w.machine_code)}</span>`:""}</div>`:""}${(w.sibs||[]).length?`<div class="row wrapbtns" style="margin-top:6px;align-items:center;gap:6px"><small>الماكينة:</small><select data-after style="min-width:0;flex:1"><option value="">ماكينة تانية (يشتغل بالتوازي)</option>${w.sibs.map(x=>`<option value="${x.id}" data-mc="${esc(x.machine)}" ${String(w.after_wo)===String(x.id)?"selected":""}>نفس ماكينة ${esc(x.no)} (${esc(x.mname||x.machine)}) · يبدأ بعد ما يخلص</option>`).join("")}</select></div>`:""}<div class="lotbox"></div><div class="twm"></div></div>
@@ -3426,7 +3492,7 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
+function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
