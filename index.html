@@ -1103,7 +1103,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209100950";
+const APP_VERSION = "20261209115145";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2459,11 +2459,134 @@ const DEF_IMG={"hole": "<svg viewBox=\"0 0 120 84\" preserveAspectRatio=\"xMidYM
 const DEF_SVG_DEFS="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<pattern id=\"kn\" width=\"8\" height=\"7\" patternUnits=\"userSpaceOnUse\"><rect width=\"8\" height=\"7\" fill=\"#eef1f4\"/>\n<path d=\"M1.2 0 C1.2 3.6 2.8 5.8 4 7 M6.8 0 C6.8 3.6 5.2 5.8 4 7\" fill=\"none\" stroke=\"#aebac6\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></pattern>\n<pattern id=\"knd\" width=\"8\" height=\"7\" patternUnits=\"userSpaceOnUse\"><rect width=\"8\" height=\"7\" fill=\"#c9d1da\"/>\n<path d=\"M1.2 0 C1.2 3.6 2.8 5.8 4 7 M6.8 0 C6.8 3.6 5.2 5.8 4 7\" fill=\"none\" stroke=\"#7d8a98\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></pattern>\n<pattern id=\"knt\" width=\"8\" height=\"5\" patternUnits=\"userSpaceOnUse\"><rect width=\"8\" height=\"5\" fill=\"#dfe5ea\"/>\n<path d=\"M1.4 0 C1.4 2.6 3 4.2 4 5 M6.6 0 C6.6 2.6 5 4.2 4 5\" fill=\"none\" stroke=\"#95a3b1\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></pattern>\n<pattern id=\"knb\" width=\"12\" height=\"10\" patternUnits=\"userSpaceOnUse\"><rect width=\"12\" height=\"10\" fill=\"#eef1f4\"/>\n<path d=\"M1.6 0 C1.6 5 4 8.4 6 10 M10.4 0 C10.4 5 8 8.4 6 10\" fill=\"none\" stroke=\"#aebac6\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></pattern>\n<radialGradient id=\"oilg\"><stop offset=\"0\" stop-color=\"#6b5330\" stop-opacity=\".75\"/><stop offset=\".7\" stop-color=\"#8a6d42\" stop-opacity=\".45\"/><stop offset=\"1\" stop-color=\"#8a6d42\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"dirtg\"><stop offset=\"0\" stop-color=\"#6d6d6d\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#6d6d6d\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"rustg\"><stop offset=\"0\" stop-color=\"#b5541c\" stop-opacity=\".85\"/><stop offset=\".6\" stop-color=\"#c97a3a\" stop-opacity=\".45\"/><stop offset=\"1\" stop-color=\"#c97a3a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"holeg\"><stop offset=\".55\" stop-color=\"#2b2f36\"/><stop offset=\"1\" stop-color=\"#58606b\"/></radialGradient>\n<filter id=\"blur1\"><feGaussianBlur stdDeviation=\"1.2\"/></filter>\n</defs></svg>";
 function qwCss(){ if(!document.getElementById("qwdefs")){ const dv=document.createElement("div"); dv.id="qwdefs"; dv.innerHTML=DEF_SVG_DEFS; document.body.appendChild(dv); }
   if(!document.getElementById("qwcss")){ const st=document.createElement("style"); st.id="qwcss"; st.textContent=QCW_CSS; document.head.appendChild(st); } }
+/* ===== الميزان (YH-T7E / XK3190) عن طريق COM / Web Serial ===== */
+const SCALE={port:null,reader:null,on:false,busy:false,kg:null,stable:false,fmt:"",raw:"",buf:"",at:0,hist:[],subs:new Set(),err:"",baud:9600,auto:true,tries:0,frames:0};
+try{ const b=localStorage.getItem("scale_baud"); if(b==="auto") SCALE.auto=true; else if(+b){ SCALE.baud=+b; SCALE.auto=false; } }catch(e){}
+const SC_BAUDS=[9600,4800,2400,1200,19200];
+const scaleOk=()=>typeof navigator!=="undefined"&&"serial" in navigator;
+function scaleEmit(){ SCALE.subs.forEach(f=>{ try{ f(); }catch(e){} }); }
+function scaleParse(buf){
+  let m, last=null;
+  // 1) XK3190 tF=0: STX + sign + 6 digits + decimals + XOR(2) + ETX
+  const re1=/\x02([+\-])(\d{6})(\d)([0-9A-Fa-f]{2})\x03/g;
+  while((m=re1.exec(buf))) last={kg:(m[1]==="-"?-1:1)*(+m[2])/Math.pow(10,+m[3]),fmt:"XK3190 tF0"};
+  if(last) return last;
+  // 2) "ww000.000kg" / "wn" / "wt" (YH-T7 P5=2)  أو  "ST,GS,+  35.90kg"
+  const re2=/(ww|wn|wt|ST|US|OL|GS|NT)?[ ,:]*(?:GS|NT|G|N)?[ ,:]*([-+]?\s*\d+(?:\.\d+)?)\s*(kg|lb)/gi;
+  while((m=re2.exec(buf))) last={kg:parseFloat(m[2].replace(/\s/g,"")),fmt:"نص "+(m[1]||"")+m[3],st:/^ST$/i.test(m[1]||"")?true:(/^US$/i.test(m[1]||"")?false:null)};
+  if(last) return last;
+  // 3) "=" reversed digits stream (Yaohua XK3190 / YH-T7E continuous): =09.53000 => 0035.90
+  const re3=/=([0-9.\-]{5,9})(?==)/g;
+  while((m=re3.exec(buf))) last={kg:parseFloat(m[1].split("").reverse().join("")),fmt:"Yaohua = معكوس"};
+  if(last&&isFinite(last.kg)) return last;
+  // 4) any line with a number
+  const lines=buf.split(/[\r\n]+/); lines.pop();
+  for(let i=lines.length-1;i>=0;i--){ const n=lines[i].match(/[-+]?\d+\.\d+|[-+]?\d+/); if(n) return {kg:parseFloat(n[0]),fmt:"سطر نص"}; }
+  return null;
+}
+function scaleFeed(txt){
+  SCALE.raw=(SCALE.raw+txt).slice(-160); SCALE.buf=(SCALE.buf+txt).slice(-400);
+  const p=scaleParse(SCALE.buf); if(!p||!isFinite(p.kg)||Math.abs(p.kg)>2000) return;
+  const cut=Math.max(SCALE.buf.lastIndexOf("\x03"),SCALE.buf.lastIndexOf("\n"),SCALE.buf.lastIndexOf("="));
+  if(cut>0) SCALE.buf=SCALE.buf.slice(p.fmt.startsWith("Yaohua")?cut:cut+1);
+  const now=Date.now(); SCALE.frames++; SCALE.tries=0;
+  SCALE.kg=Math.round(p.kg*1000)/1000; SCALE.fmt=p.fmt; SCALE.at=now;
+  SCALE.hist.push([now,SCALE.kg]); SCALE.hist=SCALE.hist.filter(h=>now-h[0]<=1500);
+  const v=SCALE.hist.map(h=>h[1]); const spread=Math.max(...v)-Math.min(...v);
+  SCALE.stable=p.st===false?false:(SCALE.hist.length>=3&&now-SCALE.hist[0][0]>=900&&spread<=0.02);
+  if(SCALE.auto){ try{ localStorage.setItem("scale_baud_ok",String(SCALE.baud)); }catch(e){} }
+  scaleEmit();
+}
+async function scaleOpen(){
+  const p=SCALE.port; if(!p) return;
+  await p.open({baudRate:SCALE.baud,dataBits:8,stopBits:1,parity:"none",flowControl:"none"});
+  SCALE.on=true; SCALE.err=""; SCALE.buf=""; SCALE.hist=[]; SCALE.kg=null; SCALE.stable=false; SCALE.openAt=Date.now(); scaleEmit();
+  const gen=SCALE.gen=(SCALE.gen||0)+1;
+  (async()=>{ const dec=new TextDecoder("latin1");
+    while(SCALE.on&&SCALE.gen===gen&&p.readable){ const r=p.readable.getReader(); SCALE.reader=r;
+      try{ for(;;){ const {value,done}=await r.read(); if(done||SCALE.gen!==gen) break; if(value) scaleFeed(dec.decode(value)); } }
+      catch(e){ SCALE.err=String(e.message||e); } finally{ try{ r.releaseLock(); }catch(e){} }
+      if(SCALE.on&&SCALE.gen===gen) await new Promise(z=>setTimeout(z,300)); }
+  })();
+}
+async function scaleClose(keepPort){
+  SCALE.on=false; try{ if(SCALE.reader) await SCALE.reader.cancel(); }catch(e){} try{ if(SCALE.port) await SCALE.port.close(); }catch(e){}
+  SCALE.reader=null; if(!keepPort) SCALE.port=null; SCALE.kg=null; SCALE.stable=false; scaleEmit();
+}
+async function scaleConnect(pick){
+  if(!scaleOk()){ SCALE.err="nosupport"; scaleEmit(); return false; }
+  if(SCALE.busy) return false; SCALE.busy=true;
+  try{
+    if(SCALE.on) await scaleClose(true);
+    let p=null;
+    if(pick) p=await navigator.serial.requestPort();
+    else { const ps=await navigator.serial.getPorts(); p=ps[0]||null; }
+    if(!p){ SCALE.busy=false; return false; }
+    SCALE.port=p;
+    if(SCALE.auto){ try{ const ok=+localStorage.getItem("scale_baud_ok"); if(ok) SCALE.baud=ok; }catch(e){} }
+    await scaleOpen(); SCALE.busy=false; return true;
+  }catch(e){ SCALE.busy=false; SCALE.on=false;
+    SCALE.err=e&&e.name==="NotFoundError"?"":e&&e.name==="SecurityError"?"blocked":String(e&&e.message||e); scaleEmit(); return false; }
+}
+// لو مفيش أي قراية مفهومة في 3 ثواني: جرّب السرعة اللي بعدها (لو الاختيار أوتوماتيك)
+setInterval(async()=>{
+  if(!SCALE.on||SCALE.busy||!SCALE.auto) return;
+  const quiet=!SCALE.at||Date.now()-SCALE.at>3000;
+  if(quiet&&Date.now()-(SCALE.openAt||0)>3000){
+    SCALE.busy=true; const i=SC_BAUDS.indexOf(SCALE.baud); SCALE.baud=SC_BAUDS[(i+1)%SC_BAUDS.length]; SCALE.tries++;
+    try{ await scaleClose(true); await scaleOpen(); }catch(e){ SCALE.err=String(e.message||e); }
+    SCALE.busy=false; scaleEmit(); }
+  else if(SCALE.at&&Date.now()-SCALE.at>2000&&(SCALE.stable||SCALE.kg!=null)){ SCALE.stable=false; SCALE.kg=null; scaleEmit(); }
+},1000);
+if(scaleOk()){ try{ navigator.serial.addEventListener("disconnect",e=>{ if(e.target===SCALE.port){ SCALE.on=false; SCALE.port=null; SCALE.kg=null; SCALE.stable=false; SCALE.err="unplugged"; scaleEmit(); } });
+  navigator.serial.addEventListener("connect",()=>{ if(!SCALE.on) scaleConnect(false); }); }catch(e){} }
+const scaleRawShow=s=>esc(s.replace(/[\x00-\x1f\x7f-\xff]/g,c=>({"\r":"⏎","\n":"↵"}[c]||"‹"+c.charCodeAt(0).toString(16).padStart(2,"0")+"›")));
+function scaleDialog(){
+  const old=document.getElementById("scdlg"); if(old) old.remove();
+  const w=document.createElement("div"); w.id="scdlg"; document.body.appendChild(w);
+  const paint=()=>{ if(!document.body.contains(w)){ SCALE.subs.delete(paint); return; }
+    w.innerHTML=`<div class="scd"><div class="scd-h"><b>إعداد الميزان</b><button class="btn sm" id="scx">قفل</button></div>
+    ${!scaleOk()?`<div class="msg err">المتصفح ده مايقدرش يكلّم الميزان. افتح البرنامج على الكمبيوتر من Chrome أو Edge من اللينك: <span class="num">${esc(APP_URL)}</span></div>`:""}
+    ${SCALE.err==="blocked"?`<div class="msg err">الشاشة دي مش مسموح لها تفتح الـ COM. افتح البرنامج من اللينك في Chrome أو Edge: <span class="num">${esc(APP_URL)}</span></div>`:""}
+    <div class="scd-g"><div><small>الحالة</small><b>${SCALE.on?(SCALE.at&&Date.now()-SCALE.at<2000?"متوصل وبيقرا ✓":"متوصل · مستني بيانات…"):"مش متوصل"}</b></div>
+      <div><small>القراية</small><b class="num">${SCALE.kg!=null?SCALE.kg.toFixed(2)+" كجم":"—"}</b></div>
+      <div><small>ثابت؟</small><b>${SCALE.kg==null?"—":SCALE.stable?"ثابت ✓":"بيتحرك"}</b></div>
+      <div><small>السرعة (Baud)</small><b class="num">${SCALE.baud}${SCALE.auto?" (أوتوماتيك)":""}</b></div>
+      <div><small>شكل البيانات</small><b>${esc(SCALE.fmt||"—")}</b></div><div><small>قرايات</small><b class="num">${SCALE.frames}</b></div></div>
+    <label class="scd-l">السرعة <select id="scb"><option value="auto" ${SCALE.auto?"selected":""}>أوتوماتيك (بيجرّب لوحده)</option>${SC_BAUDS.map(b=>`<option value="${b}" ${!SCALE.auto&&SCALE.baud===b?"selected":""}>${b}</option>`).join("")}</select></label>
+    <div class="scd-b"><button class="btn primary" id="scc">${SCALE.port?"اختار ميزان تاني":"🔌 وصّل الميزان"}</button>${SCALE.on?`<button class="btn" id="scd">افصل</button>`:""}</div>
+    <div class="scd-raw"><small>البيانات الخام اللي جاية من الميزان (صوّرها لو القراية مش مظبوطة)</small><pre dir="ltr">${SCALE.raw?scaleRawShow(SCALE.raw):"لسه مفيش بيانات"}</pre></div>
+    ${SCALE.err&&!["blocked","nosupport","unplugged"].includes(SCALE.err)?`<div class="msg err">${esc(SCALE.err)}</div>`:""}${SCALE.err==="unplugged"?`<div class="msg err">كابل الميزان اتشال. رجّعه وهيتوصل لوحده.</div>`:""}</div>`;
+    w.querySelector("#scx").onclick=()=>{ SCALE.subs.delete(paint); w.remove(); };
+    w.onclick=e=>{ if(e.target===w){ SCALE.subs.delete(paint); w.remove(); } };
+    w.querySelector("#scb").onchange=async e=>{ const v=e.target.value; SCALE.auto=v==="auto"; if(!SCALE.auto) SCALE.baud=+v; try{ localStorage.setItem("scale_baud",v); }catch(x){} if(SCALE.port){ await scaleClose(true); try{ await scaleOpen(); }catch(x){ SCALE.err=String(x.message||x); } } paint(); };
+    w.querySelector("#scc").onclick=()=>scaleConnect(true);
+    if(w.querySelector("#scd")) w.querySelector("#scd").onclick=()=>scaleClose(false);
+  };
+  SCALE.subs.add(paint); paint();
+}
+const SCALE_CSS=`
+#scdlg{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.scd{background:var(--card,#fff);color:inherit;border-radius:14px;max-width:560px;width:100%;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.scd-h{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}
+.scd-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.scd-g>div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}.scd-g small{display:block;color:var(--muted);font-size:.72rem}
+.scd-l{display:flex;gap:8px;align-items:center}.scd-l select{flex:1;padding:6px;border-radius:8px}
+.scd-b{display:flex;gap:8px}.scd-b .btn{flex:1}
+.scd-raw pre{background:#0f172a;color:#9ef5c0;border-radius:8px;padding:8px;font-size:.78rem;white-space:pre-wrap;word-break:break-all;max-height:120px;overflow:auto;margin:4px 0 0}
+.dq-wro{display:flex;align-items:center;justify-content:center;min-height:2.2em;border:2px solid #1f3f8f;border-radius:12px;background:#f4f7ff;cursor:default;user-select:none}
+.dq-wro.st{border-color:#0f7a4a;background:#eafaf1;color:#0f7a4a}.dq-wro.mv{border-color:#d08700;background:#fff8e6;color:#8a5a00}.dq-wro.off{color:#9aa3ad}
+.sc-st{font-size:.7rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+.sc-st.ok{background:#0f7a4a;color:#fff}.sc-st.mv{background:#d08700;color:#fff}.sc-st.no{background:#b42318;color:#fff}
+.sc-gear{border:0;background:none;cursor:pointer;font-size:1rem;margin-inline-start:auto;color:inherit}
+.dq-scbtn{width:100%;font-size:1.05rem;padding:12px;border-radius:12px}
+`;
+
 async function viewQCW(){
   qwCss(); navRecord(); { const ov=document.getElementById("qwfull"); if(ov&&S.tab!=="qcw"){ ov.remove(); document.body.classList.remove("qw-open"); } } const v=$("#view");
   const F=S.qw=S.qw||{grade:"1",def:{},tab:"insp"};
   v.innerHTML=header("محطة الجودة",refreshBtn())+`<div id="qwb" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewQCW();
+  if(scaleOk()&&!SCALE.on&&!SCALE.busy) scaleConnect(false);
   let d; try{ d=await rpc("fx_qc_station"); }catch(e){ $("#qwb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const can=d.can&&!S.me.preview; const M={}; (d.machines||[]).forEach(m=>M[m.code]=m);
   if(F.m&&!(M[F.m]&&M[F.m].wo)) F.m=null;
@@ -2588,7 +2711,7 @@ async function viewQCW(){
       <div class="dq-f"><small><b>1</b>الصنف</small><div class="dq-v">${esc(o.spec||"")}</div><div class="dq-s">أمر <span class="num">${esc(o.no)}</span> · ${esc(m.name)}</div></div>
       <div class="dq-f"><small><b>2</b>العامل</small><div class="qw-chips">${wl.map(x=>`<button class="dq-c ${F.w===x.id?"on":""}" data-w="${x.id}">${esc(x.name)}${x.now?` · متوزّع`:x.extra?` · مش متوزّع`:""}</button>`).join("")}<button class="dq-c ${F.w===null?"on":""}" data-w="">حسب الوردية</button></div>
         <input type="text" id="qwwk" class="dq-in" list="qwwl" placeholder="+ عامل تاني"><datalist id="qwwl">${(d.workers||[]).map(w=>`<option value="${esc(w[1])}">`).join("")}</datalist></div>
-      <div class="dq-f"><small><b>3</b>الوزن</small><input id="qwkg" class="num dq-wt" inputmode="decimal" dir="ltr" placeholder="0.0" value="${esc(F.kg||"")}"><div class="dq-s" id="qwkgh" style="${wDev>0.2?"color:#c0392b":"color:#0f7a4a"}">${kg>0&&avg?(wDev>0.2?`كجم · بعيد عن المتوسط ⚠`:`كجم · قريب من المتوسط ✓`):"كجم"}</div></div>
+      <div class="dq-f"><small style="display:flex;align-items:center"><b>3</b>الوزن<span id="scst" class="sc-st"></span><button class="sc-gear" id="scgear" title="إعداد الميزان">⚙</button></small><div id="qwkgw"></div><div class="dq-s" id="qwkgh">كجم</div></div>
       <div class="dq-f"><small><b>4</b>الفاحص</small><input id="qwin" class="dq-in" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
         <div class="dq-2"><label>العرض سم<input id="qwwd" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.width||"")}" style="${wd>0.03?"border-color:#c0392b":""}"></label><label>الجرام<input id="qwgs" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.gsm||"")}"></label></div></div>
       <div class="dq-res"><div class="dq-sum"><b>العيوب:</b>${on.length?on.map(([k,v])=>`<span style="background:${GC[TT[k].grp]||"#555"}">${esc(DEF_SHORT[k]||short(TT[k].name))} ${v}</span>`).join("")+`<b class="num">= ${tot}</b>`:`<span style="background:none;color:var(--muted)">مفيش</span>`}</div>
@@ -2608,7 +2731,26 @@ async function viewQCW(){
     B.querySelector("#dqnote").onclick=()=>{ F.showNote=!(F.showNote||F.note); if(!F.showNote) F.note=""; re(); setTimeout(()=>{ const n=document.getElementById("qwnote"); if(n) n.focus(); },0); };
     B.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ F.w=b.dataset.w?+b.dataset.w:null; re(); });
     B.querySelector("#qwwk").onchange=e=>{ const n=e.target.value.trim(); const w=(d.workers||[]).find(x=>x[1]===n); if(w){ F.w=w[0]; re(); } else if(n) toast("الاسم ده مش في قايمة العمال",true); };
-    B.querySelector("#qwkg").oninput=e=>{ F.kg=e.target.value; const k=parseFloat(String(F.kg).replace(",",".")); const h=B.querySelector("#qwkgh"); if(h&&avg&&k>0){ const dv=Math.abs(k-avg)/avg; h.style.color=dv>0.2?"#c0392b":"#0f7a4a"; h.textContent=dv>0.2?"كجم · بعيد عن المتوسط ⚠":"كجم · قريب من المتوسط ✓"; } };
+    B.querySelector("#scgear").onclick=()=>scaleDialog();
+    const canManual=["admin","factory_manager"].includes(S.me.role)&&!S.me.preview;
+    const wpaint=()=>{ const W=document.getElementById("qwkgw"); if(!W){ SCALE.subs.delete(wpaint); return; }
+      const st=document.getElementById("scst"), h=document.getElementById("qwkgh");
+      if(SCALE.needEmpty&&SCALE.kg!=null&&SCALE.kg<0.5) SCALE.needEmpty=false;
+      let k=null;
+      if(SCALE.on){ F.manual=false; F.kgSrc="scale";
+        if(SCALE.kg==null){ st.className="sc-st mv"; st.textContent="مستني الميزان"; W.innerHTML=`<div class="num dq-wt dq-wro off">— — —</div>`; F.kg=""; }
+        else { k=SCALE.kg; F.kg=String(k); const ok=SCALE.stable&&!SCALE.needEmpty;
+          st.className="sc-st "+(ok?"ok":"mv"); st.textContent=SCALE.needEmpty?"شيل التوب اللي اتسجّل":SCALE.stable?"ثابت ✓":"بيتحرك…";
+          W.innerHTML=`<div class="num dq-wt dq-wro ${ok?"st":"mv"}">${k.toFixed(2)}</div>`; } }
+      else if(F.manual){ F.kgSrc="manual"; st.className="sc-st no"; st.textContent="يدوي";
+        if(!W.querySelector("#qwkgm")){ W.innerHTML=`<input id="qwkgm" class="num dq-wt" inputmode="decimal" dir="ltr" placeholder="0.0" value="${esc(F.kg||"")}">`; W.querySelector("#qwkgm").oninput=e=>{ F.kg=e.target.value; wpaint(); }; }
+        k=parseFloat(String(F.kg||"").replace(",",".")); }
+      else { F.kgSrc=null; F.kg=""; st.className="sc-st no"; st.textContent=!scaleOk()?"المتصفح مش بيدعم":SCALE.err==="unplugged"?"الكابل اتشال":"مش متوصل";
+        W.innerHTML=`<button class="btn primary dq-scbtn" id="qwscc">🔌 وصّل الميزان</button>${canManual?`<button class="linkbtn" id="qwman" style="font-size:.75rem">إدخال يدوي (الميزان عطلان)</button>`:""}`;
+        W.querySelector("#qwscc").onclick=async()=>{ const ok=await scaleConnect(true); if(!ok&&(SCALE.err==="blocked"||SCALE.err==="nosupport")) scaleDialog(); };
+        if(W.querySelector("#qwman")) W.querySelector("#qwman").onclick=()=>{ F.manual=true; wpaint(); setTimeout(()=>{ const i=document.getElementById("qwkgm"); if(i) i.focus(); },0); }; }
+      if(h){ if(k>0&&avg){ const dv=Math.abs(k-avg)/avg; h.style.color=dv>0.2?"#c0392b":"#0f7a4a"; h.textContent=dv>0.2?"كجم · بعيد عن المتوسط ⚠":"كجم · قريب من المتوسط ✓"; } else { h.style.color=""; h.textContent="كجم"; } } };
+    if(S.qwSub) SCALE.subs.delete(S.qwSub); S.qwSub=wpaint; SCALE.subs.add(wpaint); wpaint();
     B.querySelector("#qwwd").oninput=e=>{ F.width=e.target.value; const w=parseFloat(F.width); e.target.style.borderColor=tg.width&&w>0&&Math.abs(w-tg.width)/tg.width>0.03?"#c0392b":""; };
     B.querySelector("#qwgs").oninput=e=>{ F.gsm=e.target.value; };
     B.querySelector("#qwin").onchange=e=>{ insp=e.target.value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} };
@@ -2616,19 +2758,25 @@ async function viewQCW(){
     if(B.querySelector("#qwgo")) B.querySelector("#qwgo").onclick=e=>{ insp=B.querySelector("#qwin").value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} save(e); };
   };
   const keep=fn=>{ const a=document.querySelector("#qwfull .dq-area"), y=a?a.scrollTop:0, ov0=document.getElementById("qwfull"), oy=ov0?ov0.scrollTop:0; fn(); const b=document.querySelector("#qwfull .dq-area"); if(b) b.scrollTop=y; const ov=document.getElementById("qwfull"); if(ov) ov.scrollTop=oy; };
-  const save=async e=>{ const kg=parseFloat(String(F.kg||"").replace(",","."));
+  const save=async e=>{
       const err=t=>{ $("#qwmsg").innerHTML=`<div class="msg err">${esc(t)}</div>`; };
-      if(!(kg>0&&kg<=200)) return err("اكتب وزن التوب من الميزان.");
+      if(F.kgSrc==="scale"){ if(!SCALE.on||SCALE.kg==null) return err("الميزان مش بيبعت قراية.");
+        if(SCALE.needEmpty) return err("التوب اللي فات لسه على الميزان. شيله وحط التوب الجديد.");
+        if(!SCALE.stable) return err("استنى لحد ما الوزن يثبت."); }
+      else if(F.kgSrc!=="manual") return err("وصّل الميزان الأول.");
+      const kg=F.kgSrc==="scale"?SCALE.kg:parseFloat(String(F.kg||"").replace(",","."));
+      if(!(kg>0&&kg<=200)) return err("الوزن لازم يكون بين 0 و 200 كجم.");
       if(!insp) return err("اكتب اسم الفاحص.");
       busyBtn(e.target,true);
       const num=x=>{ const n=parseFloat(String(x||"").replace(",",".")); return n>0?n:null; };
-      try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,defects:F.def,decision:F.dec||[],note:(F.note||"").trim()||null,width:num(F.width),gsm:num(F.gsm)}});
+      try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,defects:F.def,decision:F.dec||[],note:(F.note||"").trim()||null,width:num(F.width),gsm:num(F.gsm),kg_src:F.kgSrc}});
+        if(F.kgSrc==="scale") SCALE.needEmpty=true; F.manual=false;
         toast(`اتسجّل ${r.roll.no} · ${r.roll.kg} كجم · ${GR_AR[r.roll.grade]}${r.mismatch?" · اتبعت تنبيه لمدير المصنع":""}`);
         F.kg=""; F.def={}; F.grade="1"; F.gManual=false; F.dec=[]; F.note=""; F.showNote=false; F.width=""; F.gsm=""; F.w=undefined; printRoll(r.roll); viewQCW();
       }catch(x){ busyBtn(e.target,false); err(errText(x)); } };
   draw();
 }
-const QCW_CSS=`
+const QCW_CSS=SCALE_CSS+`
 .qw-lay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:900px){.qw-lay{grid-template-columns:1fr}}
 .qw-st{font-weight:700;font-size:.85rem;color:var(--muted);margin-top:4px}
