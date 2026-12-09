@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261209165436";
+const APP_VERSION = "20261209172742";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1420,7 +1420,7 @@ function allSections(role){
   const sees=(...d)=>ALLD||d.includes(dp);
   if(canSell&&dp!=="production") L.push(["new","طلب تشغيل جديد",ICONS.new,"المبيعات"]);
   if(S.me.sales_manager&&!sees("planning")) L.push(["holds","أوامر شغل لم تُستكمل",ICONS.wo,"المبيعات"]);
-  if(SIM&&sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل (تجربة)",ICONS.grid,"التخطيط الخام"]);
+  if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
@@ -1955,7 +1955,7 @@ function woPartsHTML(parts){ return (parts||[]).length?`<div class="tbl"><table>
 const WB_ST=[["need","محتاج ماكينة ولوط","#5f5e5a"],["wait","في الانتظار","#185FA5"],["run","على المكن","#0F6E56"],["hold","لم يُستكمل","#b5730b"]];
 async function viewWOBoard(){
   navRecord(); const v=$("#view"); S.wbS=S.wbS||"need";
-  v.innerHTML=header("لوحة كروت أوامر الشغل",refreshBtn())+`<div class="msg warn">تجربة في نسخة المحاكاة. كل أمر كارت، وكل جزء تيكت صغير: دوس على التيكت تفتح خطوته الجاية.</div>
+  v.innerHTML=header("لوحة كروت أوامر الشغل",refreshBtn())+`<div class="sub">كل أمر كارت، وكل جزء تيكت صغير: دوس على التيكت تفتح خطوته الجاية.</div>
     <div class="search">${ICONS.search}<input type="search" id="wbq" placeholder="ابحث برقم الأمر أو العميل أو الصنف…" value="${esc(S.wbq||"")}"></div><div class="wbstg" id="wbs"></div><div id="wbl" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewWOBoard();
   let A,Q; try{ [A,Q]=await Promise.all([rpc("fx_work_orders",{p_open_only:true}),rpc("fx_wo_machine_queue")]); }catch(e){ $("#wbl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
