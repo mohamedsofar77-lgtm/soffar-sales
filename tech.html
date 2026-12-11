@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211170954";
+const APP_VERSION = "20261211172700";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1719,6 +1719,121 @@ async function dyeDesk(){ const box=$("#dyedesk"), rk=$("#dyerank"); if(!box) re
   box.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ S.secOf="finp"; S.tab=b.dataset.go; show(); }); }
 function dyeRec(D,spec){ const H=(D&&D.houses)||[]; if(!H.length) return null; const hist=((D.spec_hist||{})[spec])||{};
   let best=null; H.forEach(h=>{ const n=+hist[h.code]||0, s=(+h.score||0)+(n?8:0); if(!best||s>best.s) best={h,n,s}; }); return best; }
+/* ===== لوحة القسم: رؤية عامة + معايير الكفاءة + الربط بين الأقسام ===== */
+const CHAIN=["sales","rawp","tech","prod","qc","store","finp"];
+const DEPT_BOARD={
+ sales:{mission:"نبيع الصح للعميل الصح، بسعر يكسب، وميعاد نقدر نوفّي بيه، ونحصّل في الميعاد.",
+  ins:"مخزون متاح من المخازن · مواعيد من التخطيط · تكلفة من الحسابات · عينات محللة من المكتب الفني",
+  outs:"أمر بيع معتمد للتخطيط · طلب سعر للتكاليف · عينة جديدة للمكتب الفني · تسليم وفاتورة للحسابات",
+  stages:[["طلب العميل أو العينة","نفس اليوم"],["البحث في المخزن والحجوزات","ساعة"],["أمر البيع ← اعتماد المدير","4 ساعات"],["التكلفة ← التسعير","يوم"],["حجز من المخزن أو طلب تشغيل","يوم"],["متابعة الأمر مع التخطيط","يومي"],["التسليم ← الفاتورة ← التحصيل","حسب أيام السداد"]],
+  roles:[["مدير المبيعات","يعتمد الأوامر والأسعار · يوزّع العملاء على المسؤولين · يقرر في الباقي المعلّق مع التخطيط · يراجع المديونيات"],["مسؤول المبيعات","يفتح أوامر البيع · يتابع عملاءه · يحجز ويسلّم · يتابع التحصيل"],["التسعير","يطلع السعر من القائمة السارية · يراجع الخصومات"]],
+  policy:["مفيش أمر بيع لعميل متخطي حد الائتمان من غير موافقة الحسابات","الحجز 7 أيام، وبعدها يتسلّم أو يتمد أو يتلغي","السعر من القائمة السارية، وأي خصم بموافقة المدير","العميل الجديد يتكوّد قبل أول تسليم","أي تغيير في أمر معتمد يتسجل بسبب"],
+  tasks:[["كل يوم","الأوامر تحت الاعتماد · الحجوزات اللي هتخلص · الأوامر المتأخرة"],["كل أسبوع","المديونيات · العينات المفتوحة · زيارات العملاء"],["كل شهر","مبيعات كل مسؤول · أكتر أصناف بتتباع · العملاء الواقفين"],["كل موسم","قائمة أسعار جديدة · أصناف الموسم مع التخطيط"]],
+  links:[["rawp","أمر بيع معتمد وطلب تشغيل","ميعاد الخام والماكينة","نفس اليوم"],["store","طلب حجز وتسليم","الرصيد المتاح والأتواب","ساعة"],["finp","اللون والبانتون وموافقة العميل على اللاب ديب","ميعاد المصبغة","يوم"],["tech","عينة العميل","تحليل ومواصفة","يومين"]]},
+ rawp:{mission:"نحوّل كل طلب لأمر شغل على الماكينة الصح وبلوط غزل كفاية، في ميعاد يخدم التسليم.",
+  ins:"طلبات من المبيعات · رصيد الغزل واللوطات · تحميل الماكينات · كروت المكتب الفني",
+  outs:"أمر شغل بماكينة ولوط للمكتب الفني والإنتاج · طلب صرف غزل للمخزن · ميعاد خام للمبيعات",
+  stages:[["استلام الطلب وتجميع المتشابه","نفس اليوم"],["اختيار الماكينة واللوط","يوم"],["كارت المكتب الفني","يوم"],["صرف الغزل","نفس اليوم"],["على الماكينة","حسب الطاقة"],["متابعة المتأخر والباقي المعلّق","يومي"]],
+  roles:[["مدير التخطيط","يعتمد التقسيم والتجميع · يقرر الأولويات · يعتمد إقفال اللوطات"],["مخطط الماكينات","يختار الماكينة واللوط · يتابع تحميل المكن"],["متابعة الغزل","يتابع الأرصدة والتوريد مع الموردين"]],
+  policy:["متخلطش لوطين في أمر واحد","الغزل يتحجز للأمر كله حتى الباقي المعلّق","الإلغاء بموافقة المبيعات والتخطيط مع بعض","ميعاد الخام قبل ميعاد العميل بوقت الصباغة"],
+  tasks:[["كل يوم","الطلبات الجديدة · المتأخر · الباقي المعلّق (تنبيه 9 الصبح)"],["كل أسبوع","تحميل الماكينات للأسبوع الجاي · أرصدة الغزل"],["كل شهر","إقفال اللوطات الخالصة · مراجعة الأصناف الراكدة"],["كل موسم","خطة أصناف الموسم مع المبيعات"]],
+  links:[["tech","أمر شغل بماكينة","كارت تشغيل معتمد","يوم"],["store","طلب صرف غزل","الغزل على الماكينة","نفس اليوم"],["prod","أمر جاهز للتشغيل","الإنتاج والمرتجع","يومي"],["sales","ميعاد الخام","الطلبات والأولويات","نفس اليوم"]]},
+ prod:{mission:"نشغّل المكن بأعلى كفاءة وأقل عيوب، وكل توب معروف ماكينته وعامله ولوطه.",
+  ins:"أوامر شغل وكروت معتمدة · غزل مصروف · توزيع العمال على الورديات",
+  outs:"أتواب للجودة · مرتجع غزل للمخزن · بلاغات أعطال للصيانة",
+  stages:[["توزيع العمال قبل الوردية","قبل الوردية بساعة"],["تركيب الكارت على الماكينة","حسب الكارت"],["التشغيل ومراقبة العداد","طول الوردية"],["فصل التوب وتسليمه للجودة","فورا"],["تسجيل الوقفات والأعطال","وقت حدوثها"]],
+  roles:[["مدير التشغيل","يتابع كفاءة المكن والعمال · يعتمد التوزيع"],["رئيس الوردية","يوزّع العمال · يسجّل الوقفات · يتابع العداد"],["عامل النسيج","يشغّل ماكيناته · يبلّغ عن أي عطل · ينزّل التوب صح"]],
+  policy:["كل ماكينة شغالة لازم يكون عليها عامل متسجل","التشغيل على الكارت المعتمد بالظبط","أي وقفة تتسجل بسبب","الغزل من اللوط المتحدد للأمر بس"],
+  tasks:[["كل وردية","التوزيع · الوقفات · تسليم الأتواب"],["كل يوم","كفاءة المكن · العيوب المتكررة"],["كل أسبوع","تقرير العمال · الماكينات الضعيفة"],["كل شهر","ترتيب العمال بالكفاءة والجودة"]],
+  links:[["qc","أتواب بعد كل فصل","درجة كل توب وعيوبه","فورا"],["tech","ملاحظات على الكارت","تعديل الكارت","نفس الوردية"],["store","مرتجع غزل","استلام وتأكيد","يوم"],["rawp","حالة الأوامر","أوامر جديدة","يومي"]]},
+ tech:{mission:"نحلل كل عينة ونطلع كارت تشغيل يطلّع القماش مطابق من أول مرة.",
+  ins:"عينات من المبيعات · أوامر شغل من التخطيط · ملاحظات من الإنتاج",
+  outs:"مواصفة وكارت معتمد · نسب الغزل والهالك · تجربة على الماكينة",
+  stages:[["استلام العينة","نفس اليوم"],["التحليل والمواصفة","يومين"],["الكارت المسودة","يوم"],["التجربة لو محتاجة","حسب الماكينة"],["الاعتماد","نفس اليوم"]],
+  roles:[["رئيس المكتب الفني","يعتمد الكروت · يراجع الخامات الجديدة"],["محلل العينات","يحلل ويطلع المواصفة"],["مسؤول الكروت","يجهّز الكارت ويتابع التركيب"]],
+  policy:["نسب الغزل من القراية والإبر مش بالتقدير","هالك كل فتلة يتسجل في المواصفة","الجاكار: فول على 49/50 وترانسفير على 51/52","الشق حسب جسم الماكينة"],
+  tasks:[["كل يوم","العينات الجديدة · الكروت المستنية اعتماد"],["كل أسبوع","المرتجع من الإنتاج · الكروت اللي اتعدلت"],["كل شهر","مكتبة الرسومات · الماكينات والتراكات"]],
+  links:[["sales","تحليل وتكلفة العينة","عينة العميل","يومين"],["rawp","كارت معتمد","أمر بماكينة","يوم"],["prod","كارت على الماكينة","ملاحظات التشغيل","نفس الوردية"]]},
+ qc:{mission:"مفيش توب يعدّي من غير ما يتوزن ويتفحص ويتسجل عيبه ومين المسؤول عنه.",
+  ins:"أتواب من الإنتاج · المواصفة والكارت",
+  outs:"أتواب مفحوصة بالدرجة للمخزن · بلاغات عيوب متكررة للإنتاج والصيانة",
+  stages:[["استلام التوب من الماكينة","فورا"],["الوزن من الميزان","دقايق"],["الفحص وتسجيل العيوب","ساعة"],["تيكت التوب","فورا"],["إذن تسليم للمخزن","آخر الوردية"]],
+  roles:[["رئيس الجودة","يعتمد الأذون · يتابع العيوب المتكررة"],["الفاحص","يوزن ويفحص ويسجّل"]],
+  policy:["الوزن من الميزان وهو «ثابت» بس، واليدوي للمدير","أول توب في كل لوط جديد يتراجع لونه","عيب بيتكرر 3 أتواب ورا بعض يتبلّغ للصيانة","كل عيب له مسؤول: عامل · ماكينة · غزل · نقل · مكتب فني"],
+  tasks:[["كل وردية","الفحص · الإذن للمخزن"],["كل يوم","العيوب المتكررة · الدرجة التانية والتالتة"],["كل أسبوع","تقرير العيوب حسب المسؤول"]],
+  links:[["prod","درجة التوب والعيوب","أتواب","فورا"],["store","إذن تسليم","تأكيد الاستلام","ساعتين"],["finp","ملاحظة لون أول لوط","",""]]},
+ store:{mission:"كل كيلو داخل وخارج متسجل بحركة، والرصيد في السيستم هو الرصيد على الرف.",
+  ins:"أتواب من الجودة · غزل من الموردين · مرتجعات من المكن والمصابغ",
+  outs:"صرف غزل للمكن · صرف خام للمصابغ · تسليم للعملاء",
+  stages:[["الاستلام والوزن","نفس اليوم"],["التسجيل في الرف","ساعة"],["الحجز","حسب الطلب"],["الصرف بإذن","نفس اليوم"],["الجرد","شهري"]],
+  roles:[["أمين المخزن","يستلم ويصرف بإذن"],["مسؤول الجرد","يطابق الرصيد ويسجّل الفروق"]],
+  policy:["مفيش رصيد بيتعدّل من غير حركة","الصرف بإذن موقّع","أي فرق جرد يتسجل بسبب وموافقة","الصرف للمصبغة من نفس اللوط"],
+  tasks:[["كل يوم","أذون الجودة · طلبات صرف الغزل"],["كل أسبوع","الحجوزات المنتهية · الأتواب الراكدة"],["كل شهر","الجرد والمطابقة"]],
+  links:[["qc","تأكيد الاستلام","إذن تسليم","ساعتين"],["rawp","غزل على الماكينة","طلب صرف","نفس اليوم"],["sales","تسليم للعميل","طلب حجز","ساعة"],["finp","خام للمصبغة","أمر صباغة","نفس اليوم"]]},
+ finp:{mission:"نوجّه كل أمر للمصبغة الصح ونتابع اللون من اللاب ديب لحد الاستلام المطابق.",
+  ins:"خام جاهز من المخازن · اللون والبانتون من المبيعات · أداء المصابغ",
+  outs:"أمر صباغة للمصبغة · قرار اللاب ديب · قماش مجهز مطابق للمخزن",
+  stages:[["اختيار المصبغة","نفس اليوم"],["تشكيل الأمر والإرسال","يوم"],["قرار اللاب ديب","3 أيام"],["الصباغة والتجهيز","حسب المصبغة"],["الاستلام والمطابقة","نفس يوم الوصول"]],
+  roles:[["مدير التخطيط المجهز","يختار المصبغة · يقرر في اللاب ديب"],["متابع المصابغ","يتابع المراحل والمتأخر يوميا"],["مسؤول الاستلام","يوزن ويطابق اللون والعرض والجرام"]],
+  policy:["فرق اللون ΔE ≤ 1 تحت لمبة D65","الكمية كلها من نفس اللوط","استنى اعتماد اللاب ديب قبل الصباغة","الهالك الزيادة يتحسب على المصبغة"],
+  tasks:[["كل يوم","الخام الجاهز · اللاب ديب · المتأخر"],["كل أسبوع","ترتيب المصابغ · الهالك"],["كل شهر","تقييم المصابغ والأسعار"]],
+  links:[["store","أمر صباغة","خام مصروف","نفس اليوم"],["sales","ميعاد المجهز","اللون وموافقة العميل","يوم"],["supp","توجيه ومتابعة","أداء المصابغ","يومي"]]},
+ supp:{mission:"موردين ملتزمين بالميعاد والجودة، ومعروف أداء كل واحد بالأرقام.",
+  ins:"طلبات غزل من التخطيط · أوامر صباغة · أوامر تريكو خارجي",
+  outs:"توريدات ولوطات · تقييم للموردين",
+  stages:[["الطلب","حسب الخطة"],["التوريد","حسب الاتفاق"],["الاستلام والفحص","نفس اليوم"],["تقييم الأداء","شهري"]],
+  roles:[["مسؤول المشتريات","يطلب ويتابع التوريد"],["التخطيط المجهز","يتابع المصابغ"],["التخطيط الخام","يتابع التريكو الخارجي"]],
+  policy:["كل أمر بره ليه ميعاد تسليم مكتوب","اللوط الجديد يتقارن بالقديم قبل الحجز","المورد المتأخر يتسجل عليه"],
+  tasks:[["كل أسبوع","المتأخر عند الموردين"],["كل شهر","تقييم الموردين"]],
+  links:[["rawp","توريد غزل","طلب غزل","حسب الاتفاق"],["finp","قماش مجهز","أمر صباغة","حسب المصبغة"]]},
+ admin:{mission:"نشوف المصنع كله في صفحة: كل قسم بيشتغل إزاي، وفين الخلل، ومين محتاج دعم.",
+  ins:"مؤشرات كل الأقسام · التنبيهات · التقارير",
+  outs:"قرارات وأولويات · موافقات",
+  stages:[["التنبيهات الحمرا","كل صبح"],["مراجعة لوحة الأقسام","يومي"],["اجتماع المتأخر","أسبوعي"],["تقييم الأقسام","شهري"]],
+  roles:[["مدير المصنع","يتابع الكفاءة والإنتاج والجودة"],["الإدارة","تعتمد السياسات والأسعار"],["المتابعة والتخطيط","تربط بين الأقسام وتتابع المتأخر"]],
+  policy:["كل قسم ليه 5 معايير: السرعة · الجودة · الإدارة · الرد · المتابعة","التقييم كل 30 يوم مع مقارنة بالشهر اللي فات","القسم الأقل من 60 يتعمل له خطة تحسين"],
+  tasks:[["كل يوم","التنبيهات · الموافقات"],["كل أسبوع","المتأخر بين الأقسام"],["كل شهر","تقييم الأقسام وترتيبها"]],
+  links:[]}};
+const BD_IC={sales:"🛒",rawp:"🧵",tech:"📐",prod:"⚙️",qc:"🔍",store:"📦",finp:"🎨",supp:"🚚",admin:"📊"};
+function boardRing(v,c){ const p=Math.max(0,Math.min(100,+v||0)), L=2*Math.PI*40, g=p>=85?"ممتاز · أ":p>=70?"جيد · ب":p>=55?"مقبول · ج":"ضعيف · د";
+  return `<svg class="bring" viewBox="0 0 100 100" role="img" aria-label="نتيجة القسم ${p} من 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#eef1f5" stroke-width="11"/><circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(L*p/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="52" text-anchor="middle" font-size="24" font-weight="800" fill="${c}">${v==null?"—":p}</text><text x="50" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="#5f6b7a">${v==null?"":g}</text></svg>`; }
+const bU=(v,u)=>u==="%"?`<bdi dir="ltr">${fmt(+v)}%</bdi>`:`${fmt(+v)} ${esc(u)}`;
+const scCl=s=>s==null?"":s>=85?"ok":s>=60?"mid":"bad";
+function boardChain(d){ return `<div class="bchain">${CHAIN.map(k=>{ const x=DEPTS.find(y=>y.id===k); return x?`<button type="button" class="bcn ${k===d.id?"on":""}" style="--c:${x.c};--t:${x.t};--k:${x.d}" data-go="sec_${k}"><span>${BD_IC[k]||""}</span>${esc(x.n)}</button>`:""; }).join(`<span class="dfa">⬅</span>`)}<span class="dfa">⬅</span><button type="button" class="bcn ${d.id==="sales"?"":""}" style="--c:#185FA5;--t:#E6F1FB;--k:#0C447C" data-go="sec_sales">✅ تسليم وتحصيل</button></div>
+  <div class="bsub2">${["supp","admin"].map(k=>{ const x=DEPTS.find(y=>y.id===k); return x?`<button type="button" class="bcn sm ${k===d.id?"on":""}" style="--c:${x.c};--t:${x.t};--k:${x.d}" data-go="sec_${k}"><span>${BD_IC[k]}</span>${esc(x.n)}</button>`:""; }).join("")}<span class="bnt">الموردين بيغذّوا التخطيط والصباغة · المتابعة والإدارة فوق كل الأقسام</span></div>`; }
+function deptBoardHTML(d){ const b=DEPT_BOARD[d.id]; if(!b) return "";
+  const nm=k=>(DEPTS.find(x=>x.id===k)||{}).n||k;
+  return `<section class="board" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">
+   <div class="bhead"><div class="bico">${BD_IC[d.id]||""}</div><div class="bht"><small>لوحة ${esc(d.n)}</small><h2>${esc(b.mission)}</h2></div></div>
+   ${d.id==="admin"?`<h3>التقييم العام للأقسام</h3><div id="ballscore" class="ball"><div class="state">بيحمّل التقييم…</div></div>`:`<div class="bscore" id="bscore"><div class="state">بيحسب كفاءة القسم…</div></div>`}
+   <h3>مكان القسم في سلسلة الشركة</h3>${boardChain(d)}
+   <div class="bio"><div><b>بيستلم</b><span>${esc(b.ins)}</span></div><div><b>بيسلّم</b><span>${esc(b.outs)}</span></div></div>
+   <div class="bgrid">
+    <div class="bcard"><h3>المراحل من الألف للياء</h3>${b.stages.map(([s,t],i)=>`<div class="bst"><span class="bn">${i+1}</span><span>${esc(s)}</span><em>${esc(t)}</em></div>`).join("")}</div>
+    <div class="bcard"><h3>الأدوار والمسؤوليات</h3>${b.roles.map(([r,t])=>`<div class="brl"><b>${esc(r)}</b><span>${esc(t)}</span></div>`).join("")}</div>
+    <div class="bcard"><h3>السياسات والأسس</h3>${b.policy.map(t=>`<div class="bpl">✔ <span>${esc(t)}</span></div>`).join("")}</div>
+    <div class="bcard"><h3>المهام الدورية</h3>${b.tasks.map(([k,t])=>`<div class="btk"><b>${esc(k)}</b><span>${esc(t)}</span></div>`).join("")}</div>
+   </div>
+   ${b.links.length?`<h3>الربط مع الأقسام</h3><div class="blinks"><div class="blh"><span>القسم</span><span>بيدّيله</span><span>بياخد منه</span><span>الوقت المسموح</span></div>${b.links.map(([k,g,t,s])=>`<div class="blr"><button type="button" class="bcn sm" style="--c:${(DEPTS.find(x=>x.id===k)||{}).c};--t:${(DEPTS.find(x=>x.id===k)||{}).t};--k:${(DEPTS.find(x=>x.id===k)||{}).d}" data-go="sec_${k}">${esc(nm(k))}</button><span>${esc(g)}</span><span>${esc(t||"—")}</span><em>${esc(s||"—")}</em></div>`).join("")}</div>`:""}
+  </section>`; }
+async function deptBoard(d){
+  const box=$("#bscore"), all=$("#ballscore");
+  if(box){ let R; try{ R=await rpc("fx_dept_board",{p_dept:d.id}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+    const N=(R&&R.now)||{}, A=N.axes||[], dlt=(N.total!=null&&R.prev!=null)?N.total-R.prev:null, T=R.trend||[];
+    const mx=100, MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    box.innerHTML=`<div class="bs1">${boardRing(N.total,d.c)}<div class="bsd"><b>كفاءة القسم · آخر 30 يوم</b>${dlt!=null?`<span class="bdl ${dlt>=0?"up":"dn"}">${dlt>=0?"▲":"▼"} ${Math.abs(dlt)} عن الشهر اللي فات</span>`:""}<small>السرعة 25% · الجودة 25% · الإدارة 20% · الرد 15% · المتابعة 15%</small></div></div>
+     <div class="bs2">${A.map(a=>`<div class="bax"><span class="bak">${esc(a.n)} <i>${a.w}%</i></span><div class="bab"><i class="${scCl(a.s)}" style="width:${a.s==null?0:Math.max(3,a.s)}%"></i></div><b class="num ${scCl(a.s)}">${a.s==null?"—":a.s}</b><small>${esc(a.m)}: <b class="num">${a.v==null?"مفيش بيانات":bU(a.v,a.u)}</b> · الهدف ${a.hi?"":"≤ "}${bU(a.t,a.u)}</small></div>`).join("")}</div>
+     <div class="bs3"><small>الكفاءة بالشهر</small><div class="btr">${T.map(x=>`<div><i style="height:${Math.max(4,(+x.s||0)/mx*100)}%;background:${d.c}"></i><b class="num">${x.s??"—"}</b><span>${MN[+x.m.slice(5)-1]||x.m}</span></div>`).join("")}</div></div>`; }
+  if(all){ let L; try{ L=await rpc("fx_dept_scores")||[]; }catch(e){ all.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+    L=L.map(x=>({...x,dd:DEPTS.find(y=>y.id===x.d),t:x.now&&x.now.total})).filter(x=>x.dd).sort((a,b)=>(b.t??-1)-(a.t??-1));
+    const avg=Math.round(L.reduce((s,x)=>s+(+x.t||0),0)/Math.max(1,L.filter(x=>x.t!=null).length));
+    all.innerHTML=`<div class="bs1">${boardRing(avg,d.c)}<div class="bsd"><b>متوسط كفاءة المصنع · آخر 30 يوم</b><small>كل قسم بيتقيم على 5 معايير: السرعة · الجودة · الإدارة · الرد · المتابعة</small></div></div>
+     <div class="brank">${L.map((x,i)=>{ const dl=(x.t!=null&&x.prev!=null)?x.t-x.prev:null; return `<button type="button" class="brk" data-go="sec_${x.d}" style="--c:${x.dd.c};--t:${x.dd.t}"><span class="brn">${i+1}</span><span class="brname">${BD_IC[x.d]||""} ${esc(x.dd.n)}</span>
+       <span class="brax">${((x.now||{}).axes||[]).map(a=>`<i class="${scCl(a.s)}" title="${esc(a.n)}: ${a.s??"—"}"><em>${esc(a.n)}</em>${a.s??"—"}</i>`).join("")}</span>
+       <b class="num brsc ${scCl(x.t)}">${x.t??"—"}</b><span class="brdl ${dl==null?"":dl>=0?"up":"dn"}">${dl==null?"":(dl>=0?"▲ ":"▼ ")+Math.abs(dl)}</span></button>`; }).join("")}</div>
+     <div class="dnote">الأخضر 85 وأكتر · الأصفر من 60 لـ 84 · الأحمر أقل من 60، والقسم ده محتاج خطة تحسين. دوس على أي قسم يفتح لوحته.</div>`;
+    all.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ S.tab=b.dataset.go; show(); }); }
+}
 function simRegroup(L){
   const have=new Map(L.map(x=>[x[0],x])); const out=[];
   DEPTS.forEach(d=>d.steps.forEach(([k,lab])=>{ const x=have.get(k); if(x&&!out.some(o=>o[0]===k&&o[3]===d.n)) out.push([k,lab,x[2],d.n]); }));
@@ -1745,13 +1860,14 @@ async function viewSection(id){
   document.body.style.setProperty("--sc",d.c);
   const c=S.navc||{};
   const todo=d.steps.filter(x=>x[3]&&URGENT.has(x[3])&&+c[x[3]]&&SL.some(y=>y[0]===x[0])).map(x=>`<b>${fmt(+c[x[3]])}</b> ${esc(x[1])}`);
-  v.innerHTML=header(d.n,refreshBtn())+`<section class="dhero" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><div class="dh-t">${esc(d.lead)}</div><div class="dh-todo">${todo.length?`${ICONS.bell}<span>المطلوب النهارده: ${todo.join(" · ")}</span>`:`<span>مفيش حاجة مستنياك دلوقتي في القسم ده</span>`}</div></section>
+  v.innerHTML=header(d.n,refreshBtn())+deptBoardHTML(d)+`<h3 class="bsep">شاشات القسم</h3><section class="dhero" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><div class="dh-t">${esc(d.lead)}</div><div class="dh-todo">${todo.length?`${ICONS.bell}<span>المطلوب النهارده: ${todo.join(" · ")}</span>`:`<span>مفيش حاجة مستنياك دلوقتي في القسم ده</span>`}</div></section>
     <div class="dpath" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">${SL.map(([k,l,ic],i)=>{ const st=d.steps.find(x=>x[0]===k)||[k,l,""]; const n=st[3]?+c[st[3]]||0:null;
       return `<button type="button" class="dstep ${n?"has":""}" data-go="${k}" data-sec="${d.id}"><span class="dn">${i+1}</span><span class="di">${ic}</span><b class="dt">${esc(l)}</b>${n!=null?`<span class="dc ${n?(URGENT.has(st[3])?"":"q"):"z"}">${fmt(n)}</span>`:""}<span class="dd">${esc(st[2]||"")}</span><span class="dgo">افتح ${ICONS.back}</span></button>`; }).join("")}</div>
     ${d.id==="supp"?`<div id="suppc"></div>`:""}${deptFlowHTML(d)}`;
   bindHeader(); $("#rf").onclick=()=>{ navCounts(); viewSection(id); };
   if(d.id==="supp"&&$("#suppc")) supplierCards($("#suppc"));
   if(d.id==="finp") dyeDesk();
+  deptBoard(d);
   v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(b.dataset.sec) S.secOf=b.dataset.sec; S.tab=b.dataset.go; show(); });
   if(!S.navc) { S._secWait=id; } }
 const SIMUI_CSS=`
@@ -1835,6 +1951,63 @@ body.simui .side{background:#101b2e}
 .dplay div{background:#fff;border:1px solid var(--line);border-right:5px solid #A32D2D;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:3px}
 .dplay b{font-weight:800}.dplay span{font-size:.88rem;color:var(--mut);line-height:1.6}
 .frec{display:inline-flex;align-items:center;gap:6px;background:#FAECE7;color:#712B13;border-radius:9px;padding:3px 10px;font-size:.82rem;font-weight:700;margin-top:4px}
+.board{display:flex;flex-direction:column;gap:10px;margin:4px 0 10px}
+.board h3{margin:12px 0 2px;font-size:1.1rem;font-weight:800;display:flex;align-items:center;gap:8px}
+.board h3::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--sc)}
+.bhead{display:flex;gap:14px;align-items:center;background:var(--st);border-radius:18px;padding:16px 18px}
+.bico{font-size:2.2rem;width:62px;height:62px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.bht small{color:var(--sd);font-weight:800;font-size:.9rem}.bht h2{margin:2px 0 0;color:var(--sd);font-size:1.3rem;font-weight:800;line-height:1.5}
+.bscore,.ball{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,2fr);gap:12px 18px;align-items:start}
+.ball{grid-template-columns:minmax(220px,.6fr) minmax(0,2.4fr)}
+.bscore>.state,.ball>.state{grid-column:1/-1}
+.bs1{display:flex;gap:12px;align-items:center}.bring{width:118px;height:118px;flex:none}
+.bsd{display:flex;flex-direction:column;gap:4px}.bsd b{font-weight:800}.bsd small{color:var(--mut);font-size:.8rem;line-height:1.6}
+.bdl{font-weight:800;font-size:.88rem}.bdl.up,.brdl.up{color:#3B6D11}.bdl.dn,.brdl.dn{color:#A32D2D}
+.bs2{grid-row:span 2;display:flex;flex-direction:column;gap:8px}
+.bax{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:4px 10px;align-items:center}
+.bak{font-weight:800}.bak i{font-style:normal;color:var(--mut);font-size:.75rem;font-weight:600}
+.bab{height:10px;border-radius:6px;background:#eef1f5;overflow:hidden}.bab i{display:block;height:100%;border-radius:6px}
+.bab i.ok{background:#3B6D11}.bab i.mid{background:#BA7517}.bab i.bad{background:#A32D2D}
+.bax>b{font-weight:800;font-size:1.1rem}.bax>b.ok{color:#3B6D11}.bax>b.mid{color:#BA7517}.bax>b.bad{color:#A32D2D}
+.bax small{grid-column:2/-1;color:var(--mut);font-size:.78rem;margin-top:-3px}
+.bs3 small{color:var(--mut);font-size:.8rem;font-weight:700}
+.btr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:110px;align-items:end;margin-top:4px}
+.btr div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.btr i{display:block;width:70%;border-radius:6px 6px 2px 2px;opacity:.85}.btr b{font-size:.78rem;font-weight:800}.btr span{font-size:.7rem;color:var(--mut)}
+.bchain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.bsub2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:-2px}
+.bnt{color:var(--mut);font-size:.8rem}
+.bcn{border:1.5px solid transparent;background:var(--t);color:var(--k);border-radius:12px;padding:7px 12px;font-weight:800;font-family:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+.bcn.sm{padding:4px 10px;font-size:.84rem}.bcn.on{background:var(--c);color:#fff;box-shadow:0 6px 14px rgba(16,27,46,.15)}
+.bio{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bio div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
+.bio b{color:var(--sd);font-weight:800}.bio span{font-size:.9rem;line-height:1.7}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.bcard{background:#fff;border:1px solid var(--line);border-top:5px solid var(--sc);border-radius:16px;padding:10px 14px}
+.bcard h3{margin:2px 0 8px}.bcard h3::before{display:none}
+.bst{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.bst:nth-of-type(1){border-top:0}
+.bn{width:24px;height:24px;border-radius:50%;background:var(--st);color:var(--sd);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex:none}
+.bst em{margin-right:auto;font-style:normal;background:var(--st);color:var(--sd);border-radius:8px;padding:1px 8px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.brl,.btk{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line)}.brl:nth-of-type(1),.btk:nth-of-type(1){border-top:0}
+.brl b,.btk b{font-weight:800}.brl span,.btk span{font-size:.88rem;color:var(--mut);line-height:1.6}
+.bpl{display:flex;gap:6px;padding:5px 0;font-size:.92rem;line-height:1.6;color:var(--sd)}.bpl span{color:var(--ink)}
+.blinks{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.blh,.blr{display:grid;grid-template-columns:150px 1fr 1fr 110px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.blh{border-top:0;color:var(--mut);font-size:.8rem;font-weight:700}.blr span{font-size:.9rem}.blr em{font-style:normal;font-weight:800;color:var(--sd)}
+.blr .bcn{justify-self:start}
+.brank{display:flex;flex-direction:column;gap:6px;grid-row:span 2}
+.brk{display:grid;grid-template-columns:32px minmax(130px,.9fr) minmax(0,3fr) 50px 44px;gap:10px;align-items:center;border:1px solid var(--line);border-right:6px solid var(--c);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font-family:inherit;text-align:right}
+.brk:hover{box-shadow:0 6px 14px rgba(16,27,46,.08)}
+.brn{width:28px;height:28px;border-radius:50%;background:var(--t);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.brname{font-weight:800}
+.brax{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.brax i{font-style:normal;border-radius:8px;padding:2px 4px;text-align:center;font-weight:800;font-size:.82rem;display:flex;flex-direction:column;line-height:1.3}
+.brax i em{font-style:normal;font-size:.66rem;font-weight:600;opacity:.85}
+.brax i.ok{background:#EAF3DE;color:#27500A}.brax i.mid{background:#FAEEDA;color:#633806}.brax i.bad{background:#FCEBEB;color:#791F1F}
+.brsc{font-size:1.35rem;font-weight:800;text-align:center}.brsc.ok{color:#3B6D11}.brsc.mid{color:#BA7517}.brsc.bad{color:#A32D2D}
+.brdl{font-weight:800;font-size:.85rem}
+@media (max-width:1000px){.bscore,.ball{grid-template-columns:1fr}.bs2,.brank{grid-row:auto}.bio{grid-template-columns:1fr}.blh{display:none}.blr{grid-template-columns:1fr 1fr}.brk{grid-template-columns:28px 1fr 46px 40px}.brax{grid-column:1/-1;order:5}}
+.bsep{margin:18px 0 6px;font-size:1.15rem;font-weight:800}
 .dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:#fffaf0;border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
 body.simui .hero h1{letter-spacing:-.2px}
 @media (max-width:899px){.secstrip{margin-top:0}}
