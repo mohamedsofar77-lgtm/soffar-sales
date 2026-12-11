@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211163629";
+const APP_VERSION = "20261211165418";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1490,6 +1490,30 @@ function tkt(o){ const [bar,bg,fg]=o.pal;
    ${o.foot?`<div class="tk-ft"><span>${o.foot[0]||""}</span><span>${o.foot[1]||""}</span></div>`:""}
   </article>`; }
 const TKT_CSS=`
+/* laptop fit (simulation): everything visible, nothing scrolls sideways */
+body.simui .secstrip{flex-wrap:wrap;overflow:visible;row-gap:6px}
+body.simui .bsubs,body.simui .seg.wrap{flex-wrap:wrap!important;overflow:visible!important}
+body.simui .bsubs>*{flex:0 0 auto}
+body.simui .tk-nu{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.simui .tk-nu div:last-child:nth-child(odd){grid-column:1/-1}
+body.simui .tkx{min-width:0}
+body.simui .tk-nu b{white-space:nowrap;font-size:1.08rem}
+body.simui .tk-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+body.simui img,body.simui table{max-width:100%}
+body.simui .card{min-width:0}
+@media (min-width:900px) and (max-height:920px){
+ body.simui .wrap{padding:14px 22px 36px!important;gap:10px}
+ body.simui .simbar{padding:5px 10px;margin-bottom:6px;font-size:.76rem}
+ body.simui .hero{padding:0 6px!important}
+ body.simui .hero .hero-in{padding:6px 10px!important}
+ body.simui .hero .appbar{padding:6px 8px!important}
+ body.simui .hero h1{font-size:1.35rem!important;margin:0}
+ body.simui .hero .hnav{margin-bottom:0}
+ body.simui .hero .hello{margin-top:0}
+ body.simui .dhero{padding:12px 18px!important}
+ body.simui .dpath{gap:10px}
+}
+@media (min-width:1500px){ body.simui .tk-grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))} }
 .tk-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:14px}
 .tk-sum button{border:2px solid transparent;border-radius:14px;padding:10px 12px;text-align:right;cursor:pointer;background:var(--tg);color:var(--tf);font-family:inherit}
 .tk-sum button b{display:block;font-size:1.7rem;font-weight:800;line-height:1.15}.tk-sum button span{font-size:.86rem;font-weight:700}
