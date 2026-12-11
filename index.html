@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261210132932";
+const APP_VERSION = "20261211160059";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1438,9 +1438,116 @@ function allSections(role){
   if(S.fix&&S.fix.open) L.push(["fix","تصحيح البيانات (مفتوح مؤقتًا)",ICONS.note,"المتابعة"]);
   if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
   L.push(["reports","التقارير",ICONS.chart,"المتابعة"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["basics","الأساسيات والتكويد",ICONS.grid,"الإعدادات"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]);
-  return L;
+  return SIM?simRegroup(L):L;
 }
-function markTab(k){ if(k==="cfind"&&app.querySelector('nav.tabs [data-tab="find"]')&&!app.querySelector('nav.tabs [data-tab="cfind"]')) k="find"; app.querySelectorAll(".side [data-tab]").forEach(x=>{ if(x.dataset.tab===k) x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); }); const bs=[...app.querySelectorAll("nav.tabs [data-tab]")]; const has=bs.some(x=>x.dataset.tab===k); bs.forEach(x=>{ if(x.dataset.tab===(has?k:"more")) x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); }); }
+/* ===== نسخة المحاكاة: الأقسام بالترتيب، لكل قسم لون ومسار خطوات ===== */
+const DEPTS=[
+ {id:"sales",n:"المبيعات",c:"#185FA5",t:"#E6F1FB",d:"#0C447C",lead:"من طلب العميل لحد الحجز والتحصيل",
+  steps:[["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["new","طلب تشغيل","لو المخزن مش مكفي: اطلب تشغيل من التخطيط"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"]],
+  tip:"قبل أي طلب تشغيل جديد ابحث في المخزن والحجوزات: الأرخص إنك تبيع من الموجود."},
+ {id:"rawp",n:"التخطيط الخام",c:"#534AB7",t:"#EEEDFE",d:"#3C3489",lead:"من الطلب لحد ما الأمر يتحط على ماكينة بلوط غزل",
+  steps:[["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["holds","الباقي المعلّق","شغّل الباقي أو أجّله بسبب","holds"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["plan","تقرير المتابعة","المتأخر والقريب"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"]],
+  tip:"اختار الماكينة اللي عملت نفس الخامة قبل كده، والغزل اتحجز للأمر كله حتى الباقي المعلّق."},
+ {id:"prod",n:"الإنتاج",c:"#3B6D11",t:"#EAF3DE",d:"#27500A",lead:"من الماكينة لحد ما التوب يتفصل ويروح الجودة",
+  steps:[["prod","جدول الماكينات","الأوامر اللي على المكن دلوقتي واللي بعدها","onm"],["shift","توزيع الورديات","العمال على الماكينات في كل وردية"],["iot","عدادات الماكينات","اللفات الحيّة وحالة الإنفرتر"],["plate","المتأخر","أوامر عدّت ميعاد تسليم الخام","late"],["yarnm","غزل الماكينات","صرف ورصيد وجرد الغزل اللي على المكن"],["woret","المرتجعات","غزل أو خام راجع من الماكينة"],["wrep","كفاءة العمال","إنتاج كل عامل"],["tstudy","دراسة الوقت","زمن الوقفات وأسبابها"],["wo","أوامر التشغيل","كل الأوامر"]],
+  tip:"أول توب بعد لوط غزل جديد يتعلّم للجودة تراجع اللون قبل ما الأمر يكمّل."},
+ {id:"tech",n:"المكتب الفني",c:"#993556",t:"#FBEAF0",d:"#72243E",lead:"من العينة لحد كارت التشغيل المعتمد على الماكينة",
+  steps:[["tdash","لوحة المكتب الفني","العينات والكروت اللي مستنية"],["tech","كروت التشغيل","كارت لكل أمر: الماكينة والغزل والقراية","tech"],["samples","العينات الجديدة","عينة محتاجة تحليل وتطوير"]],
+  tip:"كارت معتمد على ماكينة = الماكينة دي تظهر أولًا للتخطيط في المرة الجاية."},
+ {id:"qc",n:"الجودة",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"فحص ووزن وتيكت كل توب قبل ما يدخل المخزن",
+  steps:[["qcw","محطة الجودة","افحص التوب، الوزن من الميزان، واطبع التيكت"],["qc","دفعات مستنية الفحص","الخام اللي وصل ومستني","qc"]],
+  tip:"الوزن بيتسجل من الميزان بس وهو ثابت، وأول توب لوط جديد راجع لونه."},
+ {id:"store",n:"المخازن",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"الوارد والصرف والأرصدة",
+  steps:[["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
+  tip:"أي فرق في الجرد يتسجل بسبب، ومحدش يعدّل رصيد من غير حركة."},
+ {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
+  steps:[["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
+  tip:"ابعت للمصبغة الكمية كلها من نفس اللوط عشان اللون يطلع واحد."},
+ {id:"supp",n:"الموردين",c:"#854F0B",t:"#FAEEDA",d:"#633806",lead:"الغزل والمصابغ والتريكو الخارجي",
+  steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"]],
+  tip:"قارن اللوط الجديد بالقديم قبل ما تحجزه لأمر شغّال."},
+ {id:"admin",n:"المتابعة والإدارة",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"التقارير والتنبيهات والإعدادات",
+  steps:[["home","لوحة المتابعة","الصورة العامة للمصنع"],["reports","التقارير","تقارير كل الأقسام"],["inbox","التنبيهات والتحويلات","الرسايل بين الأقسام"],["basics","الأساسيات والتكويد","الخامات والمواصفات والماكينات"],["guide","دليل التشغيل","شرح كل شاشة"],["fix","تصحيح البيانات","مفتوح مؤقتًا"],["simx","ملاحظات المحاكاة","مؤشرات وملاحظات التجويد"]],
+  tip:""}];
+const URGENT=new Set(["pmq","holds","late","qc","so","tech"]);
+const DEPT_OF={}; DEPTS.forEach(d=>d.steps.forEach(st=>{ if(!DEPT_OF[st[0]]) DEPT_OF[st[0]]=d; }));
+function simRegroup(L){
+  const have=new Map(L.map(x=>[x[0],x])); const out=[];
+  DEPTS.forEach(d=>d.steps.forEach(([k,lab])=>{ const x=have.get(k); if(x&&!out.some(o=>o[0]===k&&o[3]===d.n)) out.push([k,lab,x[2],d.n]); }));
+  L.forEach(x=>{ if(!out.some(o=>o[0]===x[0])) out.push([x[0],x[1],x[2],"المتابعة والإدارة"]); });
+  return out; }
+function curDept(){ const k=S.tab||""; if(k.startsWith("sec_")) return DEPTS.find(d=>d.id===k.slice(4)); return (S.secOf&&DEPTS.find(d=>d.id===S.secOf&&d.steps.some(x=>x[0]===k)))||DEPT_OF[k]; }
+function navCounts(){ if(!SIM||S._navcBusy) return; S._navcBusy=1; rpc("fx_nav_counts").then(c=>{ S.navc=c||{}; paintBadges(); if(S._secWait&&S.tab==="sec_"+S._secWait){ const w=S._secWait; S._secWait=null; viewSection(w); } }).catch(()=>{}).finally(()=>{ S._navcBusy=0; }); }
+function paintBadges(){ const c=S.navc||{}; document.querySelectorAll("[data-nb]").forEach(b=>{ const n=+c[b.dataset.nb]||0; b.textContent=n>999?"999+":n; b.hidden=!n; b.classList.toggle("q",!URGENT.has(b.dataset.nb)); });
+  document.querySelectorAll("[data-gnb]").forEach(b=>{ const d=DEPTS.find(x=>x.id===b.dataset.gnb); const keys=[...new Set(d.steps.map(x=>x[3]).filter(k=>k&&URGENT.has(k)))]; const n=keys.reduce((a,k)=>a+(+c[k]||0),0); b.textContent=n>999?"999+":n; b.hidden=!n; }); }
+function simSide(SL){
+  const open=S.secOpen||(curDept()||{}).id;
+  return DEPTS.map(d=>{ const its=SL.filter(x=>x[3]===d.n); if(!its.length) return "";
+    const cnt=k=>{ const st=d.steps.find(x=>x[0]===k); return st&&st[3]?`<em class="nb" data-nb="${st[3]}" hidden></em>`:""; };
+    return `<div class="sgx ${open===d.id?"open":""}" style="--sc:${d.c}" data-sgx="${d.id}"><button type="button" class="sgh" data-tab="sec_${d.id}"><span class="sgd"></span><span class="sgn">${d.n}</span><em class="nb g" data-gnb="${d.id}" hidden></em><span class="chev" data-chev="${d.id}" aria-label="افتح أو اقفل">${ICONS.fwd}</span></button>
+      <div class="sgi">${its.map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}" data-sec="${d.id}">${i}<span>${l}</span>${cnt(k)}</button>`).join("")}</div></div>`; }).join(""); }
+function stepStrip(){
+  const d=curDept(); if(!d) return ""; const SL=allSections(S.me.role).filter(x=>x[3]===d.n); if(!SL.length) return "";
+  const c=S.navc||{};
+  return `<nav class="secstrip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}" aria-label="خطوات ${esc(d.n)}"><button type="button" class="ssh" data-go="sec_${d.id}">${esc(d.n)}</button>${SL.map(([k,l],i)=>{ const st=d.steps.find(x=>x[0]===k)||[]; const n=st[3]?+c[st[3]]||0:0;
+     return `<button type="button" class="ss ${S.tab===k?"on":""}" data-go="${k}" data-sec="${d.id}"><i>${i+1}</i>${esc(l)}${n?`<em class="${URGENT.has(st[3])?"":"q"}">${fmt(n)}</em>`:""}</button>`; }).join("")}</nav>`; }
+async function viewSection(id){
+  navRecord(); const d=DEPTS.find(x=>x.id===id); const v=$("#view"); if(!d){ S.tab="home"; return show(); }
+  S.secOpen=d.id; const SL=allSections(S.me.role).filter(x=>x[3]===d.n);
+  document.body.style.setProperty("--sc",d.c);
+  const c=S.navc||{};
+  const todo=d.steps.filter(x=>x[3]&&URGENT.has(x[3])&&+c[x[3]]&&SL.some(y=>y[0]===x[0])).map(x=>`<b>${fmt(+c[x[3]])}</b> ${esc(x[1])}`);
+  v.innerHTML=header(d.n,refreshBtn())+`<section class="dhero" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><div class="dh-t">${esc(d.lead)}</div><div class="dh-todo">${todo.length?`${ICONS.bell}<span>المطلوب النهارده: ${todo.join(" · ")}</span>`:`<span>مفيش حاجة مستنياك دلوقتي في القسم ده</span>`}</div></section>
+    <div class="dpath" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">${SL.map(([k,l,ic],i)=>{ const st=d.steps.find(x=>x[0]===k)||[k,l,""]; const n=st[3]?+c[st[3]]||0:null;
+      return `<button type="button" class="dstep ${n?"has":""}" data-go="${k}" data-sec="${d.id}"><span class="dn">${i+1}</span><span class="di">${ic}</span><b class="dt">${esc(l)}</b>${n!=null?`<span class="dc ${n?(URGENT.has(st[3])?"":"q"):"z"}">${fmt(n)}</span>`:""}<span class="dd">${esc(st[2]||"")}</span><span class="dgo">افتح ${ICONS.back}</span></button>`; }).join("")}</div>
+    ${d.id==="supp"?`<div class="dtip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><b>قريبًا</b><span>كارت لكل مورد: المصابغ والتريكو الخارجي وموردين الغزل وقطع الغيار، بالأرصدة والمتأخر والتكلفة.</span></div>`:""}${d.tip?`<div class="dtip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><b>💡 نصيحة القسم</b><span>${esc(d.tip)}</span></div>`:""}`;
+  bindHeader(); $("#rf").onclick=()=>{ navCounts(); viewSection(id); };
+  v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(b.dataset.sec) S.secOf=b.dataset.sec; S.tab=b.dataset.go; show(); });
+  if(!S.navc) { S._secWait=id; } }
+const SIMUI_CSS=`
+body.simui .side{background:#101b2e}
+.sgx{margin:4px 0 6px;border-radius:12px;overflow:hidden}
+.sgx .sgh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:rgba(255,255,255,.04);color:#fff;font-size:14px;font-weight:700;padding:10px 10px;border-radius:12px;cursor:pointer;text-align:right}
+.sgx .sgh:hover{background:rgba(255,255,255,.09)}
+.sgx .sgd{width:10px;height:22px;border-radius:4px;background:var(--sc);flex:none}
+.sgx .sgn{flex:1}
+.sgx .chev{display:flex;transition:transform .2s;opacity:.7}.sgx .chev svg{width:16px;height:16px}
+.sgx.open .chev{transform:rotate(-90deg)}
+.sgx .sgi{display:none;padding:2px 0 6px 0;margin-right:14px;border-right:2px solid var(--sc)}
+.sgx.open .sgi{display:block}
+.sgx.open .sgh{background:var(--sc)}
+.sgx .sgh[aria-current="page"]{background:#fff;color:var(--sc)}
+.sgx .sb{font-size:13px;padding:7px 10px}
+.nb{font-style:normal;font-size:11px;font-weight:700;min-width:20px;text-align:center;border-radius:10px;padding:1px 6px;background:#e5484d;color:#fff;margin-inline-start:auto}
+.nb.g{background:#e5484d}.nb.q{background:rgba(255,255,255,.18)}
+.dstep .dc.q{color:var(--sd)}
+.sgx .sb[aria-current="page"] .nb{background:#e5484d}
+.secstrip{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 10px;margin:-4px 0 6px;scrollbar-width:thin}
+.secstrip .ssh{flex:none;border:0;background:var(--sc);color:#fff;font-weight:700;border-radius:20px;padding:6px 14px;cursor:pointer}
+.secstrip .ss{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:5px 12px 5px 8px;font-size:13px;cursor:pointer;white-space:nowrap}
+.secstrip .ss i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--st);color:var(--sd);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.secstrip .ss em{font-style:normal;background:#e5484d;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;font-weight:700}.secstrip .ss em.q{background:var(--st);color:var(--sd)}
+.secstrip .ss.on{background:var(--st);border-color:var(--sc);color:var(--sd);font-weight:700}.secstrip .ss.on i{background:var(--sc);color:#fff}
+.dhero{border-radius:16px;padding:16px 18px;background:var(--st);border-right:6px solid var(--sc);margin-bottom:14px}
+.dhero .dh-t{font-size:1.15rem;font-weight:800;color:var(--sd)}
+.dhero .dh-todo{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--sd)}.dhero .dh-todo svg{width:18px;height:18px}
+.dhero .dh-todo b{font-size:1.1rem}
+.dpath{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;counter-reset:s}
+.dstep{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;background:#fff;border:1px solid var(--line);border-top:5px solid var(--sc);border-radius:14px;padding:14px 14px 12px;cursor:pointer;transition:transform .12s,box-shadow .12s;min-height:150px}
+.dstep:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,27,46,.10)}
+.dstep .dn{position:absolute;top:10px;left:12px;width:26px;height:26px;border-radius:50%;background:var(--st);color:var(--sd);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.dstep .di{width:38px;height:38px;border-radius:10px;background:var(--st);color:var(--sc);display:flex;align-items:center;justify-content:center}.dstep .di svg{width:22px;height:22px}
+.dstep .dt{font-size:1.02rem;color:var(--ink);margin-top:4px}
+.dstep .dc{font-size:1.6rem;font-weight:800;color:#c0392b;line-height:1.1}.dstep .dc.z{color:#9aa4b2;font-size:1.2rem}
+.dstep .dd{font-size:.86rem;color:var(--mut);line-height:1.5}
+.dstep .dgo{margin-top:auto;font-size:.82rem;color:var(--sc);font-weight:700;display:flex;align-items:center;gap:4px}.dstep .dgo svg{width:14px;height:14px}
+.dstep.has{box-shadow:0 0 0 2px rgba(192,57,43,.12)}
+.dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:#fffaf0;border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
+body.simui .hero h1{letter-spacing:-.2px}
+@media (max-width:899px){.secstrip{margin-top:0}}
+`;
+
+function markTab(k){ if(k==="cfind"&&app.querySelector('nav.tabs [data-tab="find"]')&&!app.querySelector('nav.tabs [data-tab="cfind"]')) k="find"; app.querySelectorAll(".side [data-tab]").forEach(x=>{ if(x.dataset.tab===k&&(!S.secOf||!x.dataset.sec||x.dataset.sec===S.secOf||!app.querySelector(`.side [data-tab="${k}"][data-sec="${S.secOf}"]`))) x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); }); const bs=[...app.querySelectorAll("nav.tabs [data-tab]")]; const has=bs.some(x=>x.dataset.tab===k); bs.forEach(x=>{ if(x.dataset.tab===(has?k:"more")) x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); }); }
 async function viewMore(){
   const v=$("#view"); const L=allSections(S.me.role); const groups=[...new Set(L.map(x=>x[3]))];
   v.innerHTML=header("كل الأقسام")+`<section class="card orgc"><span class="logo lg" aria-hidden="true">ص</span><div class="mid"><b>صفار جروب</b><div class="sub">مصنع تريكو دائري · نظام المبيعات والإنتاج</div></div><span class="chip f">${esc(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</span></section>`
@@ -1452,17 +1559,23 @@ function renderShell(){
   if(TECH_APP){ document.title="المكتب الفني · صفار"; document.body.classList.add("techapp"); if(!TAPP_TABS.has(S.tab)) S.tab="tdash"; }
   const SL=allSections(S.me.role), SG=[...new Set(SL.map(x=>x[3]))];
   app.innerHTML = `<aside class="side" aria-label="القائمة الرئيسية"><div class="side-brand"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
-  <div class="side-sc">${TECH_APP?"":`<button type="button" class="sb" data-tab="home">${ICONS.home}<span>لوحة المتابعة</span></button>`}${SG.map(g=>`<div class="sg">${g}</div>${SL.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}">${i}<span>${l}</span></button>`).join("")}`).join("")}</div>
+  <div class="side-sc">${SIM&&!TECH_APP?simSide(SL):(TECH_APP?"":`<button type="button" class="sb" data-tab="home">${ICONS.home}<span>لوحة المتابعة</span></button>`)+SG.map(g=>`<div class="sg">${g}</div>${SL.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}">${i}<span>${l}</span></button>`).join("")}`).join("")+""}</div>
   <div class="side-ft"><span class="mic">${ICONS.user}</span><span><b>${esc(S.me.sales_name||S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</b><small>${S.me.preview?"مراجعة وتدريب":TECH_APP?(SIM?"محاكاة سنة شغل":"تطبيق المكتب الفني"):"نظام المبيعات والإنتاج"}</small></span></div></aside>
   <div class="wrap" id="view"></div>
   <nav class="tabs"><div class="in">${tabsFor(S.me.role).map(([k,l,i])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':""}>${i}<span>${l}</span></button>`).join("")}</div></nav>
   <div id="sheet"></div>`;
+  document.body.classList.toggle("simui",!!(SIM&&!TECH_APP));
+  if(SIM&&!TECH_APP&&!document.getElementById("simuicss")){ const c=document.createElement("style"); c.id="simuicss"; c.textContent=SIMUI_CSS; document.head.appendChild(c); }
+  app.querySelectorAll("[data-chev]").forEach(ch=>ch.onclick=e=>{ e.stopPropagation(); const g=ch.closest(".sgx"); const was=g.classList.contains("open"); app.querySelectorAll(".sgx").forEach(x=>x.classList.remove("open")); if(!was){ g.classList.add("open"); S.secOpen=g.dataset.sgx; } else S.secOpen="-"; });
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.sec) S.secOf=b.dataset.sec; else if(!String(b.dataset.tab).startsWith("sec_")) S.secOf=null;
+    if(SIM&&!TECH_APP){ const id=b.dataset.sec||(String(b.dataset.tab).startsWith("sec_")?b.dataset.tab.slice(4):null); if(id){ S.secOpen=id; app.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===id)); } }
     S.tab=b.dataset.tab; S.planCard=""; S.soId=null; S.arCust=null; if(S.tab==="stock"){ S.f.mat=""; S.f.spec=""; S.f.fam=""; }
     markTab(S.tab);
     show(); });
   if(SIM){ let f=false; try{ f=sessionStorage.getItem("soffar_simtab")==="1"; sessionStorage.removeItem("soffar_simtab"); }catch(e){} if(f) S.tab="simx"; }
   markTab(S.tab); show(); startPolling(); startUpdateCheck(); tickerStart();
+  if(SIM&&!TECH_APP){ navCounts(); if(!S._navcT) S._navcT=setInterval(()=>{ if(!document.hidden&&SIM) navCounts(); },60000); }
   if(!S.me.preview&&S.fix===undefined){ S.fix=null; rpc("fx_fix_list").then(f=>{ S.fix=f; if(f&&f.open&&!document.querySelector("#sheet .sheet-bg")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) renderShell(); }).catch(()=>{}); }
 }
 /* auto-update: the mobile version checks version.json and reloads itself when a newer build is published */
@@ -3539,11 +3652,13 @@ function header(title, extra=""){
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
+  ${SIM&&!TECH_APP&&!String(S.tab).startsWith("sec_")?stepStrip():""}
   ${(S.me.openTraining||isTraining())&&!S.me.preview?`<div class="dev">فترة التدريب: أي حاجة بتدخلها <b>بتتحفظ فعلًا</b> في بيانات المصنع وبتظهر عند الكل. ${S.fix&&S.fix.open?`فترة <b>تصحيح البيانات مفتوحة لكل الأقسام</b> لحد ${esc(fixUntil())}: التكويد والمواصفات والعملاء ولوطات الغزل. <button class="linkbtn" data-go-fix>قائمة التصحيح</button>`:isTrainHead()?"معاك صلاحيات التدريب الكاملة، ومنها الأساسيات والتكويد والتكاليف والتسعير.":"الأساسيات والتكويد قراءة بس."} عندك ملاحظة؟ دوس زرار الملاحظة فوق. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.openTraining?`<div class="dev">نسخة التدريب: بتشوف بيانات المصنع الحقيقية وتقدر تجرب كل الشاشات، لكن مفيش حاجة بتتحفظ. عندك ملاحظة؟ دوس زرار الملاحظة فوق. ولو معاك حساب، دوس زرار الخروج وادخل بالإيميل. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.preview?`<div class="dev">نسخة مراجعة وتدريب: تقدر تشوف كل الشاشات والبيانات الحقيقية وتجرب، لكن مفيش حاجة بتتحفظ. لو لقيت حاجة ناقصة دوس على زرار الملاحظة فوق.</div>`:S.me.owner&&S.tab==="home"?`<div class="dev">دخول برابط الإدارة الكامل. متبعتوش لحد، وابعت للموظفين روابط أقسامهم من الأساسيات ← الأقسام والروابط.</div>`:""}`;
 }
 const refreshBtn = () => `<button class="icon-btn" id="rf" aria-label="تحديث" title="تحديث">${ICONS.refresh}</button>`;
 function busyBtn(b,on){ if(!b) return; b.disabled=on; b.classList.toggle("spin",on); }
 function bindHeader(){
+  document.querySelectorAll(".secstrip [data-go]").forEach(x=>x.onclick=()=>{ if(x.dataset.sec) S.secOf=x.dataset.sec; S.tab=x.dataset.go; show(); });
   const nb=$("#navb"), nf=$("#navf"); if(nb) nb.onclick=()=>navGo(-1); if(nf) nf.onclick=()=>navGo(1);
   const b=$("#logout"); if(b) b.onclick=async()=>{ if(S.me&&S.me.openTraining){ S.me=null; S.stock=null; return renderLogin("ده وضع التدريب المفتوح. افتح التطبيق تاني وهيدخلك على طول، أو ادخل برابط قسمك."); } if(KEY){ try{ localStorage.removeItem("soffar_key"); }catch(e){} S.me=null; S.stock=null; location.hash=""; return renderLogin("خرجت. افتح رابط الدخول تاني عشان تدخل."); } await sb.auth.signOut(); S.stock=null; renderLogin(); };
   document.querySelectorAll("[data-bell]").forEach(x=>x.onclick=()=>goTab("inbox"));
@@ -3572,7 +3687,8 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
-function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash"; navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
+function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
