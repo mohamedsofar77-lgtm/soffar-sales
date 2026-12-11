@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211162118";
+const APP_VERSION = "20261211162526";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1508,6 +1508,10 @@ const TKT_CSS=`
 .tk-pg{height:8px;border-radius:5px;background:#eef1f5;overflow:hidden}.tk-pg i{display:block;height:100%;background:var(--tb);border-radius:5px}
 .tk-pl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut);margin-top:-4px}
 .tk-nx{display:flex;align-items:center;gap:6px;background:var(--tg);color:var(--tf);font-weight:800;font-size:.9rem;border-radius:10px;padding:7px 10px}.tk-nx svg{width:16px;height:16px;flex:none}
+.item .tk-nx{background:#E6F1FB;color:#0C447C}
+.tk-nx.s-requested{background:#EEEDFE;color:#3C3489}.tk-nx.s-waiting{background:#FAEEDA;color:#633806}.tk-nx.s-on_machine,.tk-nx.s-partial_return{background:#EAF3DE;color:#27500A}
+.tk-nx.s-at_quality{background:#E1F5EE;color:#085041}.tk-nx.s-at_dyehouse{background:#FAECE7;color:#712B13}.tk-nx.s-greige_done,.tk-nx.s-finished{background:#EAF3DE;color:#27500A}
+.tk-nx.s-delivered,.tk-nx.s-closed,.tk-nx.s-merged{background:#F1EFE8;color:#444441}.tk-nx.s-split{background:#FBEAF0;color:#72243E}
 .tk-tip{font-size:.86rem;color:#5a6573;line-height:1.5}.tk-tip.w{color:#A32D2D;font-weight:700}
 .tk-ft svg{width:14px;height:14px;vertical-align:-2px}
 @media (max-width:600px){.tk-sum{display:flex;overflow-x:auto;padding-bottom:4px}.tk-sum button{flex:0 0 112px}.tk-grid{grid-template-columns:1fr}}
@@ -1520,6 +1524,13 @@ body.simui .item.tkt[data-ws="at_quality"]{border-top-color:#0F6E56}body.simui .
 body.simui .item.tkt[data-ws="split"]{border-top-color:#993556}body.simui .item.tkt[data-ws="closed"],body.simui .item.tkt[data-ws="delivered"],body.simui .item.tkt[data-ws="finished"]{border-top-color:#888780}
 body.simui .item.tkt .item-title .num{unicode-bidi:isolate;direction:ltr;font-size:1.25rem;font-weight:800;color:var(--ink)}
 body.simui .item.tkt .kv b.num{font-size:1.1rem}
+body.simui #wlist .item.tkt{border-top:6px solid #185FA5 !important}
+body.simui #wlist .item.tkt[data-ws="requested"]{border-top-color:#534AB7 !important}body.simui #wlist .item.tkt[data-ws="waiting"]{border-top-color:#BA7517 !important}
+body.simui #wlist .item.tkt[data-ws="on_machine"],body.simui #wlist .item.tkt[data-ws="partial_return"]{border-top-color:#3B6D11 !important}
+body.simui #wlist .item.tkt[data-ws="at_quality"]{border-top-color:#0F6E56 !important}body.simui #wlist .item.tkt[data-ws="at_dyehouse"]{border-top-color:#993C1D !important}
+body.simui #wlist .item.tkt[data-ws="split"]{border-top-color:#993556 !important}body.simui #wlist .item.tkt[data-ws="closed"],body.simui #wlist .item.tkt[data-ws="delivered"],body.simui #wlist .item.tkt[data-ws="finished"]{border-top-color:#888780 !important}
+body.simui .item{border-top-color:var(--line)}
+#suppc h2 svg{width:22px;height:22px;flex:none}
 body.simui .twq{background:#fff;border:1px solid var(--line);border-top:6px solid var(--tb,#534AB7);border-radius:16px;padding:12px 14px;margin-bottom:12px}
 body.simui .twq .tkx-h{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
 body.simui .twoq{background:transparent;border:0;box-shadow:none;padding:0}
@@ -1566,6 +1577,26 @@ body.simui .item:has(.st-reserved){border-top:5px solid #BA7517}body.simui .item
 body.simui .item-title{font-size:1.06rem;font-weight:800;color:#185FA5}
 body.simui .chip{font-weight:700}
 `;
+function woNext(w){ const pct=(+w.qty_required)>0?Math.round((+w.qty_delivered||0)/(+w.qty_required)*100):0, ext=(w.production_type||"internal")!=="internal";
+  const t={requested:ext?"التخطيط يبعته لمورد التريكو":"التخطيط يختار ماكينة ولوط غزل",waiting:w.machine_code?"المكتب الفني يعمل كارت التشغيل والإنتاج يركّبه":"مستني ماكينة",on_machine:`الإنتاج بيشتغل · اتسلّم ${pct}%`,partial_return:"فيه مرتجع: راجع السبب وكمّل",
+    greige_done:"الخام خلص: يروح الجودة أو المصبغة",at_quality:"الجودة تفحص وتوزن وتطبع التيكت",at_dyehouse:"عند المصبغة: تابع الاستلام",finished:"جاهز: سلّم للعميل",delivered:"اتسلّم للعميل",closed:"الأمر اتقفل",split:"متقسم على أجزاء: تابع كل جزء",merged:"اتجمع في أمر تاني"}[w.status];
+  if(!t) return "";
+  const warn=w.overdue?"ميعاد التسليم عدّى":w.prod_late?"متأخر عن الإنتاج":"";
+  return `<div class="tk-nx s-${esc(w.status)}">${ICONS.back}<span>${t}</span></div>${warn?`<div class="tk-tip w">⚠️ ${warn}</div>`:""}`; }
+function resNext(r){ if(r.status!=="reserved") return ""; const d=r.expires_at?Math.ceil((new Date(r.expires_at)-Date.now())/864e5):null;
+  return `<div class="tk-nx">${ICONS.back}<span>سلّم للعميل وحوّله لأمر بيع${d!=null?` · الحجز بينتهي ${d<=0?"النهارده":`بعد ${d} يوم`}`:""}</span></div>${d!=null&&d<=2?`<div class="tk-tip w">⚠️ الحجز قرب ينتهي: سلّم أو مدّه</div>`:""}`; }
+async function supplierCards(box){
+  box.innerHTML=`<div class="state">بيحمّل الموردين…</div>`;
+  let d; try{ d=await rpc("fx_supplier_cards"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const sec=(t,ic,col,rows,f)=>`<h2 style="margin:18px 0 10px">${ic} ${t} <span class="chip">${rows.length}</span></h2>${rows.length?`<div class="tk-grid">${rows.map(f).join("")}</div>`:`<div class="state">مفيش حاجة مفتوحة هنا دلوقتي</div>`}`;
+  box.innerHTML=sec("المصابغ",ICONS.dye,"#993C1D",d.dye||[],x=>tkt({pal:+x.late?TC.rejected:["#993C1D","#FAECE7","#712B13"],no:esc(x.name),st:+x.late?`${x.late} متأخر`:"في المعاد",
+      nums:[[fmt(x.orders),"أمر صباغة مفتوح"],[fmt(x.kg),"كجم عندهم"],[fmt(x.oldest||0),"يوم أقدم أمر",+x.oldest>21?"#A32D2D":""]],
+      next:"تابع الاستلام ومراحل الصباغة",tip:+x.late?{k:"w",t:`${x.late} أمر عدّى ميعاد الاستلام المتوقع`}:null,attrs:`data-go="dye"`}))
+   +sec("التريكو الخارجي",ICONS.wo,"#3B6D11",d.knit||[],x=>tkt({pal:+x.late?TC.rejected:TC.done,no:esc(x.name),st:+x.late?`${x.late} متأخر`:"في المعاد",
+      nums:[[fmt(x.orders),"أمر تشغيل"],[fmt(x.kg),"كجم باقي"],[fmt(x.late||0),"متأخر",+x.late?"#A32D2D":""]],next:"تابع تسليم الخام في ميعاده",attrs:`data-go="wo"`}))
+   +sec("موردين الغزل",ICONS.yarn,"#085041",d.yarn||[],x=>tkt({pal:["#0F6E56","#E1F5EE","#085041"],no:esc(x.name),st:`${fmt(x.lots)} لوط`,
+      nums:[[fmt(x.kg),"كجم في مخزن كفر الدوار"],[fmt(x.lots),"لوط فيه رصيد"]],next:"شوف اللوطات والأرصدة",attrs:`data-go="yarn"`}));
+  box.onclick=e=>{ const t=e.target.closest("[data-go]"); if(t){ S.secOf="supp"; S.tab=t.dataset.go; show(); } }; }
 function simRegroup(L){
   const have=new Map(L.map(x=>[x[0],x])); const out=[];
   DEPTS.forEach(d=>d.steps.forEach(([k,lab])=>{ const x=have.get(k); if(x&&!out.some(o=>o[0]===k&&o[3]===d.n)) out.push([k,lab,x[2],d.n]); }));
@@ -1595,8 +1626,9 @@ async function viewSection(id){
   v.innerHTML=header(d.n,refreshBtn())+`<section class="dhero" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><div class="dh-t">${esc(d.lead)}</div><div class="dh-todo">${todo.length?`${ICONS.bell}<span>المطلوب النهارده: ${todo.join(" · ")}</span>`:`<span>مفيش حاجة مستنياك دلوقتي في القسم ده</span>`}</div></section>
     <div class="dpath" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">${SL.map(([k,l,ic],i)=>{ const st=d.steps.find(x=>x[0]===k)||[k,l,""]; const n=st[3]?+c[st[3]]||0:null;
       return `<button type="button" class="dstep ${n?"has":""}" data-go="${k}" data-sec="${d.id}"><span class="dn">${i+1}</span><span class="di">${ic}</span><b class="dt">${esc(l)}</b>${n!=null?`<span class="dc ${n?(URGENT.has(st[3])?"":"q"):"z"}">${fmt(n)}</span>`:""}<span class="dd">${esc(st[2]||"")}</span><span class="dgo">افتح ${ICONS.back}</span></button>`; }).join("")}</div>
-    ${d.id==="supp"?`<div class="dtip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><b>قريبًا</b><span>كارت لكل مورد: المصابغ والتريكو الخارجي وموردين الغزل وقطع الغيار، بالأرصدة والمتأخر والتكلفة.</span></div>`:""}${d.tip?`<div class="dtip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><b>💡 نصيحة القسم</b><span>${esc(d.tip)}</span></div>`:""}`;
+    ${d.id==="supp"?`<div id="suppc"></div>`:""}${d.tip?`<div class="dtip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><b>💡 نصيحة القسم</b><span>${esc(d.tip)}</span></div>`:""}`;
   bindHeader(); $("#rf").onclick=()=>{ navCounts(); viewSection(id); };
+  if(d.id==="supp"&&$("#suppc")) supplierCards($("#suppc"));
   v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(b.dataset.sec) S.secOf=b.dataset.sec; S.tab=b.dataset.go; show(); });
   if(!S.navc) { S._secWait=id; } }
 const SIMUI_CSS=`
@@ -5800,7 +5832,7 @@ async function viewRes(){
       <div class="item-top"><div class="item-title">${esc(r.customer_name||"")} ${cd(r.customer_code)}</div><span class="chip st-${r.status}">${RES_ST[r.status]||r.status}</span></div>
       <div class="kv"><span class="chip ${r.warehouse==="greige"?"g":"f"}">${r.warehouse==="greige"?"خام":"مجهز"}</span><b>${esc(r.spec_name||"")}</b><span class="num">${esc(r.spec_code)}</span><span>${esc(r.color_name||"")}</span></div>
       <div class="kv"><span>الكمية <b class="num">${fmt2(r.qty)}</b> كجم ±<span class="num">${fmt2(r.tolerance_pct)}</span>%</span>${r.status==="sold"?`<span>اتسلّم <b class="num">${fmt2(r.delivered_qty)}</b> كجم</span>`:""}<span>${esc(r.sales_name||"")}</span><span>${dt(r.created_at)}</span>${r.images?`<span>${ICONS.camera} ${r.images}</span>`:""}${expChip(r)}</div>
-      ${r.note?`<div class="kv">${esc(r.note)}</div>`:""}
+      ${r.note?`<div class="kv">${esc(r.note)}</div>`:""}${SIM?resNext(r):""}
       ${canAct?`<div class="actions"><input type="number" step="0.01" inputmode="decimal" value="${+(+r.qty).toFixed(2)}" aria-label="الكمية المسلّمة" data-q><button class="btn sm ok" data-sell>سلّم وحوّل لأمر بيع</button>${canCancel?`<button class="btn sm" data-extend>مد 7 أيام</button><button class="btn sm danger" data-cancel>إلغاء الحجز</button>`:""}</div>
       <div class="sub">مسموح من <span class="num">${fmt2(min)}</span> لحد <span class="num">${fmt2(max)}</span> كجم</div><div data-m></div>`:""}
     </div>`}).join("");
@@ -5896,7 +5928,7 @@ async function viewWO(){
       <div class="item-top"><div class="item-title"><span class="num">${esc(w.wo_no)}</span> · ${esc(w.customer_name||"")} ${cd(w.customer_code)}</div><span class="row" style="gap:6px">${w.overdue?`<span class="chip st-returned">متأخر</span>`:""}<span class="chip st-${w.status}">${WO_ST[w.status]||w.status}</span></span></div>
       <div class="kv"><b>${esc(w.spec_name||"")}</b><span class="num">${esc(w.spec_code)}</span><span>${esc(w.color||"")}</span>${w.is_group?`<span class="chip st-waiting">مجمع · ${(w.group_items||[]).length} طلبات</span>`:""}${w.merged_into?`<span class="chip">اتجمع في <span class="num">${esc(w.merged_no||"")}</span></span>`:""}${w.status==="split"?`<span class="chip st-waiting">متقسم على ${(w.split_parts||[]).length} أوامر</span>`:""}${holdChip(w)}${w.split_of?`<span class="chip">جزء من <span class="num">${esc(w.split_no||"")}</span></span>`:""}${w.prod_late?`<span class="chip st-returned">متأخر عن الإنتاج</span>`:""}${(w.production_type||"internal")==="internal"&&["requested","waiting","on_machine","partial_return"].includes(w.status)?(w.machine_code?`<span class="chip s">${esc(w.machine_name||w.machine_code)}</span>`:`<span class="chip st-returned">من غير ماكينة</span>`):""}${w.card?`<span class="chip">${w.card.status==="approved"?"كارت معتمد":"كارت مسودة"}</span>`:""}${w.due_date?`<span class="${w.overdue?"badc":""}">التسليم ${new Date(w.due_date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}</span>`:""}${w.images?`<span>${ICONS.camera} ${w.images}</span>`:""}${w.warehouse_target?`<span class="chip ${w.warehouse_target==="greige"?"g":"f"}">${w.warehouse_target==="greige"?"يتسلم خام":"يتسلم مجهز"}</span>`:""}</div>
       <div class="kv"><span>المطلوب <b class="num">${fmt(w.qty_required)}</b></span><span>اتسلّم <b class="num">${fmt(w.qty_delivered)}</b></span><span>الباقي <b class="num">${fmt(left)}</b> كجم</span>${+w.qty_returned?`<span>مرتجع <b class="num badc">${fmt(w.qty_returned)}</b> كجم</span>`:""}${w.requested_by_name?`<span>${esc(w.requested_by_name)} · ${dt(w.created_at)}</span>`:`<span class="sub">${dt(w.created_at)}</span>`}</div>
-      <div class="tkp" role="img" aria-label="اتسلّم ${pct}%"><span style="width:${pct}%"></span><b class="num">${pct}%</b></div>
+      <div class="tkp" role="img" aria-label="اتسلّم ${pct}%"><span style="width:${pct}%"></span><b class="num">${pct}%</b></div>${SIM?woNext(w):""}
       ${w.note?`<div class="kv">${esc(w.note)}</div>`:""}
       ${(w.returns||[]).length?`<div class="ret">${w.returns.map(r=>`<div><b class="num">${fmt2(r.qty)}</b> كجم · ${esc(r.reason)}${r.note?` · ${esc(r.note)}`:""} <span class="sub">${dt(r.at)}</span></div>`).join("")}</div>`:""}
       ${canEdit?`<div class="actions">${stOk.length?`<select data-st aria-label="مرحلة الأمر" title="بتظهر بس المراحل اللي قسمك مسؤول عنها">${Object.entries(WO_ST).filter(([k])=>k===w.status||stOk.includes(k)).map(([k,l])=>`<option value="${k}" ${k===w.status?"selected":""}>${l}</option>`).join("")}</select>`:""}${(+w.qty_returned)<(+w.qty_required)-0.001?`<button class="btn sm danger" data-ret>تسجيل مرتجع</button>`:""}</div><div data-m></div>`:""}
