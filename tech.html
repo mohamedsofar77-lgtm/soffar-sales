@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211183048";
+const APP_VERSION = "20261211183817";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1474,9 +1474,10 @@ const DEPTS=[
  {id:"supp",n:"الموردين",c:"#854F0B",t:"#FAEEDA",d:"#633806",lead:"الغزل والمصابغ والتريكو الخارجي",
   steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"]],
   tip:"قارن اللوط الجديد بالقديم قبل ما تحجزه لأمر شغّال."},
- {id:"admin",n:"المتابعة والإدارة",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"التقارير والتنبيهات والإعدادات",
+ {id:"gen",n:"صفحات عامة",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"التقارير والتنبيهات والأساسيات ودليل التشغيل",
   steps:[["home","لوحة المتابعة","الصورة العامة للمصنع"],["reports","التقارير","تقارير كل الأقسام"],["inbox","التنبيهات والتحويلات","الرسايل بين الأقسام"],["basics","الأساسيات والتكويد","الخامات والمواصفات والماكينات"],["guide","دليل التشغيل","شرح كل شاشة"],["fix","تصحيح البيانات","مفتوح مؤقتًا"],["simx","ملاحظات المحاكاة","مؤشرات وملاحظات التجويد"]],
-  tip:""}];
+  tip:""},
+ {id:"admin",n:"المتابعة والإدارة",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"لوحة صاحب الشركة: تقييم الأقسام وطلبات الدخول",steps:[],tip:""}];
 const URGENT=new Set(["pmq","holds","late","qc","so","tech"]);
 const DEPT_OF={}; DEPTS.forEach(d=>d.steps.forEach(st=>{ if(!DEPT_OF[st[0]]) DEPT_OF[st[0]]=d; }));
 /* ===== كروت التيكت (نسخة المحاكاة) ===== */
@@ -1817,7 +1818,7 @@ function deptBoardHTML(d){ const b=DEPT_BOARD[d.id]; if(!b) return "";
    <div class="bhead"><div class="bico">${BD_IC[d.id]||""}</div><div class="bht"><small>لوحة ${esc(d.n)}</small><h2>${esc(b.mission)}</h2></div></div>
    ${b.letter?`<div class="bcreed"><div class="bct">✉️ لكل واحد في المبيعات</div>${b.letter.map(x=>`<p class="blt">${x}</p>`).join("")}<div class="bce">— إدارة صفار جروب</div></div>`:""}
    ${b.advice?`<div class="badv"><div class="bct">💬 نصايح لرجل المبيعات</div><ol>${b.advice.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
-   ${d.id==="admin"?`<h3>التقييم العام للأقسام</h3><div id="ballscore" class="ball"><div class="state">بيحمّل التقييم…</div></div>`:`<div class="bscore" id="bscore"><div class="state">بيحسب كفاءة القسم…</div></div>`}
+   ${d.id==="admin"?`<h3>التقييم العام للأقسام</h3><div id="ballscore" class="ball"><div class="state">بيحمّل التقييم…</div></div>`:admOpen()?`<div class="bscore" id="bscore"><div class="state">بيحسب كفاءة القسم…</div></div>`:""}
    <h3>مكان القسم في سلسلة الشركة</h3>${boardChain(d)}
    <div class="bio"><div><b>بيستلم</b><span>${esc(b.ins)}</span></div><div><b>بيسلّم</b><span>${esc(b.outs)}</span></div></div>
    <div class="bgrid">
@@ -1848,17 +1849,17 @@ async function deptBoard(d){
     all.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ S.tab=b.dataset.go; show(); }); }
 }
 function deptTilesHTML(){ if(!SIM||TECH_APP) return ""; const c=S.navc||{}, sc=S.dscore||{};
-  return `<section class="dtiles"><div class="dtl-h"><b>أقسام الشركة</b><small>دوس على أي قسم تفتح لوحته وإرشاداته وشاشاته</small></div><div class="dtl-g">${DEPTS.map(d=>{ const n=d.steps.reduce((a,x)=>a+(x[3]&&URGENT.has(x[3])?+c[x[3]]||0:0),0), s=sc[d.id];
-    return `<button type="button" class="dtl" data-secgo="${d.id}" style="--c:${d.c};--t:${d.t};--k:${d.d}"><span class="dti">${BD_IC[d.id]||""}</span><b>${esc(d.n)}</b><small>${esc((DEPT_BOARD[d.id]||{}).mission||d.lead||"")}</small><span class="dtf">${s!=null?`<em class="${scCl(s)}">${s}</em>`:""}${n?`<i>${fmt(n)}</i>`:""}</span></button>`; }).join("")}</div></section>`; }
+  return `<section class="dtiles"><div class="dtl-h"><b>أقسام الشركة</b><small>دوس على أي قسم تفتح لوحته وإرشاداته وشاشاته</small></div><div class="dtl-g">${DEPTS.filter(d=>d.id!=="gen").map(d=>{ const n=d.steps.reduce((a,x)=>a+(x[3]&&URGENT.has(x[3])?+c[x[3]]||0:0),0), s=sc[d.id];
+    return `<button type="button" class="dtl" data-secgo="${d.id}" style="--c:${d.c};--t:${d.t};--k:${d.d}"><span class="dti">${BD_IC[d.id]||""}</span><b>${esc(d.n)}</b><small>${esc((DEPT_BOARD[d.id]||{}).mission||d.lead||"")}</small><span class="dtf">${s!=null&&admOpen()?`<em class="${scCl(s)}">${s}</em>`:""}${n?`<i>${fmt(n)}</i>`:""}</span></button>`; }).join("")}</div></section>`; }
 function bindDeptTiles(root){ if(!root) return; root.querySelectorAll("[data-secgo]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.tab="sec_"+b.dataset.secgo; show(); });
-  if(SIM&&!S.dscore&&!S._dsBusy){ S._dsBusy=1; rpc("fx_dept_scores").then(L=>{ S.dscore=Object.fromEntries((L||[]).map(x=>[x.d,x.now&&x.now.total])); root.querySelectorAll("[data-secgo]").forEach(b=>{ const s=S.dscore[b.dataset.secgo]; const f=b.querySelector(".dtf"); if(s!=null&&f&&!f.querySelector("em")) f.insertAdjacentHTML("afterbegin",`<em class="${scCl(s)}">${s}</em>`); }); }).catch(()=>{}).finally(()=>{ S._dsBusy=0; }); } }
+  if(SIM&&admOpen()&&!S.dscore&&!S._dsBusy){ S._dsBusy=1; rpc("fx_dept_scores").then(L=>{ S.dscore=Object.fromEntries((L||[]).map(x=>[x.d,x.now&&x.now.total])); root.querySelectorAll("[data-secgo]").forEach(b=>{ const s=S.dscore[b.dataset.secgo]; const f=b.querySelector(".dtf"); if(s!=null&&f&&!f.querySelector("em")) f.insertAdjacentHTML("afterbegin",`<em class="${scCl(s)}">${s}</em>`); }); }).catch(()=>{}).finally(()=>{ S._dsBusy=0; }); } }
 /* ===== قفل المتابعة والإدارة في المحاكاة: لصاحب الشركة، والباقي بكود من الإدارة ===== */
-const ADM_LOCK=new Set(["sec_admin","reports","basics"]);
+const ADM_LOCK=new Set(["sec_admin"]);
 function admDev(){ let d=""; try{ d=localStorage.getItem("soffar_dev")||""; if(!d){ d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem("soffar_dev",d); } }catch(e){ d=S._dev||(S._dev="t"+Date.now()+Math.random().toString(36).slice(2)); } return d; }
 const admOpen=()=>!!(S.adm&&(S.adm.direct||(S.adm.until&&Date.parse(S.adm.until)>Date.now())));
 const admLocked=k=>SIM&&!TECH_APP&&ADM_LOCK.has(k)&&!admOpen();
-async function admLoad(){ if(!SIM||TECH_APP) return; try{ S.adm=await rpc("fx_adm_status",{p_dev:admDev()})||{}; }catch(e){ S.adm=S.adm||{}; } admPaint(); }
-function admPaint(){ document.querySelectorAll('[data-tab="sec_admin"],[data-tab="reports"],[data-tab="basics"],[data-secgo="admin"],.mgi[data-go="reports"],.mgi[data-go="basics"]').forEach(b=>{ let l=b.querySelector(".lk"); const on=!admOpen(); if(on&&!l) b.insertAdjacentHTML("beforeend",`<span class="lk" aria-label="مقفول">🔒</span>`); else if(!on&&l) l.remove(); });
+async function admLoad(){ if(!SIM||TECH_APP) return; try{ S.adm=await rpc("fx_adm_status",{p_dev:admDev()})||{}; }catch(e){ S.adm=S.adm||{}; } admPaint(); const t=document.querySelector(".dtiles"); if(t&&admOpen()) bindDeptTiles(t); }
+function admPaint(){ document.querySelectorAll('[data-tab="sec_admin"],[data-secgo="admin"],.mgi[data-secgo="admin"]').forEach(b=>{ let l=b.querySelector(".lk"); const on=!admOpen(); if(on&&!l) b.insertAdjacentHTML("beforeend",`<span class="lk" aria-label="مقفول">🔒</span>`); else if(!on&&l) l.remove(); });
   const w=+((S.adm||{}).waiting||0), p=document.getElementById("admpill"); if(p){ p.hidden=!w; p.querySelector("b").textContent=w; } }
 function viewAdmLock(){ navRecord(); const v=$("#view"); const a=S.adm||{};
   v.innerHTML=header("المتابعة والإدارة")+`<section class="admlk"><div class="al-ic">🔒</div><h2>القسم ده مقفول</h2>
@@ -1895,7 +1896,7 @@ function paintBadges(){ const c=S.navc||{}; document.querySelectorAll("[data-nb]
   document.querySelectorAll("[data-gnb]").forEach(b=>{ const d=DEPTS.find(x=>x.id===b.dataset.gnb); const keys=[...new Set(d.steps.map(x=>x[3]).filter(k=>k&&URGENT.has(k)))]; const n=keys.reduce((a,k)=>a+(+c[k]||0),0); b.textContent=n>999?"999+":n; b.hidden=!n; }); }
 function simSide(SL){
   const open=S.secOpen||(curDept()||{}).id;
-  return DEPTS.map(d=>{ const its=SL.filter(x=>x[3]===d.n); if(!its.length) return "";
+  return DEPTS.map(d=>{ const its=SL.filter(x=>x[3]===d.n); if(!its.length&&d.id!=="admin") return "";
     const cnt=k=>{ const st=d.steps.find(x=>x[0]===k); return st&&st[3]?`<em class="nb" data-nb="${st[3]}" hidden></em>`:""; };
     return `<div class="sgx ${open===d.id?"open":""}" style="--sc:${d.c}" data-sgx="${d.id}"><button type="button" class="sgh" data-tab="sec_${d.id}"><span class="sgd"></span><span class="sgn">${d.n}</span><em class="nb g" data-gnb="${d.id}" hidden></em><span class="chev" data-chev="${d.id}" aria-label="افتح أو اقفل">${ICONS.fwd}</span></button>
       <div class="sgi">${its.map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}" data-sec="${d.id}">${i}<span>${l}</span>${cnt(k)}</button>`).join("")}</div></div>`; }).join(""); }
@@ -1905,6 +1906,7 @@ function stepStrip(){
   return `<nav class="secstrip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}" aria-label="خطوات ${esc(d.n)}"><button type="button" class="ssh" data-go="sec_${d.id}">${esc(d.n)}</button>${SL.map(([k,l],i)=>{ const st=d.steps.find(x=>x[0]===k)||[]; const n=st[3]?+c[st[3]]||0:0;
      return `<button type="button" class="ss ${S.tab===k?"on":""}" data-go="${k}" data-sec="${d.id}"><i>${i+1}</i>${esc(l)}${n?`<em class="${URGENT.has(st[3])?"":"q"}">${fmt(n)}</em>`:""}</button>`; }).join("")}</nav>`; }
 async function viewSection(id){
+  if(SIM&&!TECH_APP&&!S.adm&&!S._admWait){ S._admWait=1; admLoad().then(()=>{ S._admWait=0; if(S.tab==="sec_"+id) viewSection(id); }); }
   navRecord(); const d=DEPTS.find(x=>x.id===id); const v=$("#view"); if(!d){ S.tab="home"; return show(); }
   S.secOpen=d.id; const SL=allSections(S.me.role).filter(x=>x[3]===d.n);
   document.body.style.setProperty("--sc",d.c);
@@ -2145,7 +2147,7 @@ body.simui .hero h1{letter-spacing:-.2px}
 function markTab(k){ if(k==="cfind"&&app.querySelector('nav.tabs [data-tab="find"]')&&!app.querySelector('nav.tabs [data-tab="cfind"]')) k="find"; app.querySelectorAll(".side [data-tab]").forEach(x=>{ if(x.dataset.tab===k&&(!S.secOf||!x.dataset.sec||x.dataset.sec===S.secOf||!app.querySelector(`.side [data-tab="${k}"][data-sec="${S.secOf}"]`))) x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); }); const bs=[...app.querySelectorAll("nav.tabs [data-tab]")]; const has=bs.some(x=>x.dataset.tab===k); bs.forEach(x=>{ if(x.dataset.tab===(has?k:"more")) x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); }); }
 async function viewMore(){
   const v=$("#view"); const L=allSections(S.me.role); const groups=[...new Set(L.map(x=>x[3]))];
-  if(SIM&&!TECH_APP){ v.innerHTML=header("الأقسام")+deptTilesHTML()+groups.map(g=>{ const d=DEPTS.find(x=>x.n===g); return `<details class="mgrp" style="--c:${d?d.c:"#5F5E5A"};--t:${d?d.t:"#F1EFE8"}"><summary><span>${d?BD_IC[d.id]||"":""}</span><b>${esc(g)}</b><small>${L.filter(x=>x[3]===g).length} شاشة</small></summary><div class="mgl">${d?`<button type="button" class="mgi brd" data-secgo="${d.id}">📋 <b>لوحة القسم وإرشاداته</b></button>`:""}${L.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="mgi" data-go="${k}"><span class="mic">${i}</span>${esc(l)}</button>`).join("")}</div></details>`; }).join("");
+  if(SIM&&!TECH_APP){ v.innerHTML=header("الأقسام")+deptTilesHTML()+groups.map(g=>{ const d=DEPTS.find(x=>x.n===g); return `<details class="mgrp" style="--c:${d?d.c:"#5F5E5A"};--t:${d?d.t:"#F1EFE8"}"><summary><span>${d?BD_IC[d.id]||"":""}</span><b>${esc(g)}</b><small>${L.filter(x=>x[3]===g).length} شاشة</small></summary><div class="mgl">${d&&d.id!=="gen"?`<button type="button" class="mgi brd" data-secgo="${d.id}">📋 <b>لوحة القسم وإرشاداته</b></button>`:""}${L.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="mgi" data-go="${k}"><span class="mic">${i}</span>${esc(l)}</button>`).join("")}</div></details>`; }).join("");
     bindHeader(); bindDeptTiles(v); v.onclick=e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const k=g.dataset.go; if(k==="plan"){ S.planCard=""; S.soId=null; } if(k==="ar") S.arCust=null; goTab(k); }; return; }
   v.innerHTML=header("كل الأقسام")+`<section class="card orgc"><span class="logo lg" aria-hidden="true">ص</span><div class="mid"><b>صفار جروب</b><div class="sub">مصنع تريكو دائري · نظام المبيعات والإنتاج</div></div><span class="chip f">${esc(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</span></section>`
    +groups.map(g=>`<div class="section-h"><h2>${g}</h2></div><section class="card top-list">${L.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="row-i click mi" data-go="${k}"><span class="mic">${i}</span><div class="mid"><div class="t">${l}</div></div><span class="chev">‹</span></button>`).join("")}</section>`).join("");
