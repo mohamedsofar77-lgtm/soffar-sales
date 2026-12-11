@@ -1089,6 +1089,14 @@ button.kpi:hover,.quick button:hover,.fam-card:hover,.item.tkt:hover,.tklist .ro
 .swbig{width:72px;height:72px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .swbig.tcx{border-radius:12px}.swbig.approx{outline:2px dashed var(--line);outline-offset:2px}
 input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:default}
+#bcast{position:fixed;inset:0;z-index:9999;background:rgba(10,15,30,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:bcf .25s ease}
+@keyframes bcf{from{opacity:0}to{opacity:1}}
+#bcast .bc-box{background:var(--surface);color:var(--ink);border-radius:22px;padding:26px 22px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:6px solid #534AB7;animation:bcu .3s ease}
+@keyframes bcu{from{transform:translateY(20px) scale(.96)}to{transform:none}}
+#bcast .bc-logo{width:64px;height:64px;margin:0 auto 10px;border-radius:18px;background:#1b2a5b;color:#fff;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+#bcast .bc-t{font-weight:800;font-size:1.1rem;color:#534AB7;margin-bottom:8px}
+#bcast .bc-m{font-size:1.25rem;font-weight:800;line-height:1.8;margin-bottom:18px}
+#bcast .bc-ok{border:0;background:#534AB7;color:#fff;font:inherit;font-weight:800;font-size:1.05rem;border-radius:14px;padding:11px 28px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1104,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211180945";
+const APP_VERSION = "20261211181612";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2080,7 +2088,7 @@ body.simui .side{background:#101b2e}
  .dmap{grid-template-columns:1fr}
  .brk{grid-template-columns:28px 1fr 46px 40px}.brax{grid-column:1/-1;order:5}
 }
-.dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:var(--surface)af0;border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
+.dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:var(--st);border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
 body.simui .hero h1{letter-spacing:-.2px}
 @media (max-width:899px){.secstrip{margin-top:0}}
 `;
@@ -2121,10 +2129,16 @@ function renderShell(){
 /* auto-update: the mobile version checks version.json and reloads itself when a newer build is published */
 function startUpdateCheck(){
   if(IN_CLAUDE()||!APP_URL||APP_VERSION==="dev"||location.protocol==="file:"||S._upd) return; S._upd=true;
-  const check=async()=>{ try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const j=await r.json(); if(j&&j.version&&j.version!==APP_VERSION) applyUpdate(j.version); }catch(e){} };
+  const check=async()=>{ try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const j=await r.json(); if(j&&j.msg) showBroadcast(j.msg); if(j&&j.version&&j.version!==APP_VERSION) applyUpdate(j.version); }catch(e){} };
   setTimeout(check,4000); setInterval(()=>{ if(!document.hidden) check(); },120000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check(); });
 }
+/* broadcast: a message for everyone holding the link, shown once per message id */
+function showBroadcast(m){ if(!m||!m.id||!m.text||document.getElementById("bcast")) return; let seen=""; try{ seen=localStorage.getItem("soffar_bcast")||""; }catch(e){} if(seen===m.id) return;
+  const d=document.createElement("div"); d.id="bcast"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="bc-box"><div class="bc-logo">ص</div><div class="bc-t">${esc(m.title||"صفار جروب")}</div><div class="bc-m">${esc(m.text).replace(/\n/g,"<br>")}</div><button type="button" class="bc-ok">تمام 👍</button></div>`;
+  document.body.appendChild(d); try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){}
+  d.querySelector(".bc-ok").onclick=()=>{ try{ localStorage.setItem("soffar_bcast",m.id); }catch(e){} d.remove(); }; }
 function applyUpdate(v){
   if(S._updating) return;
   /* reload once per new version and keep the #k= key; if the page still comes back old (server cache), stop and offer a button instead of reloading again and again */
