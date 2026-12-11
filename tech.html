@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211165418";
+const APP_VERSION = "20261211170954";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1655,11 +1655,32 @@ const DEPT_FLOW={
   br:[["لو فيه فرق جرد",[["سبب + موافقة","r","stock"]]]],
   tips:[["الأرصدة","#5F5E5A",["<b>مفيش رصيد بيتعدّل من غير حركة</b>","أي فرق جرد <b>يتسجل بسبب</b>"]],
         ["الصرف","#185FA5",["الصرف <b>بإذن موقّع</b>","صرف للمصبغة <b>من نفس اللوط</b>"]]]},
- finp:{main:[["خام جاهز","g","fready"],["إرسال للمصبغة","k","dye"],["لاب ديب","o","dye"],["صباغة","k","dye"],["تجهيز","k","dye"],["استلام","g","wofin"]],
-  br:[["لو المصبغة اتأخرت",[["متابعة يومية","r","dye"]]]],
-  tips:[["الإرسال","#993C1D",["ابعت <b>الكمية كلها من نفس اللوط</b> عشان اللون يطلع واحد","استنى <b>اعتماد اللاب ديب</b> قبل الصباغة"]],
-        ["الاستلام","#3B6D11",["الاستلام يتراجع <b>بالوزن والهالك</b>","الرفض يتسجل <b>بسبب</b>"]],
-        ["المتابعة","#A32D2D",["المصبغة اللي اتأخرت <b>تتابَع كل يوم</b>"]]]},
+ finp:{desk:true,
+  main:[["خام جاهز","g","fready"],["اختيار المصبغة","p","fready"],["تشكيل الأمر والإرسال","k","dye"],["لاب ديب","o","dye"],["قرار اللاب ديب","o","dye"],["صباغة","k","dye"],["تجهيز","k","dye"],["أول دفعة","t","dye"],["استلام ومطابقة","g","wofin"],["مخزن المجهز","n","wofin"]],
+  br:[["لو اللاب ديب اترفض",[["ملاحظة للمصبغة بالفرق","r","dye"],["لاب ديب تاني","o","dye"],["مرتين؟ غيّر الوصفة أو المصبغة","r","dye"]]],
+      ["لو أول دفعة مختلفة عن الاعتماد",[["وقّف الباقي","r","dye"],["مقارنة باللاب المعتمد","o","dye"],["إعادة صباغة أو تصحيح","k","dye"]]],
+      ["لو الاستلام مش مطابق",[["افصل الأتواب","r","wofin"],["مرتجع للمصبغة بسبب","r","dye"],["خصم أو إعادة","o","dye"]]],
+      ["لو الكمية كبيرة أو مستعجلة",[["قسّم على مصبغتين","p","dye"],["نفس اللاب ديب للاتنين","o","dye"]]],
+      ["لو المصبغة اتأخرت",[["متابعة يومية","r","dye"],["إبلاغ المبيعات بالميعاد","o","sorders"]]]],
+  weights:[["نوع اللون والعملية (فاتح · غامق · طباعة · ليكرا · غسيل)","إجباري"],["سرعة اعتماد اللاب ديب","30%"],["الالتزام بالمواعيد","25%"],["الهالك الفعلي","20%"],["الحمل الحالي عندها","15%"],["السعر","10%"]],
+  gates:[["بوابة 1 · قبل الإرسال","#BA7517",["الخام كله <b>من لوط غزل واحد</b>، ولو لوطين يتبعتوا أمرين","الوزن والأتواب <b>مطابقين لإذن الصرف</b>","الكارت والعرض والجرام المطلوبين <b>مكتوبين في الأمر</b>","رقم البانتون أو عينة العميل <b>مرفقة</b>"],"غير مطابق ← ماتبعتش، صحّح الأول"],
+         ["بوابة 2 · اللاب ديب","#993556",["فرق اللون <b>ΔE ≤ 1</b> عن المطلوب","يتشاف تحت لمبة <b>D65 وكمان لمبة المحل</b>","يتقارن بـ<b>عينة العميل الأصلية</b> مش بصورة","عدد المحاولات يتسجل"],"غير مطابق ← ملاحظة مكتوبة للمصبغة بالفرق (أفتح · أغمق · أحمر · أزرق)"],
+         ["بوابة 3 · أول دفعة","#185FA5",["اللون <b>زي اللاب المعتمد</b> مش زي الدفعة اللي قبلها","ثبات اللون في <b>الغسيل والاحتكاك</b>","الإيد والملمس مطابقين"],"غير مطابق ← وقّف باقي الدفعات لحد القرار"],
+         ["بوابة 4 · الاستلام","#3B6D11",["الوزن المستلم والهالك <b>في حدود معيار الخامة</b>","العرض والجرام <b>بعد التجهيز</b> زي الكارت","الانكماش في الحدود","مفيش بقع أو كسرات أو اختلاف لون بين الأتواب"],"غير مطابق ← افصل الأتواب وسجّل مرتجع أو خصم"]],
+  play:[["اللاب ديب اترفض مرتين","غيّر الوصفة أو جرّب مصبغة تانية · بلّغ المبيعات بالميعاد الجديد"],
+        ["اختلاف لون بين الدفعات","وقّف الاستلام · قارن كل دفعة باللاب المعتمد · افصل الأتواب حسب الدرجة"],
+        ["هالك أعلى من المعيار","اطلب وزن قبل وبعد · راجع الرطوبة · خصم أو مرتجع"],
+        ["تأخير أكتر من 3 أيام","متابعة يومية بالتليفون · تنبيه للمبيعات · خطة بديلة لو مستعجل"],
+        ["العرض أو الجرام مش مطابق","إعادة تجهيز (رام) · لو مش هينفع: درجة تانية بموافقة المبيعات"],
+        ["بقع أو كسرات بعد الصباغة","صوّر وسجّل · إعادة غسيل أو معالجة على حساب المصبغة"],
+        ["العميل غيّر اللون بعد الإرسال","لو لسه ماتصبغش: لاب ديب جديد · لو اتصبغ: يتحسب على العميل"],
+        ["المصبغة قفلت أو عطلانة","انقل الأوامر اللي لسه ماتصبغتش لأعلى مصبغة في الترتيب"]],
+  tips:[["التوجيه للمصبغة","#993C1D",["كل مصبغة ليها <b>قوة</b>: اللون الغامق غير الفاتح غير الطباعة","الصنف اللي المصبغة <b>اشتغلته قبل كده بنجاح</b> يروح لها الأول","متحمّلش مصبغة واحدة <b>أكتر من طاقتها</b> حتى لو هي الأحسن","الأوامر المستعجلة تروح للمصبغة <b>الأسرع في اللاب ديب</b>","وزّع على الأقل على <b>مصبغتين</b> عشان متبقاش رهينة لواحدة"]],
+        ["تشكيل الألوان والبانتون","#993556",["كل لون يتسجل <b>برقم بانتون</b> مش باسم بس","نفس اللون لعملاء مختلفين = <b>نفس اللاب ديب</b>","اجمع الأوامر بنفس اللون في <b>باتش واحد</b> لو الصنف واحد","اللون الجديد على المصبغة يتعمل له <b>لاب ديب الأول</b> دايما"]],
+        ["قرار اللاب ديب","#BA7517",["القرار بتاعك <b>مش بتاع المصبغة</b>","اتفرج عليه في <b>ضوء النهار ولمبة D65</b>","قارنه بـ<b>عينة العميل الأصلية</b>","اكتب سبب الرفض بالتحديد: أفتح، أغمق، أحمر، أزرق","اللاب المعتمد <b>يتحفظ</b> عشان أي دفعة جاية تتقارن بيه"]],
+        ["المتابعة اليومية","#A32D2D",["ابدأ يومك بـ<b>الخام الجاهز</b> و<b>اللاب ديب المستني</b>","كلّم المصبغة المتأخرة <b>قبل ما العميل يكلمك</b>","أي ميعاد اتغير يتكتب في الأمر <b>ويتبلّغ للمبيعات</b>","تابع <b>أقدم أمر</b> عند كل مصبغة مش آخر أمر"]],
+        ["الاستلام والمطابقة","#3B6D11",["<b>اوزن</b> قبل ما توقّع على الاستلام","راجع العرض والجرام <b>بعد التجهيز</b> مش قبله","أي توب مختلف اللون <b>يتفصل</b> ومايدخلش المخزن","الهالك الكبير <b>يتسجل بسبب</b> ويتحسب على المصبغة"]],
+        ["التواصل مع المبيعات والعميل","#185FA5",["العميل يوافق على اللاب ديب <b>كتابة</b>","بلّغ المبيعات بأي <b>تأخير أو تغيير لون</b> فورا","أي طلب تغيير بعد الإرسال <b>يتسجل بتكلفته</b>"]]]},
  supp:{main:[["طلب","n","yarn"],["توريد","n","yarn"],["استلام وفحص","t","yarn"],["رصيد","n","yarn"],["متابعة الأداء","o","sec_supp"]],
   br:[],
   tips:[["الغزل","#0F6E56",["قارن <b>اللوط الجديد بالقديم</b> قبل ما تحجزه","اللوط اللي خلص <b>يتقفل باعتماد</b>"]],
@@ -1672,9 +1693,32 @@ const DEPT_FLOW={
 function deptFlowHTML(d){ const f=DEPT_FLOW[d.id]; if(!f) return "";
   const node=([l,t,g])=>`<button type="button" class="fn f-${t}" ${g?`data-go="${g}"`:""}>${esc(l)}</button>`;
   const arrow=`<span class="dfa">⬅</span>`;
-  return `<section class="dflow" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><h2>دورة القسم</h2><div class="ftree"><div class="dfr">${f.main.map(node).join(arrow)}</div>
-     ${f.br.length?`<div class="fbr">${f.br.map(([w,ns])=>`<div class="dfr"><span class="dfw">${esc(w)}</span>${arrow}${ns.map(node).join(arrow)}</div>`).join("")}</div>`:""}</div>
-   <h2>نصايح وتوصيات القسم</h2><div class="tgrid">${f.tips.map(([h,c,L])=>`<div class="tgx" style="--c:${c}"><h4>${esc(h)}</h4><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></section>`; }
+  const tree=`<h2>دورة القسم</h2><div class="ftree"><div class="dfr">${f.main.map(node).join(arrow)}</div>
+     ${f.br.length?`<div class="fbr">${f.br.map(([w,ns])=>`<div class="dfr"><span class="dfw">${esc(w)}</span>${arrow}${ns.map(node).join(arrow)}</div>`).join("")}</div>`:""}</div>`;
+  const tips=`<h2>نصايح وتوصيات القسم</h2><div class="tgrid">${f.tips.map(([h,c,L])=>`<div class="tgx" style="--c:${c}"><h4>${esc(h)}</h4><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  if(!f.desk) return `<section class="dflow" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">${tree}${tips}</section>`;
+  return `<section class="dflow" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">
+   <h2>يوم القسم</h2><div id="dyedesk"><div class="state">بيحمّل…</div></div>
+   <h2>خريطة اختيار المصبغة</h2><div class="dmap"><div class="dw">${f.weights.map(([l,w],i)=>`<div class="${i?"":"must"}"><span>${esc(l)}</span><b>${esc(w)}</b></div>`).join("")}</div><div id="dyerank" class="drank"></div></div>
+   <h2>بوابات الجودة: مطابق ولا غير مطابق</h2><div class="dgates">${f.gates.map(([t,c,L,no])=>`<div class="dgt" style="--c:${c}"><h4>${esc(t)}</h4><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul><div class="dno">${esc(no)}</div></div>`).join("")}</div>
+   <h2>لو حصل … اعمل كده</h2><div class="dplay">${f.play.map(([c,a])=>`<div><b>${esc(c)}</b><span>${esc(a)}</span></div>`).join("")}</div>
+   ${tree}${tips}</section>`; }
+async function dyeDesk(){ const box=$("#dyedesk"), rk=$("#dyerank"); if(!box) return; let D;
+  try{ D=await rpc("fx_dye_desk",{p_specs:null}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const t=D.today||{}, H=D.houses||[];
+  const tile=(n,l,s,go,k)=>`<button type="button" class="dday ${k||""} ${+n?"":"z"}" data-go="${go}" data-sec="finp"><b class="num">${fmt(+n||0)}</b><span>${l}</span><small>${s}</small></button>`;
+  box.innerHTML=`<div class="ddays">${tile(t.ready,"خام جاهز مستني توجيه","اختار المصبغة وابعت","fready","g")}${tile(t.labdip,"لاب ديب مستني قرار","عدّى عليه يومين في المصبغة","dye","o")}${tile(t.late,"أوامر متأخرة",`عند ${fmt(+t.late_dh||0)} مصبغة · كلّمهم النهارده`,"dye","r")}${tile(t.receive,"جاهز للاستلام والمطابقة","اوزن وطابق قبل المخزن","dye","b")}${tile(t.review,"مراجعات مفتوحة مع المصابغ","أكواد ألوان وبيانات ناقصة","dye","k")}</div>`;
+  const ht=document.querySelector(".dhero .dh-todo"), parts=[[t.ready,"خام جاهز"],[t.labdip,"لاب ديب مستني قرار"],[t.late,"متأخر"],[t.receive,"جاهز للاستلام"]].filter(x=>+x[0]);
+  if(ht&&parts.length) ht.innerHTML=`${ICONS.bell}<span>المطلوب النهارده: ${parts.map(([n,l])=>`<b>${fmt(+n)}</b> ${l}`).join(" · ")}</span>`;
+  const cl=(v,g,b,rev)=>v==null?"":(rev?(v<=g?"ok":v<=b?"mid":"bad"):(v>=g?"ok":v>=b?"mid":"bad"));
+  rk.innerHTML=H.length?`<div class="drt"><div class="drh"><span>الترتيب</span><span>المصبغة</span><span>لاب ديب خلال 3 أيام</span><span>في الميعاد</span><span>الهالك</span><span>عندها دلوقتي</span><span>النقط</span></div>
+   ${H.map((h,i)=>`<div class="drr ${i?"":"top"}"><span class="num drn">${i+1}</span><span><b>${esc(h.name)}</b><small>${h.oldest_late?`أقدم تأخير ${h.oldest_late} يوم`:"مفيش تأخير"} · متوسط اللاب ديب ${h.ld_days??"—"} يوم</small></span>
+     <span class="dv ${cl(+h.ld3,80,50)}">${h.ld3??"—"}%</span><span class="dv ${cl(+h.ontime,80,55)}">${h.ontime??"—"}%</span><span class="dv ${cl(+h.loss,9,12,1)}">${h.loss??"—"}%</span>
+     <span><b class="num">${fmt(+h.kg||0)}</b> كجم<small>${h.open_n} أمر</small></span><span class="dsc"><i style="width:${Math.max(4,Math.min(100,+h.score||0))}%"></i><b class="num">${h.score}</b></span></div>`).join("")}
+   <div class="dnote">النقط محسوبة من آخر 6 شهور. السعر مش متسجل لسه، فكل المصابغ واخدة نص نقطه. الأخضر كويس والأصفر محتاج متابعة والأحمر ضعيف.</div></div>`:`<div class="state">مفيش بيانات مصابغ</div>`;
+  box.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ S.secOf="finp"; S.tab=b.dataset.go; show(); }); }
+function dyeRec(D,spec){ const H=(D&&D.houses)||[]; if(!H.length) return null; const hist=((D.spec_hist||{})[spec])||{};
+  let best=null; H.forEach(h=>{ const n=+hist[h.code]||0, s=(+h.score||0)+(n?8:0); if(!best||s>best.s) best={h,n,s}; }); return best; }
 function simRegroup(L){
   const have=new Map(L.map(x=>[x[0],x])); const out=[];
   DEPTS.forEach(d=>d.steps.forEach(([k,lab])=>{ const x=have.get(k); if(x&&!out.some(o=>o[0]===k&&o[3]===d.n)) out.push([k,lab,x[2],d.n]); }));
@@ -1707,6 +1751,7 @@ async function viewSection(id){
     ${d.id==="supp"?`<div id="suppc"></div>`:""}${deptFlowHTML(d)}`;
   bindHeader(); $("#rf").onclick=()=>{ navCounts(); viewSection(id); };
   if(d.id==="supp"&&$("#suppc")) supplierCards($("#suppc"));
+  if(d.id==="finp") dyeDesk();
   v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(b.dataset.sec) S.secOf=b.dataset.sec; S.tab=b.dataset.go; show(); });
   if(!S.navc) { S._secWait=id; } }
 const SIMUI_CSS=`
@@ -1763,6 +1808,33 @@ body.simui .side{background:#101b2e}
 .tgx ul{margin:0;padding:0 18px 0 0;line-height:1.9;font-size:.95rem}
 .tgx li::marker{color:var(--c)}
 .tgx b{font-weight:800;color:var(--ink)}
+.ddays{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.dday{border:1px solid var(--line);border-top:5px solid var(--dc,#888);background:#fff;border-radius:14px;padding:10px 12px;text-align:right;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:2px}
+.dday b{font-size:1.7rem;font-weight:800;color:var(--dc,#333);line-height:1.1}.dday span{font-weight:800;font-size:.95rem;color:var(--ink)}.dday small{color:var(--mut);font-size:.8rem}
+.dday.g{--dc:#3B6D11}.dday.o{--dc:#BA7517}.dday.r{--dc:#A32D2D}.dday.b{--dc:#185FA5}.dday.k{--dc:#993556}.dday.z{opacity:.6}
+.dday:hover{box-shadow:0 8px 18px rgba(16,27,46,.08)}
+.dmap{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2.2fr);gap:12px;align-items:start}
+@media (max-width:1100px){.dmap{grid-template-columns:1fr}}
+.dw{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.dw div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem}.dw div:first-child{border-top:0}
+.dw b{background:#FAECE7;color:#712B13;border-radius:8px;padding:1px 9px;font-size:.82rem;white-space:nowrap;align-self:center}.dw .must b{background:#712B13;color:#fff}
+.drt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 12px;min-width:0}
+.drh,.drr{display:grid;grid-template-columns:40px minmax(150px,1.6fr) repeat(3,minmax(70px,.7fr)) minmax(90px,.9fr) minmax(110px,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.drh{border-top:0;font-size:.78rem;color:var(--mut);font-weight:700}
+.drr small{display:block;color:var(--mut);font-size:.76rem}.drr.top{background:#f6fbf1;border-radius:10px}
+.drn{width:28px;height:28px;border-radius:50%;background:var(--st);color:var(--sd);display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.dv{font-weight:800;border-radius:8px;padding:2px 8px;text-align:center;justify-self:start}.dv.ok{background:#EAF3DE;color:#27500A}.dv.mid{background:#FAEEDA;color:#633806}.dv.bad{background:#FCEBEB;color:#791F1F}
+.dsc{display:flex;align-items:center;gap:6px}.dsc i{display:block;height:8px;border-radius:5px;background:var(--sc);flex:none;max-width:70%}.dsc b{font-weight:800}
+.dnote{font-size:.78rem;color:var(--mut);padding:6px 0 2px}
+@media (max-width:900px){.drh{display:none}.drr{grid-template-columns:34px 1fr 1fr 1fr}.drr>span:nth-child(n+6){grid-column:span 2}}
+.dgates{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.dgt{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.dgt h4{margin:0 0 6px;color:var(--c);font-weight:800}.dgt ul{margin:0;padding:0 18px 0 0;line-height:1.8;font-size:.92rem;flex:1}.dgt li::marker{color:var(--c)}
+.dno{margin-top:8px;background:#FCEBEB;color:#791F1F;border-radius:10px;padding:6px 9px;font-size:.84rem;font-weight:700}
+.dplay{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.dplay div{background:#fff;border:1px solid var(--line);border-right:5px solid #A32D2D;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:3px}
+.dplay b{font-weight:800}.dplay span{font-size:.88rem;color:var(--mut);line-height:1.6}
+.frec{display:inline-flex;align-items:center;gap:6px;background:#FAECE7;color:#712B13;border-radius:9px;padding:3px 10px;font-size:.82rem;font-weight:700;margin-top:4px}
 .dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:#fffaf0;border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
 body.simui .hero h1{letter-spacing:-.2px}
 @media (max-width:899px){.secstrip{margin-top:0}}
@@ -2819,8 +2891,10 @@ async function viewFReady(){
   v.innerHTML=header("أوامر جاهزة للصباغة",refreshBtn())+`<div class="sub">أوامر العميل هياخدها مجهزة، وخامها وصل مخزن الخام. التخطيط المجهز يبعتها للمصبغة من «الصباغة والتجهيز».</div><div id="frl" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewFReady();
   let L; try{ L=await rpc("fx_planf_ready")||[]; }catch(e){ $("#frl").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  let DD=null; if(SIM&&L.length){ try{ DD=await rpc("fx_dye_desk",{p_specs:[...new Set(L.map(w=>w.spec).filter(Boolean))]}); }catch(e){} }
+  const recH=w=>{ const r=DD&&dyeRec(DD,w.spec); return r?`<div class="frec">🏭 المصبغة المرشّحة: <b>${esc(r.h.name)}</b> · ${r.h.score} نقطة${r.n?` · اشتغلت الصنف ده ${r.n} مرة`:""}</div>`:""; };
   $("#frl").innerHTML=L.length?`<section class="card pad stack">${L.map(w=>`<div class="twq" data-w="${w.id}"><div class="mid"><div class="t"><span class="num codev">${esc(w.no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec||"")}</span> · ${esc(w.color||"")}</div>
-      <div class="m">${esc(w.cust||"")} · <b class="num">${fmt(w.qty)}</b> كجم${w.due?` · التسليم ${dday(w.due)}`:""}${w.since?` · في مخزن الخام من ${dt(w.since)}`:""}</div></div>
+      <div class="m">${esc(w.cust||"")} · <b class="num">${fmt(w.qty)}</b> كجم${w.due?` · التسليم ${dday(w.due)}`:""}${w.since?` · في مخزن الخام من ${dt(w.since)}`:""}</div>${recH(w)}</div>
       <div class="row wrapbtns"><button class="btn sm primary" data-dye>ابعت للمصبغة</button><button class="btn sm" data-open>تفاصيل</button></div></div>`).join("")}</section>`:`<div class="state"><strong>مفيش خام جاهز للصباغة دلوقتي</strong></div>`;
   $("#frl").onclick=e=>{ const it=e.target.closest("[data-w]"); if(!it) return; if(e.target.closest("[data-dye]")) return goTab("dye"); openWOById(+it.dataset.w); }; }
 /* ===== quality: batches handed over by production through the day ===== */
