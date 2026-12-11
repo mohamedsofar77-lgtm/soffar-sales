@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211161604";
+const APP_VERSION = "20261211162118";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1524,6 +1524,40 @@ body.simui .twq{background:#fff;border:1px solid var(--line);border-top:6px soli
 body.simui .twq .tkx-h{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
 body.simui .twoq{background:transparent;border:0;box-shadow:none;padding:0}
 body.simui .row-i .num,body.simui .item .num{font-weight:800}
+/* ---- كل القوايم في المحاكاة: كل صف كارت تيكت بلون حالته ---- */
+body.simui .card:has(>.row-i){background:transparent;box-shadow:none;border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:0}
+body.simui .card>.row-i{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:inset -6px 0 0 var(--rb,#c9d2dc);min-height:64px;align-items:center}
+body.simui .card>.row-i:hover{box-shadow:inset -6px 0 0 var(--rb,#c9d2dc),0 8px 18px rgba(16,27,46,.08)}
+body.simui .card>.row-i .t{font-size:1rem;font-weight:800;white-space:normal}
+body.simui .card>.row-i .m{font-size:.84rem;white-space:normal;line-height:1.55}
+body.simui .card>.row-i .a .num,body.simui .card>.row-i .a b{font-size:1.3rem;font-weight:800;color:var(--ink)}
+body.simui .row-i:has(.st-requested),body.simui .row-i:has(.so-pending),body.simui .row-i:has(.st-reserved),body.simui .row-i:has(.st-waiting){--rb:#BA7517}
+body.simui .row-i:has(.st-on_machine),body.simui .row-i:has(.so-approved),body.simui .row-i:has(.st-partial_return){--rb:#185FA5}
+body.simui .row-i:has(.st-at_quality){--rb:#0F6E56}body.simui .row-i:has(.st-at_dyehouse){--rb:#993C1D}
+body.simui .row-i:has(.st-delivered),body.simui .row-i:has(.st-finished),body.simui .row-i:has(.st-sold),body.simui .row-i:has(.so-done),body.simui .row-i:has(.st-greige_done){--rb:#3B6D11}
+body.simui .row-i:has(.st-returned),body.simui .row-i:has(.badc),body.simui .row-i:has(.so-rejected){--rb:#A32D2D}
+body.simui .item:has(.st-requested),body.simui .item:has(.st-waiting){border-top:5px solid #BA7517}
+body.simui .item:has(.st-on_machine){border-top:5px solid #185FA5}body.simui .item:has(.st-at_quality){border-top:5px solid #0F6E56}body.simui .item:has(.st-at_dyehouse){border-top:5px solid #993C1D}
+body.simui .item:has(.st-delivered),body.simui .item:has(.st-finished),body.simui .item:has(.st-greige_done){border-top:5px solid #3B6D11}body.simui .item:has(.st-returned){border-top:5px solid #A32D2D}
+body.simui .card:has(>.item){background:transparent;box-shadow:none;border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:0}
+body.simui .card>.item{margin:0}
+body.simui .chip{font-size:.8rem;padding:3px 10px;border-radius:9px}
+/* المربعات والأرقام */
+body.simui .kpi{border-top:5px solid var(--sc,#185FA5);border-radius:14px}
+body.simui .kpi .v{font-size:1.75rem;font-weight:800}
+body.simui .tkpis>div b{font-size:1.5rem;font-weight:800}
+/* العناوين بلون القسم */
+body.simui #view h2{display:flex;align-items:center;gap:8px;font-weight:800}
+body.simui #view h2::before{content:"";width:6px;height:1.1em;border-radius:3px;background:var(--sc,#185FA5);flex:none}
+body.simui .hero{border-color:var(--sc,#5b2a86)}
+/* الجداول */
+body.simui table thead th{background:var(--st,#eef2f7);color:var(--sd,#12263f);font-weight:800}
+body.simui table tbody tr:nth-child(even) td{background:#fafbfd}
+body.simui table td .num{font-weight:700}
+/* الرسايل والفاضي */
+body.simui .state{border:2px dashed var(--st,#dfe5ee);background:#fff;font-size:1rem}
+body.simui .state strong{display:block;font-size:1.1rem;color:var(--sd,#12263f);margin-bottom:4px}
+body.simui .msg.warn{border-right:5px solid #BA7517}body.simui .msg.err{border-right:5px solid #A32D2D}body.simui .msg.ok{border-right:5px solid #3B6D11}
 body.simui .card>.row-i:has(.so-pending),body.simui .card>.row-i:has(.st-requested){box-shadow:inset -5px 0 0 #BA7517}
 body.simui .card>.row-i:has(.so-approved),body.simui .card>.row-i:has(.st-on_machine){box-shadow:inset -5px 0 0 #185FA5}
 body.simui .card>.row-i:has(.so-done),body.simui .card>.row-i:has(.st-delivered){box-shadow:inset -5px 0 0 #3B6D11}
@@ -3759,6 +3793,7 @@ window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
 function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
+  if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
