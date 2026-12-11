@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211160923";
+const APP_VERSION = "20261211161604";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1479,7 +1479,7 @@ function dueInfo(d,doneFlag){ if(!d) return {t:"—",l:"التسليم",c:"inher
   if(doneFlag) return {t:lab,l:"التسليم",c:"#3B6D11"};
   return {t:lab,l:days<0?`متأخر ${-days} يوم`:days===0?"النهارده":`بعد ${days} يوم`,c:days<0?"#A32D2D":days<=7?"#BA7517":"#3B6D11"}; }
 function tkt(o){ const [bar,bg,fg]=o.pal;
-  return `<article class="tkt" ${o.attrs||""} style="--tb:${bar};--tg:${bg};--tf:${fg}">
+  return `<article class="tkx" ${o.attrs||""} style="--tb:${bar};--tg:${bg};--tf:${fg}">
    <div class="tk-r1"><span class="tk-no">${o.no}</span><span class="tk-st">${o.ic||""}${o.st}</span></div>
    ${o.title?`<div class="tk-ti">${o.title}</div>`:""}
    ${(o.chips||[]).length?`<div class="tk-ch">${o.chips.map(([t,b,f])=>`<span style="background:${b};color:${f}">${t}</span>`).join("")}</div>`:""}
@@ -1495,10 +1495,10 @@ const TKT_CSS=`
 .tk-sum button b{display:block;font-size:1.7rem;font-weight:800;line-height:1.15}.tk-sum button span{font-size:.86rem;font-weight:700}
 .tk-sum button[aria-pressed="true"]{border-color:var(--tb);box-shadow:0 4px 14px rgba(16,27,46,.12)}
 .tk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
-.tkt{background:#fff;border:1px solid var(--line);border-top:6px solid var(--tb);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}
-.tkt:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,27,46,.10)}
+.tkx{background:#fff;border:1px solid var(--line);border-top:6px solid var(--tb);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.tkx:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,27,46,.10)}
 .tk-r1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.tk-no{font-size:1.3rem;font-weight:800;letter-spacing:.3px;color:var(--ink)}
+.tk-no{unicode-bidi:isolate;direction:ltr;font-size:1.3rem;font-weight:800;letter-spacing:.3px;color:var(--ink)}
 .tk-st{display:inline-flex;align-items:center;gap:4px;background:var(--tg);color:var(--tf);font-weight:800;font-size:.82rem;border-radius:10px;padding:3px 10px;white-space:nowrap}.tk-st svg{width:14px;height:14px}
 .tk-ti{font-size:1.08rem;font-weight:800;color:#185FA5;line-height:1.35}
 .tk-ch{display:flex;gap:6px;flex-wrap:wrap}.tk-ch span{font-size:.8rem;font-weight:700;border-radius:8px;padding:2px 9px}
@@ -1512,6 +1512,17 @@ const TKT_CSS=`
 .tk-ft svg{width:14px;height:14px;vertical-align:-2px}
 @media (max-width:600px){.tk-sum{display:flex;overflow-x:auto;padding-bottom:4px}.tk-sum button{flex:0 0 112px}.tk-grid{grid-template-columns:1fr}}
 .tk-ft{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--mut);border-top:1px dashed var(--line);padding-top:7px}.tk-ft b{color:var(--ink)}
+body.simui #wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding:10px;background:transparent}
+body.simui .item.tkt{border-radius:16px;border-top:6px solid #185FA5;margin:0;gap:8px}body.simui .item.tkt::before{display:none}
+body.simui .item.tkt[data-ws="requested"]{border-top-color:#534AB7}body.simui .item.tkt[data-ws="waiting"]{border-top-color:#BA7517}
+body.simui .item.tkt[data-ws="on_machine"],body.simui .item.tkt[data-ws="partial_return"]{border-top-color:#3B6D11}
+body.simui .item.tkt[data-ws="at_quality"]{border-top-color:#0F6E56}body.simui .item.tkt[data-ws="at_dyehouse"]{border-top-color:#993C1D}
+body.simui .item.tkt[data-ws="split"]{border-top-color:#993556}body.simui .item.tkt[data-ws="closed"],body.simui .item.tkt[data-ws="delivered"],body.simui .item.tkt[data-ws="finished"]{border-top-color:#888780}
+body.simui .item.tkt .item-title .num{unicode-bidi:isolate;direction:ltr;font-size:1.25rem;font-weight:800;color:var(--ink)}
+body.simui .item.tkt .kv b.num{font-size:1.1rem}
+body.simui .twq{background:#fff;border:1px solid var(--line);border-top:6px solid var(--tb,#534AB7);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+body.simui .twq .tkx-h{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+body.simui .twoq{background:transparent;border:0;box-shadow:none;padding:0}
 body.simui .row-i .num,body.simui .item .num{font-weight:800}
 body.simui .card>.row-i:has(.so-pending),body.simui .card>.row-i:has(.st-requested){box-shadow:inset -5px 0 0 #BA7517}
 body.simui .card>.row-i:has(.so-approved),body.simui .card>.row-i:has(.st-on_machine){box-shadow:inset -5px 0 0 #185FA5}
@@ -2206,6 +2217,16 @@ async function viewHolds(){
     const dc=e.target.closest("[data-dec]"); if(dc){ busyBtn(dc,true); try{ await rpc("fx_wo_hold_cancel_decide",{p_req:+dc.dataset.r,p_ok:dc.dataset.dec==="1",p_note:(it.querySelector("[data-dn]")||{}).value||null}); toast(dc.dataset.dec==="1"?"اتلغى الباقي واتقلّلت كمية الأمر":"اترفض الطلب"); viewHolds(); }catch(er){ busyBtn(dc,false); m.innerHTML=`<div class="msg err">${esc(errText(er))}</div>`; } } };
 }
 /* planning: open internal work orders that still need a machine */
+function pmqState(w){ return w.lot_note?["الإنتاج رجّعه",TC.rejected]:w.machine_note?["الفني رجّعه",TC.rejected]:!w.machine_code?["محتاج ماكينة",TC.pricing]:w.lots_missing?["محتاج لوط غزل",TC.pending]:["محتاج مراجعة",TC.approved]; }
+function pmqStyle(w){ const c=pmqState(w)[1]; return `style="--tb:${c[0]};--tg:${c[1]};--tf:${c[2]}"`; }
+function pmqHead(w){ const [st,c]=pmqState(w), du=dueInfo(w.greige_due||w.due_date,false);
+  const next=w.lot_note||w.machine_note?"راجع الملاحظة واختار من جديد، وبعدين احفظ":!w.machine_code?`اختار ماكينة ${esc(w.machine_type||"")} مناسبة ولوط غزل مكفي، وبعدين احفظ`:"اختار لوط لكل غزلة، وبعدين احفظ";
+  return `<div class="tkx-h" style="--tb:${c[0]};--tg:${c[1]};--tf:${c[2]}"><div class="tk-r1"><span class="tk-no">${esc(w.wo_no)}</span><span class="tk-st">${st}</span></div>
+   <div class="tk-ti">${esc(w.spec_name||"")} <span class="num" style="font-size:.8rem;color:var(--mut)">${esc(w.spec_code||"")}</span></div>
+   <div class="tk-ch">${w.customer_name?`<span style="background:#E6F1FB;color:#0C447C">${esc(w.customer_name)}</span>`:""}${w.machine_type?`<span style="background:#EEEDFE;color:#3C3489">${esc(w.machine_type)}</span>`:""}${w.color?`<span style="background:#F1EFE8;color:#444441">${esc(w.color)}</span>`:""}${w.split_of?`<span style="background:#FBEAF0;color:#72243E">جزء ${w.split_seq} من ${esc(w.split_no||"")}</span>`:""}</div>
+   <div class="tk-nu"><div><b class="num">${fmt(w.qty_required)}</b><span>كجم${w.split_of?` من ${fmt(w.split_total)}`:""}</span></div><div><b class="num" style="color:${du.c}">${du.t}</b><span>تسليم الخام · ${du.l}</span></div><div><b class="num">${w.machine_code?esc(w.machine_code):"—"}</b><span>الماكينة</span></div></div>
+   <div class="tk-nx">${ICONS.back}<span>${next}</span></div>
+   <div class="m">${w.split_of?`<button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button>`:["requested","waiting"].includes(w.status)?`<button class="linkbtn" data-split="${w.id}">✂ قسّم على كذا أمر شغل</button>`:""}</div></div>`; }
 async function planMachineQueue(box, after, only){
   if(!canPickMachine()){ box.innerHTML=""; return; }
   let L; try{ L=await rpc("fx_wo_machine_queue")||[]; await loadMachines(); }catch(e){ box.innerHTML=""; return; }
@@ -2214,8 +2235,8 @@ async function planMachineQueue(box, after, only){
   const M=(S.mach&&S.mach.list)||[];
   box.innerHTML=`<section class="${only?"stack twoq":"card pad stack twoq"}">${only?"":`<h2 style="margin:0">أوامر محتاجة ماكينة أو لوط غزل <span class="chip st-requested mqn" data-all="${L.length}">${L.length}</span></h2>
     <div class="sub">اختار الماكينة ولوط الغزل لكل أمر شغل داخلي. الأمر مش بيروح «في الانتظار» غير لما يكون لكل غزلة لوط.</div>`}
-    ${L.map(w=>`<div class="twq" data-w="${w.id}" data-key="${esc(norm([w.wo_no,w.customer_name,w.spec_name,w.spec_code,w.color,w.machine_type,w.slit].join(" ")))}"><div class="mid"><div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.machine_type?` <span class="chip s">${esc(w.machine_type)}</span>`:""}</div>
-      <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}${w.split_of?` · <span class="chip st-waiting">جزء ${w.split_seq} من <span class="num">${esc(w.split_no||"")}</span> (إجمالي <span class="num">${fmt(w.split_total)}</span> كجم)</span> <button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button>`:["requested","waiting"].includes(w.status)?` · <button class="linkbtn" data-split="${w.id}">✂ قسّم على كذا أمر شغل</button>`:""}</div>
+    ${L.map(w=>`<div class="twq" ${SIM?pmqStyle(w):""} data-w="${w.id}" data-key="${esc(norm([w.wo_no,w.customer_name,w.spec_name,w.spec_code,w.color,w.machine_type,w.slit].join(" ")))}"><div class="mid">${SIM?pmqHead(w):`<div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.machine_type?` <span class="chip s">${esc(w.machine_type)}</span>`:""}</div>
+      <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}${w.split_of?` · <span class="chip st-waiting">جزء ${w.split_seq} من <span class="num">${esc(w.split_no||"")}</span> (إجمالي <span class="num">${fmt(w.split_total)}</span> كجم)</span> <button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button>`:["requested","waiting"].includes(w.status)?` · <button class="linkbtn" data-split="${w.id}">✂ قسّم على كذا أمر شغل</button>`:""}</div>`}
       ${w.machine_note?`<div class="msg warn" style="margin-top:6px">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}${w.lot_note?`<div class="msg warn" style="margin-top:6px">الإنتاج رجّعه عشان لوط الغزل: ${esc(w.lot_note)}</div>`:w.lots_missing?`<div class="m"><span class="chip st-requested">محتاج لوط غزل</span>${w.machine_code?` · على ماكينة <span class="num">${esc(w.machine_code)}</span>`:""}</div>`:""}${(w.sibs||[]).length?`<div class="row wrapbtns" style="margin-top:6px;align-items:center;gap:6px"><small>الماكينة:</small><select data-after style="min-width:0;flex:1"><option value="">ماكينة تانية (يشتغل بالتوازي)</option>${w.sibs.map(x=>`<option value="${x.id}" data-mc="${esc(x.machine)}" ${String(w.after_wo)===String(x.id)?"selected":""}>نفس ماكينة ${esc(x.no)} (${esc(x.mname||x.machine)}) · يبدأ بعد ما يخلص</option>`).join("")}</select></div>`:""}<div class="lotbox"></div><div class="twm"></div></div>
       <div class="row wrapbtns" style="gap:6px"><select data-ms style="min-width:0;flex:2">${woMachOpts(M,w.machine_type,"")}</select><input type="text" data-sl list="wslits" placeholder="الشق" value="${esc(w.slit||"")}" style="min-width:0;flex:1"><input type="number" data-wp inputmode="decimal" placeholder="هالك %" value="${w.auto_waste??w.waste_pct??""}" ${w.auto_waste!=null?`readonly class="wauto" title="محسوبة أوتوماتيك من هالك كل فتلة × نسبتها في المواصفة"`:""} style="min-width:0;flex:0 0 90px"><label class="wdue"><small>الإنتاج يسلّم الخام</small><input type="date" data-gd value="${esc(w.greige_due||w.due_date||"")}"></label><button class="btn sm" data-lots>لوط الغزل</button><button class="btn primary sm" data-msave>احفظ</button></div></div>`).join("")}${WSLITS}</section>`;
   box.insertAdjacentHTML("beforeend",""); const sec=box.querySelector("section"); if(sec) sec.insertAdjacentHTML("beforeend",`<div class="sub mqnone" hidden>مفيش أوامر محتاجة ماكينة بالبحث ده.</div>`);
