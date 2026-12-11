@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211181906";
+const APP_VERSION = "20261211183048";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1852,13 +1852,45 @@ function deptTilesHTML(){ if(!SIM||TECH_APP) return ""; const c=S.navc||{}, sc=S
     return `<button type="button" class="dtl" data-secgo="${d.id}" style="--c:${d.c};--t:${d.t};--k:${d.d}"><span class="dti">${BD_IC[d.id]||""}</span><b>${esc(d.n)}</b><small>${esc((DEPT_BOARD[d.id]||{}).mission||d.lead||"")}</small><span class="dtf">${s!=null?`<em class="${scCl(s)}">${s}</em>`:""}${n?`<i>${fmt(n)}</i>`:""}</span></button>`; }).join("")}</div></section>`; }
 function bindDeptTiles(root){ if(!root) return; root.querySelectorAll("[data-secgo]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.tab="sec_"+b.dataset.secgo; show(); });
   if(SIM&&!S.dscore&&!S._dsBusy){ S._dsBusy=1; rpc("fx_dept_scores").then(L=>{ S.dscore=Object.fromEntries((L||[]).map(x=>[x.d,x.now&&x.now.total])); root.querySelectorAll("[data-secgo]").forEach(b=>{ const s=S.dscore[b.dataset.secgo]; const f=b.querySelector(".dtf"); if(s!=null&&f&&!f.querySelector("em")) f.insertAdjacentHTML("afterbegin",`<em class="${scCl(s)}">${s}</em>`); }); }).catch(()=>{}).finally(()=>{ S._dsBusy=0; }); } }
+/* ===== قفل المتابعة والإدارة في المحاكاة: لصاحب الشركة، والباقي بكود من الإدارة ===== */
+const ADM_LOCK=new Set(["sec_admin","reports","basics"]);
+function admDev(){ let d=""; try{ d=localStorage.getItem("soffar_dev")||""; if(!d){ d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem("soffar_dev",d); } }catch(e){ d=S._dev||(S._dev="t"+Date.now()+Math.random().toString(36).slice(2)); } return d; }
+const admOpen=()=>!!(S.adm&&(S.adm.direct||(S.adm.until&&Date.parse(S.adm.until)>Date.now())));
+const admLocked=k=>SIM&&!TECH_APP&&ADM_LOCK.has(k)&&!admOpen();
+async function admLoad(){ if(!SIM||TECH_APP) return; try{ S.adm=await rpc("fx_adm_status",{p_dev:admDev()})||{}; }catch(e){ S.adm=S.adm||{}; } admPaint(); }
+function admPaint(){ document.querySelectorAll('[data-tab="sec_admin"],[data-tab="reports"],[data-tab="basics"],[data-secgo="admin"],.mgi[data-go="reports"],.mgi[data-go="basics"]').forEach(b=>{ let l=b.querySelector(".lk"); const on=!admOpen(); if(on&&!l) b.insertAdjacentHTML("beforeend",`<span class="lk" aria-label="مقفول">🔒</span>`); else if(!on&&l) l.remove(); });
+  const w=+((S.adm||{}).waiting||0), p=document.getElementById("admpill"); if(p){ p.hidden=!w; p.querySelector("b").textContent=w; } }
+function viewAdmLock(){ navRecord(); const v=$("#view"); const a=S.adm||{};
+  v.innerHTML=header("المتابعة والإدارة")+`<section class="admlk"><div class="al-ic">🔒</div><h2>القسم ده مقفول</h2>
+    <p>المتابعة والإدارة لصاحب الشركة بس. اطلب الدخول، والإدارة هتبعتلك كود من 6 أرقام.</p>
+    ${a.pending?`<div class="al-st">✔ الطلب اتبعت للإدارة · مستني الكود</div>`:`<button type="button" class="btn primary al-req" id="alreq">اطلب الدخول من الإدارة</button>`}
+    <div class="al-code"><label for="alcode">عندك كود؟ اكتبه هنا</label><input id="alcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" dir="ltr"><button type="button" class="btn primary" id="algo">ادخل</button><div class="al-msg" id="almsg"></div></div>
+    <div class="al-note">القسم بيتفتح على جهازك ده بس، للمدة اللي الإدارة بتحددها.</div></section>`;
+  bindHeader();
+  const rq=$("#alreq"); if(rq) rq.onclick=async()=>{ busyBtn(rq,true); try{ await rpc("fx_adm_request",{p_dev:admDev(),p_name:S.me.sales_name||S.me.department_name||""}); S.adm=Object.assign({},S.adm,{pending:true}); toast("الطلب اتبعت للإدارة"); viewAdmLock(); }catch(e){ busyBtn(rq,false); $("#almsg").textContent=errText(e); } };
+  const go=async()=>{ const c=($("#alcode").value||"").replace(/\D/g,""); const m=$("#almsg"); if(c.length!==6){ m.textContent="الكود 6 أرقام"; return; } const b=$("#algo"); busyBtn(b,true);
+    try{ const r=await rpc("fx_adm_verify",{p_dev:admDev(),p_code:c}); if(r&&r.ok){ S.adm=Object.assign({},S.adm,{until:r.until,pending:false}); admPaint(); toast("اتفتح لحد "+new Date(r.until).toLocaleString("ar-EG",{hour:"numeric",minute:"2-digit",day:"numeric",month:"short"})); show(); return; }
+      busyBtn(b,false); m.textContent={wrong:`الكود غلط${r&&r.left!=null?` · فاضل ${r.left} محاولات`:""}`,expired:"الكود انتهى، اطلب كود جديد",locked:"محاولات كتير غلط، الكود اتقفل. اطلب كود جديد",no_code:"لسه مفيش كود متبعت لجهازك"}[r&&r.why]||"مانفعش"; if(r&&/expired|locked/.test(r.why)){ S.adm.pending=false; } }catch(e){ busyBtn(b,false); m.textContent=errText(e); } };
+  $("#algo").onclick=go; $("#alcode").onkeydown=e=>{ if(e.key==="Enter") go(); }; }
+async function admOwnerBox(box){ if(!box) return; let L; try{ L=await rpc("fx_adm_list")||[]; }catch(e){ box.remove(); return; }
+  const P=L.filter(x=>x.status==="pending"), A=L.filter(x=>x.status==="used"&&x.until&&Date.parse(x.until)>Date.now());
+  box.innerHTML=`<div class="ao-h"><b>🔐 طلبات دخول المتابعة والإدارة</b>${A.length||L.some(x=>x.status==="approved")?`<button type="button" class="btn sm" id="aorev">اقفل كل الدخول</button>`:""}</div>
+   ${P.length?P.map(x=>`<div class="ao-r" data-id="${x.id}"><div><b>${esc(x.name||"موظف")}</b> <small>${esc(x.dept||"")} · ${dt(x.at)}</small></div>
+     <div class="ao-a"><select class="aoh"><option value="2">ساعتين</option><option value="12">لآخر اليوم</option><option value="168">أسبوع</option></select><button type="button" class="btn sm primary" data-ok>وافق وطلّع كود</button><button type="button" class="btn sm" data-no>رفض</button></div><div class="ao-c"></div></div>`).join(""):`<div class="sub">مفيش طلبات مستنية.</div>`}
+   ${A.length?`<div class="ao-act">مفتوح دلوقتي: ${A.map(x=>`<span>${esc(x.name||"موظف")} لحد ${new Date(x.until).toLocaleString("ar-EG",{hour:"numeric",minute:"2-digit",day:"numeric",month:"short"})}</span>`).join(" · ")}</div>`:""}`;
+  const rv=$("#aorev"); if(rv) rv.onclick=async()=>{ busyBtn(rv,true); try{ await rpc("fx_adm_revoke_all"); toast("اتقفل الدخول على الكل"); admOwnerBox(box); }catch(e){ busyBtn(rv,false); } };
+  box.querySelectorAll(".ao-r").forEach(r=>{ const id=+r.dataset.id;
+    r.querySelector("[data-no]").onclick=async()=>{ try{ await rpc("fx_adm_decide",{p_id:id,p_ok:false,p_hours:2}); admOwnerBox(box); admLoad(); }catch(e){} };
+    r.querySelector("[data-ok]").onclick=async e=>{ const b=e.currentTarget; busyBtn(b,true); try{ const d=await rpc("fx_adm_decide",{p_id:id,p_ok:true,p_hours:+r.querySelector(".aoh").value}); const c=d.code, txt=`كود دخول المتابعة والإدارة في نسخة المحاكاة: ${c} (صالح 10 دقايق)`;
+      r.querySelector(".ao-c").innerHTML=`<div class="ao-code" dir="ltr">${c.split("").map(x=>`<span>${x}</span>`).join("")}</div><div class="ao-sh"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">ابعته واتساب</a><button type="button" class="btn sm" data-cp>نسخ</button><small>صالح 10 دقايق</small></div>`;
+      r.querySelector("[data-cp]").onclick=()=>{ try{ navigator.clipboard.writeText(c).then(()=>toast("اتنسخ")); }catch(x){} }; busyBtn(b,false); b.textContent="كود جديد"; admLoad(); }catch(x){ busyBtn(b,false); toast(errText(x)); } }; }); }
 function simRegroup(L){
   const have=new Map(L.map(x=>[x[0],x])); const out=[];
   DEPTS.forEach(d=>d.steps.forEach(([k,lab])=>{ const x=have.get(k); if(x&&!out.some(o=>o[0]===k&&o[3]===d.n)) out.push([k,lab,x[2],d.n]); }));
   L.forEach(x=>{ if(!out.some(o=>o[0]===x[0])) out.push([x[0],x[1],x[2],"المتابعة والإدارة"]); });
   return out; }
 function curDept(){ const k=S.tab||""; if(k.startsWith("sec_")) return DEPTS.find(d=>d.id===k.slice(4)); return (S.secOf&&DEPTS.find(d=>d.id===S.secOf&&d.steps.some(x=>x[0]===k)))||DEPT_OF[k]; }
-function navCounts(){ if(!SIM||S._navcBusy) return; S._navcBusy=1; rpc("fx_nav_counts").then(c=>{ S.navc=c||{}; paintBadges(); if(S._secWait&&S.tab==="sec_"+S._secWait){ const w=S._secWait; S._secWait=null; viewSection(w); } }).catch(()=>{}).finally(()=>{ S._navcBusy=0; }); }
+function navCounts(){ if(!SIM||S._navcBusy) return; if(!TECH_APP) admLoad(); S._navcBusy=1; rpc("fx_nav_counts").then(c=>{ S.navc=c||{}; paintBadges(); if(S._secWait&&S.tab==="sec_"+S._secWait){ const w=S._secWait; S._secWait=null; viewSection(w); } }).catch(()=>{}).finally(()=>{ S._navcBusy=0; }); }
 function paintBadges(){ const c=S.navc||{}; document.querySelectorAll("[data-nb]").forEach(b=>{ const n=+c[b.dataset.nb]||0; b.textContent=n>999?"999+":n; b.hidden=!n; b.classList.toggle("q",!URGENT.has(b.dataset.nb)); });
   document.querySelectorAll("[data-gnb]").forEach(b=>{ const d=DEPTS.find(x=>x.id===b.dataset.gnb); const keys=[...new Set(d.steps.map(x=>x[3]).filter(k=>k&&URGENT.has(k)))]; const n=keys.reduce((a,k)=>a+(+c[k]||0),0); b.textContent=n>999?"999+":n; b.hidden=!n; }); }
 function simSide(SL){
@@ -1885,6 +1917,7 @@ async function viewSection(id){
   bindHeader(); $("#rf").onclick=()=>{ navCounts(); viewSection(id); };
   if(d.id==="supp"&&$("#suppc")) supplierCards($("#suppc"));
   if(d.id==="finp") dyeDesk();
+  if(d.id==="admin"&&S.adm&&S.adm.owner){ const bx=document.createElement("section"); bx.className="admown"; const bd=v.querySelector(".board"); if(bd) bd.insertBefore(bx,bd.children[1]); admOwnerBox(bx); }
   deptBoard(d);
   v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(b.dataset.sec) S.secOf=b.dataset.sec; S.tab=b.dataset.go; show(); });
   if(!S.navc) { S._secWait=id; } }
@@ -2088,6 +2121,22 @@ body.simui .side{background:#101b2e}
  .dmap{grid-template-columns:1fr}
  .brk{grid-template-columns:28px 1fr 46px 40px}.brax{grid-column:1/-1;order:5}
 }
+.lk{margin-right:auto;font-size:.8rem;opacity:.85}
+.admlk{box-sizing:border-box;width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-top:6px solid #2C2C2A;border-radius:20px;padding:26px 20px;text-align:center;max-width:520px;margin:10px auto;display:flex;flex-direction:column;gap:10px;align-items:center}
+.al-ic{width:70px;height:70px;border-radius:20px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:2rem}
+.admlk h2{margin:0;font-weight:800}.admlk p{margin:0;color:var(--mut);line-height:1.8}
+.al-req{max-width:100%}.al-st{background:#EAF3DE;color:#27500A;border-radius:12px;padding:8px 14px;font-weight:800}
+.al-code{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;max-width:340px;margin-top:6px}.al-code label{grid-column:1/-1;font-weight:700;font-size:.9rem;color:var(--mut)}
+.al-code input{min-width:0;width:100%;box-sizing:border-box;font-size:1.5rem;letter-spacing:.4em;text-align:center;font-weight:800;padding:8px}
+.al-msg{grid-column:1/-1;color:#A32D2D;font-weight:700;min-height:1.2em}.al-note{font-size:.8rem;color:var(--mut)}
+.admown{background:var(--surface);border:2px solid #534AB7;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.ao-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.ao-h b{font-weight:800;font-size:1.05rem}
+.ao-r{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.ao-r small{color:var(--mut)}
+.ao-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ao-a select{width:auto}
+.ao-code{display:flex;gap:6px;justify-content:center}.ao-code span{width:40px;height:50px;border-radius:10px;background:#EEEDFE;color:#3C3489;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ao-sh{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.ao-sh small{color:var(--mut)}
+.ao-act{font-size:.85rem;color:#27500A;font-weight:700}
+.admpill{border:0;background:#A32D2D;color:#fff;border-radius:12px;padding:4px 10px;font:inherit;font-weight:800;cursor:pointer}
 .dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:var(--st);border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
 body.simui .hero h1{letter-spacing:-.2px}
 @media (max-width:899px){.secstrip{margin-top:0}}
@@ -4190,7 +4239,7 @@ async function viewFix(){
 /* ============ simulation copy ============ */
 function simAllowed(){ return !!(S.me && (SIM || TECH_APP || S.me.owner || S.me.role==="admin")); }
 function simBar(){ if(TECH_APP) return `<div class="simbar" role="note"><span class="t"><b>محاكاة سنة شغل المكتب الفني</b> · ديسمبر ٢٠٢٥ – نوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على الشغل الحقيقي</span><span class="acts"><button type="button" data-simexit>رجوع للشغل الحقيقي</button></span></div>`;
-  return `<div class="simbar" role="note"><span class="t"><b>نسخة المحاكاة</b> · سنة تشغيل من ديسمبر ٢٠٢٥ لنوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على النسخة الأصلية</span><span class="acts"><button type="button" data-simgo>ملاحظات التجويد</button><button type="button" data-simexit>رجوع للأصلية</button></span></div>`; }
+  return `<div class="simbar" role="note"><span class="t"><b>نسخة المحاكاة</b> · سنة تشغيل من ديسمبر ٢٠٢٥ لنوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على النسخة الأصلية</span><span class="acts"><button type="button" class="admpill" id="admpill" ${(S.adm&&S.adm.waiting)?"":"hidden"}>🔐 طلبات دخول <b>${(S.adm&&S.adm.waiting)||0}</b></button><button type="button" data-simgo>ملاحظات التجويد</button><button type="button" data-simexit>رجوع للأصلية</button></span></div>`; }
 function simEnter(){ sheet(`<div class="sheet-h"><h3>نسخة المحاكاة</h3></div><div class="stack">
   <div class="sub">نسخة كاملة من التطبيق شغالة على بيانات منفصلة: الرصيد الحالي للمصنع + سنة تشغيل كاملة (أوامر بيع، تكاليف، أوامر شغل، غزل، صباغة، تسليم، فواتير وتحصيل وشيكات). الأساسيات والتكويد والبرنامج نفسه بيتحدثوا من الأصلية تلقائي، وأي حركة تعملها هنا بتفضل في المحاكاة بس.</div>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="simgo">ادخل المحاكاة</button><button class="btn" type="button" id="simno">إلغاء</button></div></div>`);
@@ -4238,6 +4287,7 @@ function bindHeader(){
   document.querySelectorAll("[data-sim]").forEach(x=>x.onclick=()=>TECH_APP?(location.hash=SIM?"nosim":"sim",location.reload()):SIM?goTab("simx"):simEnter());
   document.querySelectorAll("[data-vsw]").forEach(x=>x.onclick=()=>{ const w=x.dataset.vsw; if((w==="sim")===!!SIM) return; if(TECH_APP){ location.hash=w==="sim"?"sim":"nosim"; location.reload(); return; } w==="sim"?simEnter():simExit(); });
   document.querySelectorAll("[data-simgo]").forEach(x=>x.onclick=()=>goTab("simx"));
+  { const ap=$("#admpill"); if(ap) ap.onclick=()=>{ S.tab="sec_admin"; show(); }; admPaint(); }
   document.querySelectorAll("[data-simexit]").forEach(x=>x.onclick=()=>simExit());
   paintBell();
 }
@@ -4260,6 +4310,7 @@ window.addEventListener("popstate",()=>{ if(!S.me) return;
 function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
+  if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
   if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
