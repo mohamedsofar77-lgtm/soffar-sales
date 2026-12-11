@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211181738";
+const APP_VERSION = "20261211181906";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2134,11 +2134,14 @@ function startUpdateCheck(){
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check(); });
 }
 /* broadcast: a message for everyone holding the link, shown once per message id */
-function showBroadcast(m){ if(!m||!m.id||!m.text||document.getElementById("bcast")) return; let seen=""; try{ seen=localStorage.getItem("soffar_bcast")||""; }catch(e){} if(seen===m.id) return;
+function showBroadcast(m){ if(!m||!m.id||!m.text||document.getElementById("bcast")) return;
+  if(m.until&&Date.now()>Date.parse(m.until)) return;
+  let seen="", at=0; try{ seen=localStorage.getItem("soffar_bcast")||""; at=+localStorage.getItem("soffar_bcast_at")||0; }catch(e){}
+  if(seen===m.id&&!(m.every_h&&Date.now()-at>=m.every_h*3600e3)) return;
   const d=document.createElement("div"); d.id="bcast"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true");
   d.innerHTML=`<div class="bc-box"><div class="bc-logo">ص</div><div class="bc-t">${esc(m.title||"صفار جروب")}</div><div class="bc-m">${esc(m.text).replace(/\n/g,"<br>")}</div><button type="button" class="bc-ok">تمام 👍</button></div>`;
   document.body.appendChild(d); try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){}
-  d.querySelector(".bc-ok").onclick=()=>{ try{ localStorage.setItem("soffar_bcast",m.id); }catch(e){} d.remove(); }; }
+  d.querySelector(".bc-ok").onclick=()=>{ try{ localStorage.setItem("soffar_bcast",m.id); localStorage.setItem("soffar_bcast_at",String(Date.now())); }catch(e){} d.remove(); }; }
 function applyUpdate(v){
   if(S._updating) return;
   /* reload once per new version and keep the #k= key; if the page still comes back old (server cache), stop and offer a button instead of reloading again and again */
