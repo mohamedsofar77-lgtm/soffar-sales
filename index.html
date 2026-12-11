@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211172700";
+const APP_VERSION = "20261211175445";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1723,6 +1723,8 @@ function dyeRec(D,spec){ const H=(D&&D.houses)||[]; if(!H.length) return null; c
 const CHAIN=["sales","rawp","tech","prod","qc","store","finp"];
 const DEPT_BOARD={
  sales:{mission:"نبيع الصح للعميل الصح، بسعر يكسب، وميعاد نقدر نوفّي بيه، ونحصّل في الميعاد.",
+  creed:{we:["خام في ميعاده","جودة تتراجع قبل ما تخرج","رد سريع على أي سؤال","دعم كامل قدام العميل"],you:["كلمة صادقة","ميعاد واقعي","متابعة لحد التحصيل","عميل راضي يرجع تاني"],end:"لما الاتنين يتقابلوا، العميل بيكسب، وإحنا كلنا بنكسب."},
+  advice:["إنت أول وش العميل بيشوفه من الشركة. خلّي الانطباع الأول يفضل.","اسمع أكتر ما تتكلم. العميل بيقولك هو محتاج إيه لو سبته يتكلم.","ماتوعدش بميعاد قبل ما تسأل التخطيط. الميعاد الصادق أحسن من الميعاد القريب.","العميل المستمر أغلى من صفقة كبيرة مرة واحدة.","لو فيه مشكلة، العميل يعرفها منك إنت الأول، مش يكتشفها لوحده.","السعر مش بس رقم. وضّح للعميل قيمة الجودة والالتزام.","سجّل كل حاجة في السيستم. اللي مش متسجل كأنه ماحصلش.","تابع لحد التحصيل، فالبيعة ماتخلصش غير لما الفلوس تدخل.","اطلب الدعم من أي قسم في أي وقت، كلهم وراك.","افتخر بشغلك، إنت اللي بتجيب الشغل للمصنع كله."],
   ins:"مخزون متاح من المخازن · مواعيد من التخطيط · تكلفة من الحسابات · عينات محللة من المكتب الفني",
   outs:"أمر بيع معتمد للتخطيط · طلب سعر للتكاليف · عينة جديدة للمكتب الفني · تسليم وفاتورة للحسابات",
   stages:[["طلب العميل أو العينة","نفس اليوم"],["البحث في المخزن والحجوزات","ساعة"],["أمر البيع ← اعتماد المدير","4 ساعات"],["التكلفة ← التسعير","يوم"],["حجز من المخزن أو طلب تشغيل","يوم"],["متابعة الأمر مع التخطيط","يومي"],["التسليم ← الفاتورة ← التحصيل","حسب أيام السداد"]],
@@ -1805,6 +1807,8 @@ function deptBoardHTML(d){ const b=DEPT_BOARD[d.id]; if(!b) return "";
   const nm=k=>(DEPTS.find(x=>x.id===k)||{}).n||k;
   return `<section class="board" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">
    <div class="bhead"><div class="bico">${BD_IC[d.id]||""}</div><div class="bht"><small>لوحة ${esc(d.n)}</small><h2>${esc(b.mission)}</h2></div></div>
+   ${b.creed?`<div class="bcreed"><div class="bct">🤝 عهد بينّا وبينك</div><div class="bcg"><div class="bcw"><b>احنا بنوعدك</b>${b.creed.we.map(x=>`<span>✔ ${esc(x)}</span>`).join("")}</div><div class="bcy"><b>وإنت بتوعدنا</b>${b.creed.you.map(x=>`<span>✔ ${esc(x)}</span>`).join("")}</div></div><div class="bce">${esc(b.creed.end)}</div></div>`:""}
+   ${b.advice?`<div class="badv"><div class="bct">💬 نصايح لرجل المبيعات</div><ol>${b.advice.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
    ${d.id==="admin"?`<h3>التقييم العام للأقسام</h3><div id="ballscore" class="ball"><div class="state">بيحمّل التقييم…</div></div>`:`<div class="bscore" id="bscore"><div class="state">بيحسب كفاءة القسم…</div></div>`}
    <h3>مكان القسم في سلسلة الشركة</h3>${boardChain(d)}
    <div class="bio"><div><b>بيستلم</b><span>${esc(b.ins)}</span></div><div><b>بيسلّم</b><span>${esc(b.outs)}</span></div></div>
@@ -2008,6 +2012,17 @@ body.simui .side{background:#101b2e}
 .brdl{font-weight:800;font-size:.85rem}
 @media (max-width:1000px){.bscore,.ball{grid-template-columns:1fr}.bs2,.brank{grid-row:auto}.bio{grid-template-columns:1fr}.blh{display:none}.blr{grid-template-columns:1fr 1fr}.brk{grid-template-columns:28px 1fr 46px 40px}.brax{grid-column:1/-1;order:5}}
 .bsep{margin:18px 0 6px;font-size:1.15rem;font-weight:800}
+.bcreed{background:linear-gradient(135deg,var(--st),#fff);border:2px solid var(--sc);border-radius:18px;padding:14px 18px}
+.bct{font-size:1.15rem;font-weight:800;color:var(--sd);margin-bottom:10px}
+.bcg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bcg>div{background:#fff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line)}
+.bcg b{font-weight:800;font-size:1.02rem}.bcw b{color:var(--sc)}.bcy b{color:#3B6D11}
+.bcg span{font-weight:700;font-size:.95rem}.bcw span{color:var(--sd)}.bcy span{color:#27500A}
+.bce{margin-top:10px;text-align:center;font-weight:800;font-size:1.05rem;color:var(--sd)}
+.badv{background:#fff;border:1px solid var(--line);border-right:6px solid var(--sc);border-radius:16px;padding:12px 16px}
+.badv ol{margin:0;padding:0 22px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 22px}
+.badv li{line-height:1.7;font-size:.95rem}.badv li::marker{color:var(--sc);font-weight:800}
+@media (max-width:900px){.bcg,.badv ol{grid-template-columns:1fr}}
 .dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:#fffaf0;border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
 body.simui .hero h1{letter-spacing:-.2px}
 @media (max-width:899px){.secstrip{margin-top:0}}
