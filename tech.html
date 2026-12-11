@@ -1104,7 +1104,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211162526";
+const APP_VERSION = "20261211163629";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1597,6 +1597,60 @@ async function supplierCards(box){
    +sec("موردين الغزل",ICONS.yarn,"#085041",d.yarn||[],x=>tkt({pal:["#0F6E56","#E1F5EE","#085041"],no:esc(x.name),st:`${fmt(x.lots)} لوط`,
       nums:[[fmt(x.kg),"كجم في مخزن كفر الدوار"],[fmt(x.lots),"لوط فيه رصيد"]],next:"شوف اللوطات والأرصدة",attrs:`data-go="yarn"`}));
   box.onclick=e=>{ const t=e.target.closest("[data-go]"); if(t){ S.secOf="supp"; S.tab=t.dataset.go; show(); } }; }
+/* دورة كل قسم (شجرة مصغرة) ونصايحه حسب المهام */
+const DEPT_FLOW={
+ sales:{main:[["البحث","b","find"],["أمر بيع","b","order"],["اعتماد المدير","o","sorders"],["التكاليف","k","sorders"],["التسعير","p","sorders"],["حجز أو تشغيل","b","res"],["تسليم","g","sorders"],["فاتورة","g","ar"]],
+  br:[["لو المخزن مش مكفي",[["طلب تشغيل","p","new"],["التخطيط الخام","p","sec_rawp"]]],["لو العميل لسه ماأكدش الباقي",[["باقي معلّق","o","holds"],["قرار مع التخطيط","o","holds"]]]],
+  tips:[["قبل الطلب","#185FA5",["<b>ابحث في المخزن والحجوزات الأول</b>: البيع من الموجود هو الأرخص","استخدم <b>البحث بالصورة</b> لعينة العميل"]],
+        ["أمر البيع","#BA7517",["<b>المواصفة (الإصدار)</b> لازم تتحدد قبل الاعتماد","حط <b>ميعاد تسليم واقعي</b> يشمل الصباغة"]],
+        ["الحجوزات","#534AB7",["الحجز ليه مدة: <b>سلّم أو مدّه</b> قبل ما ينتهي","الحجز من غير تسليم <b>بيقفل بضاعة</b> عن عملاء تانيين"]],
+        ["العميل","#3B6D11",["<b>العميل الجديد يتكوّد بسرعة</b>: التسليم والفاتورة مستنيين الكود","تابع <b>المديونية</b> قبل أمر جديد"]]]},
+ rawp:{main:[["طلب جديد","p","pgroups"],["تجميع أو تقسيم","p","pgroups"],["ماكينة + لوط غزل","p","pmq"],["في الانتظار","o","wo"],["كارت المكتب الفني","k","sec_tech"],["على الماكينة","g","prod"],["الجودة","t","sec_qc"]],
+  br:[["لو اللوط مش مكفي",[["قسّم حسب اللوط","o","pmq"],["جزء جديد بلوط تاني","p","pmq"]]],["لو العميل لسه ماأكدش",[["باقي معلّق","o","holds"],["تنبيه 9 الصبح","o","holds"],["شغّله أو أجّله","p","holds"]]],["لو الفني رجّعه",[["رجع للتخطيط","r","pmq"],["ماكينة تانية","p","pload"]]]],
+  tips:[["اختيار الماكينة","#534AB7",["<b>الأول:</b> الماكينة اللي عملت نفس الخامة قبل كده","بص على <b>تحميل الماكينات</b> قبل ما تختار","متحطش أمر على ماكينة عليها <b>صيانة قريبة</b>"]],
+        ["الغزل واللوطات","#BA7517",["<b>احجز الغزل للأمر كله</b> حتى الباقي المعلّق","لوط مش مكفي؟ <b>قسّم حسب اللوط</b> ومتخلطش لوطين","أول توب لوط جديد بيروح <b>الجودة تراجع اللون</b>"]],
+        ["التقسيم والمعلّق","#993556",["قسّم لما الكمية <b>أكبر من طاقة ماكينة</b> في المعاد","الباقي المعلّق لازم يبقى له <b>سبب وميعاد</b>","الإلغاء بموافقة <b>مدير المبيعات والتخطيط</b> مع بعض"]],
+        ["المواعيد والمتابعة","#A32D2D",["حط <b>تسليم الخام</b> قبل تسليم العميل بوقت الصباغة","ابدأ يومك بـ<b>المتأخر</b> و<b>الباقي المعلّق</b>","أي أمر رجع من الفني <b>يتحل نفس اليوم</b>"]]]},
+ prod:{main:[["في الانتظار","o","prod"],["تركيب الكارت","k","prod"],["على الماكينة","g","prod"],["فصل التوب","g","iot"],["الجودة","t","sec_qc"]],
+  br:[["لو فيه مرتجع",[["المرتجعات","r","woret"],["سبب وكمية","r","woret"]]],["لو الماكينة وقفت",[["العداد بينبّه","o","iot"],["بلاغ عطل","r","iot"]]],["لو لوط غزل جديد",[["أول توب للجودة","t","sec_qc"]]]],
+  tips:[["التشغيل","#3B6D11",["ركّب على <b>الكارت المعتمد بالظبط</b>: القراية والشق والغزل","أي تغيير في الماكينة <b>يتبلّغ للمكتب الفني</b>"]],
+        ["الغزل","#BA7517",["اصرف من <b>اللوط المتحدد للأمر</b> بس","سجّل <b>المرتجع</b> من الغزل في نفس الوردية"]],
+        ["الوقفات","#A32D2D",["أي وقفة <b>تتسجل بسببها</b>","العداد بيكشف <b>الوقفة اللي مفيهاش بلاغ</b>"]],
+        ["الورديات","#185FA5",["وزّع العمال <b>قبل الوردية</b>","الكفاءة بتتحسب من <b>العداد</b>، مش بالتقدير"]]]},
+ tech:{main:[["عينة","k","samples"],["تحليل","k","tech"],["مواصفة","k","tech"],["كارت مسودة","o","tech"],["اعتماد","g","tech"],["على الماكينة","g","prod"]],
+  br:[["لو الماكينة مش مناسبة",[["رجّعه للتخطيط","r","tech"],["ماكينة تانية","p","pmq"]]]],
+  tips:[["الكارت","#993556",["نسبة كل غزلة من <b>القراية والإبر</b>، مش بالتقدير","راجع <b>الشق</b> حسب جسم الماكينة: مفتوح أو مقفول"]],
+        ["الهالك","#BA7517",["سجّل <b>هالك كل فتلة</b> في المواصفة","هالك الأمر <b>بيتحسب لوحده</b> من الفتل"]],
+        ["الماكينة","#3B6D11",["كارت معتمد على ماكينة = <b>تظهر الأول للتخطيط</b> المرة الجاية","خامات الجاكار: <b>فول على 49/50 وترانسفير على 51/52</b>"]]]},
+ qc:{main:[["توب وصل","t","qc"],["فحص","t","qcw"],["وزن من الميزان","t","qcw"],["تيكت","t","qcw"],["المخزن","n","sec_store"]],
+  br:[["لو فيه عيب",[["درجة تانية","o","qcw"],["مرتجع للإنتاج","r","qcw"]]],["لو أول توب لوط جديد",[["راجع اللون","o","qcw"]]]],
+  tips:[["الوزن","#0F6E56",["الوزن من <b>الميزان وهو «ثابت»</b> بس","الإدخال اليدوي <b>للمدير بس</b>"]],
+        ["اللون","#BA7517",["أول توب في <b>كل لوط جديد</b> يتراجع لونه"]],
+        ["العيوب","#A32D2D",["عيب بيتكرر من <b>نفس الماكينة</b> يتبلّغ للصيانة","صوّر العيب على التيكت"]]]},
+ store:{main:[["استلام من الجودة","n","warehouse"],["رصيد","n","stock"],["حجز","o","res"],["صرف للعميل أو المصبغة","b","warehouse"],["جرد","n","stock"]],
+  br:[["لو فيه فرق جرد",[["سبب + موافقة","r","stock"]]]],
+  tips:[["الأرصدة","#5F5E5A",["<b>مفيش رصيد بيتعدّل من غير حركة</b>","أي فرق جرد <b>يتسجل بسبب</b>"]],
+        ["الصرف","#185FA5",["الصرف <b>بإذن موقّع</b>","صرف للمصبغة <b>من نفس اللوط</b>"]]]},
+ finp:{main:[["خام جاهز","g","fready"],["إرسال للمصبغة","k","dye"],["لاب ديب","o","dye"],["صباغة","k","dye"],["تجهيز","k","dye"],["استلام","g","wofin"]],
+  br:[["لو المصبغة اتأخرت",[["متابعة يومية","r","dye"]]]],
+  tips:[["الإرسال","#993C1D",["ابعت <b>الكمية كلها من نفس اللوط</b> عشان اللون يطلع واحد","استنى <b>اعتماد اللاب ديب</b> قبل الصباغة"]],
+        ["الاستلام","#3B6D11",["الاستلام يتراجع <b>بالوزن والهالك</b>","الرفض يتسجل <b>بسبب</b>"]],
+        ["المتابعة","#A32D2D",["المصبغة اللي اتأخرت <b>تتابَع كل يوم</b>"]]]},
+ supp:{main:[["طلب","n","yarn"],["توريد","n","yarn"],["استلام وفحص","t","yarn"],["رصيد","n","yarn"],["متابعة الأداء","o","sec_supp"]],
+  br:[],
+  tips:[["الغزل","#0F6E56",["قارن <b>اللوط الجديد بالقديم</b> قبل ما تحجزه","اللوط اللي خلص <b>يتقفل باعتماد</b>"]],
+        ["المصابغ","#993C1D",["تابع المصبغة اللي عندها <b>أقدم أمر</b>"]],
+        ["التريكو الخارجي","#3B6D11",["كل أمر بره ليه <b>ميعاد تسليم مكتوب</b>"]]]},
+ admin:{main:[["التنبيهات","r","inbox"],["المتأخر","o","plate"],["التقارير","b","reports"],["القرار","g","home"]],
+  br:[],
+  tips:[["اليوم","#2C2C2A",["ابدأ اليوم بـ<b>التنبيهات الحمرا</b>","<b>الموافقات الثنائية</b> متتأخرش"]],
+        ["الأساسيات","#185FA5",["أي خامة أو ماكينة جديدة <b>تتكوّد الأول</b> من الأساسيات"]]]}};
+function deptFlowHTML(d){ const f=DEPT_FLOW[d.id]; if(!f) return "";
+  const node=([l,t,g])=>`<button type="button" class="fn f-${t}" ${g?`data-go="${g}"`:""}>${esc(l)}</button>`;
+  const arrow=`<span class="dfa">⬅</span>`;
+  return `<section class="dflow" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><h2>دورة القسم</h2><div class="ftree"><div class="dfr">${f.main.map(node).join(arrow)}</div>
+     ${f.br.length?`<div class="fbr">${f.br.map(([w,ns])=>`<div class="dfr"><span class="dfw">${esc(w)}</span>${arrow}${ns.map(node).join(arrow)}</div>`).join("")}</div>`:""}</div>
+   <h2>نصايح وتوصيات القسم</h2><div class="tgrid">${f.tips.map(([h,c,L])=>`<div class="tgx" style="--c:${c}"><h4>${esc(h)}</h4><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></section>`; }
 function simRegroup(L){
   const have=new Map(L.map(x=>[x[0],x])); const out=[];
   DEPTS.forEach(d=>d.steps.forEach(([k,lab])=>{ const x=have.get(k); if(x&&!out.some(o=>o[0]===k&&o[3]===d.n)) out.push([k,lab,x[2],d.n]); }));
@@ -1626,7 +1680,7 @@ async function viewSection(id){
   v.innerHTML=header(d.n,refreshBtn())+`<section class="dhero" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><div class="dh-t">${esc(d.lead)}</div><div class="dh-todo">${todo.length?`${ICONS.bell}<span>المطلوب النهارده: ${todo.join(" · ")}</span>`:`<span>مفيش حاجة مستنياك دلوقتي في القسم ده</span>`}</div></section>
     <div class="dpath" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">${SL.map(([k,l,ic],i)=>{ const st=d.steps.find(x=>x[0]===k)||[k,l,""]; const n=st[3]?+c[st[3]]||0:null;
       return `<button type="button" class="dstep ${n?"has":""}" data-go="${k}" data-sec="${d.id}"><span class="dn">${i+1}</span><span class="di">${ic}</span><b class="dt">${esc(l)}</b>${n!=null?`<span class="dc ${n?(URGENT.has(st[3])?"":"q"):"z"}">${fmt(n)}</span>`:""}<span class="dd">${esc(st[2]||"")}</span><span class="dgo">افتح ${ICONS.back}</span></button>`; }).join("")}</div>
-    ${d.id==="supp"?`<div id="suppc"></div>`:""}${d.tip?`<div class="dtip" style="--sc:${d.c};--st:${d.t};--sd:${d.d}"><b>💡 نصيحة القسم</b><span>${esc(d.tip)}</span></div>`:""}`;
+    ${d.id==="supp"?`<div id="suppc"></div>`:""}${deptFlowHTML(d)}`;
   bindHeader(); $("#rf").onclick=()=>{ navCounts(); viewSection(id); };
   if(d.id==="supp"&&$("#suppc")) supplierCards($("#suppc"));
   v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(b.dataset.sec) S.secOf=b.dataset.sec; S.tab=b.dataset.go; show(); });
@@ -1669,6 +1723,22 @@ body.simui .side{background:#101b2e}
 .dstep .dd{font-size:.86rem;color:var(--mut);line-height:1.5}
 .dstep .dgo{margin-top:auto;font-size:.82rem;color:var(--sc);font-weight:700;display:flex;align-items:center;gap:4px}.dstep .dgo svg{width:14px;height:14px}
 .dstep.has{box-shadow:0 0 0 2px rgba(192,57,43,.12)}
+.dflow h2{margin:22px 0 10px}
+.ftree{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.dfr{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap}
+.fn{border:0;border-radius:10px;padding:7px 12px;font-weight:800;font-size:.92rem;cursor:pointer;font-family:inherit}
+.fn:hover{filter:brightness(.95);transform:translateY(-1px)}
+.f-p{background:#EEEDFE;color:#3C3489}.f-o{background:#FAEEDA;color:#633806}.f-g{background:#EAF3DE;color:#27500A}.f-t{background:#E1F5EE;color:#085041}
+.f-k{background:#FBEAF0;color:#72243E}.f-r{background:#FCEBEB;color:#791F1F}.f-b{background:#E6F1FB;color:#0C447C}.f-n{background:#F1EFE8;color:#444441}
+.dfa{color:#9aa4b2;font-size:.9rem;background:none;padding:0 1px}
+.fbr{margin:12px 30px 0 0;padding-right:14px;border-right:2px dashed #c9d2dc;display:flex;flex-direction:column;gap:8px}
+.dfw{font-size:.85rem;color:var(--mut);font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tgx{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px 14px}
+.tgx h4{margin:0 0 8px;font-size:1.05rem;font-weight:800;color:var(--c)}
+.tgx ul{margin:0;padding:0 18px 0 0;line-height:1.9;font-size:.95rem}
+.tgx li::marker{color:var(--c)}
+.tgx b{font-weight:800;color:var(--ink)}
 .dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:#fffaf0;border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
 body.simui .hero h1{letter-spacing:-.2px}
 @media (max-width:899px){.secstrip{margin-top:0}}
