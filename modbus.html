@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار الإنفرتر RS-485</title>
+<style>
+:root{--ink:#16213a;--mut:#5d6679;--line:#e3ddd0;--bg:#fbf8f2;--ok:#1d8a4e;--bad:#c62f3a;--navy:#1b2c52}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Segoe UI,Tahoma,sans-serif;padding:20px max(16px,4vw)}
+h1{font-size:28px;margin:0 0 6px}.sub{color:var(--mut);font-size:16px;line-height:1.6}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+button{font:inherit;font-weight:700;font-size:18px;padding:12px 20px;border-radius:12px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;margin:4px}
+button.sec{background:#fff;color:var(--navy)}button:disabled{opacity:.45;cursor:default}
+label{font-size:16px;margin-inline-end:14px}input{font:inherit;width:70px;padding:6px;border-radius:8px;border:1px solid #ccc}
+#log{direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:14px;background:#11182b;color:#d7ffe0;border-radius:12px;padding:12px;height:340px;overflow:auto;white-space:pre-wrap}
+.big{font-size:22px;font-weight:800}.ok{color:var(--ok)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:17px}td{border-bottom:1px solid var(--line);padding:8px}
+</style></head><body>
+<h1>اختبار الإنفرتر بـ RS-485 من اللابتوب</h1>
+<div class="sub">الكارتة 6 في 1 على وضع USB ← RS485 (مفتاح 1 = ON، مفتاح 2 = ON، السلايد على 232-485)، داخلة في USB اللابتوب، وA على SG+ و B على SG- و GND على SGND. افتح الصفحة دي من Chrome أو Edge. الصفحة بتقرا بس ومش بتبعت أي أمر للإنفرتر.</div>
+<div class="card">
+<button id="con">🔌 1) وصّل الكارتة</button>
+<button id="scan" disabled>🔎 2) دوّر على الإنفرتر</button>
+<button id="stop" class="sec" disabled>وقف</button>
+<div style="margin-top:10px"><label>عنوان الإنفرتر (09-00) <input id="addr" type="number" value="1" min="1" max="247"></label>
+<label><input id="all" type="checkbox"> جرّب العناوين من 1 لـ 5 كمان</label></div>
+<div id="st" class="big" style="margin-top:10px">مستني توصيل الكارتة</div>
+</div>
+<div class="card" id="res" hidden><div class="big ok">✔ الإنفرتر رد</div><table id="tb"></table></div>
+<div class="card"><div class="sub">السجل (صوّره وابعته لو مفيش رد):</div><div id="log"></div></div>
+<script>
+const $=s=>document.querySelector(s); let port=null, stopF=false;
+const log=t=>{ const l=$("#log"); l.textContent+=t+"\n"; l.scrollTop=l.scrollHeight; };
+const hex=a=>[...a].map(b=>b.toString(16).padStart(2,"0").toUpperCase()).join(" ");
+function crc16(b){ let c=0xFFFF; for(const x of b){ c^=x; for(let i=0;i<8;i++) c=(c&1)?(c>>1)^0xA001:c>>1; } return c; }
+function req(addr){ const q=[addr,0x03,0x21,0x00,0x00,0x04]; const c=crc16(q); q.push(c&0xFF,c>>8); return new Uint8Array(q); }
+const FORMATS=[["8N2 (09-04=13)","none",2],["8N1 (09-04=12)","none",1],["8E1 (09-04=14)","even",1],["8O1 (09-04=15)","odd",1]];
+const BAUDS=[9600,19200,38400,4800];
+async function tryOnce(baud,par,stop,addr){
+  await port.open({baudRate:baud,dataBits:8,stopBits:stop,parity:par,flowControl:"none"});
+  const w=port.writable.getWriter(); const r=port.readable.getReader(); let got=[];
+  const rd=(async()=>{ try{ while(true){ const {value,done}=await r.read(); if(done) break; if(value) got.push(...value); } }catch(e){} })();
+  await new Promise(s=>setTimeout(s,60));
+  await w.write(req(addr)); w.releaseLock();
+  await new Promise(s=>setTimeout(s,450));
+  try{ await r.cancel(); }catch(e){} r.releaseLock(); await rd; await port.close();
+  return got;
+}
+function parse(got,addr){
+  for(let i=0;i+13<=got.length;i++){ if(got[i]!==addr||got[i+1]!==3||got[i+2]!==8) continue;
+    const f=got.slice(i,i+13), c=crc16(f.slice(0,11)); if((c&0xFF)!==f[11]||(c>>8)!==f[12]) continue;
+    const reg=k=>(f[3+2*k]<<8)|f[4+2*k]; return [reg(0),reg(1),reg(2),reg(3)]; }
+  return null;
+}
+$("#con").onclick=async()=>{
+  if(!("serial" in navigator)){ $("#st").innerHTML='<span class="bad">المتصفح ده مش بيدعم. افتح الصفحة من Chrome أو Edge على الكمبيوتر.</span>'; return; }
+  try{ port=await navigator.serial.requestPort(); const i=port.getInfo(); log("Port OK  VID="+(i.usbVendorId||0).toString(16)+" PID="+(i.usbProductId||0).toString(16));
+    $("#st").textContent="الكارتة اتوصلت. دوس «دوّر على الإنفرتر»"; $("#scan").disabled=false; }catch(e){ log("Port: "+e.message); }
+};
+$("#stop").onclick=()=>{ stopF=true; };
+$("#scan").onclick=async()=>{
+  stopF=false; $("#scan").disabled=true; $("#stop").disabled=false; $("#res").hidden=true;
+  const base=+$("#addr").value||1, addrs=$("#all").checked?[...new Set([base,1,2,3,4,5])]:[base];
+  let heardAny=0, found=null;
+  outer: for(const addr of addrs) for(const b of BAUDS) for(const [fn,par,sb] of FORMATS){
+    if(stopF) break outer;
+    $("#st").textContent=`بجرب: عنوان ${addr} · ${b} · ${fn}`;
+    let got=[]; try{ got=await tryOnce(b,par,sb,addr); }catch(e){ log("ERR "+e.message); try{ await port.close(); }catch(x){} continue; }
+    heardAny=Math.max(heardAny,got.length);
+    log(`addr ${addr}  ${b}  ${fn.split(" ")[0]}  ->  ${got.length} bytes${got.length?"  ["+hex(got.slice(0,40))+"]":""}`);
+    const v=parse(got,addr); if(v){ found={addr,b,fn,v}; break outer; }
+  }
+  $("#scan").disabled=false; $("#stop").disabled=true;
+  if(found){ const [e,s,fc,fo]=found.v; const run=(s&3)===3?"شغال":(s&3)===0?"واقف":"بيقف/بيبدأ";
+    $("#st").innerHTML=`<span class="ok">✔ لقيته: عنوان ${found.addr} · سرعة ${found.b} · ${found.fn}</span>`;
+    $("#tb").innerHTML=`<tr><td>كود العطل (2100h)</td><td><b>${e}</b> ${e?"<span class=bad>فيه عطل</span>":"مفيش"}</td></tr><tr><td>الحالة (2101h)</td><td><b>${run}</b> · ${s}</td></tr><tr><td>التردد المطلوب (2102h)</td><td><b>${(fc/100).toFixed(2)}</b> هرتز</td></tr><tr><td>تردد الخرج (2103h)</td><td><b>${(fo/100).toFixed(2)}</b> هرتز</td></tr>`;
+    $("#res").hidden=false; log("FOUND "+JSON.stringify(found)); }
+  else if(!heardAny) $("#st").innerHTML='<span class="bad">✘ مفيش أي بايت رجع خالص. اعكس A و B وجرّب تاني. لو لسه، المشكلة في ناحية الإنفرتر (الأطراف أو الإعدادات).</span>';
+  else $("#st").innerHTML='<span class="bad">✘ فيه بيانات راجعة بس مش رد سليم. اعكس A و B وجرّب تاني، وصوّر السجل.</span>';
+};
+</script></body></html>
