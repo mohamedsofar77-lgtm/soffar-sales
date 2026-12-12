@@ -58,11 +58,12 @@ $("#stop").onclick=()=>{ stopF=true; };
 $("#scan").onclick=async()=>{
   stopF=false; $("#scan").disabled=true; $("#stop").disabled=false; $("#res").hidden=true;
   const base=+$("#addr").value||1, addrs=$("#all").checked?[...new Set([base,1,2,3,4,5])]:[base];
-  let heardAny=0, found=null;
+  let heardAny=0, found=null, errs=0, tries=0;
   outer: for(const addr of addrs) for(const b of BAUDS) for(const [fn,par,sb] of FORMATS){
     if(stopF) break outer;
     $("#st").textContent=`بجرب: عنوان ${addr} · ${b} · ${fn}`;
-    let got=[]; try{ got=await tryOnce(b,par,sb,addr); }catch(e){ log("ERR "+e.message); try{ await port.close(); }catch(x){} continue; }
+    tries++; let got=[]; try{ got=await tryOnce(b,par,sb,addr); }catch(e){ errs++; log("ERR "+e.message); try{ await port.close(); }catch(x){}
+      if(errs>=3&&errs===tries){ $("#st").innerHTML='<span class="bad">✘ البورت مش راضي يفتح: فيه برنامج تاني ماسكه (QModMaster أو Arduino Serial Monitor أو تاب تانية من الصفحة دي). اقفلهم، وشيل الكارتة ودخّلها تاني، واعمل Refresh للصفحة، ووصّل تاني.</span>'; $("#scan").disabled=false; $("#stop").disabled=true; return; } continue; }
     heardAny=Math.max(heardAny,got.length);
     log(`addr ${addr}  ${b}  ${fn.split(" ")[0]}  ->  ${got.length} bytes${got.length?"  ["+hex(got.slice(0,40))+"]":""}`);
     const v=parse(got,addr); if(v){ found={addr,b,fn,v}; break outer; }
