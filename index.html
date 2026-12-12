@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261212141946";
+const APP_VERSION = "20261212142209";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3528,7 +3528,7 @@ async function viewQCW(){
         ${pick?`<div class="sub">اكتب رقمك السري يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-qcb>مش أنا</button></div>
           <div class="qcl-dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div>
           <div class="qcl-pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button type="button" data-k="${k}" class="${k==="✓"?"ok":""}">${k}</button>`).join("")}</div><div id="qclm"></div>`
-        :`<div class="sub">دوس على اسمك</div><div class="qcl-names">${L.map(x=>`<button type="button" data-sid="${x.id}">${esc(x.name)}${x.shift||x.qrole&&x.qrole!=="inspector"?`<small style="display:block;font-weight:400;font-size:.8rem">${x.qrole==="head"?"رئيس قسم الجودة":x.qrole==="shift_sup"?"مشرف وردية "+(x.shift||""):"وردية "+x.shift}</small>`:""}</button>`).join("")}</div>
+        :`<div class="sub">دوس على اسمك</div><div class="qcl-names">${L.map(x=>`<button type="button" data-sid="${x.id}">${esc(x.name)}${x.shift||x.qrole&&x.qrole!=="inspector"?`<small style="display:block;font-weight:400;font-size:.8rem">${x.qrole==="head"?"رئيس قسم الجودة":x.qrole==="shift_sup"?"مشرف وردية":"وردية "+x.shift}</small>`:""}</button>`).join("")}</div>
           <div class="sub">اسمك مش موجود؟ اطلب من أدمن السيستم يضيفك ويديك رقم سري.</div>`}</section>`;
       const B=$("#qwb"); B.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ F.tab=b.dataset.tab; draw(); });
       B.querySelectorAll("[data-sid]").forEach(b=>b.onclick=()=>{ pick=L.find(x=>String(x.id)===b.dataset.sid); pin=""; paint(); });
@@ -3886,13 +3886,13 @@ async function viewUsers(){
   $("#usb").innerHTML=`<div class="sub">كل موظف بيدخل باسمه ورقم سري من 4 أرقام. محطة الجودة بتبدأ تطلب الدخول أول ما يبقى فيه فاحص واحد على الأقل ليه رقم سري. الرقم السري بيتحفظ متشفّر ومحدش يقدر يشوفه، ولو اتنسي اعمل رقم جديد.</div>
    <section class="card pad stack"><div class="flabel">ضيف موظف</div>
      <div class="row wrapbtns"><input type="text" id="usn" placeholder="الاسم" style="flex:2;min-width:160px"><select id="usd" style="flex:1;min-width:130px">${STAFF_DEPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>${pinIn("new")}<span id="usqr" class="row" style="gap:6px;flex-wrap:nowrap">${qrSel("new","inspector")}${shSel("new","")}</span><button class="btn primary" id="usadd">ضيف</button></div>
-     <div class="sub">في الجودة 3 ورديات، كل وردية ليها عمال فحص ومعاهم مشرف وردية، وفوقهم رئيس قسم الجودة. عامل الفحص بيفحص، مشرف الوردية بيوافق على طلبات إعادة الفحص، ورئيس القسم بيعتمد نتيجتها.</div>
+     <div class="sub">في الجودة 3 ورديات: عمال الفحص كل واحد على ورديته، ومشرفين الورديات بيلفّوا على الورديات فمالهمش وردية ثابتة، وفوقهم رئيس قسم الجودة. عامل الفحص بيفحص، مشرف الوردية بيوافق على طلبات إعادة الفحص، ورئيس القسم بيعتمد نتيجتها.</div>
      ${sug.length?`<div class="sub">أسماء فاحصين اتكتبت قبل كده على الأتواب: ${sug.map(n=>`<button class="chip" data-sug="${esc(n)}">${esc(n)}</button>`).join(" ")}</div>`:""}<div id="usm"></div></section>
    ${STAFF_DEPTS.map(([k,l])=>{ const G=L.filter(x=>x.dept===k); if(!G.length) return "";
      return `<section class="card pad stack"><div class="flabel">${l} · <span class="num">${G.length}</span></div>${G.map(x=>`<div class="row-i" style="align-items:center">
        <div class="mid"><div class="t">${x.online?`<span style="color:var(--ok)">●</span> `:""}${esc(x.name)}${x.active?"":` <span class="badc">موقوف</span>`}${x.locked?` <span class="badc">مقفول 5 دقايق</span>`:""}</div>
        <div class="m">${x.dept==="quality"?esc(QRO.find(q=>q[0]===(x.qrole||"inspector"))[1])+(x.shift?` · وردية ${x.shift}`:"")+" · ":""}${x.pin?"ليه رقم سري":`<b style="color:var(--warn)">مفيش رقم سري</b>`}${x.last?` · آخر دخول ${esc(dday(x.last))}`:""}</div></div>
-       <div class="row wrapbtns" style="gap:6px">${x.dept==="quality"?qrSel(x.id,x.qrole||"inspector")+(x.qrole==="head"?"":shSel(x.id,x.shift)):""}${pinIn(x.id)}<button class="btn sm" data-setpin="${x.id}">${x.pin?"رقم جديد":"حط رقم"}</button><button class="btn sm ${x.active?"danger":""}" data-act="${x.id}" data-v="${x.active?"false":"true"}">${x.active?"وقّف":"فعّل"}</button></div></div>`).join("")}</section>`; }).join("")}
+       <div class="row wrapbtns" style="gap:6px">${x.dept==="quality"?qrSel(x.id,x.qrole||"inspector")+((x.qrole||"inspector")==="inspector"?shSel(x.id,x.shift):""):""}${pinIn(x.id)}<button class="btn sm" data-setpin="${x.id}">${x.pin?"رقم جديد":"حط رقم"}</button><button class="btn sm ${x.active?"danger":""}" data-act="${x.id}" data-v="${x.active?"false":"true"}">${x.active?"وقّف":"فعّل"}</button></div></div>`).join("")}</section>`; }).join("")}
    ${L.length?"":`<div class="state"><strong>لسه مفيش موظفين</strong><span>ضيف الفاحصين الأول عشان محطة الجودة تبدأ تطلب الدخول بالرقم السري.</span></div>`}`;
   const msg=(t,ok)=>$("#usm").innerHTML=`<div class="msg ${ok?"ok":"err"}">${esc(t)}</div>`;
   const go=async(data,okT)=>{ try{ await rpc("fx_staff_admin_save",{p_data:data}); toast(okT); viewUsers(); }catch(e){ msg(errText(e)); toast(errText(e),true); } };
@@ -3900,8 +3900,8 @@ async function viewUsers(){
   B.querySelectorAll("[data-pin]").forEach(i=>i.oninput=()=>{ i.value=i.value.replace(/\D/g,"").slice(0,4); });
   B.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ $("#usn").value=b.dataset.sug; $("#usd").value="quality"; });
   $("#usadd").onclick=()=>{ const n=$("#usn").value.trim(), pn=B.querySelector('[data-pin="new"]').value; if(!n) return msg("اكتب الاسم.");
-    if(pn&&!/^\d{4}$/.test(pn)) return msg("الرقم السري لازم يكون 4 أرقام."); go({name:n,dept:$("#usd").value,pin:pn||null,qrole:$("#usd").value==="quality"?B.querySelector('[data-qr="new"]').value:"inspector",shift:$("#usd").value==="quality"&&B.querySelector('[data-qr="new"]').value!=="head"?B.querySelector('[data-qs="new"]').value:""},"اتضاف "+n); };
-  const syncQr=()=>{ $("#usqr").hidden=$("#usd").value!=="quality"; }; $("#usd").onchange=syncQr; syncQr();
+    if(pn&&!/^\d{4}$/.test(pn)) return msg("الرقم السري لازم يكون 4 أرقام."); go({name:n,dept:$("#usd").value,pin:pn||null,qrole:$("#usd").value==="quality"?B.querySelector('[data-qr="new"]').value:"inspector",shift:$("#usd").value==="quality"&&B.querySelector('[data-qr="new"]').value==="inspector"?B.querySelector('[data-qs="new"]').value:""},"اتضاف "+n); };
+  const syncQr=()=>{ $("#usqr").hidden=$("#usd").value!=="quality"; B.querySelector('[data-qs="new"]').hidden=B.querySelector('[data-qr="new"]').value!=="inspector"; }; $("#usd").onchange=syncQr; B.querySelector('[data-qr="new"]').onchange=syncQr; syncQr();
   B.querySelectorAll('[data-qr]:not([data-qr="new"])').forEach(s=>s.onchange=()=>go({id:+s.dataset.qr,qrole:s.value},"اتغيّر الدور"));
   B.querySelectorAll('[data-qs]:not([data-qs="new"])').forEach(s=>s.onchange=()=>go({id:+s.dataset.qs,shift:s.value},"اتغيّرت الوردية"));
   B.querySelectorAll("[data-setpin]").forEach(b=>b.onclick=()=>{ const pn=B.querySelector(`[data-pin="${b.dataset.setpin}"]`).value; if(!/^\d{4}$/.test(pn)) return toast("اكتب رقم سري من 4 أرقام",true); go({id:+b.dataset.setpin,pin:pn},"اتحفظ الرقم السري"); });
