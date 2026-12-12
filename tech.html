@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261212151445";
+const APP_VERSION = "20261212152728";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3640,19 +3640,36 @@ async function viewQCW(){
     /* warehouse: one line per pallet — weigh, compare, accept whole or go roll by roll */
     const PST={wait:["لسه ماتوزنتش","#6b6b6b"],ok:["الوزن والعدد مظبوط","#0f7a4a"],check:["فيها فرق","#c0392b"],rolls:["بيتستلم توب توب","#7b3fb5"],done:["اتستلمت","#0f7a4a"]};
     const hoSheet=(id,first)=>{ const h=(d.handovers||[]).find(x=>x.id===id); if(!h) return; const P=h.pallets||[];
+      const EDP=P.filter(p=>isWh&&["wait","ok","check"].includes(p.status)); if(!EDP.some(p=>p.id===F.hpAct)) F.hpAct=(EDP.find(p=>p.status==="wait")||EDP[0]||{}).id;
+      if(isWh&&scaleOk()&&!SCALE.on&&!SCALE.busy) scaleConnect(false);
       (first?sheet:sheetRe)(`<div class="sheet-h"><h3>إذن <span class="num">${esc(h.no)}</span>${h.kind==="urgent"?" · مستعجل":""}</h3></div><div class="stack">
-        <div class="sub">لكل طبلية: حطها على الميزان، واكتب وزن الطبلية الفاضية المكتوب عليها، وعدد الأتواب. الطبلية تتقبل لو العدد مظبوط والنقص في الوزن مش أكتر من 1.5%.</div>
+        ${isWh&&EDP.length?`<div class="hp-sc" id="hpsc"></div>`:""}
+        <div class="sub">لكل طبلية: دوس عليها وحطها على الميزان، والوزن بيتكتب لوحده. اكتب وزن الطبلية الفاضية المكتوب عليها وعدد الأتواب. الطبلية تتقبل لو العدد مظبوط والنقص في الوزن مش أكتر من 1.5%.</div>
         ${P.map(p=>{ const s=PST[p.status]||[p.status,"#777"], ed=isWh&&["wait","ok","check"].includes(p.status);
-          return `<div class="hp-row" data-pl="${p.id}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(p.mname)} · <span class="num">${p.rolls}</span> توب · <span class="num">${fmt(p.kg)}</span> كجم في السيستم</b><span class="qp" style="background:${s[1]}">${s[0]}</span></div>
+          return `<div class="hp-row ${ed&&p.id===F.hpAct?"act":""}" data-pl="${p.id}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(p.mname)} · <span class="num">${p.rolls}</span> توب · <span class="num">${fmt(p.kg)}</span> كجم في السيستم</b><span class="qp" style="background:${s[1]}">${s[0]}</span></div>
             ${p.net!=null?`<div class="sub">الميزان <span class="num">${p.gross}</span> − الطبلية <span class="num">${p.tare}</span> = <b class="num">${fmt(p.net)}</b> كجم · الفرق <b class="num" style="color:${+p.diff< -1.5?"#c0392b":"#0f7a4a"}">${+p.diff>0?"+":""}${p.diff}%</b> · العدد <b class="num" style="color:${p.counted!==p.rolls?"#c0392b":"inherit"}">${p.counted}</b> من <span class="num">${p.rolls}</span></div>`:""}
             ${p.status==="done"||p.status==="rolls"?`<div class="sub">اتستلم <span class="num">${p.got}</span>${p.ret?` · رجع للجودة <span class="num">${p.ret}</span>`:""}${p.done_by?` · ${esc(p.done_by)} ${hm(p.done_at)}`:""}</div>`:""}
-            ${ed?`<div class="row wrapbtns" style="gap:6px"><label class="hp-in">الميزان كجم<input type="number" inputmode="decimal" step="0.1" data-g value="${p.gross??""}"></label><label class="hp-in">وزن الطبلية<input type="number" inputmode="decimal" step="0.1" data-t value="${p.tare??""}"></label><label class="hp-in">عدد الأتواب<input type="number" inputmode="numeric" data-c value="${p.counted??""}"></label><button class="btn sm" data-pw>وزّن</button>
+            ${ed?`<div class="row wrapbtns" style="gap:6px"><label class="hp-in">الميزان كجم<input type="number" inputmode="decimal" step="0.1" data-g value="${p.gross??""}" ${SCALE.on?"readonly":""}></label><label class="hp-in">وزن الطبلية<input type="number" inputmode="decimal" step="0.1" data-t value="${p.tare??""}"></label><label class="hp-in">عدد الأتواب<input type="number" inputmode="numeric" data-c value="${p.counted??""}"></label><button class="btn sm" data-pw>وزّن</button>
               ${p.status==="ok"?`<button class="btn sm primary" data-pa>استلم الطبلية</button>`:""}<button class="btn sm" data-po>استلم توب توب</button></div>`:""}
             ${isWh&&p.status==="rolls"?`<button class="btn sm primary" data-po>كمّل الاستلام توب توب</button>`:""}<div class="hp-m"></div></div>`; }).join("")}</div>${sheetClose}`);
       const SHt=$("#sheet"), refresh=async()=>{ await reload(); hoSheet(id,false); };
+      /* live scale: the selected pallet's gross weight follows the scale; "وزّن" takes it once it's steady */
+      const hpPaint=()=>{ const box=document.getElementById("hpsc"); if(!box){ SCALE.subs.delete(hpPaint); return; }
+        box.innerHTML=!scaleOk()?`<div class="msg warn">الوزن الأوتوماتيك بيشتغل من Chrome أو Edge على الكمبيوتر المتوصل بالميزان. من هنا اكتب الوزن بإيدك.</div>`
+          :!SCALE.on?`<div class="row wrapbtns" style="align-items:center;gap:8px"><span class="qp" style="background:#6b6b6b">الميزان مش متوصل</span><button class="btn sm primary" id="hpcon">🔌 وصّل الميزان</button><button class="btn sm" id="hpset" title="إعدادات الميزان">⚙</button></div>`
+          :`<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><span class="qp" style="background:${SCALE.stable?"#0f7a4a":"#b7791f"}">${SCALE.kg==null?"مستني الميزان":SCALE.stable?"ثابت ✓":"بيتحرك…"}</span><b class="num" style="font-size:1.6rem">${SCALE.kg!=null?SCALE.kg.toFixed(2):"—"}</b> كجم<button class="btn sm" id="hpset" title="إعدادات الميزان">⚙</button></div>`;
+        const c=box.querySelector("#hpcon"); if(c) c.onclick=async()=>{ await scaleConnect(true); refresh(); };
+        const st=box.querySelector("#hpset"); if(st) st.onclick=()=>scaleDialog();
+        const row=SHt.querySelector(`[data-pl="${F.hpAct}"]`), g=row&&row.querySelector("[data-g]");
+        if(g&&SCALE.on){ g.readOnly=true; g.value=SCALE.kg!=null?SCALE.kg.toFixed(2):""; } };
+      if(document.getElementById("hpsc")){ if(S.hpSub) SCALE.subs.delete(S.hpSub); S.hpSub=hpPaint; SCALE.subs.add(hpPaint); hpPaint(); }
       SHt.querySelectorAll("[data-pl]").forEach(row=>{ const pid=+row.dataset.pl, m=row.querySelector(".hp-m");
-        const w=row.querySelector("[data-pw]"); if(w) w.onclick=async()=>{ busyBtn(w,true);
-          try{ const r=await rpc("fx_wh_pallet_weigh",{p_id:pid,p_gross:num(row.querySelector("[data-g]").value),p_tare:num(row.querySelector("[data-t]").value),p_count:parseInt(row.querySelector("[data-c]").value,10)}); toast(r.ok?"الطبلية مظبوطة":"الطبلية فيها فرق",!r.ok); await refresh(); }
+        if(EDP.some(p=>p.id===pid)) row.addEventListener("click",e=>{ if(e.target.closest("button,input")&&F.hpAct===pid) return; if(F.hpAct!==pid){ F.hpAct=pid; SHt.querySelectorAll(".hp-row.act").forEach(x=>x.classList.remove("act")); row.classList.add("act"); hpPaint(); } });
+        const w=row.querySelector("[data-pw]"); if(w) w.onclick=async()=>{
+          if(SCALE.on){ if(F.hpAct!==pid){ F.hpAct=pid; return refresh(); } if(SCALE.kg==null||!SCALE.stable){ m.innerHTML=`<div class="msg err">استنى لحد ما الوزن يثبت على الميزان.</div>`; return; } row.querySelector("[data-g]").value=SCALE.kg.toFixed(2); }
+          busyBtn(w,true);
+          try{ const r=await rpc("fx_wh_pallet_weigh",{p_id:pid,p_gross:num(row.querySelector("[data-g]").value),p_tare:num(row.querySelector("[data-t]").value),p_count:parseInt(row.querySelector("[data-c]").value,10)}); toast(r.ok?"الطبلية مظبوطة":"الطبلية فيها فرق",!r.ok);
+            const nx=EDP.find(p=>p.status==="wait"&&p.id!==pid); if(nx) F.hpAct=nx.id; await refresh(); }
           catch(x){ busyBtn(w,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
         const a=row.querySelector("[data-pa]"); if(a) a.onclick=async()=>{ busyBtn(a,true); try{ await rpc("fx_wh_pallet_accept",{p_id:pid}); toast("الطبلية اتستلمت"); await refresh(); }catch(x){ busyBtn(a,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
         const o=row.querySelector("[data-po]"); if(o) o.onclick=()=>palSheet(pid,id); }); };
@@ -4039,7 +4056,8 @@ const QCW_CSS=SCALE_CSS+`
 .qcin button{margin-inline-start:8px}
 .hp-day{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}.hp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .hp-p{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;font-size:.9rem;background:rgba(31,63,143,.04)}
-.hp-row{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.hp-in{display:flex;flex-direction:column;font-size:.8rem;gap:2px}.hp-in input{max-width:130px}
+.hp-row{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.hp-row.act{border:2px solid #1f3f8f;box-shadow:0 0 0 3px rgba(31,63,143,.12)}
+.hp-sc{position:sticky;top:0;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.hp-in{display:flex;flex-direction:column;font-size:.8rem;gap:2px}.hp-in input{max-width:130px}
 .rs-live{outline:2px solid #0f7a4a}.rs-off{opacity:.55}.qcl-off button{opacity:.7}
 .rs-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}.rs-add select{max-width:200px}.rs-st{display:flex;flex-wrap:wrap;gap:4px}
 .rk-c{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.rk-c.done{opacity:.85}
