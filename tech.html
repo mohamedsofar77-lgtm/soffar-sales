@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261212133003";
+const APP_VERSION = "20261212135540";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3554,7 +3554,8 @@ async function viewQCW(){
   const short=n=>String(n||"").replace(/\s*\(.*?\)/g,"");
   const pill=g=>`<span class="qp" style="background:${GCOL[g]||"#777"}">${GR_AR[g]||""}</span>`;
   const mnum=x=>esc((String(x.name).match(/\d+(\/\d+)?/)||[x.code])[0]), mpre=x=>esc(String(x.name).replace(/\s*\d+.*$/,"")||"");
-  const tabs=()=>`<div class="qd-tabs">${[["insp","فحص"],["hand",`تسليم للمخزن${+P.rolls?` <span class="num">${P.rolls}</span>`:""}`],["rep","تقارير"]].map(([k,l])=>`<button class="${F.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>`;
+  const tabs=()=>`<div class="qd-tabs">${[["insp","فحص"],["hand",`تسليم للمخزن${+P.rolls?` <span class="num">${P.rolls}</span>`:""}`],["rck",`إعادة فحص${RKN()?` <span class="num">${RKN()}</span>`:""}`],["rep","تقارير"]].map(([k,l])=>`<button class="${F.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>`;
+  const RKN=()=>{ const k=d.rck||{}; return d.can_confirm&&!d.can?(+k.wh||0):(+k.open||0); };
   const kpis=()=>{ const g=[+T.g1||0,+T.g2||0,+T.g3||0], gt=g[0]+g[1]+g[2];
     return `<div class="qd-kp">
     <div><small>توب النهارده</small><b class="num">${T.rolls||0}</b><i>آخر ساعة: <span class="num">${T.hour||0}</span></i></div>
@@ -3564,7 +3565,7 @@ async function viewQCW(){
     <div class="clk" data-tab="hand"><small>مستني التسليم للمخزن</small><b class="num">${P.rolls||0}</b><i><span class="num">${fmt(P.kg||0)}</span> كجم</i></div>
     <div><small>تيكيت ماتطبعش</small><b class="num" style="${+T.unprinted?"color:#c0392b":""}">${T.unprinted||0}</b><i>${esc(((d.recent||[]).find(r=>!r.printed)||{}).no||"")}</i></div></div>`; };
   const recentList=L=>L.length?L.map(r=>`<div class="qd-row"><div><b class="num">${esc(r.no)}</b> · ${esc(r.machine)}<div class="sub">${esc(r.worker||"من غير عامل")} · ${hm(r.at)} · ${esc(r.inspector||"")}${r.printed?"":` · <span style="color:#c0392b">ماتطبعش</span>`}</div></div>
-      <div class="row" style="gap:6px;align-items:center"><b class="num">${esc(String(r.kg))}</b>${pill(r.grade)}<button class="linkbtn" data-rp="${r.id}">التيكيت</button>${can&&!r.handover?`<button class="linkbtn" data-rx="${r.id}">مسح</button>`:""}</div><div class="qw-rx"></div></div>`).join(""):`<div class="sub">لسه مفيش توب اتسجّل.</div>`;
+      <div class="row" style="gap:6px;align-items:center"><b class="num">${esc(String(r.kg))}</b>${pill(r.grade)}<button class="linkbtn" data-rp="${r.id}">التيكيت</button>${can&&!r.recheck?`<button class="linkbtn" data-rk="${r.id}">إعادة فحص</button>`:""}${can&&!r.handover&&!r.recheck?`<button class="linkbtn" data-rx="${r.id}">مسح</button>`:""}</div><div class="qw-rx"></div></div>`).join(""):`<div class="sub">لسه مفيش توب اتسجّل.</div>`;
   const home=()=>{
     const q=(F.q||"").trim();
     const machBlock=TY.map(([k,l])=>{ const L=(d.machines||[]).filter(x=>x.type===k&&(x.wo||F.all)); if(!L.length) return "";
@@ -3593,6 +3594,7 @@ async function viewQCW(){
   };
   const hand=()=>{ const L=d.pending_list||[]; F.sel=F.sel||{}; const sel=L.filter(r=>F.sel[r.id]); const skg=sel.reduce((a,r)=>a+(+r.kg||0),0);
     $("#qwb").innerHTML=`<div class="qd-hd"><div class="sub">الأتواب اللي اتفحصت ولسه ماتسلّمتش لمخزن الخام</div>${tabs()}</div>
+    ${(d.rck&&+d.rck.wh&&d.can_confirm)?`<div class="msg warn row" style="justify-content:space-between;align-items:center">الجودة طالبة <b class="num">${d.rck.wh}</b> توب يرجعوا لإعادة الفحص<button class="btn sm primary" data-tab="rck">شوف الطلبات</button></div>`:""}
     <div class="qd-main" style="grid-template-columns:1.4fr 1fr">
       <section class="card pad stack"><div class="qd-h">مستني التسليم <small><span class="num">${L.length}</span> توب · <span class="num">${fmt(P.kg||0)}</span> كجم</small></div>
         <input type="text" id="qhs" class="qd-q" placeholder="🔎 سكان باركود التوب أو اكتب رقمه: REQ-549/5">
@@ -3624,7 +3626,142 @@ async function viewQCW(){
         <div class="sub">تقرير كفاءة العمال الكامل في «الإنتاج ← كفاءة العمال».</div></section></div>`;
     bindCommon($("#qwb"));
   };
+  /* ===== re-inspection: request → shift-supervisor OK → (warehouse hands it back) → second inspection → QC supervisor picks which one counts ===== */
+  const RK_ST={wait_ok:["مستني موافقة المشرف","#b7791f"],wait_wh:["مستني المخزن يسلّمه","#7b3fb5"],ready:["جاهز للفحص التاني","#1f5fbf"],inspected:["مستني اعتماد مشرف الجودة","#c0392b"],done:["اتعمد","#0f7a4a"],refused:["اترفض","#6b6b6b"],cancelled:["اتلغى","#6b6b6b"]};
+  const RK_WHY=["الوزن غلط","عيب ماتسجّلش","الدرجة غلط","العرض أو الجرام غلط","سبب تاني"];
+  const QR_AR={inspector:"فاحص",shift_sup:"مشرف وردية الفحص",head:"مشرف الجودة"};
+  const DT={}; (d.defect_types||[]).forEach(x=>DT[x.code]=x);
+  const decTxt=a=>Array.isArray(a)&&a.length?a.map(k=>(DEC_AR.find(x=>x[0]===k)||[k,k])[1]).join("، "):"—";
+  const rkCmp=c=>{ const a=c.first||{}, b=c.second||null; const keys=[...new Set([...Object.keys(a.defects||{}),...Object.keys((b||{}).defects||{})])];
+    const row=(l,x,y,df)=>`<tr class="${b&&String(x)!==String(y)?"chg":""}"><th>${l}</th><td>${x}</td>${b?`<td>${y}</td><td class="num">${df||""}</td>`:""}</tr>`;
+    const nd=(v,s)=>{ const n=+v||0; return n?`<b style="color:${n>0?"#c0392b":"#0f7a4a"}">${n>0?"+":""}${s?(Math.round(n*10)/10).toFixed(1):fmt(n)}${s||""}</b>`:""; };
+    return `<div class="rk-tw"><table class="rk-cmp"><thead><tr><th></th><th>الفحص الأول</th>${b?`<th>الفحص التاني</th><th>الفرق</th>`:""}</tr></thead><tbody>
+      ${row("الفاحص",esc(a.inspector||"—"),esc((b||{}).inspector||"—"))}
+      ${row("الوقت",a.at?dmy(a.at):"—",b&&b.at?dmy(b.at):"—")}
+      ${row("الوزن",`<span class="num">${a.kg??"—"}</span>`,`<span class="num">${(b||{}).kg??"—"}</span>`,b?nd((+b.kg||0)-(+a.kg||0)," كجم"):"")}
+      ${row("الدرجة",GR_AR[a.grade]||"—",GR_AR[(b||{}).grade]||"—")}
+      ${row("العرض سم",`<span class="num">${a.width??"—"}</span>`,`<span class="num">${(b||{}).width??"—"}</span>`)}
+      ${row("الجرام",`<span class="num">${a.gsm??"—"}</span>`,`<span class="num">${(b||{}).gsm??"—"}</span>`)}
+      ${row("القرار",decTxt(a.decision),decTxt((b||{}).decision))}
+      ${keys.map(k=>row(esc(DEF_SHORT[k]||(DT[k]||{}).name||k),`<span class="num">${(a.defects||{})[k]||0}</span>`,`<span class="num">${((b||{}).defects||{})[k]||0}</span>`,b?nd((((b||{}).defects||{})[k]||0)-((a.defects||{})[k]||0)):"")).join("")}
+      ${keys.length?"":row("العيوب","مفيش","مفيش")}
+      ${row("ملاحظة",esc(a.note||"—"),esc((b||{}).note||"—"))}</tbody></table></div>`; };
+  const rkTrail=c=>[["طلب",c.req_name,c.req_at,c.reason+(c.note?" · "+c.note:"")],["موافقة المشرف",c.ok_name,c.ok_at,c.ok_note],["المخزن",c.wh_by,c.wh_at,c.wh_note],["الفحص التاني",c.insp_name,c.insp_at,""],
+      [c.status==="cancelled"?"إلغاء":"الاعتماد",c.fin_name,c.fin_at,(c.pick?(c.pick==="second"?"اتعمد الفحص التاني":"اتعمد الفحص الأول"):"")+(c.fin_note?" · "+c.fin_note:"")]]
+    .filter(x=>x[1]).map(x=>`<div class="rk-tr"><b>${x[0]}</b> ${esc(x[1])} · <span class="num">${dmy(x[2])}</span>${x[3]?` · ${esc(x[3])}`:""}</div>`).join("");
+  /* name + 4-digit PIN of a supervisor, asked on the same screen */
+  const pinSheet=(title,people,extra,go,after)=>{ let pick=null, pin="", first=true;
+    const paint=()=>{ (first?sheet:sheetRe)(`<div class="sheet-h"><h3>${title}</h3></div><div class="stack">${extra||""}
+      ${people.length?(pick?`<div class="sub">الرقم السري يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-pb>مش أنا</button></div>
+        <div class="qcl-dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div>
+        <div class="qcl-pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button type="button" data-k="${k}" class="${k==="✓"?"ok":""}">${k}</button>`).join("")}</div>`
+       :`<div class="qcl-names">${people.map(x=>`<button type="button" data-pid="${x.id}">${esc(x.name)}<small style="display:block;font-weight:400;font-size:.8rem">${QR_AR[x.qrole]||""}</small></button>`).join("")}</div>`)
+       :`<div class="msg warn">مفيش حد عنده الصلاحية دي لسه. أدمن السيستم يحدد الأدوار من صفحة «المستخدمين والأرقام السرية».</div>`}
+      <div id="psm"></div></div>${sheetClose}`);
+      const H=$("#sheet"); H.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{ pick=people.find(x=>String(x.id)===b.dataset.pid); pin=""; keep(); paint(); });
+      const pb=H.querySelector("[data-pb]"); if(pb) pb.onclick=()=>{ keep(); pick=null; pin=""; paint(); };
+      H.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>key(b.dataset.k)); first=false; restore(); if(after) after(); };
+    let ex={}; const keep=()=>{ $("#sheet").querySelectorAll("[data-x]").forEach(i=>{ ex[i.dataset.x]=i.type==="radio"?(i.checked?i.value:ex[i.dataset.x]):i.value; }); };
+    const restore=()=>{ $("#sheet").querySelectorAll("[data-x]").forEach(i=>{ const v=ex[i.dataset.x]; if(v==null) return; if(i.type==="radio") i.checked=i.value===v; else i.value=v; }); };
+    const key=async k=>{ if(!pick) return; keep(); if(k==="⌫"){ pin=pin.slice(0,-1); paint(); return; }
+      if(k!=="✓"){ if(pin.length<4) pin+=k; paint(); if(pin.length<4) return; } if(pin.length<4) return; const p=pin; pin="";
+      try{ const r=await go(pick.id,p,ex); if(r&&r.error){ paint(); $("#psm").innerHTML=`<div class="msg err">${esc(r.error)}</div>`; } }
+      catch(x){ paint(); $("#psm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+    paint(); };
+  /* the second inspection, filled from the first one so the inspector only changes what's different */
+  const rkForm=c=>{ const a=c.first||{}; const G={grade:a.grade||"1",dec:[...(a.decision||[])],def:{...(a.defects||{})}};
+    const grp=(d.defect_groups||[]).map(g=>[g,(d.defect_types||[]).filter(t=>t.grp===g.code)]).filter(x=>x[1].length);
+    let first=true; const paint=()=>{ const kg=$("#rkkg")?$("#rkkg").value:(a.kg??""), w=$("#rkw")?$("#rkw").value:(a.width??""), gs=$("#rkg")?$("#rkg").value:(a.gsm??""), nt=$("#rkn")?$("#rkn").value:(a.note||"");
+      (first?sheet:sheetRe)(`<div class="sheet-h"><h3>الفحص التاني · <span class="num">${esc(c.roll.no)}</span></h3></div><div class="stack">
+        <div class="sub">البيانات متعبّية من الفحص الأول (${esc(a.inspector||"")}). غيّر اللي مختلف بس.</div>
+        <div class="rk-f"><label>الوزن كجم<input id="rkkg" type="number" inputmode="decimal" step="0.1" class="num" value="${esc(String(kg))}"></label>
+          <label>العرض سم<input id="rkw" type="number" inputmode="decimal" class="num" value="${esc(String(w))}"></label>
+          <label>الجرام<input id="rkg" type="number" inputmode="decimal" class="num" value="${esc(String(gs))}"></label></div>
+        <div class="row wrapbtns"><b>الدرجة</b>${["1","2","3"].map(g=>`<button class="dq-c ${G.grade===g?"on":""}" data-rg="${g}" style="min-width:64px;font-size:1.2rem">${GR_AR[g]}</button>`).join("")}</div>
+        <div class="row wrapbtns"><b>القرار</b>${DEC_AR.map(([k,l])=>`<button class="dq-c ${G.dec.includes(k)?"on":""}" data-rd="${k}">${l}</button>`).join("")}</div>
+        <div class="flabel">العيوب</div>
+        ${grp.map(([g,L])=>`<div class="rk-g"><div class="sub"><b>${esc(g.name)}</b></div><div class="rk-dl">${L.map(t=>`<div class="rk-d ${G.def[t.code]?"on":""}"><span>${esc(DEF_SHORT[t.code]||t.name)}</span><button data-dm="${t.code}" aria-label="أقل">−</button><b class="num">${G.def[t.code]||0}</b><button data-dp2="${t.code}" aria-label="أكتر">+</button></div>`).join("")}</div></div>`).join("")}
+        <input type="text" id="rkn" placeholder="ملاحظة (اختياري)" value="${esc(nt)}">
+        <div id="rkm"></div><button class="btn primary" id="rkgo">احفظ الفحص التاني</button></div>${sheetClose}`);
+      const H=$("#sheet"); first=false;
+      H.querySelectorAll("[data-rg]").forEach(b=>b.onclick=()=>{ G.grade=b.dataset.rg; paint(); });
+      H.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{ const k=b.dataset.rd; G.dec=G.dec.includes(k)?G.dec.filter(x=>x!==k):[...G.dec,k]; paint(); });
+      H.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dm; G.def[k]=Math.max(0,(G.def[k]||0)-1); if(!G.def[k]) delete G.def[k]; paint(); });
+      H.querySelectorAll("[data-dp2]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dp2; G.def[k]=(G.def[k]||0)+1; paint(); });
+      $("#rkgo").onclick=async e=>{ const s=qcSessGet(); if(!s){ $("#rkm").innerHTML=`<div class="msg err">ادخل باسمك ورقمك السري الأول.</div>`; return; } busyBtn(e.target,true);
+        try{ await rpc("fx_qc_recheck_save",{p_data:{id:c.id,qc_token:s.token,kg:$("#rkkg").value,grade:G.grade,width:$("#rkw").value,gsm:$("#rkg").value,decision:G.dec,defects:G.def,note:$("#rkn").value}});
+          closeSheet(); toast("اتحفظ الفحص التاني. مستني اعتماد مشرف الجودة."); draw(); }
+        catch(x){ busyBtn(e.target,false); const t=errText(x); if(/ادخل باسمك/.test(t)) qcSessSet(null); $("#rkm").innerHTML=`<div class="msg err">${esc(t)}</div>`; } }; };
+    paint(); };
+  const rck=async()=>{ const B=$("#qwb"); const me=pinReq?qcSessGet():null;
+    B.innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div><div class="state">بيحمّل…</div>`; bindCommon(B);
+    let R; try{ R=await rpc("fx_qc_recheck_list",{p_q:F.rq||null}); }catch(x){ B.innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div><div class="msg err">${esc(errText(x))}</div>`; bindCommon(B); return; }
+    const canQ=R.can&&!S.me.preview, canW=R.can_wh&&!S.me.preview, heads=(R.sups||[]).filter(x=>x.qrole==="head");
+    const pick=F.rpick?[...(R.found||[]),...(R.recent||[])].find(r=>r.id===F.rpick)||null:null;
+    const st=c=>{ const s=RK_ST[c.status]||[c.status,"#777"]; return `<span class="qp" style="background:${s[1]}">${s[0]}</span>`; };
+    const head=c=>`<div class="qd-row"><div><b class="num">${esc(c.roll.no)}</b> · ${esc(c.roll.machine||"")} · ${esc(short(c.roll.spec||""))}${c.from_wh?` · <span class="qp" style="background:#5d4a2f">من المخزن</span>`:""}
+        <div class="sub">${esc(c.reason||"")}${c.note?" · "+esc(c.note):""} · طلب ${esc(c.req_name||"")} ${hm(c.req_at)}</div></div>${st(c)}</div>`;
+    const act=c=>{ const b=[];
+      if(c.status==="wait_ok"&&canQ) b.push(`<button class="btn sm primary" data-rok="${c.id}">موافقة المشرف</button>`);
+      if(c.status==="wait_wh"&&canW) b.push(`<button class="btn sm primary" data-rwy="${c.id}">سلّم التوب للجودة</button><button class="btn sm" data-rwn="${c.id}">ارفض</button>`);
+      if(c.status==="ready"&&canQ) b.push(`<button class="btn sm primary" data-rin="${c.id}">ابدأ الفحص التاني</button>`);
+      if(c.status==="inspected"&&(canQ||S.me.role==="admin")) b.push(`<button class="btn sm primary" data-rfi="${c.id}">اعتماد مشرف الجودة</button>`);
+      if(["wait_ok","wait_wh","ready"].includes(c.status)&&canQ) b.push(`<button class="btn sm" data-rcx="${c.id}">إلغاء الطلب</button>`);
+      b.push(`<button class="linkbtn" data-rvw="${c.id}">${c.second?"تقرير الفرق":"التفاصيل"}</button>`);
+      return `<div class="row wrapbtns" style="gap:6px">${b.join("")}</div><div class="rk-x"></div>`; };
+    const all=[...(R.open||[]),...(R.done||[])], C=id=>all.find(c=>String(c.id)===String(id));
+    const rq=`<section class="card pad stack"><div class="qd-h">اطلب إعادة فحص</div>
+        ${!canQ?`<div class="sub">طلب إعادة الفحص من الجودة بس.</div>`:pinReq&&!me?`<div class="msg warn">ادخل باسمك ورقمك السري الأول من تبويب «فحص».</div>`:!pinReq?`<div class="msg warn">إعادة الفحص محتاجة الفاحصين والمشرفين يدخلوا بأساميهم. أدمن السيستم يضيفهم بأرقامهم السرية وأدوارهم من صفحة «المستخدمين والأرقام السرية».</div>`:
+        pick?`<div class="qd-row"><div><b class="num">${esc(pick.no)}</b> · ${esc(pick.machine)} · <b class="num">${esc(String(pick.kg))}</b> كجم ${pill(pick.grade)}<div class="sub">${esc(pick.inspector||"")} · ${dmy(pick.at)}${pick.handover?` · <b>في المخزن (${esc(pick.handover)})</b>`:""}</div></div><button class="linkbtn" data-rpx>غيّر التوب</button></div>
+          ${pick.recheck?`<div class="msg warn">التوب ده عليه طلب إعادة فحص مفتوح.</div>`:`
+          <div class="sub">السبب</div><div class="row wrapbtns">${RK_WHY.map(w=>`<button class="dq-c ${F.rwhy===w?"on":""}" data-rwhy="${esc(w)}">${w}</button>`).join("")}</div>
+          <input type="text" id="rkrn" placeholder="اشرح أكتر (اختياري)">
+          ${pick.handover?`<div class="sub">التوب في المخزن: بعد موافقة المشرف، المخزن لازم يسلّمه للجودة الأول.</div>`:""}
+          <button class="btn primary" id="rkreq">ابعت الطلب</button>`}`
+        :`<input type="text" id="rkq" class="qd-q" placeholder="🔎 سكان باركود التوب أو اكتب رقمه" value="${esc(F.rq||"")}">
+          <div class="qh-list">${(R.found||R.recent||[]).map(r=>`<button class="qh-r" data-rpk="${r.id}" style="text-align:start"><b class="num">${esc(r.no)}</b><span>${esc(r.machine)}</span><b class="num">${esc(String(r.kg))}</b>${pill(r.grade)}${r.recheck?`<span class="qp" style="background:#b7791f">عليه طلب</span>`:r.handover?`<span class="qp" style="background:#5d4a2f">في المخزن</span>`:""}</button>`).join("")||`<div class="sub">مفيش أتواب بالرقم ده.</div>`}</div>`}
+        <div id="rkmsg"></div></section>`;
+    const rep2=R.report&&R.report.length?`<section class="card pad stack"><div class="qd-h">دقة الفاحصين في إعادة الفحص <small>آخر 90 يوم · ليك إنت بس</small></div>
+        <div class="rk-tw"><table class="rk-cmp"><thead><tr><th>الفاحص الأول</th><th>إعادات</th><th>اتغيّرت</th><th>فرق وزن كجم</th><th>درجة اتغيرت</th><th>فرق عيوب</th></tr></thead><tbody>
+        ${R.report.map(x=>`<tr><th>${esc(x.inspector||"—")}</th><td class="num">${x.n}</td><td class="num">${x.changed}</td><td class="num">${fmt(x.kg_diff||0)}</td><td class="num">${x.grade_changed}</td><td class="num">${x.def_diff||0}</td></tr>`).join("")}</tbody></table></div></section>`:"";
+    B.innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div>
+      <div class="qd-main" style="grid-template-columns:1.3fr 1fr">
+        <section class="card pad stack"><div class="qd-h">طلبات مفتوحة <small class="num">${(R.open||[]).length}</small></div>
+          ${(R.open||[]).map(c=>`<div class="rk-c">${head(c)}${act(c)}</div>`).join("")||`<div class="sub">مفيش طلبات مفتوحة.</div>`}
+          <div class="qd-h" style="margin-top:8px">آخر الطلبات</div>
+          ${(R.done||[]).map(c=>`<div class="rk-c done">${head(c)}${act(c)}</div>`).join("")||`<div class="sub">لسه مفيش.</div>`}</section>
+        <div class="stack">${rq}${rep2}</div></div>`;
+    bindCommon(B);
+    const q=$("#rkq"); if(q){ q.onkeydown=e=>{ if(e.key==="Enter"){ F.rq=q.value.trim(); const hit=(R.found||[]).concat(R.recent||[]).find(r=>String(r.no).toUpperCase()===F.rq.toUpperCase()); if(hit){ F.rpick=hit.id; F.rq=""; } rck(); } }; }
+    B.querySelectorAll("[data-rpk]").forEach(b=>b.onclick=()=>{ F.rpick=+b.dataset.rpk; F.rwhy=""; rck(); });
+    const px=B.querySelector("[data-rpx]"); if(px) px.onclick=()=>{ F.rpick=null; rck(); };
+    B.querySelectorAll("[data-rwhy]").forEach(b=>b.onclick=()=>{ F.rwhy=b.dataset.rwhy; B.querySelectorAll("[data-rwhy]").forEach(x=>x.classList.toggle("on",x===b)); });
+    const rq2=$("#rkreq"); if(rq2) rq2.onclick=async e=>{ if(!F.rwhy){ $("#rkmsg").innerHTML=`<div class="msg err">اختار السبب.</div>`; return; } busyBtn(e.target,true);
+      try{ const r=await rpc("fx_qc_recheck_request",{p_data:{qc_token:(qcSessGet()||{}).token,roll:pick.id,reason:F.rwhy,note:$("#rkrn").value}});
+        toast(r.status==="wait_ok"?"الطلب اتبعت. مستني موافقة مشرف الوردية.":r.status==="wait_wh"?"الطلب اتبعت للمخزن.":"التوب جاهز للفحص التاني."); F.rpick=null; F.rwhy=""; F.rq=""; rck(); }
+      catch(x){ busyBtn(e.target,false); $("#rkmsg").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+    B.querySelectorAll("[data-rvw]").forEach(b=>b.onclick=()=>{ const c=C(b.dataset.rvw); sheet(`<div class="sheet-h"><h3>${c.second?"تقرير الفرق":"طلب إعادة الفحص"} · <span class="num">${esc(c.roll.no)}</span></h3></div><div class="stack">${st(c)}${rkCmp(c)}${rkTrail(c)}</div>${sheetClose}`); });
+    B.querySelectorAll("[data-rok]").forEach(b=>b.onclick=()=>{ const c=C(b.dataset.rok);
+      pinSheet(`موافقة على إعادة فحص <span class="num">${esc(c.roll.no)}</span>`,R.sups||[],`<div class="sub">${esc(c.req_name||"")} طالب إعادة فحص · ${esc(c.reason||"")}${c.note?" · "+esc(c.note):""}</div>
+        <div class="row wrapbtns"><label class="chip"><input type="radio" name="rky" data-x="yes" value="1" checked> موافق</label><label class="chip"><input type="radio" name="rky" data-x="yes" value="0"> رافض</label></div><input type="text" data-x="note" placeholder="ملاحظة (اختياري)">`,
+        async(id,pin,ex)=>{ const r=await rpc("fx_qc_recheck_ok",{p_id:c.id,p_staff:id,p_pin:pin,p_yes:(ex.yes??"1")==="1",p_note:ex.note||null}); if(r&&r.error) return r; closeSheet(); toast((ex.yes??"1")==="1"?"اتوافق على إعادة الفحص":"اترفض الطلب"); rck(); }); });
+    B.querySelectorAll("[data-rwy]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_qc_recheck_wh",{p_id:+b.dataset.rwy,p_yes:true,p_note:null}); toast("التوب اتسلّم للجودة واتشال من رصيد المخزن"); rck(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } });
+    B.querySelectorAll("[data-rwn]").forEach(b=>b.onclick=()=>{ const box=b.closest(".rk-c").querySelector(".rk-x");
+      box.innerHTML=`<div class="row wrapbtns" style="margin-top:6px"><input type="text" class="rkwn" placeholder="سبب الرفض: مثلاً التوب اتصرف للصباغة" style="flex:1;min-width:0"><button class="btn sm danger">ارفض</button></div>`;
+      box.querySelector("button").onclick=async ev=>{ const t=box.querySelector(".rkwn").value.trim(); if(!t){ toast("اكتب سبب الرفض",true); return; } busyBtn(ev.target,true);
+        try{ await rpc("fx_qc_recheck_wh",{p_id:+b.dataset.rwn,p_yes:false,p_note:t}); toast("اترفض واتبلّغت الجودة"); rck(); }catch(x){ busyBtn(ev.target,false); toast(errText(x),true); } }; });
+    B.querySelectorAll("[data-rin]").forEach(b=>b.onclick=()=>{ if(pinReq&&!qcSessGet()){ toast("ادخل باسمك ورقمك السري الأول",true); F.tab="insp"; draw(); return; } rkForm(C(b.dataset.rin)); });
+    B.querySelectorAll("[data-rcx]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ const r=await rpc("fx_qc_recheck_cancel",{p_id:+b.dataset.rcx,p_token:(qcSessGet()||{}).token||null}); toast(r.back_to_wh?"الطلب اتلغى. التوب رجع لقايمة التسليم للمخزن.":"الطلب اتلغى"); rck(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } });
+    B.querySelectorAll("[data-rfi]").forEach(b=>b.onclick=()=>{ const c=C(b.dataset.rfi); const ppl=heads.filter(x=>x.id!==c.insp_by);
+      const extra=`${rkCmp(c)}<div class="flabel">أنهي فحص يتعمد؟</div><div class="row wrapbtns"><label class="chip"><input type="radio" name="rkp" data-x="pick" value="second" checked> الفحص التاني (${esc(c.insp_name||"")})</label><label class="chip"><input type="radio" name="rkp" data-x="pick" value="first"> الفحص الأول (${esc((c.first||{}).inspector||"")})</label></div>
+        <input type="text" data-x="note" placeholder="ملاحظة (اختياري)"><div class="sub">اللي عمل الفحص التاني مايقدرش يعتمده.</div>
+        ${S.me.role==="admin"&&!S.me.preview?`<button class="btn sm" id="rkadm">اعتمد كأدمن السيستم من غير رقم سري</button>`:""}`;
+      const fin=async(id,pin,ex)=>{ const r=await rpc("fx_qc_recheck_final",{p_id:c.id,p_staff:id,p_pin:pin,p_pick:ex.pick||"second",p_note:ex.note||null}); if(r&&r.error) return r; closeSheet();
+        toast(r.back_to_wh?"اتعمد. التوب في قايمة التسليم للمخزن تاني.":"اتعمد"); if(r.changed&&r.roll) showRollLabel(r.roll); rck(); };
+      pinSheet(`اعتماد إعادة فحص <span class="num">${esc(c.roll.no)}</span>`,ppl,extra,fin,()=>{ const a=$("#rkadm"); if(a) a.onclick=async()=>{ const ex={}; $("#sheet").querySelectorAll("[data-x]").forEach(i=>{ if(i.type!=="radio"||i.checked) ex[i.dataset.x]=i.value; }); try{ const r=await fin(null,null,ex); if(r&&r.error) toast(r.error,true); }catch(x){ toast(errText(x),true); } }; }); });
+  };
   const bindCommon=B=>{
+    B.querySelectorAll("[data-rk]").forEach(b=>b.onclick=()=>{ F.tab="rck"; F.rpick=+b.dataset.rk; F.rwhy=""; draw(); });
     B.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ F.tab=b.dataset.tab; draw(); });
     B.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{ const r=[...(d.recent||[]),...(d.pending_list||[])].find(x=>String(x.id)===b.dataset.rp); if(r) showRollLabel(r); });
     B.querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{ const box=b.closest(".qd-row").querySelector(".qw-rx");
@@ -3634,10 +3771,10 @@ async function viewQCW(){
   };
   const closeFull=()=>{ const ov=document.getElementById("qwfull"); if(ov) ov.remove(); document.body.classList.remove("qw-open"); };
   const draw=()=>{ const m=F.m?M[F.m]:null, o=m&&m.wo;
-    if(pinReq&&can&&!qcSessGet()&&(F.tab||"insp")==="insp"){ closeFull(); loginPanel(); return; }
+    if(pinReq&&can&&!qcSessGet()&&((F.tab||"insp")==="insp")){ closeFull(); loginPanel(); return; }
     if(m&&o){ drawDef(m,o); return; }
     closeFull();
-    if(F.tab==="hand") hand(); else if(F.tab==="rep") rep(); else home(); };
+    if(F.tab==="hand") hand(); else if(F.tab==="rep") rep(); else if(F.tab==="rck") rck(); else home(); };
   const drawDef=(m,o)=>{ if(!F.gManual) F.grade=sugg();
     if(F.w===undefined){ const nw=(m.workers||[]).find(x=>x.now); F.w=nw?nw.id:null; }
     const wl=[...new Map((m.workers||[]).map(x=>[x.id,x])).values()];
@@ -3742,16 +3879,19 @@ async function viewUsers(){
   let d; try{ d=await rpc("fx_staff_admin_list"); }catch(e){ $("#usb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const DN=Object.fromEntries(STAFF_DEPTS), L=d.staff||[], known=new Set(L.map(x=>x.name));
   const sug=(d.names||[]).filter(n=>n&&!known.has(n));
+  const QRO=[["inspector","فاحص"],["shift_sup","مشرف وردية الفحص"],["head","مشرف الجودة"]];
+  const qrSel=(id,v)=>`<select data-qr="${id}" style="max-width:170px">${QRO.map(([k,l])=>`<option value="${k}" ${v===k?"selected":""}>${l}</option>`).join("")}</select>`;
   const pinIn=id=>`<input type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" class="num" data-pin="${id}" placeholder="4 أرقام" style="max-width:110px;text-align:center;letter-spacing:.3em" dir="ltr">`;
   $("#usb").innerHTML=`<div class="sub">كل موظف بيدخل باسمه ورقم سري من 4 أرقام. محطة الجودة بتبدأ تطلب الدخول أول ما يبقى فيه فاحص واحد على الأقل ليه رقم سري. الرقم السري بيتحفظ متشفّر ومحدش يقدر يشوفه، ولو اتنسي اعمل رقم جديد.</div>
    <section class="card pad stack"><div class="flabel">ضيف موظف</div>
-     <div class="row wrapbtns"><input type="text" id="usn" placeholder="الاسم" style="flex:2;min-width:160px"><select id="usd" style="flex:1;min-width:130px">${STAFF_DEPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>${pinIn("new")}<button class="btn primary" id="usadd">ضيف</button></div>
+     <div class="row wrapbtns"><input type="text" id="usn" placeholder="الاسم" style="flex:2;min-width:160px"><select id="usd" style="flex:1;min-width:130px">${STAFF_DEPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>${pinIn("new")}<span id="usqr">${qrSel("new","inspector")}</span><button class="btn primary" id="usadd">ضيف</button></div>
+     <div class="sub">الدور مهم لقسم الجودة بس: الفاحص بيفحص، مشرف وردية الفحص بيوافق على طلبات إعادة الفحص، ومشرف الجودة بيعتمد نتيجة إعادة الفحص.</div>
      ${sug.length?`<div class="sub">أسماء فاحصين اتكتبت قبل كده على الأتواب: ${sug.map(n=>`<button class="chip" data-sug="${esc(n)}">${esc(n)}</button>`).join(" ")}</div>`:""}<div id="usm"></div></section>
    ${STAFF_DEPTS.map(([k,l])=>{ const G=L.filter(x=>x.dept===k); if(!G.length) return "";
      return `<section class="card pad stack"><div class="flabel">${l} · <span class="num">${G.length}</span></div>${G.map(x=>`<div class="row-i" style="align-items:center">
        <div class="mid"><div class="t">${x.online?`<span style="color:var(--ok)">●</span> `:""}${esc(x.name)}${x.active?"":` <span class="badc">موقوف</span>`}${x.locked?` <span class="badc">مقفول 5 دقايق</span>`:""}</div>
        <div class="m">${x.pin?"ليه رقم سري":`<b style="color:var(--warn)">مفيش رقم سري</b>`}${x.last?` · آخر دخول ${esc(dday(x.last))}`:""}</div></div>
-       <div class="row wrapbtns" style="gap:6px">${pinIn(x.id)}<button class="btn sm" data-setpin="${x.id}">${x.pin?"رقم جديد":"حط رقم"}</button><button class="btn sm ${x.active?"danger":""}" data-act="${x.id}" data-v="${x.active?"false":"true"}">${x.active?"وقّف":"فعّل"}</button></div></div>`).join("")}</section>`; }).join("")}
+       <div class="row wrapbtns" style="gap:6px">${x.dept==="quality"?qrSel(x.id,x.qrole||"inspector"):""}${pinIn(x.id)}<button class="btn sm" data-setpin="${x.id}">${x.pin?"رقم جديد":"حط رقم"}</button><button class="btn sm ${x.active?"danger":""}" data-act="${x.id}" data-v="${x.active?"false":"true"}">${x.active?"وقّف":"فعّل"}</button></div></div>`).join("")}</section>`; }).join("")}
    ${L.length?"":`<div class="state"><strong>لسه مفيش موظفين</strong><span>ضيف الفاحصين الأول عشان محطة الجودة تبدأ تطلب الدخول بالرقم السري.</span></div>`}`;
   const msg=(t,ok)=>$("#usm").innerHTML=`<div class="msg ${ok?"ok":"err"}">${esc(t)}</div>`;
   const go=async(data,okT)=>{ try{ await rpc("fx_staff_admin_save",{p_data:data}); toast(okT); viewUsers(); }catch(e){ msg(errText(e)); toast(errText(e),true); } };
@@ -3759,7 +3899,9 @@ async function viewUsers(){
   B.querySelectorAll("[data-pin]").forEach(i=>i.oninput=()=>{ i.value=i.value.replace(/\D/g,"").slice(0,4); });
   B.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ $("#usn").value=b.dataset.sug; $("#usd").value="quality"; });
   $("#usadd").onclick=()=>{ const n=$("#usn").value.trim(), pn=B.querySelector('[data-pin="new"]').value; if(!n) return msg("اكتب الاسم.");
-    if(pn&&!/^\d{4}$/.test(pn)) return msg("الرقم السري لازم يكون 4 أرقام."); go({name:n,dept:$("#usd").value,pin:pn||null},"اتضاف "+n); };
+    if(pn&&!/^\d{4}$/.test(pn)) return msg("الرقم السري لازم يكون 4 أرقام."); go({name:n,dept:$("#usd").value,pin:pn||null,qrole:$("#usd").value==="quality"?B.querySelector('[data-qr="new"]').value:"inspector"},"اتضاف "+n); };
+  const syncQr=()=>{ $("#usqr").hidden=$("#usd").value!=="quality"; }; $("#usd").onchange=syncQr; syncQr();
+  B.querySelectorAll('[data-qr]:not([data-qr="new"])').forEach(s=>s.onchange=()=>go({id:+s.dataset.qr,qrole:s.value},"اتغيّر الدور"));
   B.querySelectorAll("[data-setpin]").forEach(b=>b.onclick=()=>{ const pn=B.querySelector(`[data-pin="${b.dataset.setpin}"]`).value; if(!/^\d{4}$/.test(pn)) return toast("اكتب رقم سري من 4 أرقام",true); go({id:+b.dataset.setpin,pin:pn},"اتحفظ الرقم السري"); });
   B.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>go({id:+b.dataset.act,active:b.dataset.v==="true"},b.dataset.v==="true"?"اتفعّل":"اتوقف"));
 }
@@ -3780,6 +3922,14 @@ const QCW_CSS=SCALE_CSS+`
 .qcl-pad button{font:inherit;font-size:1.8rem;font-weight:700;padding:16px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
 .qcl-pad button.ok{background:#0f7a4a;color:#fff;border-color:#0f7a4a}
 .qcin button{margin-inline-start:8px}
+.rk-c{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.rk-c.done{opacity:.85}
+.rk-tw{overflow-x:auto}.rk-cmp{width:100%;border-collapse:collapse;font-size:.95rem}.rk-cmp th,.rk-cmp td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.rk-cmp thead th{font-size:.85rem;color:var(--muted)}.rk-cmp tr.chg td{background:rgba(192,57,43,.08);font-weight:700}
+.rk-tr{font-size:.9rem}.rk-tr b{display:inline-block;min-width:110px}
+.rk-f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rk-f label{display:flex;flex-direction:column;gap:4px;font-size:.85rem}.rk-f input{font-size:1.2rem}
+.rk-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.rk-d{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.rk-d span{flex:1;font-size:.9rem}.rk-d.on{border-color:#c0392b;background:rgba(192,57,43,.06)}.rk-d button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:1.1rem;cursor:pointer}
+@media(max-width:700px){.rk-f{grid-template-columns:1fr 1fr}}
 .qw-lay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:900px){.qw-lay{grid-template-columns:1fr}}
 .qw-st{font-weight:700;font-size:.85rem;color:var(--muted);margin-top:4px}
@@ -6291,6 +6441,8 @@ function sheet(html){ const host=$("#sheet"), cur=host.querySelector(".sheet-bg"
     <button type="button" data-shnav="x" class="shx" aria-label="قفل" title="قفل">✕</button></div>${html}</div></div>`;
   host.querySelector(".sheet-bg").onclick=e=>{ if(e.target.classList.contains("sheet-bg")) shGuard(closeAllSheets); };
   shBar(); }
+/* redraw the open side page in place (no new history step) */
+function sheetRe(html){ const sh=$("#sheet .sheet"); if(!sh){ sheet(html); return; } const nav=sh.querySelector(".shnav"); sh.innerHTML=""; if(nav) sh.appendChild(nav); sh.insertAdjacentHTML("beforeend",html); }
 /* programmatic close: if another side page opens right after, keep it in the history */
 function closeSheet(){ const host=$("#sheet"), cur=host&&host.querySelector(".sheet-bg"); if(host) host.innerHTML="";
   if(SH.pend) clearTimeout(SH.pend.t);
