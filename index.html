@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261212131156";
+const APP_VERSION = "20261212133003";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1443,6 +1443,7 @@ function allSections(role){
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
   if(["warehouse","admin","planning"].includes(role)) L.push(["yarn","مخزن كفر الدوار",ICONS.yarn,"المخازن"]);
   if(role==="warehouse"&&!sees("production")) L.push(["yarnm","غزل الماكينات وجردها",ICONS.yarn,"المخازن"]);
+  if(role==="admin") L.push(["users","المستخدمين والأرقام السرية",ICONS.user,"الإعدادات"]);
   if(S.fix&&S.fix.open) L.push(["fix","تصحيح البيانات (مفتوح مؤقتًا)",ICONS.note,"المتابعة"]);
   if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
   L.push(["reports","التقارير",ICONS.chart,"المتابعة"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["basics","الأساسيات والتكويد",ICONS.grid,"الإعدادات"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]);
@@ -1477,7 +1478,7 @@ const DEPTS=[
  {id:"gen",n:"صفحات عامة",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"التقارير والتنبيهات والأساسيات ودليل التشغيل",
   steps:[["home","لوحة المتابعة","الصورة العامة للمصنع"],["reports","التقارير","تقارير كل الأقسام"],["inbox","التنبيهات والتحويلات","الرسايل بين الأقسام"],["basics","الأساسيات والتكويد","الخامات والمواصفات والماكينات"],["guide","دليل التشغيل","شرح كل شاشة"],["fix","تصحيح البيانات","مفتوح مؤقتًا"],["simx","ملاحظات المحاكاة","مؤشرات وملاحظات التجويد"]],
   tip:""},
- {id:"admin",n:"المتابعة والإدارة",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"لوحة صاحب الشركة: تقييم الأقسام وطلبات الدخول",steps:[],tip:""}];
+ {id:"admin",n:"المتابعة والإدارة",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"لوحة صاحب الشركة: تقييم الأقسام وطلبات الدخول",steps:[["users","المستخدمين والأرقام السرية","ضيف الموظفين وأرقامهم السرية لكل الأقسام"]],tip:""}];
 const URGENT=new Set(["pmq","holds","late","qc","so","tech"]);
 const DEPT_OF={}; DEPTS.forEach(d=>d.steps.forEach(st=>{ if(!DEPT_OF[st[0]]) DEPT_OF[st[0]]=d; }));
 /* ===== كروت التيكت (نسخة المحاكاة) ===== */
@@ -3514,6 +3515,35 @@ async function viewQCW(){
   if(F.m&&!(M[F.m]&&M[F.m].wo)) F.m=null;
   const WK={}; (d.workers||[]).forEach(w=>WK[w[0]]={id:w[0],name:w[1],code:w[2]});
   let insp=""; try{ insp=localStorage.getItem("qc_insp")||""; }catch(e){}
+  /* inspectors log in with a 4-digit PIN once the admin has given the quality team PINs; the name then comes from the login */
+  let staff=[]; try{ staff=await rpc("fx_staff_names",{p_dept:"quality"})||[]; }catch(e){}
+  const pinReq=staff.some(x=>x.pin);
+  if(pinReq){ const s0=qcSessGet(); if(s0){ try{ const r=await rpc("fx_staff_ping",{p_token:s0.token}); if(!r||!r.ok) qcSessSet(null); }catch(e){} } insp=(qcSessGet()||{}).name||""; QCI.on=true; QCI.last=Date.now(); } else QCI.on=false;
+  const inspHd=()=>{ const s1=pinReq&&qcSessGet(); return pinReq?(s1?`<div class="sub qcin">الفاحص: <b>${esc(s1.name)}</b> 🔒 <button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<div class="sub">الفاحص: <b>محدش داخل</b></div>`):`<div class="sub">الفاحص: <b>${esc(insp||"—")}</b></div>`; };
+  const qcOut=async reason=>{ const s1=qcSessGet(); qcSessSet(null); insp=""; F.m=null; if(s1) try{ await rpc("fx_staff_logout",{p_token:s1.token,p_reason:reason||"logout"}); }catch(e){} toast(reason==="idle"?"اتعمل خروج لوحده: 15 دقيقة من غير شغل":"اتعمل خروج. الفاحص اللي بعدك يدخل باسمه."); draw(); };
+  QCI.out=()=>{ if(S.tab==="qcw"&&document.getElementById("qwb")) qcOut("idle"); else { const s1=qcSessGet(); qcSessSet(null); if(s1) rpc("fx_staff_logout",{p_token:s1.token,p_reason:"idle"}).catch(()=>{}); } };
+  const loginPanel=()=>{ const L=staff.filter(x=>x.pin); let pick=null, pin="";
+    const paint=()=>{ $("#qwb").innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div>
+      <section class="card pad stack qcl"><h2 style="margin:0">ابدأ الفحص</h2>
+        ${pick?`<div class="sub">اكتب رقمك السري يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-qcb>مش أنا</button></div>
+          <div class="qcl-dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div>
+          <div class="qcl-pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button type="button" data-k="${k}" class="${k==="✓"?"ok":""}">${k}</button>`).join("")}</div><div id="qclm"></div>`
+        :`<div class="sub">دوس على اسمك</div><div class="qcl-names">${L.map(x=>`<button type="button" data-sid="${x.id}">${esc(x.name)}</button>`).join("")}</div>
+          <div class="sub">اسمك مش موجود؟ اطلب من أدمن السيستم يضيفك ويديك رقم سري.</div>`}</section>`;
+      const B=$("#qwb"); B.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ F.tab=b.dataset.tab; draw(); });
+      B.querySelectorAll("[data-sid]").forEach(b=>b.onclick=()=>{ pick=L.find(x=>String(x.id)===b.dataset.sid); pin=""; paint(); });
+      const bk=B.querySelector("[data-qcb]"); if(bk) bk.onclick=()=>{ pick=null; pin=""; paint(); };
+      B.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>key(b.dataset.k)); };
+    const key=async k=>{ if(!pick) return; if(k==="⌫"){ pin=pin.slice(0,-1); paint(); return; }
+      if(k!=="✓"){ if(pin.length<4) pin+=k; paint(); if(pin.length<4) return; }
+      if(pin.length<4) return; const tried=pin; pin="";
+      try{ const r=await rpc("fx_staff_login",{p_staff:pick.id,p_pin:tried,p_device:(navigator.userAgent||"").slice(0,80)});
+        if(!r||r.error||!r.token){ paint(); $("#qclm").innerHTML=`<div class="msg err">${esc((r&&r.error)||"الدخول ماتمش.")}</div>`; return; }
+        qcSessSet({token:r.token,id:r.id,name:r.name}); insp=r.name; QCI.last=Date.now(); toast("أهلاً "+r.name); draw();
+      }catch(x){ paint(); $("#qclm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+    paint();
+    const kh=e=>{ if(!document.querySelector(".qcl-pad")){ document.removeEventListener("keydown",kh); return; } if(/^[0-9]$/.test(e.key)) key(e.key); else if(e.key==="Backspace") key("⌫"); else if(e.key==="Enter") key("✓"); };
+    document.addEventListener("keydown",kh); };
   const TY=[["Single","سنجل"],["Double","دبل"],["Melton","ميلتون"],["Jacquard","جاكار"],["Collar and Cuff","ياقات"]];
   const GC={holes:"#c0392b",vlines:"#1f5fbf",hbars:"#7b3fb5",drops:"#d35400",lycra:"#0e8a7d",stains:"#5d4a2f",yarnfx:"#8a6d00",spec:"#2f4858",roll:"#556b2f",_:"#555"};
   const RC={worker:"#b42318",mech:"#1f5fbf",yarn:"#8a6d00",tech:"#2f4858",handling:"#6b6b6b"};
@@ -3541,7 +3571,7 @@ async function viewQCW(){
       return `<div class="qd-sub">${l}</div><div class="qd-mg">${L.map(x=>{ const cls=!x.wo?"off":(+x.def_today>=5?"bad":(x.idle_h!=null&&+x.idle_h>=4?"idle":""));
         return `<button class="qd-mt ${cls}" data-m="${esc(x.code)}" ${x.wo?"":"disabled"}>${mpre(x)}<b class="num">${mnum(x)}</b><small class="num">${x.wo?esc(x.wo.no):"فاضية"}</small>${cls==="bad"?`<small class="qd-w">${+x.def_today} عيب</small>`:cls==="idle"?`<small class="qd-w">من ${x.idle_h} س</small>`:""}</button>`; }).join("")}</div>`; }).join("");
     const td=d.top_def||[], mx=Math.max(1,...td.map(x=>+x.n));
-    $("#qwb").innerHTML=`<div class="qd-hd"><div class="sub">الفاحص: <b>${esc(insp||"—")}</b></div>${tabs()}</div>${kpis()}
+    $("#qwb").innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div>${kpis()}
     <div class="qd-main">
       <section class="card pad stack"><div class="qd-h">اختار الماكينة <small>الأحمر: عيوب كتير النهارده · البرتقالي: مفيش توب من 4 ساعات أو أكتر</small></div>
         <input type="text" id="qwq" class="qd-q" placeholder="🔎 اكتب رقم الماكينة: 11" inputmode="numeric" value="${esc(F.q||"")}">
@@ -3604,6 +3634,7 @@ async function viewQCW(){
   };
   const closeFull=()=>{ const ov=document.getElementById("qwfull"); if(ov) ov.remove(); document.body.classList.remove("qw-open"); };
   const draw=()=>{ const m=F.m?M[F.m]:null, o=m&&m.wo;
+    if(pinReq&&can&&!qcSessGet()&&(F.tab||"insp")==="insp"){ closeFull(); loginPanel(); return; }
     if(m&&o){ drawDef(m,o); return; }
     closeFull();
     if(F.tab==="hand") hand(); else if(F.tab==="rep") rep(); else home(); };
@@ -3634,7 +3665,7 @@ async function viewQCW(){
       <div class="dq-f"><small><b>2</b>العامل</small><div class="qw-chips">${wl.map(x=>`<button class="dq-c ${F.w===x.id?"on":""}" data-w="${x.id}">${esc(x.name)}${x.now?` · متوزّع`:x.extra?` · مش متوزّع`:""}</button>`).join("")}<button class="dq-c ${F.w===null?"on":""}" data-w="">حسب الوردية</button></div>
         <input type="text" id="qwwk" class="dq-in" list="qwwl" placeholder="+ عامل تاني"><datalist id="qwwl">${(d.workers||[]).map(w=>`<option value="${esc(w[1])}">`).join("")}</datalist></div>
       <div class="dq-f"><small style="display:flex;align-items:center"><b>3</b>الوزن<span id="scst" class="sc-st"></span><button class="sc-gear" id="scgear" title="إعداد الميزان">⚙</button></small><div id="qwkgw"></div><div class="dq-s" id="qwkgh">كجم</div></div>
-      <div class="dq-f"><small><b>4</b>الفاحص</small><input id="qwin" class="dq-in" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+      <div class="dq-f"><small><b>4</b>الفاحص</small>${pinReq?`<div class="dq-v">${esc(insp)} 🔒</div><div class="dq-s"><button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<input id="qwin" class="dq-in" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}
         <div class="dq-2"><label>العرض سم<input id="qwwd" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.width||"")}" style="${wd>0.03?"border-color:#c0392b":""}"></label><label>الجرام<input id="qwgs" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.gsm||"")}"></label></div></div>
       <div class="dq-res"><div class="dq-sum"><b>العيوب:</b>${on.length?on.map(([k,v])=>`<span style="background:${GC[TT[k].grp]||"#555"}">${esc(DEF_SHORT[k]||short(TT[k].name))} ${v}</span>`).join("")+`<b class="num">= ${tot}</b>`:`<span style="background:none;color:var(--muted)">مفيش</span>`}</div>
         <div class="dq-gl"><small>الدرجة</small><div class="qw-g">${["1","2","3"].map(g=>`<button class="g${g} ${F.grade===g?"on":""}" data-g="${g}">${GR_AR[g]}</button>`).join("")}</div>${F.gManual?`<button class="linkbtn" id="dqauto" title="رجّع اقتراح البرنامج">↺ ${GR_AR[sugg()]}</button>`:""}</div>
@@ -3675,9 +3706,9 @@ async function viewQCW(){
     if(S.qwSub) SCALE.subs.delete(S.qwSub); S.qwSub=wpaint; SCALE.subs.add(wpaint); wpaint();
     B.querySelector("#qwwd").oninput=e=>{ F.width=e.target.value; const w=parseFloat(F.width); e.target.style.borderColor=tg.width&&w>0&&Math.abs(w-tg.width)/tg.width>0.03?"#c0392b":""; };
     B.querySelector("#qwgs").oninput=e=>{ F.gsm=e.target.value; };
-    B.querySelector("#qwin").onchange=e=>{ insp=e.target.value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} };
+    if(B.querySelector("#qwin")) B.querySelector("#qwin").onchange=e=>{ insp=e.target.value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} };
     if(B.querySelector("#qwnote")) B.querySelector("#qwnote").oninput=e=>{ F.note=e.target.value; };
-    if(B.querySelector("#qwgo")) B.querySelector("#qwgo").onclick=e=>{ insp=B.querySelector("#qwin").value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} save(e); };
+    if(B.querySelector("#qwgo")) B.querySelector("#qwgo").onclick=e=>{ if(B.querySelector("#qwin")){ insp=B.querySelector("#qwin").value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} } save(e); };
   };
   const keep=fn=>{ const a=document.querySelector("#qwfull .dq-area"), y=a?a.scrollTop:0, ov0=document.getElementById("qwfull"), oy=ov0?ov0.scrollTop:0; fn(); const b=document.querySelector("#qwfull .dq-area"); if(b) b.scrollTop=y; const ov=document.getElementById("qwfull"); if(ov) ov.scrollTop=oy; };
   const save=async e=>{
@@ -3688,17 +3719,67 @@ async function viewQCW(){
       else if(F.kgSrc!=="manual") return err("وصّل الميزان الأول.");
       const kg=F.kgSrc==="scale"?SCALE.kg:parseFloat(String(F.kg||"").replace(",","."));
       if(!(kg>0&&kg<=200)) return err("الوزن لازم يكون بين 0 و 200 كجم.");
-      if(!insp) return err("اكتب اسم الفاحص.");
+      if(!insp) return err(pinReq?"لازم الفاحص يدخل باسمه ورقمه السري.":"اكتب اسم الفاحص.");
       busyBtn(e.target,true);
       const num=x=>{ const n=parseFloat(String(x||"").replace(",",".")); return n>0?n:null; };
-      try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,defects:F.def,decision:F.dec||[],note:(F.note||"").trim()||null,width:num(F.width),gsm:num(F.gsm),kg_src:F.kgSrc}});
+      try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,qc_token:pinReq?((qcSessGet()||{}).token||null):null,defects:F.def,decision:F.dec||[],note:(F.note||"").trim()||null,width:num(F.width),gsm:num(F.gsm),kg_src:F.kgSrc}});
         if(F.kgSrc==="scale") SCALE.needEmpty=true; F.manual=false;
         toast(`اتسجّل ${r.roll.no} · ${r.roll.kg} كجم · ${GR_AR[r.roll.grade]}${r.mismatch?" · اتبعت تنبيه لمدير المصنع":""}`);
         F.kg=""; F.def={}; F.grade="1"; F.gManual=false; F.dec=[]; F.note=""; F.showNote=false; F.width=""; F.gsm=""; F.w=undefined; printRoll(r.roll); viewQCW();
-      }catch(x){ busyBtn(e.target,false); err(errText(x)); } };
+      }catch(x){ busyBtn(e.target,false); const t=errText(x); if(/جلسة الفاحص انتهت|لازم الفاحص يدخل/.test(t)){ qcSessSet(null); insp=""; toast(t,true); F.m=null; draw(); return; } err(t); } };
+  /* logout buttons live in the header and in the full-screen panel */
+  if(!document.body.dataset.qcoutB){ document.body.dataset.qcoutB="1"; document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-qcout]"); if(b&&QCI.logout) QCI.logout(); }); }
+  QCI.logout=()=>qcOut("logout");
   draw();
 }
+
+/* ============ users & PINs (system admin) ============ */
+const STAFF_DEPTS=[["quality","الجودة"],["production","الإنتاج"],["warehouse","المخازن"],["planning","التخطيط"],["dyeing","الصباغة والتجهيز"],["sales","المبيعات"],["accounts","الحسابات"],["tech_office","المكتب الفني"],["factory_manager","مدير المصنع"],["management","الإدارة"]];
+async function viewUsers(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("المستخدمين والأرقام السرية",refreshBtn())+`<div id="usb" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewUsers();
+  let d; try{ d=await rpc("fx_staff_admin_list"); }catch(e){ $("#usb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const DN=Object.fromEntries(STAFF_DEPTS), L=d.staff||[], known=new Set(L.map(x=>x.name));
+  const sug=(d.names||[]).filter(n=>n&&!known.has(n));
+  const pinIn=id=>`<input type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" class="num" data-pin="${id}" placeholder="4 أرقام" style="max-width:110px;text-align:center;letter-spacing:.3em" dir="ltr">`;
+  $("#usb").innerHTML=`<div class="sub">كل موظف بيدخل باسمه ورقم سري من 4 أرقام. محطة الجودة بتبدأ تطلب الدخول أول ما يبقى فيه فاحص واحد على الأقل ليه رقم سري. الرقم السري بيتحفظ متشفّر ومحدش يقدر يشوفه، ولو اتنسي اعمل رقم جديد.</div>
+   <section class="card pad stack"><div class="flabel">ضيف موظف</div>
+     <div class="row wrapbtns"><input type="text" id="usn" placeholder="الاسم" style="flex:2;min-width:160px"><select id="usd" style="flex:1;min-width:130px">${STAFF_DEPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>${pinIn("new")}<button class="btn primary" id="usadd">ضيف</button></div>
+     ${sug.length?`<div class="sub">أسماء فاحصين اتكتبت قبل كده على الأتواب: ${sug.map(n=>`<button class="chip" data-sug="${esc(n)}">${esc(n)}</button>`).join(" ")}</div>`:""}<div id="usm"></div></section>
+   ${STAFF_DEPTS.map(([k,l])=>{ const G=L.filter(x=>x.dept===k); if(!G.length) return "";
+     return `<section class="card pad stack"><div class="flabel">${l} · <span class="num">${G.length}</span></div>${G.map(x=>`<div class="row-i" style="align-items:center">
+       <div class="mid"><div class="t">${x.online?`<span style="color:var(--ok)">●</span> `:""}${esc(x.name)}${x.active?"":` <span class="badc">موقوف</span>`}${x.locked?` <span class="badc">مقفول 5 دقايق</span>`:""}</div>
+       <div class="m">${x.pin?"ليه رقم سري":`<b style="color:var(--warn)">مفيش رقم سري</b>`}${x.last?` · آخر دخول ${esc(dday(x.last))}`:""}</div></div>
+       <div class="row wrapbtns" style="gap:6px">${pinIn(x.id)}<button class="btn sm" data-setpin="${x.id}">${x.pin?"رقم جديد":"حط رقم"}</button><button class="btn sm ${x.active?"danger":""}" data-act="${x.id}" data-v="${x.active?"false":"true"}">${x.active?"وقّف":"فعّل"}</button></div></div>`).join("")}</section>`; }).join("")}
+   ${L.length?"":`<div class="state"><strong>لسه مفيش موظفين</strong><span>ضيف الفاحصين الأول عشان محطة الجودة تبدأ تطلب الدخول بالرقم السري.</span></div>`}`;
+  const msg=(t,ok)=>$("#usm").innerHTML=`<div class="msg ${ok?"ok":"err"}">${esc(t)}</div>`;
+  const go=async(data,okT)=>{ try{ await rpc("fx_staff_admin_save",{p_data:data}); toast(okT); viewUsers(); }catch(e){ msg(errText(e)); toast(errText(e),true); } };
+  const B=$("#usb");
+  B.querySelectorAll("[data-pin]").forEach(i=>i.oninput=()=>{ i.value=i.value.replace(/\D/g,"").slice(0,4); });
+  B.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ $("#usn").value=b.dataset.sug; $("#usd").value="quality"; });
+  $("#usadd").onclick=()=>{ const n=$("#usn").value.trim(), pn=B.querySelector('[data-pin="new"]').value; if(!n) return msg("اكتب الاسم.");
+    if(pn&&!/^\d{4}$/.test(pn)) return msg("الرقم السري لازم يكون 4 أرقام."); go({name:n,dept:$("#usd").value,pin:pn||null},"اتضاف "+n); };
+  B.querySelectorAll("[data-setpin]").forEach(b=>b.onclick=()=>{ const pn=B.querySelector(`[data-pin="${b.dataset.setpin}"]`).value; if(!/^\d{4}$/.test(pn)) return toast("اكتب رقم سري من 4 أرقام",true); go({id:+b.dataset.setpin,pin:pn},"اتحفظ الرقم السري"); });
+  B.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>go({id:+b.dataset.act,active:b.dataset.v==="true"},b.dataset.v==="true"?"اتفعّل":"اتوقف"));
+}
+/* inspector PIN session: kept per screen, ends after 15 idle minutes */
+const QCI={on:false,last:Date.now(),ping:0,out:null,logout:null};
+function qcSessGet(){ if(QCI.mem!==undefined) return QCI.mem; try{ const v=JSON.parse(localStorage.getItem("qc_sess")||"null"); QCI.mem=v; return v; }catch(e){ return QCI.mem||null; } }
+function qcSessSet(v){ QCI.mem=v; try{ if(v) localStorage.setItem("qc_sess",JSON.stringify(v)); else localStorage.removeItem("qc_sess"); }catch(e){} }
+["pointerdown","keydown","touchstart"].forEach(t=>document.addEventListener(t,()=>{ QCI.last=Date.now(); const s=QCI.on&&qcSessGet();
+  if(s&&Date.now()-QCI.ping>120000){ QCI.ping=Date.now(); rpc("fx_staff_ping",{p_token:s.token}).then(r=>{ if(r&&r.ok===false){ qcSessSet(null); if(QCI.out) QCI.out(); } }).catch(()=>{}); } },{passive:true,capture:true}));
+setInterval(()=>{ if(QCI.on&&qcSessGet()&&Date.now()-QCI.last>15*60000&&QCI.out) QCI.out(); },20000);
 const QCW_CSS=SCALE_CSS+`
+.qcl{max-width:560px;margin:10px auto;text-align:center}
+.qcl-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.qcl-names button{font:inherit;font-weight:700;font-size:1.15rem;padding:18px 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.qcl-names button:hover{border-color:#1f3f8f}
+.qcl-dots{display:flex;justify-content:center;gap:14px;margin:6px 0}.qcl-dots i{width:20px;height:20px;border-radius:50%;border:2px solid #1f3f8f}.qcl-dots i.on{background:#1f3f8f}
+.qcl-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto}
+.qcl-pad button{font:inherit;font-size:1.8rem;font-weight:700;padding:16px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.qcl-pad button.ok{background:#0f7a4a;color:#fff;border-color:#0f7a4a}
+.qcin button{margin-inline-start:8px}
 .qw-lay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:900px){.qw-lay{grid-template-columns:1fr}}
 .qw-st{font-weight:700;font-size:.85rem;color:var(--muted);margin-top:4px}
@@ -4324,7 +4405,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
