@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261212142209";
+const APP_VERSION = "20261212145123";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3522,13 +3522,16 @@ async function viewQCW(){
   const inspHd=()=>{ const s1=pinReq&&qcSessGet(); return pinReq?(s1?`<div class="sub qcin">الفاحص: <b>${esc(s1.name)}</b> 🔒 <button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<div class="sub">الفاحص: <b>محدش داخل</b></div>`):`<div class="sub">الفاحص: <b>${esc(insp||"—")}</b></div>`; };
   const qcOut=async reason=>{ const s1=qcSessGet(); qcSessSet(null); insp=""; F.m=null; if(s1) try{ await rpc("fx_staff_logout",{p_token:s1.token,p_reason:reason||"logout"}); }catch(e){} toast(reason==="idle"?"اتعمل خروج لوحده: 15 دقيقة من غير شغل":"اتعمل خروج. الفاحص اللي بعدك يدخل باسمه."); draw(); };
   QCI.out=()=>{ if(S.tab==="qcw"&&document.getElementById("qwb")) qcOut("idle"); else { const s1=qcSessGet(); qcSessSet(null); if(s1) rpc("fx_staff_logout",{p_token:s1.token,p_reason:"idle"}).catch(()=>{}); } };
+  const STN0={}; (d.qc_stations||[]).forEach(s=>STN0[s.code]=s);
   const loginPanel=()=>{ const L=staff.filter(x=>x.pin); let pick=null, pin="";
     const paint=()=>{ $("#qwb").innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div>
       <section class="card pad stack qcl"><h2 style="margin:0">ابدأ الفحص</h2>
         ${pick?`<div class="sub">اكتب رقمك السري يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-qcb>مش أنا</button></div>
           <div class="qcl-dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div>
           <div class="qcl-pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button type="button" data-k="${k}" class="${k==="✓"?"ok":""}">${k}</button>`).join("")}</div><div id="qclm"></div>`
-        :`<div class="sub">دوس على اسمك</div><div class="qcl-names">${L.map(x=>`<button type="button" data-sid="${x.id}">${esc(x.name)}${x.shift||x.qrole&&x.qrole!=="inspector"?`<small style="display:block;font-weight:400;font-size:.8rem">${x.qrole==="head"?"رئيس قسم الجودة":x.qrole==="shift_sup"?"مشرف وردية":"وردية "+x.shift}</small>`:""}</button>`).join("")}</div>
+        :`<div class="sub">دوس على اسمك</div>${(()=>{ const nb=x=>`<button type="button" data-sid="${x.id}">${esc(x.name)}<small style="display:block;font-weight:400;font-size:.8rem">${x.qrole==="head"?"رئيس قسم الجودة":x.qrole==="shift_sup"?"مشرف وردية":(x.stations||[]).length?esc((x.stations||[]).map(c=>(STN0[c]||{name:c}).name).join("، ")):"عامل فحص"}</small></button>`;
+          const on=L.filter(x=>x.on), off=L.filter(x=>!x.on);
+          return (on.length?`<div class="flabel">في الوردية دي</div><div class="qcl-names">${on.map(nb).join("")}</div>`:"")+(off.length?`${on.length?`<div class="flabel" style="margin-top:8px">مش متوزّع على الوردية دي</div>`:""}<div class="qcl-names ${on.length?"qcl-off":""}">${off.map(nb).join("")}</div>`:""); })()}
           <div class="sub">اسمك مش موجود؟ اطلب من أدمن السيستم يضيفك ويديك رقم سري.</div>`}</section>`;
       const B=$("#qwb"); B.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ F.tab=b.dataset.tab; draw(); });
       B.querySelectorAll("[data-sid]").forEach(b=>b.onclick=()=>{ pick=L.find(x=>String(x.id)===b.dataset.sid); pin=""; paint(); });
@@ -3539,7 +3542,7 @@ async function viewQCW(){
       if(pin.length<4) return; const tried=pin; pin="";
       try{ const r=await rpc("fx_staff_login",{p_staff:pick.id,p_pin:tried,p_device:(navigator.userAgent||"").slice(0,80)});
         if(!r||r.error||!r.token){ paint(); $("#qclm").innerHTML=`<div class="msg err">${esc((r&&r.error)||"الدخول ماتمش.")}</div>`; return; }
-        qcSessSet({token:r.token,id:r.id,name:r.name}); insp=r.name; QCI.last=Date.now(); toast("أهلاً "+r.name); draw();
+        qcSessSet({token:r.token,id:r.id,name:r.name,stations:r.stations||[]}); insp=r.name; QCI.last=Date.now(); toast("أهلاً "+r.name); draw();
       }catch(x){ paint(); $("#qclm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
     paint();
     const kh=e=>{ if(!document.querySelector(".qcl-pad")){ document.removeEventListener("keydown",kh); return; } if(/^[0-9]$/.test(e.key)) key(e.key); else if(e.key==="Backspace") key("⌫"); else if(e.key==="Enter") key("✓"); };
@@ -3554,7 +3557,7 @@ async function viewQCW(){
   const short=n=>String(n||"").replace(/\s*\(.*?\)/g,"");
   const pill=g=>`<span class="qp" style="background:${GCOL[g]||"#777"}">${GR_AR[g]||""}</span>`;
   const mnum=x=>esc((String(x.name).match(/\d+(\/\d+)?/)||[x.code])[0]), mpre=x=>esc(String(x.name).replace(/\s*\d+.*$/,"")||"");
-  const tabs=()=>`<div class="qd-tabs">${[["insp","فحص"],["hand",`تسليم للمخزن${+P.rolls?` <span class="num">${P.rolls}</span>`:""}`],["rck",`إعادة فحص${RKN()?` <span class="num">${RKN()}</span>`:""}`],["rep","تقارير"]].map(([k,l])=>`<button class="${F.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>`;
+  const tabs=()=>`<div class="qd-tabs">${[["insp","فحص"],["hand",`تسليم للمخزن${+P.rolls?` <span class="num">${P.rolls}</span>`:""}`],["roster","الوردية"],["rck",`إعادة فحص${RKN()?` <span class="num">${RKN()}</span>`:""}`],["rep","تقارير"]].map(([k,l])=>`<button class="${F.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>`;
   const RKN=()=>{ const k=d.rck||{}; return d.can_confirm&&!d.can?(+k.wh||0):(+k.open||0); };
   const kpis=()=>{ const g=[+T.g1||0,+T.g2||0,+T.g3||0], gt=g[0]+g[1]+g[2];
     return `<div class="qd-kp">
@@ -3655,7 +3658,7 @@ async function viewQCW(){
       ${people.length?(pick?`<div class="sub">الرقم السري يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-pb>مش أنا</button></div>
         <div class="qcl-dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div>
         <div class="qcl-pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button type="button" data-k="${k}" class="${k==="✓"?"ok":""}">${k}</button>`).join("")}</div>`
-       :`<div class="qcl-names">${people.map(x=>`<button type="button" data-pid="${x.id}">${esc(x.name)}<small style="display:block;font-weight:400;font-size:.8rem">${QR_AR[x.qrole]||""}${x.shift?` · وردية ${x.shift}`:""}</small></button>`).join("")}</div>`)
+       :`<div class="qcl-names">${people.map(x=>`<button type="button" data-pid="${x.id}">${esc(x.name)}<small style="display:block;font-weight:400;font-size:.8rem">${QR_AR[x.qrole]||""}</small></button>`).join("")}</div>`)
        :`<div class="msg warn">مفيش حد عنده الصلاحية دي لسه. أدمن السيستم يحدد الأدوار من صفحة «المستخدمين والأرقام السرية».</div>`}
       <div id="psm"></div></div>${sheetClose}`);
       const H=$("#sheet"); H.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{ pick=people.find(x=>String(x.id)===b.dataset.pid); pin=""; keep(); paint(); });
@@ -3760,6 +3763,51 @@ async function viewQCW(){
         toast(r.back_to_wh?"اتعمد. التوب في قايمة التسليم للمخزن تاني.":"اتعمد"); if(r.changed&&r.roll) showRollLabel(r.roll); rck(); };
       pinSheet(`اعتماد إعادة فحص <span class="num">${esc(c.roll.no)}</span>`,ppl,extra,fin,()=>{ const a=$("#rkadm"); if(a) a.onclick=async()=>{ const ex={}; $("#sheet").querySelectorAll("[data-x]").forEach(i=>{ if(i.type!=="radio"||i.checked) ex[i.dataset.x]=i.value; }); try{ const r=await fin(null,null,ex); if(r&&r.error) toast(r.error,true); }catch(x){ toast(errText(x),true); } }; }); });
   };
+  /* ===== inspection shift roster: 3 shifts from 8 AM; supervisor + inspection workers on inspection machines ===== */
+  const SLOT_N=["الأولى","التانية","التالتة"];
+  const roster=async()=>{ const B=$("#qwb");
+    B.innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div><div class="state">بيحمّل…</div>`; bindCommon(B);
+    let R; try{ R=await rpc("fx_qc_roster",{p_date:F.rday||null}); }catch(x){ B.innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div><div class="msg err">${esc(errText(x))}</div>`; bindCommon(B); return; }
+    F.rday=R.day; const me=qcSessGet(), meS=me&&(R.staff||[]).find(x=>x.id===me.id), tok=(me||{}).token||null;
+    const canEd=!S.me.preview&&((meS&&["shift_sup","head"].includes(meS.qrole))||S.me.role==="admin");
+    const STN={}; (R.stations||[]).forEach(s=>STN[s.code]=s); const today=R.day===R.today, now=Date.now();
+    const chip=c=>{ const s=STN[c]||{name:c,kind:"closed"}; return `<span class="qp" style="background:${s.kind==="open"?"#0e8a7d":"#1f3f8f"}">${esc(s.name)}</span>`; };
+    const act=r=>!r.cancelled&&!r.ended;
+    const card=sl=>{ const L=(R.rows||[]).filter(r=>r.slot===sl.slot), A=L.filter(act), sup=A.find(r=>r.role==="sup"), ins=L.filter(r=>r.role==="insp");
+      const live=today&&sl.slot===R.slot_now, st=(R.stats||[]).find(z=>z.slot===sl.slot)||{};
+      const free=live?(R.stations||[]).filter(s=>!A.some(r=>r.role==="insp"&&r.stations.includes(s.code))):[];
+      return `<section class="card pad stack ${live?"rs-live":""}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <b>الوردية ${SLOT_N[sl.slot-1]} · <span class="num">${hm(sl.start)} ← ${hm(sl.end)}</span>${live?` <span class="qp" style="background:#0f7a4a">دلوقتي</span>`:""}</b>
+        <span class="sub"><span class="num">${st.rolls||0}</span> توب · <span class="num">${fmt(st.kg||0)}</span> كجم${st.rolls?` · A <span class="num">${st.g1}</span> · B <span class="num">${st.g2}</span> · C <span class="num">${st.g3}</span>`:""}</span></div>
+        ${sup?`<div class="qd-row"><span>المشرف: <b>${esc(sup.name)}</b> <span class="sub">سجّله ${esc(sup.by||"")}</span></span>${canEd?`<span class="row" style="gap:6px"><button class="btn sm" data-qre="${sup.id}">سلّم</button><button class="btn sm" data-qrc="${sup.id}">إلغاء</button></span>`:""}</div>`
+             :`<div class="msg ${live?"err":"warn"}">لسه مفيش مشرف على الوردية دي.</div>`}
+        ${L.filter(r=>r.role==="sup"&&!act(r)).map(r=>`<div class="sub">المشرف ${esc(r.name)} ${r.cancelled?"اتلغى":"سلّم "+hm(r.ended)}</div>`).join("")}
+        ${ins.map(r=>`<div class="qd-row ${act(r)?"":"rs-off"}"><div><b>${esc(r.name)}</b> ${r.stations.map(chip).join(" ")}<div class="sub"><span class="num">${r.rolls}</span> توب · <span class="num">${fmt(r.kg)}</span> كجم${r.cancelled?` · اتلغى${r.cancel_note?" ("+esc(r.cancel_note)+")":""}`:r.ended?` · سلّم <span class="num">${hm(r.ended)}</span>`:""}</div></div>
+          ${canEd&&act(r)?`<span class="row" style="gap:6px"><button class="btn sm" data-qre="${r.id}">العامل سلّم</button><button class="btn sm" data-qrc="${r.id}">إلغاء</button></span>`:""}</div>`).join("")||`<div class="sub">لسه مفيش عمال فحص متوزعين.</div>`}
+        ${free.length&&A.some(r=>r.role==="insp")?`<div class="msg warn">مكن فحص من غير عامل: ${free.map(s=>esc(s.name)).join("، ")}</div>`:""}
+        ${canEd?`<div class="rs-add" data-sl="${sl.slot}"><select data-rr><option value="insp">عامل فحص</option><option value="sup">مشرف الوردية</option></select>
+          <select data-rn></select><span class="rs-st">${(R.stations||[]).map(s=>`<label class="chip"><input type="checkbox" value="${s.code}"> ${esc(s.name)}</label>`).join("")}</span>
+          <button class="btn sm primary" data-radd>ضيف</button></div>`:""}</section>`; };
+    B.innerHTML=`<div class="qd-hd">${inspHd()}${tabs()}</div>
+      <div class="row wrapbtns"><button class="btn sm" data-rday="-1">‹ اليوم اللي قبله</button><input type="date" id="rsd" value="${esc(R.day)}" style="flex:0 1 170px"><button class="btn sm" data-rday="1">اليوم اللي بعده ›</button>
+        ${today?"":`<button class="btn sm" data-rday="0">النهارده</button>`}${canEd&&R.has_prev?`<button class="btn sm" id="rscp">انسخ توزيع اليوم اللي قبله</button>`:""}</div>
+      ${canEd?"":`<div class="sub">التوزيع بيسجّله مشرف الوردية أو رئيس قسم الجودة بعد ما يدخل باسمه ورقمه السري.</div>`}
+      <div class="sub">مكن الفحص المقفول بيفحص أتواب مقفولة بس. مكن الفحص المفتوح بيفحص المفتوح والمقفول.</div>
+      ${(R.slots||[]).map(card).join("")}`;
+    bindCommon(B);
+    const go=async(fn,args,ok)=>{ try{ await rpc(fn,args); toast(ok); roster(); }catch(x){ toast(errText(x),true); } };
+    B.querySelectorAll("[data-rday]").forEach(b=>b.onclick=()=>{ const k=+b.dataset.rday; if(!k){ F.rday=null; } else { const t=new Date(R.day+"T12:00:00"); t.setDate(t.getDate()+k); F.rday=t.toISOString().slice(0,10); } roster(); });
+    $("#rsd").onchange=e=>{ F.rday=e.target.value||null; roster(); };
+    if($("#rscp")) $("#rscp").onclick=()=>go("fx_qc_roster_copy",{p_day:R.day,p_token:tok},"اتنسخ التوزيع");
+    B.querySelectorAll("[data-qre]").forEach(b=>b.onclick=()=>go("fx_qc_roster_end",{p_id:+b.dataset.qre,p_token:tok,p_cancel:false,p_note:null},"اتسجّل التسليم"));
+    B.querySelectorAll("[data-qrc]").forEach(b=>b.onclick=()=>go("fx_qc_roster_end",{p_id:+b.dataset.qrc,p_token:tok,p_cancel:true,p_note:null},"اتلغى"));
+    B.querySelectorAll(".rs-add").forEach(f=>{ const rr=f.querySelector("[data-rr]"), rn=f.querySelector("[data-rn]"), rs=f.querySelector(".rs-st");
+      const fill=()=>{ const sup=rr.value==="sup"; const P=(R.staff||[]).filter(x=>sup?["shift_sup","head"].includes(x.qrole):true);
+        rn.innerHTML=`<option value="">اختار الاسم</option>`+P.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(""); rs.hidden=sup; };
+      rr.onchange=fill; fill();
+      f.querySelector("[data-radd]").onclick=()=>{ if(!rn.value) return toast("اختار الاسم",true);
+        go("fx_qc_roster_save",{p_data:{qc_token:tok,day:R.day,slot:+f.dataset.sl,staff:+rn.value,role:rr.value,stations:[...rs.querySelectorAll("input:checked")].map(i=>i.value)}},"اتسجّل"); }; });
+  };
   const bindCommon=B=>{
     B.querySelectorAll("[data-rk]").forEach(b=>b.onclick=()=>{ F.tab="rck"; F.rpick=+b.dataset.rk; F.rwhy=""; draw(); });
     B.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ F.tab=b.dataset.tab; draw(); });
@@ -3774,8 +3822,10 @@ async function viewQCW(){
     if(pinReq&&can&&!qcSessGet()&&((F.tab||"insp")==="insp")){ closeFull(); loginPanel(); return; }
     if(m&&o){ drawDef(m,o); return; }
     closeFull();
-    if(F.tab==="hand") hand(); else if(F.tab==="rep") rep(); else if(F.tab==="rck") rck(); else home(); };
+    if(F.tab==="hand") hand(); else if(F.tab==="rep") rep(); else if(F.tab==="rck") rck(); else if(F.tab==="roster") roster(); else home(); };
   const drawDef=(m,o)=>{ if(!F.gManual) F.grade=sugg();
+    { const my=(qcSessGet()||{}).stations||[], QS=d.qc_stations||[], ok=c=>{ const s=QS.find(x=>x.code===c); return s&&!(o.open&&s.kind==="closed"); };
+      if(!F.stn||!ok(F.stn)) F.stn=my.find(ok)||(o.open?(QS.find(x=>x.kind==="open")||{}).code:null)||null; }
     if(F.w===undefined){ const nw=(m.workers||[]).find(x=>x.now); F.w=nw?nw.id:null; }
     const wl=[...new Map((m.workers||[]).map(x=>[x.id,x])).values()];
     if(F.w&&!wl.some(x=>x.id===F.w)&&WK[F.w]) wl.push({id:F.w,name:WK[F.w].name,extra:true});
@@ -3802,7 +3852,7 @@ async function viewQCW(){
       <div class="dq-f"><small><b>2</b>العامل</small><div class="qw-chips">${wl.map(x=>`<button class="dq-c ${F.w===x.id?"on":""}" data-w="${x.id}">${esc(x.name)}${x.now?` · متوزّع`:x.extra?` · مش متوزّع`:""}</button>`).join("")}<button class="dq-c ${F.w===null?"on":""}" data-w="">حسب الوردية</button></div>
         <input type="text" id="qwwk" class="dq-in" list="qwwl" placeholder="+ عامل تاني"><datalist id="qwwl">${(d.workers||[]).map(w=>`<option value="${esc(w[1])}">`).join("")}</datalist></div>
       <div class="dq-f"><small style="display:flex;align-items:center"><b>3</b>الوزن<span id="scst" class="sc-st"></span><button class="sc-gear" id="scgear" title="إعداد الميزان">⚙</button></small><div id="qwkgw"></div><div class="dq-s" id="qwkgh">كجم</div></div>
-      <div class="dq-f"><small><b>4</b>الفاحص</small>${pinReq?`<div class="dq-v">${esc(insp)} 🔒</div><div class="dq-s"><button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<input id="qwin" class="dq-in" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}
+      <div class="dq-f"><small><b>4</b>الفاحص</small>${pinReq?`<div class="dq-v">${esc(insp)} 🔒</div>${(d.qc_stations||[]).length?`<div class="qw-chips" style="margin:4px 0">${(d.qc_stations||[]).map(s=>`<button class="dq-c ${F.stn===s.code?"on":""}" data-stn="${s.code}" ${o.open&&s.kind==="closed"?"disabled title=\"التوب مفتوح\"":""}>${esc(s.name.replace("فحص ",""))}</button>`).join("")}</div>`:""}<div class="dq-s"><button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<input id="qwin" class="dq-in" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}
         <div class="dq-2"><label>العرض سم<input id="qwwd" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.width||"")}" style="${wd>0.03?"border-color:#c0392b":""}"></label><label>الجرام<input id="qwgs" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.gsm||"")}"></label></div></div>
       <div class="dq-res"><div class="dq-sum"><b>العيوب:</b>${on.length?on.map(([k,v])=>`<span style="background:${GC[TT[k].grp]||"#555"}">${esc(DEF_SHORT[k]||short(TT[k].name))} ${v}</span>`).join("")+`<b class="num">= ${tot}</b>`:`<span style="background:none;color:var(--muted)">مفيش</span>`}</div>
         <div class="dq-gl"><small>الدرجة</small><div class="qw-g">${["1","2","3"].map(g=>`<button class="g${g} ${F.grade===g?"on":""}" data-g="${g}">${GR_AR[g]}</button>`).join("")}</div>${F.gManual?`<button class="linkbtn" id="dqauto" title="رجّع اقتراح البرنامج">↺ ${GR_AR[sugg()]}</button>`:""}</div>
@@ -3843,6 +3893,7 @@ async function viewQCW(){
     if(S.qwSub) SCALE.subs.delete(S.qwSub); S.qwSub=wpaint; SCALE.subs.add(wpaint); wpaint();
     B.querySelector("#qwwd").oninput=e=>{ F.width=e.target.value; const w=parseFloat(F.width); e.target.style.borderColor=tg.width&&w>0&&Math.abs(w-tg.width)/tg.width>0.03?"#c0392b":""; };
     B.querySelector("#qwgs").oninput=e=>{ F.gsm=e.target.value; };
+    B.querySelectorAll("[data-stn]").forEach(b=>b.onclick=()=>{ F.stn=b.dataset.stn; draw(); });
     if(B.querySelector("#qwin")) B.querySelector("#qwin").onchange=e=>{ insp=e.target.value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} };
     if(B.querySelector("#qwnote")) B.querySelector("#qwnote").oninput=e=>{ F.note=e.target.value; };
     if(B.querySelector("#qwgo")) B.querySelector("#qwgo").onclick=e=>{ if(B.querySelector("#qwin")){ insp=B.querySelector("#qwin").value.trim(); try{ localStorage.setItem("qc_insp",insp); }catch(x){} } save(e); };
@@ -3859,7 +3910,7 @@ async function viewQCW(){
       if(!insp) return err(pinReq?"لازم الفاحص يدخل باسمه ورقمه السري.":"اكتب اسم الفاحص.");
       busyBtn(e.target,true);
       const num=x=>{ const n=parseFloat(String(x||"").replace(",",".")); return n>0?n:null; };
-      try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,qc_token:pinReq?((qcSessGet()||{}).token||null):null,defects:F.def,decision:F.dec||[],note:(F.note||"").trim()||null,width:num(F.width),gsm:num(F.gsm),kg_src:F.kgSrc}});
+      try{ const r=await rpc("fx_qc_roll_save",{p_data:{machine:F.m,kg,grade:F.grade,worker:F.w||null,inspector:insp,qc_token:pinReq?((qcSessGet()||{}).token||null):null,station:F.stn||null,defects:F.def,decision:F.dec||[],note:(F.note||"").trim()||null,width:num(F.width),gsm:num(F.gsm),kg_src:F.kgSrc}});
         if(F.kgSrc==="scale") SCALE.needEmpty=true; F.manual=false;
         toast(`اتسجّل ${r.roll.no} · ${r.roll.kg} كجم · ${GR_AR[r.roll.grade]}${r.mismatch?" · اتبعت تنبيه لمدير المصنع":""}`);
         F.kg=""; F.def={}; F.grade="1"; F.gManual=false; F.dec=[]; F.note=""; F.showNote=false; F.width=""; F.gsm=""; F.w=undefined; printRoll(r.roll); viewQCW();
@@ -3880,19 +3931,18 @@ async function viewUsers(){
   const DN=Object.fromEntries(STAFF_DEPTS), L=d.staff||[], known=new Set(L.map(x=>x.name));
   const sug=(d.names||[]).filter(n=>n&&!known.has(n));
   const QRO=[["inspector","عامل فحص"],["shift_sup","مشرف وردية"],["head","رئيس قسم الجودة"]];
-  const shSel=(id,v)=>`<select data-qs="${id}" style="min-width:140px;max-width:160px"><option value="">من غير وردية</option>${[1,2,3].map(n=>`<option value="${n}" ${+v===n?"selected":""}>وردية ${n}</option>`).join("")}</select>`;
   const qrSel=(id,v)=>`<select data-qr="${id}" style="max-width:170px">${QRO.map(([k,l])=>`<option value="${k}" ${v===k?"selected":""}>${l}</option>`).join("")}</select>`;
   const pinIn=id=>`<input type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" class="num" data-pin="${id}" placeholder="4 أرقام" style="max-width:110px;text-align:center;letter-spacing:.3em" dir="ltr">`;
   $("#usb").innerHTML=`<div class="sub">كل موظف بيدخل باسمه ورقم سري من 4 أرقام. محطة الجودة بتبدأ تطلب الدخول أول ما يبقى فيه فاحص واحد على الأقل ليه رقم سري. الرقم السري بيتحفظ متشفّر ومحدش يقدر يشوفه، ولو اتنسي اعمل رقم جديد.</div>
    <section class="card pad stack"><div class="flabel">ضيف موظف</div>
-     <div class="row wrapbtns"><input type="text" id="usn" placeholder="الاسم" style="flex:2;min-width:160px"><select id="usd" style="flex:1;min-width:130px">${STAFF_DEPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>${pinIn("new")}<span id="usqr" class="row" style="gap:6px;flex-wrap:nowrap">${qrSel("new","inspector")}${shSel("new","")}</span><button class="btn primary" id="usadd">ضيف</button></div>
-     <div class="sub">في الجودة 3 ورديات: عمال الفحص كل واحد على ورديته، ومشرفين الورديات بيلفّوا على الورديات فمالهمش وردية ثابتة، وفوقهم رئيس قسم الجودة. عامل الفحص بيفحص، مشرف الوردية بيوافق على طلبات إعادة الفحص، ورئيس القسم بيعتمد نتيجتها.</div>
+     <div class="row wrapbtns"><input type="text" id="usn" placeholder="الاسم" style="flex:2;min-width:160px"><select id="usd" style="flex:1;min-width:130px">${STAFF_DEPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>${pinIn("new")}<span id="usqr" class="row" style="gap:6px;flex-wrap:nowrap">${qrSel("new","inspector")}</span><button class="btn primary" id="usadd">ضيف</button></div>
+     <div class="sub">في الجودة 3 ورديات ومحدش ثابت على وردية: توزيع كل وردية بيتسجّل من تبويب «الوردية» في محطة الجودة. عامل الفحص بيفحص، مشرف الوردية بيوافق على طلبات إعادة الفحص، ورئيس القسم بيعتمد نتيجتها.</div>
      ${sug.length?`<div class="sub">أسماء فاحصين اتكتبت قبل كده على الأتواب: ${sug.map(n=>`<button class="chip" data-sug="${esc(n)}">${esc(n)}</button>`).join(" ")}</div>`:""}<div id="usm"></div></section>
    ${STAFF_DEPTS.map(([k,l])=>{ const G=L.filter(x=>x.dept===k); if(!G.length) return "";
      return `<section class="card pad stack"><div class="flabel">${l} · <span class="num">${G.length}</span></div>${G.map(x=>`<div class="row-i" style="align-items:center">
        <div class="mid"><div class="t">${x.online?`<span style="color:var(--ok)">●</span> `:""}${esc(x.name)}${x.active?"":` <span class="badc">موقوف</span>`}${x.locked?` <span class="badc">مقفول 5 دقايق</span>`:""}</div>
-       <div class="m">${x.dept==="quality"?esc(QRO.find(q=>q[0]===(x.qrole||"inspector"))[1])+(x.shift?` · وردية ${x.shift}`:"")+" · ":""}${x.pin?"ليه رقم سري":`<b style="color:var(--warn)">مفيش رقم سري</b>`}${x.last?` · آخر دخول ${esc(dday(x.last))}`:""}</div></div>
-       <div class="row wrapbtns" style="gap:6px">${x.dept==="quality"?qrSel(x.id,x.qrole||"inspector")+((x.qrole||"inspector")==="inspector"?shSel(x.id,x.shift):""):""}${pinIn(x.id)}<button class="btn sm" data-setpin="${x.id}">${x.pin?"رقم جديد":"حط رقم"}</button><button class="btn sm ${x.active?"danger":""}" data-act="${x.id}" data-v="${x.active?"false":"true"}">${x.active?"وقّف":"فعّل"}</button></div></div>`).join("")}</section>`; }).join("")}
+       <div class="m">${x.dept==="quality"?esc(QRO.find(q=>q[0]===(x.qrole||"inspector"))[1])+" · ":""}${x.pin?"ليه رقم سري":`<b style="color:var(--warn)">مفيش رقم سري</b>`}${x.last?` · آخر دخول ${esc(dday(x.last))}`:""}</div></div>
+       <div class="row wrapbtns" style="gap:6px">${x.dept==="quality"?qrSel(x.id,x.qrole||"inspector"):""}${pinIn(x.id)}<button class="btn sm" data-setpin="${x.id}">${x.pin?"رقم جديد":"حط رقم"}</button><button class="btn sm ${x.active?"danger":""}" data-act="${x.id}" data-v="${x.active?"false":"true"}">${x.active?"وقّف":"فعّل"}</button></div></div>`).join("")}</section>`; }).join("")}
    ${L.length?"":`<div class="state"><strong>لسه مفيش موظفين</strong><span>ضيف الفاحصين الأول عشان محطة الجودة تبدأ تطلب الدخول بالرقم السري.</span></div>`}`;
   const msg=(t,ok)=>$("#usm").innerHTML=`<div class="msg ${ok?"ok":"err"}">${esc(t)}</div>`;
   const go=async(data,okT)=>{ try{ await rpc("fx_staff_admin_save",{p_data:data}); toast(okT); viewUsers(); }catch(e){ msg(errText(e)); toast(errText(e),true); } };
@@ -3900,10 +3950,9 @@ async function viewUsers(){
   B.querySelectorAll("[data-pin]").forEach(i=>i.oninput=()=>{ i.value=i.value.replace(/\D/g,"").slice(0,4); });
   B.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ $("#usn").value=b.dataset.sug; $("#usd").value="quality"; });
   $("#usadd").onclick=()=>{ const n=$("#usn").value.trim(), pn=B.querySelector('[data-pin="new"]').value; if(!n) return msg("اكتب الاسم.");
-    if(pn&&!/^\d{4}$/.test(pn)) return msg("الرقم السري لازم يكون 4 أرقام."); go({name:n,dept:$("#usd").value,pin:pn||null,qrole:$("#usd").value==="quality"?B.querySelector('[data-qr="new"]').value:"inspector",shift:$("#usd").value==="quality"&&B.querySelector('[data-qr="new"]').value==="inspector"?B.querySelector('[data-qs="new"]').value:""},"اتضاف "+n); };
-  const syncQr=()=>{ $("#usqr").hidden=$("#usd").value!=="quality"; B.querySelector('[data-qs="new"]').hidden=B.querySelector('[data-qr="new"]').value!=="inspector"; }; $("#usd").onchange=syncQr; B.querySelector('[data-qr="new"]').onchange=syncQr; syncQr();
+    if(pn&&!/^\d{4}$/.test(pn)) return msg("الرقم السري لازم يكون 4 أرقام."); go({name:n,dept:$("#usd").value,pin:pn||null,qrole:$("#usd").value==="quality"?B.querySelector('[data-qr="new"]').value:"inspector"},"اتضاف "+n); };
+  const syncQr=()=>{ $("#usqr").hidden=$("#usd").value!=="quality"; }; $("#usd").onchange=syncQr; syncQr();
   B.querySelectorAll('[data-qr]:not([data-qr="new"])').forEach(s=>s.onchange=()=>go({id:+s.dataset.qr,qrole:s.value},"اتغيّر الدور"));
-  B.querySelectorAll('[data-qs]:not([data-qs="new"])').forEach(s=>s.onchange=()=>go({id:+s.dataset.qs,shift:s.value},"اتغيّرت الوردية"));
   B.querySelectorAll("[data-setpin]").forEach(b=>b.onclick=()=>{ const pn=B.querySelector(`[data-pin="${b.dataset.setpin}"]`).value; if(!/^\d{4}$/.test(pn)) return toast("اكتب رقم سري من 4 أرقام",true); go({id:+b.dataset.setpin,pin:pn},"اتحفظ الرقم السري"); });
   B.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>go({id:+b.dataset.act,active:b.dataset.v==="true"},b.dataset.v==="true"?"اتفعّل":"اتوقف"));
 }
@@ -3924,6 +3973,8 @@ const QCW_CSS=SCALE_CSS+`
 .qcl-pad button{font:inherit;font-size:1.8rem;font-weight:700;padding:16px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
 .qcl-pad button.ok{background:#0f7a4a;color:#fff;border-color:#0f7a4a}
 .qcin button{margin-inline-start:8px}
+.rs-live{outline:2px solid #0f7a4a}.rs-off{opacity:.55}.qcl-off button{opacity:.7}
+.rs-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}.rs-add select{max-width:200px}.rs-st{display:flex;flex-wrap:wrap;gap:4px}
 .rk-c{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.rk-c.done{opacity:.85}
 .rk-tw{overflow-x:auto}.rk-cmp{width:100%;border-collapse:collapse;font-size:.95rem}.rk-cmp th,.rk-cmp td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
 .rk-cmp thead th{font-size:.85rem;color:var(--muted)}.rk-cmp tr.chg td{background:rgba(192,57,43,.08);font-weight:700}
