@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261211185510";
+const APP_VERSION = "20261212064427";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1816,6 +1816,7 @@ function deptBoardHTML(d){ const b=DEPT_BOARD[d.id]; if(!b) return "";
   const nm=k=>(DEPTS.find(x=>x.id===k)||{}).n||k;
   return `<section class="board" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">
    <div class="bhead"><div class="bico">${BD_IC[d.id]||""}</div><div class="bht"><small>لوحة ${esc(d.n)}</small><h2>${esc(b.mission)}</h2></div></div>
+   <div class="brec"><span class="brec-i">📝</span><div><b>سجّل كل حاجة في السيستم يا بطل.</b><span>تعبك غالي علينا، وعايزين نشوفه ونقدّره. واللي مش متسجّل كأنه ماحصلش، فماتخليش شغلك الحلو يضيع من غير ما يبان.</span></div></div>
    ${b.letter?`<div class="bcreed"><div class="bct">✉️ لكل واحد في المبيعات</div>${b.letter.map(x=>`<p class="blt">${x}</p>`).join("")}<div class="bce">— إدارة صفار جروب</div></div>`:""}
    ${b.advice?`<div class="badv"><div class="bct">💬 نصايح لرجل المبيعات</div><ol>${b.advice.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
    ${d.id==="admin"?`<h3>التقييم العام للأقسام</h3><div id="ballscore" class="ball"><div class="state">بيحمّل التقييم…</div></div>`:admOpen()?`<div class="bscore" id="bscore"><div class="state">بيحسب كفاءة القسم…</div></div>`:""}
@@ -2073,8 +2074,8 @@ body.simui .side{background:#101b2e}
 .badv ol{margin:0;padding:0 22px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 22px}
 .badv li{line-height:1.7;font-size:.95rem}.badv li::marker{color:var(--sc);font-weight:800}
 @media (max-width:900px){.bcg,.badv ol{grid-template-columns:1fr}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.bcreed,.badv,.bio,.bcard,.blinks,.bscore,.ball,.dmap,.dgates,.dplay,.tgrid,.ddays){--sd:var(--st)}}
-:root[data-theme="dark"] :is(.bcreed,.badv,.bio,.bcard,.blinks,.bscore,.ball,.dmap,.dgates,.dplay,.tgrid,.ddays){--sd:var(--st)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.brec,.bcreed,.badv,.bio,.bcard,.blinks,.bscore,.ball,.dmap,.dgates,.dplay,.tgrid,.ddays){--sd:var(--st)}}
+:root[data-theme="dark"] :is(.brec,.bcreed,.badv,.bio,.bcard,.blinks,.bscore,.ball,.dmap,.dgates,.dplay,.tgrid,.ddays){--sd:var(--st)}
 .dtiles{margin:2px 0 6px}.mgrp{background:var(--surface);border:1px solid var(--line);border-right:6px solid var(--c);border-radius:14px;margin-top:8px;overflow:hidden}
 .mgrp summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none}.mgrp summary::-webkit-details-marker{display:none}
 .mgrp summary b{font-weight:800;color:var(--c);flex:1}.mgrp summary small{color:var(--mut)}.mgrp summary span{width:34px;height:34px;border-radius:10px;background:var(--t);display:flex;align-items:center;justify-content:center}
@@ -2140,6 +2141,9 @@ body.simui .side{background:#101b2e}
 .ao-act{font-size:.85rem;color:#27500A;font-weight:700}
 .admpill{border:0;background:#A32D2D;color:#fff;border-radius:12px;padding:4px 10px;font:inherit;font-weight:800;cursor:pointer}
 .dh-s{font-size:1rem;line-height:1.8;color:var(--sd);opacity:.9;margin:-2px 0 6px}
+.brec{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-right:6px solid var(--sc);border-radius:14px;padding:10px 14px}
+.brec-i{font-size:1.5rem;width:44px;height:44px;border-radius:12px;background:var(--st);display:flex;align-items:center;justify-content:center;flex:none}
+.brec b{display:block;font-weight:800;color:var(--sd);font-size:1.05rem}.brec span{font-size:.92rem;line-height:1.7}
 .dtip{margin-top:14px;border-radius:14px;padding:12px 16px;background:var(--st);border:1px dashed var(--sc);display:flex;gap:10px;flex-wrap:wrap;color:var(--sd)}
 body.simui .hero h1{letter-spacing:-.2px}
 @media (max-width:899px){.secstrip{margin-top:0}}
