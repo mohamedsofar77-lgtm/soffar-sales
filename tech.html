@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261212072311";
+const APP_VERSION = "20261212131156";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5645,35 +5645,45 @@ async function openSoCost(o){
      <div class="kvg"><span>الغزل للكيلو</span><b class="num">${fmt2(l.yarn_kg||0)}</b><span>الهالك (من المواصفة)</span><b class="num">${fmt2(l.waste_kg||0)}</b>
        ${l.kind!=="yarn"?`<span>تكلفة التشغيل/كجم</span><b>${editC?`<input type="number" inputmode="decimal" step="0.01" data-run="${l.id}" value="${l.run_kg??""}" style="max-width:110px">`:`<span class="num">${l.run_kg!=null?fmt2(l.run_kg):"—"}</span>`}</b>`:""}
        ${l.kind==="finished"?`<span>صباغة وتجهيز/كجم</span><b>${editC?`<input type="number" inputmode="decimal" step="0.01" data-dye="${l.id}" value="${l.dye_kg??""}" style="max-width:110px">`:`<span class="num">${l.dye_kg!=null?fmt2(l.dye_kg):"—"}</span>`}</b>`:""}
-       <span><b>التكلفة التقديرية/كجم</b></span><b class="num">${fmt2(l.total_kg||0)}</b>
+       <span><b>التكلفة التقديرية/كجم</b></span><b class="num" data-tk="${l.id}">${fmt2(l.total_kg||0)}</b>
        <span>سعر البيع/كجم</span><b>${editP?`<input type="number" inputmode="decimal" step="0.01" data-price="${l.id}" value="${l.price??""}" style="max-width:110px">`:`<span class="num">${l.price!=null?fmt2(l.price):"لسه"}</span>`}</b>
        <span>الهامش</span><b class="num" data-mg="${l.id}" style="color:${(+l.price||0)>=(+l.total_kg||0)?"var(--ok)":"var(--bad,#b42318)"}">${mg(+l.total_kg||0,+l.price||0)}</b></div>
    </div></div>`).join("")}
-   <div class="card pad kvg"><span>قيمة البيع</span><b class="num" id="sc_v">${sumV?money(sumV)+" ج":"لسه مفيش أسعار"}</b><span>التكلفة التقديرية</span><b class="num">${money(sumC)} ج</b><span>الهامش</span><b class="num" id="sc_m" style="color:${sumV&&sumV<sumC?"var(--bad,#b42318)":"var(--ok)"}">${tot(sumV,sumC)}</b>
+   <div class="card pad kvg"><span>قيمة البيع</span><b class="num" id="sc_v">${sumV?money(sumV)+" ج":"لسه مفيش أسعار"}</b><span>التكلفة التقديرية</span><b class="num" id="sc_c">${money(sumC)} ج</b><span>الهامش</span><b class="num" id="sc_m" style="color:${sumV&&sumV<sumC?"var(--bad,#b42318)":"var(--ok)"}">${tot(sumV,sumC)}</b>
      ${anyEst||anyMiss?`<span>تنبيه</span><b style="color:var(--warn)">${[anyEst&&"فيه غزل تقديري",anyMiss&&"فيه غزل من غير سعر"].filter(Boolean).join(" · ")}</b>`:""}</div>
    ${(d.need||[]).length?`<div class="flabel">احتياج الغزل (شامل الهالك)</div><div class="tbl"><table><thead><tr><th>الغزل</th><th>المطلوب</th><th>المتاح</th><th>القيمة</th></tr></thead><tbody>${d.need.map(n=>`<tr><td>${esc(n.name)}</td><td class="num">${fmt(n.kg)}</td><td class="num" style="color:${n.stock>=n.kg?"var(--ok)":"var(--bad,#b42318)"}">${fmt(n.stock)}</td><td class="num">${n.price?money(n.kg*n.price):"—"}</td></tr>`).join("")}</tbody></table></div>`:""}
    ${d.note?`<div class="sub">ملاحظة التكاليف: ${esc(d.note)}</div>`:""}
    <label ${editC||editP?"":"hidden"}><span>ملاحظة</span><input type="text" id="scn"></label><div id="scm"></div>
    <div class="row wrapbtns">${editC?`<button class="btn" id="scsave">احفظ واحسب</button><button class="btn primary grow" id="scok">اعتمد الفوركاست وابعت للإدارة</button><button class="btn danger" id="scback">رجّعه بملاحظة</button>`:""}
-     ${editP?`<button class="btn primary grow" id="spok">اعتمد السعر والأمر</button><button class="btn danger" id="spno">ارفض</button>`:""}<button class="btn" onclick="closeSheet()">قفل</button></div>`);
+     ${editP?`<button class="btn primary grow" id="spok">اعتمد السعر والأمر</button><button class="btn danger" id="spno">ارفض</button>`:""}<button class="btn" id="scclose">قفل</button></div>`);
   const collect=()=>L.map(l=>{ const x={line:l.id}; const r=document.querySelector(`[data-run="${l.id}"]`), dy=document.querySelector(`[data-dye="${l.id}"]`); x.run=r?r.value:(l.run_kg??""); x.dye=dy?dy.value:(l.dye_kg??"");
     const chs=[...document.querySelectorAll(`[data-ch="${l.id}"]`)]; if(chs.length){ const c={...(l.choices||{})}; chs.forEach(s=>{ if(s.value) c[s.dataset.i]=s.value; else delete c[s.dataset.i]; }); x.choices=c; } return x; });
   const err=e=>$("#scm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`;
   const back=()=>{ closeAllSheets(); setTimeout(()=>openSorder(o.id),60); if(S.tab==="sorders") viewSorders(); };
-  if($("#scsave")) $("#scsave").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); closeSheet(); openSoCost(o); }catch(e){ err(e); } };
-  if($("#scok")) $("#scok").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:true,p_note:$("#scn").value||""}); toast("اتعتمد الفوركاست واتبعت للإدارة"); back(); }catch(e){ err(e); } };
-  if($("#scback")) $("#scback").onclick=async()=>{ if(!$("#scn").value.trim()) return $("#scm").innerHTML=`<div class="msg err">اكتب سبب الرجوع في الملاحظة.</div>`; try{ await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:false,p_note:$("#scn").value}); toast("اترجع للمبيعات"); back(); }catch(e){ err(e); } };
+  if($("#scsave")) $("#scsave").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); SH.guard=null; closeSheet(); openSoCost(o); }catch(e){ err(e); } };
+  if($("#scok")) $("#scok").onclick=async()=>{ try{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:true,p_note:$("#scn").value||""}); SH.guard=null; toast("اتعتمد الفوركاست واتبعت للإدارة"); back(); }catch(e){ err(e); } };
+  if($("#scback")) $("#scback").onclick=async()=>{ if(!$("#scn").value.trim()) return $("#scm").innerHTML=`<div class="msg err">اكتب سبب الرجوع في الملاحظة.</div>`; try{ await rpc("fx_sorder_cost_decide",{p_id:o.id,p_approve:false,p_note:$("#scn").value}); SH.guard=null; toast("اترجع للمبيعات"); back(); }catch(e){ err(e); } };
   document.querySelectorAll("[data-tcard]").forEach(x=>x.onclick=()=>openTechCard(+x.dataset.tcard));
   /* margin follows the price while it is being typed, before saving */
+  /* cost per kg = yarn + waste + run + dye, recomputed from what is typed, before saving */
+  const numIn=(sel,def)=>{ const i=document.querySelector(sel); if(!i) return +def||0; const v=parseFloat(i.value); return isFinite(v)?v:0; };
   const remg=()=>{ let v=0,cs=0;
-    L.forEach(l=>{ const i=document.querySelector(`[data-price="${l.id}"]`), pr=i?(+i.value||0):(+l.price||0), tc=+l.total_kg||0; v+=pr*l.qty; cs+=tc*l.qty;
+    L.forEach(l=>{ const i=document.querySelector(`[data-price="${l.id}"]`), pr=i?(+i.value||0):(+l.price||0);
+      const tc=Math.round(((+l.yarn_kg||0)+(+l.waste_kg||0)+numIn(`[data-run="${l.id}"]`,l.run_kg)+numIn(`[data-dye="${l.id}"]`,l.dye_kg))*100)/100;
+      v+=pr*l.qty; cs+=tc*l.qty;
+      const t=document.querySelector(`[data-tk="${l.id}"]`); if(t) t.textContent=fmt2(tc);
       const m=document.querySelector(`[data-mg="${l.id}"]`); if(m){ m.innerHTML=mg(tc,pr); m.style.color=pr>=tc?"var(--ok)":"var(--bad,#b42318)"; } });
+    $("#sc_c").textContent=money(cs)+" ج";
     $("#sc_v").textContent=v?money(v)+" ج":"لسه مفيش أسعار"; $("#sc_m").innerHTML=tot(v,cs); $("#sc_m").style.color=v&&v<cs?"var(--bad,#b42318)":"var(--ok)"; };
-  document.querySelectorAll("[data-price]").forEach(inp=>{ inp.oninput=remg; inp.onchange=remg; inp.onkeyup=remg; });
+  let dirty=false; const mark=()=>{ dirty=true; remg(); };
+  document.querySelectorAll("[data-price],[data-run],[data-dye]").forEach(inp=>{ inp.oninput=mark; inp.onchange=mark; inp.onkeyup=remg; });
+  document.querySelectorAll("[data-ch]").forEach(sl=>sl.addEventListener("change",()=>{ dirty=true; }));
+  SH.guard={node:$("#sheet .sheet"), dirty:()=>dirty, save:editC?async()=>{ await rpc("fx_sorder_cost_save",{p_id:o.id,p_lines:collect()}); }:null};
+  $("#scclose").onclick=()=>shGuard(closeSheet);
   remg(); setTimeout(remg,300);
   const prices=()=>L.map(l=>{ const i=document.querySelector(`[data-price="${l.id}"]`); return {line:l.id,price:i?i.value:(l.price??"")}; });
-  if($("#spok")) $("#spok").onclick=async()=>{ try{ await rpc("fx_sorder_price_decide",{p_id:o.id,p_prices:prices(),p_approve:true,p_note:$("#scn").value||""}); toast("اتعتمد نهائي"); back(); }catch(e){ err(e); } };
-  if($("#spno")) $("#spno").onclick=async()=>{ try{ await rpc("fx_sorder_price_decide",{p_id:o.id,p_prices:prices(),p_approve:false,p_note:$("#scn").value||""}); toast("اترفض"); back(); }catch(e){ err(e); } };
+  if($("#spok")) $("#spok").onclick=async()=>{ try{ await rpc("fx_sorder_price_decide",{p_id:o.id,p_prices:prices(),p_approve:true,p_note:$("#scn").value||""}); SH.guard=null; toast("اتعتمد نهائي"); back(); }catch(e){ err(e); } };
+  if($("#spno")) $("#spno").onclick=async()=>{ try{ await rpc("fx_sorder_price_decide",{p_id:o.id,p_prices:prices(),p_approve:false,p_note:$("#scn").value||""}); SH.guard=null; toast("اترفض"); back(); }catch(e){ err(e); } };
 }
 async function viewOrder(){
   navRecord(); const v=$("#view");
@@ -6198,16 +6208,28 @@ function sheet(html){ const host=$("#sheet"), cur=host.querySelector(".sheet-bg"
     <span class="shstep num"></span>
     <button type="button" data-shnav="f" class="shb"><span class="shl" dir="auto">قدّام</span>${ICONS.fwd}</button>
     <button type="button" data-shnav="x" class="shx" aria-label="قفل" title="قفل">✕</button></div>${html}</div></div>`;
-  host.querySelector(".sheet-bg").onclick=e=>{ if(e.target.classList.contains("sheet-bg")) closeAllSheets(); };
+  host.querySelector(".sheet-bg").onclick=e=>{ if(e.target.classList.contains("sheet-bg")) shGuard(closeAllSheets); };
   shBar(); }
 /* programmatic close: if another side page opens right after, keep it in the history */
 function closeSheet(){ const host=$("#sheet"), cur=host&&host.querySelector(".sheet-bg"); if(host) host.innerHTML="";
   if(SH.pend) clearTimeout(SH.pend.t);
   if(cur) SH.pend={node:cur,t:setTimeout(()=>{ SH.pend=null; SH.back=[]; SH.fwd=[]; },700)}; else { SH.pend=null; SH.back=[]; SH.fwd=[]; } }
+/* a sheet can register SH.guard={dirty:()=>bool, save:async()=>{}|null}; closing it by hand then asks first */
+function shGuard(go){ const g=SH.guard, sh=$("#sheet .sheet");
+  if(!g||!g.node||!g.node.isConnected||!g.dirty()){ go(); return; }
+  if(!sh||sh.querySelector(".shguard")) return;
+  const bar=document.createElement("div"); bar.className="msg warn shguard";
+  bar.innerHTML=`<b>فيه تعديل ماتحفظش.</b> <span>لو قفلت دلوقتي التعديل هيضيع.</span><div class="row wrapbtns" style="margin-top:8px">${g.save?`<button class="btn sm primary" data-gs>احفظ واقفل</button>`:""}<button class="btn sm danger" data-gx>اقفل من غير حفظ</button><button class="btn sm" data-gk>ارجع كمّل</button></div>`;
+  bar.style.cssText="position:sticky;bottom:0;z-index:6;box-shadow:0 -6px 18px rgba(0,0,0,.12);margin-top:10px";
+  sh.appendChild(bar); bar.scrollIntoView({block:"nearest"});
+  bar.onclick=async e=>{ if(e.target.closest("[data-gk]")){ bar.remove(); return; }
+    if(e.target.closest("[data-gx]")){ SH.guard=null; go(); return; }
+    const b=e.target.closest("[data-gs]"); if(!b) return; b.disabled=true;
+    try{ await g.save(); SH.guard=null; go(); }catch(er){ b.disabled=false; bar.querySelector("span").textContent="الحفظ ماتمش: "+errText(er); } }; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-shnav]"); if(!b||!b.closest("#sheet")) return;
-  e.preventDefault(); const k=b.dataset.shnav; if(k==="b") shBack(); else if(k==="f") shFwd(); else closeAllSheets(); });
+  e.preventDefault(); const k=b.dataset.shnav; if(k==="b") shGuard(shBack); else if(k==="f") shGuard(shFwd); else shGuard(closeAllSheets); });
 document.addEventListener("keydown",e=>{ const h=$("#sheet"); if(!h||!h.querySelector(".sheet-bg")||document.querySelector(".lightbox")) return;
-  if(e.key==="Escape"){ closeAllSheets(); return; }
+  if(e.key==="Escape"){ shGuard(closeAllSheets); return; }
   if(e.altKey&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){ e.preventDefault(); (e.key==="ArrowRight")?shBack():shFwd(); } });
 
 /* ============ reserve ============ */
