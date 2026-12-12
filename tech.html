@@ -1112,7 +1112,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261212145123";
+const APP_VERSION = "20261212151445";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3595,29 +3595,93 @@ async function viewQCW(){
       if(hit){ F.q=""; F.m=hit.code; F.w=undefined; F.def={}; F.kg=""; F.width=""; F.gsm=""; F.gManual=false; F.dec=[]; F.note=""; draw(); } };
     bindCommon(B);
   };
-  const hand=()=>{ const L=d.pending_list||[]; F.sel=F.sel||{}; const sel=L.filter(r=>F.sel[r.id]); const skg=sel.reduce((a,r)=>a+(+r.kg||0),0);
-    $("#qwb").innerHTML=`<div class="qd-hd"><div class="sub">الأتواب اللي اتفحصت ولسه ماتسلّمتش لمخزن الخام</div>${tabs()}</div>
+  const hand=()=>{ const num=v=>{ const n=parseFloat(String(v??"").replace(",",".")); return isFinite(n)?n:null; }; const PL=d.pallets||[], RT=d.returned||[], H=d.handovers||[], isWh=d.can_confirm&&!S.me.preview;
+    const days=[...new Set(PL.map(p=>p.qday))].sort();
+    const L=d.pending_list||[]; F.sel=F.sel||{}; const sel=L.filter(r=>F.sel[r.id]); const skg=sel.reduce((a,r)=>a+(+r.kg||0),0);
+    const hoSt=h=>{ const P=h.pallets||[]; if(h.confirmed_at) return `<span class="qp" style="background:#0f7a4a">استلمها المخزن</span>`;
+      return `<span class="qp" style="background:#b7791f">مستني المخزن${P.length?` · <span class="num">${P.filter(p=>p.status==="done").length}/${P.length}</span> طبلية`:""}</span>`; };
+    $("#qwb").innerHTML=`<div class="qd-hd"><div class="sub">الأتواب بتتحط على طبلية الماكينة في مخزن الجودة، وتاني يوم إنتاج اليوم كله يتسلّم لمخزن الخام.</div>${tabs()}</div>
     ${(d.rck&&+d.rck.wh&&d.can_confirm)?`<div class="msg warn row" style="justify-content:space-between;align-items:center">الجودة طالبة <b class="num">${d.rck.wh}</b> توب يرجعوا لإعادة الفحص<button class="btn sm primary" data-tab="rck">شوف الطلبات</button></div>`:""}
     <div class="qd-main" style="grid-template-columns:1.4fr 1fr">
-      <section class="card pad stack"><div class="qd-h">مستني التسليم <small><span class="num">${L.length}</span> توب · <span class="num">${fmt(P.kg||0)}</span> كجم</small></div>
-        <input type="text" id="qhs" class="qd-q" placeholder="🔎 سكان باركود التوب أو اكتب رقمه: REQ-549/5">
-        <div class="row wrapbtns"><button class="btn sm" id="qhall">${sel.length===L.length&&L.length?"شيل الكل":"اختار الكل"}</button></div>
-        <div class="qh-list">${L.map(r=>`<label class="qh-r ${F.sel[r.id]?"on":""}"><input type="checkbox" data-hs="${r.id}" ${F.sel[r.id]?"checked":""}><b class="num">${esc(r.no)}</b><span>${esc(r.machine)}</span><span>${esc(short(r.spec||""))}</span><b class="num">${esc(String(r.kg))}</b>${pill(r.grade)}</label>`).join("")||`<div class="sub">كل الأتواب اتسلّمت.</div>`}</div>
-        ${can&&L.length?`<div class="qh-go"><span>مختار <b class="num">${sel.length}</b> توب · <b class="num">${fmt(skg)}</b> كجم</span><button class="btn primary" id="qhgo" ${sel.length?"":"disabled"}>اعمل إذن تسليم للمخزن</button></div>`:""}<div id="qhmsg"></div></section>
+      <div class="stack">
+      <section class="card pad stack"><div class="qd-h">مخزن الجودة <small><span class="num">${P.rolls||0}</span> توب · <span class="num">${fmt(P.kg||0)}</span> كجم</small></div>
+        ${days.map(dy=>{ const G=PL.filter(p=>p.qday===dy), n=G.reduce((a,p)=>a+ +p.rolls,0), kg=G.reduce((a,p)=>a+ +p.kg,0);
+          return `<div class="hp-day"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>إنتاج يوم <span class="num">${esc(dy.split("-").reverse().join("-"))}</span> · <span class="num">${G.length}</span> طبلية · <span class="num">${n}</span> توب · <span class="num">${fmt(kg)}</span> كجم</b>
+            ${can?`<button class="btn sm primary" data-hday="${dy}">سلّم إنتاج اليوم ده للمخزن</button>`:""}</div>
+            <div class="hp-grid">${G.map(p=>`<div class="hp-p"><b>${esc(p.mname)}</b><span><span class="num">${p.rolls}</span> توب · <span class="num">${fmt(p.kg)}</span> كجم</span></div>`).join("")}</div></div>`; }).join("")||`<div class="sub">مخزن الجودة فاضي.</div>`}
+        <div id="qhmsg"></div></section>
+      ${RT.length?`<section class="card pad stack"><div class="qd-h" style="color:#c0392b">مرتجع من المخزن <small class="num">${RT.length}</small></div>
+        ${RT.map(r=>`<div class="qd-row"><div><b class="num">${esc(r.no)}</b> · ${esc(r.machine)} · <b class="num">${esc(String(r.kg))}</b> كجم<div class="sub">${esc(r.wh_reason||"")}</div></div>${can?`<button class="btn sm primary" data-fix="${r.id}">صحّح وسلّم تاني</button>`:""}</div>`).join("")}</section>`:""}
+      ${can?`<details class="card pad"><summary><b>تسليم مستعجل</b> <span class="sub">أتواب محددة لأوردر مستعجل بس</span></summary><div class="stack" style="margin-top:8px">
+        <input type="text" id="qhs" class="qd-q" placeholder="🔎 سكان باركود التوب أو اكتب رقمه">
+        <div class="qh-list">${L.map(r=>`<label class="qh-r ${F.sel[r.id]?"on":""}"><input type="checkbox" data-hs="${r.id}" ${F.sel[r.id]?"checked":""}><b class="num">${esc(r.no)}</b><span>${esc(r.machine)}</span><span>${esc(short(r.spec||""))}</span><b class="num">${esc(String(r.kg))}</b>${pill(r.grade)}</label>`).join("")||`<div class="sub">مفيش أتواب.</div>`}</div>
+        <input type="text" id="qhnote" placeholder="سبب الاستعجال: مثلاً رقم الأوردر أو العميل">
+        <div class="qh-go"><span>مختار <b class="num">${sel.length}</b> توب · <b class="num">${fmt(skg)}</b> كجم</span><button class="btn primary" id="qhgo" ${sel.length?"":"disabled"}>سلّم الأتواب دي بس</button></div></div></details>`:""}
+      </div>
       <section class="card pad stack"><div class="qd-h">أذون التسليم</div>
-        ${(d.handovers||[]).map(h=>`<div class="qd-row"><div><b class="num">${esc(h.no)}</b> · <span class="num">${h.rolls}</span> توب · <span class="num">${fmt(h.kg)}</span> كجم<div class="sub">${dmy(h.at)} · ${esc(h.inspector||h.by||"")}</div></div>
-          <div class="row" style="gap:6px;align-items:center">${h.confirmed_at?`<span class="qp" style="background:#0f7a4a">استلمها المخزن</span>`:`<span class="qp" style="background:#b7791f">مستني المخزن</span>${d.can_confirm?`<button class="btn sm primary" data-hc="${h.id}">أكّد الاستلام</button>`:""}`}<button class="linkbtn" data-hv="${h.id}">الأتواب</button></div></div>`).join("")||`<div class="sub">لسه مفيش أذون.</div>`}</section></div>`;
+        ${H.map(h=>`<div class="qd-row"><div><b class="num">${esc(h.no)}</b>${h.kind==="urgent"?` <span class="qp" style="background:#c0392b">مستعجل</span>`:h.day?` · إنتاج <span class="num">${esc(h.day.split("-").reverse().join("-"))}</span>`:""}
+            <div class="sub"><span class="num">${h.rolls}</span> توب · <span class="num">${fmt(h.kg)}</span> كجم · ${dmy(h.at)}${h.note?" · "+esc(h.note):""}</div></div>
+          <div class="row" style="gap:6px;align-items:center">${hoSt(h)}${(h.pallets||[]).length?`<button class="btn sm ${isWh&&!h.confirmed_at?"primary":""}" data-ho="${h.id}">${isWh&&!h.confirmed_at?"استلم":"التفاصيل"}</button>`:`${!h.confirmed_at&&d.can_confirm?`<button class="btn sm primary" data-hc="${h.id}">أكّد الاستلام</button>`:""}<button class="linkbtn" data-hv="${h.id}">الأتواب</button>`}</div></div>`).join("")||`<div class="sub">لسه مفيش أذون.</div>`}</section></div>`;
     const B=$("#qwb"); bindCommon(B);
-    B.querySelectorAll("[data-hs]").forEach(c=>c.onchange=()=>{ F.sel[c.dataset.hs]=c.checked; hand(); });
-    $("#qhall").onclick=()=>{ const all=!(sel.length===L.length); L.forEach(r=>F.sel[r.id]=all); hand(); };
-    $("#qhs").onkeydown=e=>{ if(e.key!=="Enter") return; const t=e.target.value.trim().toUpperCase(); const r=L.find(x=>String(x.no).toUpperCase()===t);
-      if(r){ F.sel[r.id]=true; hand(); setTimeout(()=>$("#qhs")&&$("#qhs").focus(),0); toast(`اتضاف ${r.no}`); } else toast("التوب ده مش في قايمة اللي مستني التسليم",true); };
+    const reload=async()=>{ try{ d=await rpc("fx_qc_station"); }catch(e){} };
+    B.querySelectorAll("[data-hday]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true);
+      try{ const r=await rpc("fx_qc_handover",{p_data:{day:b.dataset.hday,inspector:insp}}); toast(`إذن ${r.no}: ${r.rolls} توب · ${fmt(r.kg)} كجم`); viewQCW(); }
+      catch(x){ busyBtn(b,false); $("#qhmsg").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } });
+    B.querySelectorAll("[data-hs]").forEach(c=>c.onchange=()=>{ F.sel[c.dataset.hs]=c.checked; F.hOpen=true; hand(); });
+    if(F.hOpen&&B.querySelector("details")) B.querySelector("details").open=true;
+    if($("#qhs")) $("#qhs").onkeydown=e=>{ if(e.key!=="Enter") return; const t=e.target.value.trim().toUpperCase(); const r=L.find(x=>String(x.no).toUpperCase()===t);
+      if(r){ F.sel[r.id]=true; F.hOpen=true; hand(); setTimeout(()=>$("#qhs")&&$("#qhs").focus(),0); toast(`اتضاف ${r.no}`); } else toast("التوب ده مش في مخزن الجودة",true); };
     if($("#qhgo")) $("#qhgo").onclick=async e=>{ busyBtn(e.target,true);
-      try{ const r=await rpc("fx_qc_handover",{p_data:{rolls:sel.map(x=>x.id),inspector:insp}}); toast(`إذن ${r.no}: ${r.rolls} توب · ${fmt(r.kg)} كجم`); F.sel={}; viewQCW(); }
-      catch(x){ busyBtn(e.target,false); $("#qhmsg").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+      try{ const r=await rpc("fx_qc_handover",{p_data:{rolls:sel.map(x=>x.id),inspector:insp,note:$("#qhnote").value}}); toast(`إذن مستعجل ${r.no}: ${r.rolls} توب`); F.sel={}; F.hOpen=false; viewQCW(); }
+      catch(x){ busyBtn(e.target,false); toast(errText(x),true); } };
     B.querySelectorAll("[data-hc]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_qc_handover_confirm",{p_id:+b.dataset.hc}); toast("اتأكّد الاستلام"); viewQCW(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } });
     B.querySelectorAll("[data-hv]").forEach(b=>b.onclick=async()=>{ let rs=[]; try{ rs=await rpc("fx_qc_handover_rolls",{p_id:+b.dataset.hv}); }catch(x){ toast(errText(x),true); return; }
       sheet(`<div class="sheet-h"><h3>أتواب الإذن</h3></div><div class="stack">${(rs||[]).map(r=>`<div class="qd-row"><span><b class="num">${esc(r.no)}</b> · ${esc(r.machine)}</span><span><b class="num">${esc(String(r.kg))}</b> ${pill(r.grade)}</span></div>`).join("")}</div>${sheetClose}`); });
+    /* warehouse: one line per pallet — weigh, compare, accept whole or go roll by roll */
+    const PST={wait:["لسه ماتوزنتش","#6b6b6b"],ok:["الوزن والعدد مظبوط","#0f7a4a"],check:["فيها فرق","#c0392b"],rolls:["بيتستلم توب توب","#7b3fb5"],done:["اتستلمت","#0f7a4a"]};
+    const hoSheet=(id,first)=>{ const h=(d.handovers||[]).find(x=>x.id===id); if(!h) return; const P=h.pallets||[];
+      (first?sheet:sheetRe)(`<div class="sheet-h"><h3>إذن <span class="num">${esc(h.no)}</span>${h.kind==="urgent"?" · مستعجل":""}</h3></div><div class="stack">
+        <div class="sub">لكل طبلية: حطها على الميزان، واكتب وزن الطبلية الفاضية المكتوب عليها، وعدد الأتواب. الطبلية تتقبل لو العدد مظبوط والنقص في الوزن مش أكتر من 1.5%.</div>
+        ${P.map(p=>{ const s=PST[p.status]||[p.status,"#777"], ed=isWh&&["wait","ok","check"].includes(p.status);
+          return `<div class="hp-row" data-pl="${p.id}"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(p.mname)} · <span class="num">${p.rolls}</span> توب · <span class="num">${fmt(p.kg)}</span> كجم في السيستم</b><span class="qp" style="background:${s[1]}">${s[0]}</span></div>
+            ${p.net!=null?`<div class="sub">الميزان <span class="num">${p.gross}</span> − الطبلية <span class="num">${p.tare}</span> = <b class="num">${fmt(p.net)}</b> كجم · الفرق <b class="num" style="color:${+p.diff< -1.5?"#c0392b":"#0f7a4a"}">${+p.diff>0?"+":""}${p.diff}%</b> · العدد <b class="num" style="color:${p.counted!==p.rolls?"#c0392b":"inherit"}">${p.counted}</b> من <span class="num">${p.rolls}</span></div>`:""}
+            ${p.status==="done"||p.status==="rolls"?`<div class="sub">اتستلم <span class="num">${p.got}</span>${p.ret?` · رجع للجودة <span class="num">${p.ret}</span>`:""}${p.done_by?` · ${esc(p.done_by)} ${hm(p.done_at)}`:""}</div>`:""}
+            ${ed?`<div class="row wrapbtns" style="gap:6px"><label class="hp-in">الميزان كجم<input type="number" inputmode="decimal" step="0.1" data-g value="${p.gross??""}"></label><label class="hp-in">وزن الطبلية<input type="number" inputmode="decimal" step="0.1" data-t value="${p.tare??""}"></label><label class="hp-in">عدد الأتواب<input type="number" inputmode="numeric" data-c value="${p.counted??""}"></label><button class="btn sm" data-pw>وزّن</button>
+              ${p.status==="ok"?`<button class="btn sm primary" data-pa>استلم الطبلية</button>`:""}<button class="btn sm" data-po>استلم توب توب</button></div>`:""}
+            ${isWh&&p.status==="rolls"?`<button class="btn sm primary" data-po>كمّل الاستلام توب توب</button>`:""}<div class="hp-m"></div></div>`; }).join("")}</div>${sheetClose}`);
+      const SHt=$("#sheet"), refresh=async()=>{ await reload(); hoSheet(id,false); };
+      SHt.querySelectorAll("[data-pl]").forEach(row=>{ const pid=+row.dataset.pl, m=row.querySelector(".hp-m");
+        const w=row.querySelector("[data-pw]"); if(w) w.onclick=async()=>{ busyBtn(w,true);
+          try{ const r=await rpc("fx_wh_pallet_weigh",{p_id:pid,p_gross:num(row.querySelector("[data-g]").value),p_tare:num(row.querySelector("[data-t]").value),p_count:parseInt(row.querySelector("[data-c]").value,10)}); toast(r.ok?"الطبلية مظبوطة":"الطبلية فيها فرق",!r.ok); await refresh(); }
+          catch(x){ busyBtn(w,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+        const a=row.querySelector("[data-pa]"); if(a) a.onclick=async()=>{ busyBtn(a,true); try{ await rpc("fx_wh_pallet_accept",{p_id:pid}); toast("الطبلية اتستلمت"); await refresh(); }catch(x){ busyBtn(a,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+        const o=row.querySelector("[data-po]"); if(o) o.onclick=()=>palSheet(pid,id); }); };
+    const palSheet=async(pid,hid)=>{ let R; try{ R=await rpc("fx_wh_pallet_open",{p_id:pid}); }catch(x){ toast(errText(x),true); await reload(); hoSheet(hid,false); return; }
+      const rows=R.rolls||[], left=rows.filter(r=>!r.wh_at&&!r.back);
+      sheetRe(`<div class="sheet-h"><h3>استلام توب توب</h3></div><div class="stack">
+        <input type="text" id="hpq" class="qd-q" placeholder="🔎 سكان باركود التوب عشان تستلمه">
+        <div class="sub">فاضل <b class="num">${left.length}</b> من <span class="num">${rows.length}</span>. التوب اللي وزنه مختلف أو مش موجود رجّعه للجودة واكتب السبب.</div>
+        ${rows.map(r=>`<div class="qd-row ${r.wh_at||r.back?"rs-off":""}" data-rr="${r.id}"><div><b class="num">${esc(r.no)}</b> · <b class="num">${esc(String(r.kg))}</b> كجم ${pill(r.grade)}${r.wh_at?` · <b style="color:#0f7a4a">✓ اتستلم</b>`:r.back?` · <b style="color:#c0392b">↩ رجع للجودة</b>`:""}</div>
+          ${!r.wh_at&&!r.back?`<div class="row wrapbtns" style="gap:6px"><input type="number" inputmode="decimal" step="0.1" data-rk placeholder="وزنه (اختياري)" style="max-width:130px"><button class="btn sm primary" data-ry>استلم</button>
+            <select data-rw><option value="">رجّعه للجودة…</option><option>الوزن ناقص</option><option>مش موجود على الطبلية</option><option>الباركود مش مقري</option><option>سبب تاني</option></select></div>`:""}</div>`).join("")}
+        <button class="btn" id="hpback">رجوع للإذن</button></div>${sheetClose}`);
+      const SHt=$("#sheet"); const act=async(rid,ok,why)=>{ const row=SHt.querySelector(`[data-rr="${rid}"]`), kg=row?num(row.querySelector("[data-rk]").value):null;
+        try{ const r=await rpc("fx_wh_roll",{p_roll:rid,p_ok:ok,p_kg:kg,p_reason:why||null}); toast(ok?"اتستلم":"رجع للجودة"); if(r.pallet&&r.pallet.status==="done"){ await reload(); hoSheet(hid,false); toast("الطبلية خلصت"); } else palSheet(pid,hid); }catch(x){ toast(errText(x),true); } };
+      SHt.querySelectorAll("[data-rr]").forEach(row=>{ const rid=+row.dataset.rr; const y=row.querySelector("[data-ry]"); if(y) y.onclick=()=>act(rid,true);
+        const w=row.querySelector("[data-rw]"); if(w) w.onchange=()=>{ if(w.value) act(rid,false,w.value); }; });
+      $("#hpq").onkeydown=e=>{ if(e.key!=="Enter") return; const t=e.target.value.trim().toUpperCase(); const r=rows.find(x=>String(x.no).toUpperCase()===t&&!x.wh_at&&!x.back); e.target.value="";
+        if(r) act(r.id,true); else toast("التوب ده مش على الطبلية دي أو اتستلم",true); };
+      $("#hpback").onclick=async()=>{ await reload(); hoSheet(hid,false); }; setTimeout(()=>$("#hpq")&&$("#hpq").focus(),50); };
+    B.querySelectorAll("[data-ho]").forEach(b=>b.onclick=()=>hoSheet(+b.dataset.ho,true));
+    /* returned roll: inspector re-weighs, shift supervisor approves with PIN */
+    B.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>{ const r=RT.find(x=>String(x.id)===b.dataset.fix); const me=qcSessGet();
+      if(pinReq&&!me){ toast("ادخل باسمك ورقمك السري الأول",true); F.tab="insp"; draw(); return; }
+      const sups=staff.filter(x=>x.pin&&["shift_sup","head"].includes(x.qrole));
+      pinSheet(`تصحيح التوب <span class="num">${esc(r.no)}</span>`,sups,`<div class="sub">رجع من المخزن: ${esc(r.wh_reason||"")} · وزنه في السيستم <b class="num">${esc(String(r.kg))}</b> كجم</div>
+        <label class="hp-in">الوزن بعد ما اتوزن تاني كجم<input type="number" inputmode="decimal" step="0.1" data-x="kg" value="${esc(String(r.kg))}"></label><input type="text" data-x="note" placeholder="ملاحظة (اختياري)">
+        <div class="sub">موافقة مشرف الوردية: يختار اسمه ويكتب رقمه السري.</div>`,
+        async(sid,pin,ex)=>{ const x=await rpc("fx_qc_return_fix",{p_data:{roll:r.id,kg:ex.kg??r.kg,note:ex.note||null,qc_token:(qcSessGet()||{}).token||null,sup:sid,pin}}); if(x&&x.error) return x;
+          closeSheet(); toast("اتصحّح ورجع مخزن الجودة"); if(x.changed&&x.roll) showRollLabel(x.roll); viewQCW(); }); });
   };
   const rep=()=>{ const g=[+T.g1||0,+T.g2||0,+T.g3||0];
     const byM=(d.machines||[]).filter(x=>+x.def_today>0).sort((a,b)=>b.def_today-a.def_today).slice(0,10);
@@ -3973,6 +4037,9 @@ const QCW_CSS=SCALE_CSS+`
 .qcl-pad button{font:inherit;font-size:1.8rem;font-weight:700;padding:16px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
 .qcl-pad button.ok{background:#0f7a4a;color:#fff;border-color:#0f7a4a}
 .qcin button{margin-inline-start:8px}
+.hp-day{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}.hp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.hp-p{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;font-size:.9rem;background:rgba(31,63,143,.04)}
+.hp-row{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.hp-in{display:flex;flex-direction:column;font-size:.8rem;gap:2px}.hp-in input{max-width:130px}
 .rs-live{outline:2px solid #0f7a4a}.rs-off{opacity:.55}.qcl-off button{opacity:.7}
 .rs-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}.rs-add select{max-width:200px}.rs-st{display:flex;flex-wrap:wrap;gap:4px}
 .rk-c{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.rk-c.done{opacity:.85}
