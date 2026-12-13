@@ -1074,6 +1074,19 @@ button.kpi:hover,.quick button:hover,.fam-card:hover,.item.tkt:hover,.tklist .ro
 .fex .pill small{color:var(--muted)}
 .badc-b b{color:var(--bad)}
 @media (min-width:1024px){ .fcols{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* ===== basics tabs as fixed tickets ===== */
+#bsubs.tgrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}
+#bsubs.tgrid>button{min-width:0;width:100%;border-radius:10px;padding:8px 6px;font-size:.84rem;font-weight:700;line-height:1.25;color:var(--ink);white-space:normal;text-align:center}
+#bsubs.tgrid>button[aria-pressed="true"]{color:#fff}
+#dyf .dylink{background:var(--gold,#c9a15a);color:#1b2033;font-weight:700}
+#qdh.dygrid{display:grid!important;overflow:visible!important;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#qdh.dygrid>button{min-width:0;width:100%;border-radius:10px;padding:10px 6px;font-weight:700;color:var(--ink);white-space:normal;text-align:center}
+/* ===== dyehouse tickets: fixed, two rows, no scrolling ===== */
+#dyl.dygrid{display:grid!important;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0}
+#dyl.dygrid>button{flex:none;min-width:0;width:100%;border-radius:10px;padding:6px 6px;font-size:.82rem;font-weight:700;line-height:1.25;color:var(--ink);white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
+#dyl.dygrid>button .num{font-size:.72rem;font-weight:600;opacity:.75}
+#dyl.dygrid>button[aria-pressed="true"]{color:#fff}
+#dyl.dygrid>button[aria-pressed="true"] .num{opacity:.9}
 
 /* ===== colour chips (real + Pantone) ===== */
 .swx{display:inline-flex;align-items:center;margin-inline-end:8px;vertical-align:-5px;flex:none}
@@ -1117,7 +1130,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261213071134";
+const APP_VERSION = "20261213071255";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -7037,7 +7050,7 @@ async function viewBasics(){
   if(canBasics()&&!S.me.preview){ if(!isTraining()) subs.push(["depts","الأقسام والروابط"]); subs.push(["feedback","ملاحظات المراجعة"]); if(!isTraining()) subs.push(["users","المستخدمين"]); }
   if(isTraining()&&(isTrainHead()?["depts","users"]:["depts","feedback","users"]).includes(S.bTab)) S.bTab="customers";
   v.innerHTML = header("الأساسيات والتكويد") + (isTrainHead()?`<div class="msg">رابط التدريب الكامل: تقدر تعدّل وتكوّد في الأساسيات كلها. الأقسام والروابط والمستخدمين للإدارة بس.</div>`:"") + (isTraining()&&!isTrainHead()&&!S.me.openTraining?`<div class="msg">وضع التدريب: الأساسيات والتكويد هنا <b>قراءة بس</b>، وتقدر تحدد Pantone للألوان.</div>`:"") + `
-  <div class="bsubs" id="bsubs">${subs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.bTab===k}">${l}</button>`).join("")}</div>
+  <div class="bsubs fwrap tgrid" id="bsubs">${subs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.bTab===k}">${l}</button>`).join("")}</div>
   <div class="stack" id="bview"><div class="state">بيحمّل…</div></div>`;
   bindHeader();
   $("#bsubs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.bTab=b.dataset.k;S.bQ="";S.bFlag=false;S.bLimit=60;if(S.bTab!=="specs")S.bMat="";viewBasics()};
@@ -8680,9 +8693,9 @@ function pantCard(c,canP){ if(!c||!c.tcx) return canP?`<div class="pp-box"><div 
 async function bDyeCodes(box){
   const canEdit=!S.me.preview&&(S.me.realRole||S.me.role)!=="viewer";
   box.innerHTML=`<div class="sub">اربط كود اللون اللي جاي من كل مصبغة بلون Pantone. <b>كود المصبغة بيتربط بلون Pantone واحد بس</b>، لكن نفس لون Pantone ممكن يبقى له كود في كذا مصبغة.</div>
-   <div class="bsubs" id="dyl"><div class="state">بيحمّل المصابغ…</div></div>
+   <div class="bsubs fwrap dygrid" id="dyl"><div class="state">بيحمّل المصابغ…</div></div>
    <div class="row"><div class="search grow">${ICONS.search}<input type="search" id="dyq" placeholder="ابحث بكود المصبغة أو اسم اللون أو كود Pantone" value="${esc(S.dyQ||"")}"></div></div>
-   <div class="bsubs" id="dyf">${[["","الكل"],["no","مش متربط"],["yes","متربط"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${(S.dyF||"")===k}">${l}</button>`).join("")}</div>
+   <div class="bsubs" id="dyf">${[["","الكل"],["no","مش متربط"],["yes","متربط"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${(S.dyF||"")===k}">${l}</button>`).join("")}${canEdit?`<button data-act="link" class="dylink">🔗 اربط</button>`:""}</div>
    ${canEdit?`<button class="btn" id="dyadd">+ كود جديد من المصبغة</button>`:""}
    <div class="sub" id="dycnt"></div><div class="card" id="dylist"></div>`;
   let dyes; try{ dyes=await rpc("fx_dyehouses")||[]; }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
@@ -8724,7 +8737,7 @@ async function bDyeCodes(box){
       onPick:x=>save(x,{src:"manual"}),
       onRemove:async()=>{ await rpc("fx_dye_tcx_set",{p_dyehouse:c.dh,p_code:c.code,p_tcx:null,p_hex:null,p_tcx_name:null,p_color_name:null,p_note:null}); closeSheet(); toast("اتشال الربط"); dyes.forEach(z=>{ if(z.code===c.dh) z.mapped=Math.max(0,z.mapped-1); }); drawDyes(); load(); } }); };
   $("#dyl").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;S.dyHouse=b.dataset.k;drawDyes();load()};
-  $("#dyf").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.dyF=b.dataset.k;$("#dyf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
+  $("#dyf").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.act==="link")return quickLink();S.dyF=b.dataset.k;$("#dyf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
   let t; $("#dyq").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.dyQ=e.target.value;draw()},150)};
   $("#dylist").onclick=e=>{ if(e.target.closest("[data-dymore]")){ S.dyLim+=300; return draw(); }
     const at=e.target.closest("[data-att]"); if(at){ const c=byKey(at.closest("[data-key]").dataset.key)||{}; const d=dyes.find(x=>x.code===c.dh)||{};
@@ -8755,6 +8768,28 @@ async function bDyeCodes(box){
         closeAllSheets(); toast(`${v.code} · ${v.name} اتحفظ واتربط بـ ${v.x[0]}`); S.stock=null; if(!(ex&&ex.tcx)) dyes.forEach(z=>{ if(z.code===v.dh){ z.mapped++; if(!ex) z.codes++; } }); drawDyes(); load(); }
       catch(e){ $("#nm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#nsave").disabled=false; } };
     if(!v.code) $("#ncode").focus(); };
+  const quickLink=(dh)=>{ if(dh===undefined) dh=S.dyHouse===ALL?null:S.dyHouse;
+    if(!dh){ sheet(`<div class="sheet-h"><h3>اربط · اختار المصبغة</h3></div><div class="bsubs fwrap dygrid qdh" id="qdh">${dyes.map(d=>`<button data-k="${esc(d.code)}">${esc(d.name)} <span class="num">${d.mapped}/${d.codes}</span></button>`).join("")}</div>`);
+      $("#qdh").onclick=e=>{ const b=e.target.closest("button[data-k]"); if(b) quickLink(b.dataset.k); }; return; }
+    const d=dyes.find(x=>x.code===dh)||{}; let list=null;
+    sheet(`<div class="sheet-h"><h3>اربط كود · ${esc(d.name||"")}</h3></div><button type="button" class="linkbtn" id="qdhc">غيّر المصبغة</button>
+     <label><span>كود اللون عند المصبغة</span><input type="text" id="qcode" placeholder="اكتب الكود زي ما مكتوب على أمر المصبغة" autocomplete="off"></label>
+     <div id="qnew"></div><div class="sub" id="qcnt"></div><div class="card" id="qlist"><div class="state">بيحمّل أكواد المصبغة…</div></div>`);
+    $("#qdhc").onclick=()=>quickLink(null);
+    const drawQ=()=>{ const raw=$("#qcode").value.trim(), q=norm(raw);
+      const f=list.filter(c=>!q||norm(c.code+" "+(c.name||"")+" "+(c.tcx||"")).includes(q)).sort((a,b)=>(!!a.tcx)-(!!b.tcx));
+      const exact=list.find(c=>norm(c.code)===q);
+      $("#qcnt").textContent=`${list.filter(c=>!c.tcx).length} كود مش متربط من ${list.length}`;
+      $("#qnew").innerHTML=canEdit&&q&&!exact?`<button type="button" class="btn primary" id="qadd">+ الكود ${esc(raw)} جديد: كمّل اسمه ولون Pantone</button>`:"";
+      $("#qlist").innerHTML=f.slice(0,60).map(c=>`<div class="row-i dyrow" data-code="${esc(c.code)}"><span class="tcxsw" style="background:${c.hex||"transparent"};${c.hex?"":"border-style:dashed"}"></span>
+        <div class="mid"><div class="t"><span class="num">${esc(c.code)}</span> · ${esc(c.name||"")}</div><div class="m">${c.tcx?`Pantone ${tdot(c.hex)}<b class="num">${esc(c.tcx)}</b> ${esc(c.tcx_name||"")}`:`<span class="badc">مش متربط</span>`}</div></div>
+        <button type="button" class="btn sm ${c.tcx?"":"primary"}">${c.tcx?"غيّر":"اربط"}</button></div>`).join("")||`<div class="state">مفيش كود بالرقم ده عند المصبغة دي</div>`;
+      if($("#qadd")) $("#qadd").onclick=()=>newForm({code:raw,name:"",x:null,dh}); };
+    $("#qlist").onclick=e=>{ const r=e.target.closest("[data-code]"); if(!r||!list) return; const c=list.find(x=>x.code===r.dataset.code); if(c) linkCode(c); };
+    $("#qcode").oninput=()=>{ if(list) drawQ(); };
+    rpc("fx_dye_codes",{p_dyehouse:dh}).then(x=>{ list=(x||[]).map(c=>({...c,dh})); if($("#qlist")) drawQ(); })
+      .catch(e=>{ if($("#qlist")) $("#qlist").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; });
+    setTimeout(()=>{ const i=$("#qcode"); if(i) i.focus(); },50); };
   if($("#dyadd")) $("#dyadd").onclick=()=>newForm();
   if(dyes.length) load(); else $("#dylist").innerHTML=`<div class="state"><strong>مفيش مصابغ</strong></div>`;
 }
