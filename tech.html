@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261213161339";
+const APP_VERSION = "20261213163058";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4258,11 +4258,12 @@ function mntCss(){ if(document.getElementById("mntcss")) return; const c=documen
 .mbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.mbar i{display:block;height:100%;background:#3B6D11}
 .mchips{display:flex;gap:6px;flex-wrap:wrap}.mchips button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-weight:600}
 .mchips button[aria-pressed=true]{background:#185FA5;color:#fff;border-color:#185FA5}
-.mev{font-size:.82rem;border-inline-start:2px solid var(--line);padding-inline-start:10px;display:grid;gap:4px}`; document.head.appendChild(c); }
+.mev{font-size:.82rem;border-inline-start:2px solid var(--line);padding-inline-start:10px;display:grid;gap:4px}
+@media(max-width:760px){#mnsubs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;padding-bottom:4px}#mnsubs button{flex:0 0 auto;white-space:nowrap;width:auto!important}}`; document.head.appendChild(c); }
 let MNT={};
 async function viewMnt(tab){
-  navRecord(); mntCss(); const v=$("#view"); if(tab) S.mntTab=tab; S.mntTab=S.mntTab||"board";
-  const subs=[["board","اللوحة"],["fc","التغييرات الجاية"],["plan","خطة الشهر"],["list","الأوامر المفتوحة"],["hist","السجل والتقارير"],["report","بلاغ عطل"],["pm","الصيانة الدورية"],["sp","قطع الغيار · الإصلاحات"],["cfg","الإعدادات"]];
+  navRecord(); mntCss(); clearInterval(S.mtTimer); S.mtTimer=setInterval(()=>{ if(!$("#mnsubs")) return clearInterval(S.mtTimer); if(S.mntTab!=="tree"||["new","t"].includes(S.mtV)||document.querySelector("#sheet .sheet")) return; rpc("fx_mnt_board").then(r=>{ if(r){ MNT=r; mntDraw(); } }).catch(()=>{}); },60000); const v=$("#view"); if(tab) S.mntTab=tab; S.mntTab=S.mntTab||(((S.me||{}).role==="maintenance")?"tree":"board");
+  const subs=[["tree","الكروت"],["board","اللوحة"],["fc","التغييرات الجاية"],["plan","خطة الشهر"],["list","الأوامر المفتوحة"],["hist","السجل والتقارير"],["report","بلاغ عطل"],["pm","الصيانة الدورية"],["sp","قطع الغيار · الإصلاحات"],["cfg","الإعدادات"]];
   v.innerHTML=header("قسم الصيانة",refreshBtn())+`<div class="sub">كل شغل على ماكينة بيمشي في أمر صيانة: من البلاغ أو العدّاد أو خطة الإنتاج، لحد ما الإنتاج يأكد إن الماكينة اشتغلت.</div>
    <div class="bsubs fwrap tgrid" id="mnsubs">${subs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.mntTab===k}">${l}</button>`).join("")}</div><div class="stack" id="mnb"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewMnt();
@@ -4272,7 +4273,7 @@ async function viewMnt(tab){
   if(S.mntOpen){ const i=S.mntOpen; S.mntOpen=null; mntOpenOrder(i); }
 }
 function mntDraw(){ const B=$("#mnb"); if(!B) return; const t=S.mntTab;
-  if(t==="board") return mntBoard(B); if(t==="fc") return mntFc(B); if(t==="list") return mntList(B); if(t==="report") return mntReportForm(B,()=>viewMnt("board")); if(t==="pm") return mntPm(B); if(t==="sp") return mntSp(B); if(t==="plan") return mntPlan(B); if(t==="hist") return mntHist(B); if(t==="cfg") return mntCfg(B); }
+  if(t==="board") return mntBoard(B); if(t==="fc") return mntFc(B); if(t==="list") return mntList(B); if(t==="report") return mntReportForm(B,()=>viewMnt("board")); if(t==="pm") return mntPm(B); if(t==="sp") return mntSp(B); if(t==="tree") return mntTree(B); if(t==="plan") return mntPlan(B); if(t==="hist") return mntHist(B); if(t==="cfg") return mntCfg(B); }
 const mntOrders=()=>MNT.orders||[];
 function mntCard(o){ const P=MNT.perm||{}, st=MNT_ST[o.status]||["",""]; const ed=P.edit, cf=P.confirm;
   const b=(a,l,pr)=>`<button class="btn sm ${pr?"primary":""}" data-ma="${a}" data-id="${o.id}">${l}</button>`;
@@ -4462,6 +4463,153 @@ async function mntHist(B){ S.mhF=S.mhF||{}; const F=S.mhF; B.innerHTML=`<div cla
   const pv=$("#mhp"), nx=$("#mhn"); if(pv) pv.onclick=()=>{ F.page=(F.page||0)-1; mntHist(B); }; if(nx) nx.onclick=()=>{ F.page=(F.page||0)+1; mntHist(B); };
   B.querySelectorAll("[data-mhm]").forEach(b=>b.onclick=()=>{ S.mhF={...F,machine:b.dataset.mhm,page:0}; mntHist(B); });
   B.querySelectorAll("[data-mho]").forEach(b=>b.onclick=()=>mntOpenOrder(+b.dataset.mho)); }
+
+const MT_CAUSE={needles:[["إبر قديمة اتكسرت من الاستهلاك","غيرت الإبر المكسورة"],["غزل فيه عقد كسرت الإبر","غيرت الإبر وبلغت الإنتاج عن الغزل"],["لسان الإبرة واقف","غيرت الإبر ونضفت المجرى"],["كامة مفكوكة خبطت الإبر","ربطت الكامة وغيرت الإبر"]],
+ sinkers:[["سنكرات مستهلكة","غيرت السنكرات التالفة"],["وبر متجمع في مجرى السنكر","نضفت المجرى وغيرت السنكرات"]],
+ yarn_break:[["شد الخيط عالي","ظبطت الشد"],["دليل الخيط مشروخ","غيرت الدليل"],["ممينجر مش مظبوط","ظبطت الممينجر"],["خرزة الفيدر مكسورة","غيرت الخرزة"]],
+ holes:[["إبرة لسانها مكسور","غيرت الإبرة"],["شد القماش عالي","ظبطت شد السحب"],["سنكر مكسور","غيرت السنكر"]],
+ lines:[["إبرة معووجة","غيرت الإبرة"],["كامة غلط","ظبطت الكامة"],["غزل مختلف على فيدر","بلغت الإنتاج يغير الكون"]],
+ oil:[["خرطوم زيت مفكوك","ربطت الخرطوم"],["مزيتة مسدودة","نضفت المزيتة"],["زيت زيادة","ظبطت كمية الزيت"]],
+ noise:[["رومان بلي تالف","غيرت البلي"],["سير سايب","شديت السير وغيرته"],["مسمار مفكوك في القاعدة","ربطت المسامير"]],
+ elec:[["فيوز محروق","غيرت الفيوز"],["كونتاكتور تالف","غيرت الكونتاكتور"],["كابل مفكوك","ربطت الكابل"],["الإنفرتر بيفصل من الحرارة","نضفت مروحة الإنفرتر"]],
+ sensor:[["حساس متسخ","نضفت الحساس"],["حساس تالف","غيرت الحساس"],["سلك الحساس مقطوع","وصلت السلك"]],
+ other:[["سير السحب سايب","ظبطت السحب"],["حساس العداد","ظبطت العداد"],["الكلندرة محتاجة ظبط","ظبطت الكلندرة"]]};
+const MT_COL={breakdown:"#A32D2D",changeover:"#BA7517",preventive:"#3B6D11",overhaul:"#185FA5",waiting:"#993C1D",done:"#185FA5"};
+const MT_STEPS=["open","assigned","in_progress","waiting_part","done"];
+function mtMe(){ try{ return JSON.parse(localStorage.getItem("mnt_me")||"null"); }catch(e){ return null; } }
+function mtSetMe(v){ try{ v?localStorage.setItem("mnt_me",JSON.stringify(v)):localStorage.removeItem("mnt_me"); if(v) localStorage.setItem("mnt_by",v.name); }catch(e){} }
+function mtCss(){ if($("#mtcss")) return; const c=document.createElement("style"); c.id="mtcss"; c.textContent=`
+.mtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mtc{border-radius:16px;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid transparent;text-align:start;font:inherit;color:inherit}
+.mtc b{font-size:1.9rem;font-weight:700;line-height:1}.mtc span{font-weight:600}
+.mtt{border:1px solid var(--line);border-inline-start:6px solid var(--mc);border-radius:14px;padding:12px 14px;background:var(--surface);display:grid;gap:4px;cursor:pointer;text-align:start;font:inherit;color:inherit;width:100%}
+.mtt .a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mtt .a b{font-size:1.1rem}.mtt .s{font-size:.82rem;color:var(--muted)}
+.mtbig{width:100%;min-height:56px;font-size:1.1rem;font-weight:700;border-radius:14px}
+.mtst{display:flex;gap:4px}.mtst i{flex:1;height:7px;border-radius:4px;background:var(--line)}.mtst i.d{background:#3B6D11}
+.mtchips{display:flex;flex-wrap:wrap;gap:8px}.mtchips button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px;font:inherit}
+.mtchips button[aria-pressed=true]{background:#185FA5;color:#fff;border-color:#185FA5}
+.mthd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mtback{background:none;border:none;color:#185FA5;font-weight:600;padding:6px 0;cursor:pointer;font:inherit}`; document.head.appendChild(c); }
+const mtTint=(c)=>`background:color-mix(in srgb, ${c} 13%, var(--surface));color:${c};border-color:color-mix(in srgb, ${c} 30%, transparent)`;
+function mtOpen(){ return mntOrders().filter(o=>!["confirmed","cancelled"].includes(o.status)); }
+function mtList(f){ const me=(mtMe()||{}).name, O=mtOpen();
+  const L={mine:O.filter(o=>o.assigned_to===me&&["breakdown","overhaul"].includes(o.kind)&&o.status!=="done"),
+    myco:O.filter(o=>o.kind==="changeover"&&(o.assigned_to===me||!o.assigned_to)), mypm:O.filter(o=>o.kind==="preventive"&&(o.assigned_to===me||!o.assigned_to)),
+    free:O.filter(o=>o.status==="open"), work:O.filter(o=>["assigned","in_progress"].includes(o.status)), wait:O.filter(o=>o.status==="waiting_part"),
+    conf:O.filter(o=>o.status==="done"), co:O.filter(o=>o.kind==="changeover"), stop:O.filter(o=>o.machine_stopped&&o.status!=="done"), all:O}[f]||O;
+  return L.slice().sort((a,b)=>(a.priority-b.priority)||(new Date(a.reported_at)-new Date(b.reported_at))); }
+function mtCards(r){ const L=f=>mtList(f).length, F=MNT.forecast||[];
+  if(r==="tech") return [["mine","تيكتاتي",L("mine"),MT_COL.breakdown],["free","بلاغات مش متوزعة",L("free"),"#791F1F"],["myco","تجهيز تغيير",L("myco"),MT_COL.changeover],["mypm","صيانة دورية",L("mypm"),MT_COL.preventive],["wait","مستني قطعة",L("wait"),MT_COL.waiting],["new","بلّغ عن عطل","+","#5F5E5A"]];
+  if(r==="sup") return [["free","جديد مش متوزع",L("free"),MT_COL.breakdown],["work","شغال دلوقتي",L("work"),MT_COL.done],["wait","مستني قطعة",L("wait"),MT_COL.waiting],["conf","مستني تأكيد الإنتاج",L("conf"),MT_COL.preventive],["co","تغييرات مفتوحة",L("co"),MT_COL.changeover],["hand","سلّم الوردية","↩","#5F5E5A"],["new","بلّغ عن عطل","+","#5F5E5A"]];
+  return [["stop","ماكينات واقفة",L("stop"),MT_COL.breakdown],["free","جديد مش متوزع",L("free"),"#791F1F"],["wait","مستني قطعة",L("wait"),MT_COL.waiting],["fc","تغييرات جاية",F.filter(f=>f.in_window&&["spec","cylinder"].includes(f.change)).length,MT_COL.changeover],["plan","خطة الشهر","↗",MT_COL.preventive],["hist","السجل والتقارير","↗",MT_COL.done],["sp","قطع الغيار · الإصلاحات","↗","#5F5E5A"],["all","كل المفتوح",L("all"),"#444441"]]; }
+function mtTicket(o){ const c=o.status==="waiting_part"?MT_COL.waiting:o.status==="done"?MT_COL.done:MT_COL[o.kind]||"#5F5E5A";
+  return `<button class="mtt" style="--mc:${c}" data-mto="${o.id}"><div class="a"><b>${esc(o.mname||o.machine_code)}</b><span class="s">${esc(mntAge(o.reported_at))}</span></div><div>${esc(o.title||"")}</div>
+   <div class="s">${esc((MNT_ST[o.status]||[o.status])[0])}${o.assigned_to?` · ${esc(o.assigned_to)}`:""}${o.machine_stopped&&o.status!=="done"?` · <b style="color:#A32D2D">واقفة</b>`:""}${o.priority===1?` · مستعجل`:""}</div></button>`; }
+function mntTree(B){ mtCss(); const me=mtMe();
+  if(!me) return mtWho(B);
+  S.mtV=S.mtV||"home";
+  if(S.mtV==="list") return mtListView(B); if(S.mtV==="t") return mtTicketView(B,S.mtT); if(S.mtV==="new") return mtNew(B); if(S.mtV==="hand") return mtHand(B);
+  const RL={tech:"فني",collar:"فني",elec:"فني",oiler:"فني",shift_sup:"sup",head:"head"}, r=RL[me.mrole]==="فني"?"tech":(RL[me.mrole]||"tech");
+  const h=new Date().getHours(), shift=h>=7&&h<19?"وردية النهار · 7ص–7م":"وردية الليل · 7م–7ص";
+  const urg=mtList("stop").filter(o=>["open","assigned"].includes(o.status)).slice(0,3);
+  B.innerHTML=`<div class="mthd"><div><div class="t" style="font-size:1.1rem;font-weight:700">${esc(me.name)}</div><div class="m">${esc((MRO.find(x=>x[0]===me.mrole)||["",""])[1])} · ${shift}</div></div><button class="btn sm" id="mtsw">مش أنا</button></div>
+   <div class="mtg">${mtCards(r).map(([f,l,n,c])=>`<button class="mtc" data-mtf="${f}" style="${mtTint(c)}"><b class="num">${n}</b><span>${l}</span></button>`).join("")}</div>
+   ${urg.length&&r!=="head"?`<div class="flabel">الأهم دلوقتي · ماكينات واقفة</div><div class="stack">${urg.map(mtTicket).join("")}</div>`:""}
+   ${r==="tech"&&mtList("mine").length?`<div class="flabel">شغلي</div><div class="stack">${mtList("mine").slice(0,4).map(mtTicket).join("")}</div>`:""}`;
+  $("#mtsw").onclick=()=>{ mtSetMe(null); mntTree(B); };
+  B.querySelectorAll("[data-mtf]").forEach(b=>b.onclick=()=>{ const f=b.dataset.mtf;
+    if(["plan","hist","sp","fc"].includes(f)) return viewMnt(f);
+    if(f==="new"){ S.mtV="new"; return mntTree(B); } if(f==="hand"){ S.mtV="hand"; return mntTree(B); }
+    S.mtV="list"; S.mtF=f; S.mtFL=b.querySelector("span").textContent; mntTree(B); });
+  mtBindT(B); }
+function mtBindT(B){ B.querySelectorAll("[data-mto]").forEach(b=>b.onclick=()=>{ S.mtPrev=S.mtV; S.mtV="t"; S.mtT=+b.dataset.mto; mntTree(B); window.scrollTo(0,0); }); }
+function mtBack(B,to){ return `<button class="mtback" id="mtbk">‹ رجوع</button>`; }
+function mtBindBack(B,to){ const b=$("#mtbk"); if(b) b.onclick=()=>{ S.mtV=to||"home"; mntTree(B); }; }
+function mtWho(B){ const ST=(MNT.staff||[]); const byR={}; ST.forEach(s=>{ (byR[s.mrole]=byR[s.mrole]||[]).push(s); });
+  B.innerHTML=`<section class="card pad stack"><div class="flabel" style="margin:0">أنا مين؟</div><div class="sub">اختار اسمك مرة واحدة على الموبايل ده، والكروت هتتظبط على دورك. مفيش رقم سري.</div>
+   ${MRO.filter(([k])=>byR[k]).map(([k,l])=>`<div class="m">${esc(l)}</div><div class="mtchips">${byR[k].map(s=>`<button data-mtw="${s.id}">${esc(s.name)}</button>`).join("")}</div>`).join("")}
+   <details><summary class="m">اسمي مش موجود</summary><div class="stack" style="margin-top:8px"><input type="text" id="mtwn" placeholder="اسمك"><select id="mtwr">${MRO.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><button class="btn primary" id="mtwgo">دخول</button></div></details></section>`;
+  B.querySelectorAll("[data-mtw]").forEach(b=>b.onclick=()=>{ const s=ST.find(x=>x.id===+b.dataset.mtw); mtSetMe({name:s.name,mrole:s.mrole||"tech"}); S.mtV="home"; mntTree(B); });
+  $("#mtwgo").onclick=()=>{ const n=$("#mtwn").value.trim(); if(!n) return toast("اكتب اسمك",true); mtSetMe({name:n,mrole:$("#mtwr").value}); S.mtV="home"; mntTree(B); }; }
+function mtListView(B){ const L=mtList(S.mtF);
+  B.innerHTML=`${mtBack()}<div class="flabel" style="margin:0">${esc(S.mtFL||"")} · ${fmt(L.length)}</div><div class="stack">${L.map(mtTicket).join("")||`<div class="state">مفيش حاجة هنا دلوقتي.</div>`}</div>`;
+  mtBindBack(B,"home"); mtBindT(B); }
+function mtTicketView(B,id){ const o=mntOrders().find(x=>x.id===id); if(!o){ S.mtV="home"; return mntTree(B); }
+  const me=mtMe()||{}, sup=["shift_sup","head"].includes(me.mrole), c=o.status==="waiting_part"?MT_COL.waiting:MT_COL[o.kind]||"#5F5E5A";
+  const si=MT_STEPS.indexOf(o.status);
+  let main="",second="";
+  if(o.status==="open"){ main=sup?["assign","وزّع على فني"]:["take","أنا هاخده"]; if(sup) second=`<button class="btn" data-mta="take">أنا هاخده</button>`; }
+  else if(o.status==="assigned"){ main=["start","ابدأ الشغل"]; if(sup) second=`<button class="btn" data-mta="assign">غيّر الفني</button>`; }
+  else if(o.status==="in_progress"){ main=["done","خلصت"]; second=`<button class="btn" data-mta="wait">محتاج قطعة</button>`; }
+  else if(o.status==="waiting_part"){ main=["resume","القطعة وصلت"]; second=`<button class="btn" data-mta="done">خلصت</button>`; }
+  else if(o.status==="done"&&(MNT.perm||{}).confirm){ main=["confirm","الإنتاج أكّد · الماكينة اشتغلت"]; second=`<button class="btn" data-mta="reject">لسه فيها مشكلة</button>`; }
+  const last=(o.ev||[]).slice(-3).reverse();
+  B.innerHTML=`${mtBack()}<section class="card pad stack" style="${mtTint(c)};border-radius:16px"><div class="mthd"><b style="font-size:1.4rem">${esc(o.mname||o.machine_code)}</b><span class="num">${esc(o.no)}</span></div>
+     <div style="font-size:1.05rem;font-weight:600">${esc(o.title||"")}</div><div class="m" style="color:inherit">${esc(MNT_KIND[o.kind]||o.kind)} · من ${esc(mntAge(o.reported_at))}${o.machine_stopped&&o.status!=="done"?" · الماكينة واقفة":""}${o.assigned_to?` · ${esc(o.assigned_to)}`:""}</div></section>
+   <div class="mtst">${MT_STEPS.map((s,i)=>`<i class="${i<=si&&!(s==="waiting_part"&&o.status!=="waiting_part"&&si<4)?"d":""}"></i>`).join("")}</div><div class="m" style="text-align:center">${esc((MNT_ST[o.status]||[o.status])[0])}</div>
+   ${o.kind==="changeover"&&o.card_ready===false?`<div class="msg">الكارت الفني لسه مش معتمد — ابدأ الفك والتنظيف لحد ما يتعتمد.</div>`:""}
+   ${o.kind==="changeover"&&o.eta?`<div class="msg">متوقع ${esc(mntRel(o.eta))}${o.wo_no?` · ${esc(o.wo_no)} ← ${esc(o.next_no||"")}`:""}</div>`:""}
+   ${(o.pm_items||[]).length?`<div class="card pad stack"><div class="m">البنود</div>${o.pm_items.map(p=>`<div>• ${esc(p.title)}${p.minutes?` <span class="m">${p.minutes} دقيقة</span>`:""}</div>`).join("")}</div>`:""}
+   ${o.parts&&o.status==="waiting_part"?`<div class="msg">القطعة: ${esc(o.parts)}</div>`:""}
+   ${main?`<button class="btn primary mtbig" data-mta="${main[0]}">${main[1]}</button>`:""}<div class="row" style="gap:8px;flex-wrap:wrap">${second}<button class="btn" id="mtdet">كل التفاصيل</button></div>
+   ${last.length?`<div class="mev">${last.map(e=>`<div><b>${esc(e.by||"")}</b> ${esc(e.note||"")} <span class="sub">· ${esc(mntRel(e.at))}</span></div>`).join("")}</div>`:""}`;
+  mtBindBack(B,S.mtPrev==="list"?"list":"home"); $("#mtdet").onclick=()=>mntView(o.id);
+  B.querySelectorAll("[data-mta]").forEach(b=>b.onclick=()=>mtAct(B,o,b.dataset.mta)); }
+async function mtSend(B,d,msg){ const me=mtMe()||{}; try{ await rpc("fx_mnt_action",{p_data:Object.assign({by:me.name},d)}); toast(msg||"اتسجّل"); MNT=await rpc("fx_mnt_board")||MNT; closeAllSheets(); if(["done","confirm","wait","reject"].includes(d.act)||(d.act==="assign"&&d.tech!==me.name)) S.mtV=S.mtPrev==="list"?"list":"home"; mntTree(B); }catch(e){ toast(errText(e),true); } }
+function mtAct(B,o,a){ const me=mtMe()||{};
+  if(a==="take") return mtSend(B,{id:o.id,act:"assign",tech:me.name},"اتسلّم ليك");
+  if(a==="start") return mtSend(B,{id:o.id,act:"start",tech:o.assigned_to||me.name},"بدأت");
+  if(a==="resume") return mtSend(B,{id:o.id,act:"resume"},"كمّل");
+  if(a==="confirm") return mtSend(B,{id:o.id,act:"confirm"},"اتقفل");
+  if(a==="assign"){ const ST=(MNT.staff||[]).filter(s=>!["head"].includes(s.mrole));
+    sheet(`<div class="sheet-h"><h3>وزّع ${esc(o.mname||"")}</h3></div><div class="stack"><div class="mtchips">${ST.map(s=>`<button data-mtg="${esc(s.name)}">${esc(s.name)}</button>`).join("")||`<div class="m">سجّل فريق الصيانة من صفحة المستخدمين.</div>`}</div>
+      <label class="row" style="gap:8px"><input type="checkbox" id="mtpr" ${o.priority===1?"checked":""}> مستعجل</label></div>`);
+    document.querySelectorAll("[data-mtg]").forEach(b=>b.onclick=()=>mtSend(B,{id:o.id,act:"assign",tech:b.dataset.mtg,priority:$("#mtpr").checked?1:2},"اتوزّع على "+b.dataset.mtg)); return; }
+  if(a==="reject"){ sheet(`<div class="sheet-h"><h3>لسه فيها مشكلة</h3></div><div class="stack"><div class="mtchips">${["نفس العطل لسه موجود","القماش لسه فيه عيب","الماكينة وقفت تاني"].map(x=>`<button data-mtr="${x}">${x}</button>`).join("")}</div></div>`);
+    document.querySelectorAll("[data-mtr]").forEach(b=>b.onclick=()=>mtSend(B,{id:o.id,act:"reject",note:b.dataset.mtr},"رجع للفني")); return; }
+  if(a==="wait"||a==="done"){ const sel={cause:"",action:"",parts:[]}; const CS=MT_CAUSE[o.category]||(o.kind==="breakdown"?MT_CAUSE.other:[]);
+    const needCause=o.kind==="breakdown";
+    sheet(`<div class="sheet-h"><h3>${a==="wait"?"محتاج قطعة":"خلصت"} · ${esc(o.mname||"")}</h3></div><div class="stack">
+      ${a==="done"&&CS.length?`<div class="m">السبب</div><div class="mtchips" id="mtcs">${CS.map(([c],i)=>`<button data-i="${i}">${esc(c)}</button>`).join("")}<button data-i="x">حاجة تانية</button></div><input type="text" id="mtcx" placeholder="اكتب السبب" hidden>
+      <div class="m">اللي اتعمل</div><div class="mtchips" id="mtac"></div>`:""}
+      <div class="m">${a==="wait"?"القطعة المطلوبة":"القطع اللي اتصرفت (لو فيه)"}</div><input type="search" id="mtps" placeholder="اسم القطعة أو الكود"><div class="stack" id="mtpl"></div><div class="mtchips" id="mtpc"></div>
+      <div id="mtm"></div><button class="btn primary mtbig" id="mtgo">${a==="wait"?"ابعت للمخزن":"خلصت"}</button></div>`);
+    const drawAc=()=>{ const el=$("#mtac"); if(!el) return; const i=CS.findIndex(x=>x[0]===sel.cause); const opts=[...new Set([...(i>=0?[CS[i][1]]:[]),...CS.map(x=>x[1])])].slice(0,5);
+      el.innerHTML=opts.map(x=>`<button aria-pressed="${sel.action===x}">${esc(x)}</button>`).join(""); el.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sel.action=b.textContent; drawAc(); }); };
+    const cs=$("#mtcs"); if(cs) cs.querySelectorAll("button").forEach(b=>b.onclick=()=>{ cs.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); const x=b.dataset.i; $("#mtcx").hidden=x!=="x"; sel.cause=x==="x"?"":CS[+x][0]; if(x!=="x") sel.action=CS[+x][1]; drawAc(); });
+    drawAc();
+    const drawPc=()=>{ $("#mtpc").innerHTML=sel.parts.map((p,i)=>`<span class="row" style="gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;align-items:center"><button class="btn sm" data-dn="${i}">−</button><b class="num">${p.q}</b><button class="btn sm" data-up="${i}">+</button><span>${esc(p.name)}</span><button class="btn sm" data-rm="${i}">✕</button></span>`).join("");
+      $("#mtpc").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ sel.parts.splice(+b.dataset.rm,1); drawPc(); });
+      $("#mtpc").querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{ const p=sel.parts[+b.dataset.up]; p.q+=(p.q>=10?5:1); drawPc(); });
+      $("#mtpc").querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{ const p=sel.parts[+b.dataset.dn]; p.q=Math.max(1,p.q-(p.q>10?5:1)); drawPc(); }); };
+    const search=async q=>{ try{ const R=await rpc("fx_sp_search",{p_data:{q,machine:o.machine_code}})||[]; $("#mtpl").innerHTML=R.map(r=>`<button class="mtt" style="--mc:${r.fits?"#3B6D11":"var(--line)"}" data-sp='${esc(JSON.stringify({code:r.code,name:r.name}))}'><div class="a"><span>${esc(r.name)}</span><span class="s">كود ${r.code}</span></div><div class="s">رصيد ${fmt2(r.balance)}${r.fits?" · مناسبة للماكينة دي":""}${r.lot_note?` · ${esc(r.lot_note)}`:""}</div></button>`).join("");
+      $("#mtpl").querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ const p=JSON.parse(b.dataset.sp); p.q=1; sel.parts.push(p); drawPc(); $("#mtpl").innerHTML=""; $("#mtps").value=""; }); }catch(e){} };
+    search(""); let tt; $("#mtps").oninput=e=>{ clearTimeout(tt); tt=setTimeout(()=>search(e.target.value.trim()),300); };
+    $("#mtgo").onclick=()=>{ const parts=sel.parts.map(p=>`${p.q} × ${p.name} (كود ${p.code})`).join(" · "); const cause=sel.cause||($("#mtcx")?$("#mtcx").value.trim():"");
+      if(a==="wait"){ if(!parts) return $("#mtm").innerHTML=`<div class="msg err">اختار القطعة.</div>`; return mtSend(B,{id:o.id,act:"wait",note:parts},"اتبعت للمخزن"); }
+      if(needCause&&!cause) return $("#mtm").innerHTML=`<div class="msg err">اختار السبب.</div>`;
+      mtSend(B,{id:o.id,act:"done",cause:cause||"صيانة",action:sel.action||(o.kind==="preventive"?"اتعملت البنود":o.kind==="changeover"?"توزيعة الكامات والغزل حسب الكارت":""),parts},"خلصت · الإنتاج اتبلّغ يأكد"); }; } }
+function mtNew(B){ const M=MNT.machines||[]; const sel={m:"",cat:"",stop:true};
+  B.innerHTML=`${mtBack()}<div class="flabel" style="margin:0">بلّغ عن عطل</div><input type="search" id="mtnq" placeholder="رقم الماكينة"><div class="mtchips" id="mtnm"></div>
+   <div class="m">نوع العطل</div><div class="mtchips" id="mtnc">${MNT_CAT.map(([k,l])=>`<button data-k="${k}">${esc(l)}</button>`).join("")}</div>
+   <div class="mtchips" id="mtns"><button data-s="1" aria-pressed="true">الماكينة واقفة</button><button data-s="0">شغالة</button></div><div id="mtnm2"></div>
+   <button class="btn primary mtbig" id="mtngo">ابعت البلاغ</button>`;
+  mtBindBack(B,"home");
+  const drawM=()=>{ const q=$("#mtnq").value.trim(); const L=M.filter(m=>!q||(m[1]+" "+m[0]).includes(q)).slice(0,q?24:12);
+    $("#mtnm").innerHTML=L.map(m=>`<button data-m="${m[0]}" aria-pressed="${sel.m===m[0]}">${esc(m[1].replace("ماكينة ",""))}</button>`).join("");
+    $("#mtnm").querySelectorAll("button").forEach(b=>b.onclick=()=>{ sel.m=b.dataset.m; drawM(); }); };
+  drawM(); $("#mtnq").oninput=drawM;
+  $("#mtnc").querySelectorAll("button").forEach(b=>b.onclick=()=>{ sel.cat=b.dataset.k; $("#mtnc").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+  $("#mtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{ sel.stop=b.dataset.s==="1"; $("#mtns").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+  $("#mtngo").onclick=async()=>{ if(!sel.m||!sel.cat) return $("#mtnm2").innerHTML=`<div class="msg err">اختار الماكينة ونوع العطل.</div>`;
+    try{ const r=await rpc("fx_mnt_report",{p_data:{machine:sel.m,title:(MNT_CAT.find(x=>x[0]===sel.cat)||["",""])[1],category:sel.cat,stopped:sel.stop,by:(mtMe()||{}).name}}); toast("البلاغ اتبعت · "+((r||{}).no||"")); MNT=await rpc("fx_mnt_board")||MNT; S.mtV="home"; mntTree(B); }catch(e){ $("#mtnm2").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }
+function mtHand(B){ const O=mtOpen(); const g=s=>O.filter(o=>o.status===s);
+  const line=o=>`${o.mname||o.machine_code} · ${o.title||""}${o.assigned_to?" · "+o.assigned_to:""}${o.parts&&o.status==="waiting_part"?" · مستني: "+o.parts:""}`;
+  const txt=[["جديد مش متوزع","open"],["مع فني","assigned"],["جاري","in_progress"],["مستني قطعة","waiting_part"],["مستني تأكيد الإنتاج","done"]].map(([l,s])=>g(s).length?`${l} (${g(s).length}):\n`+g(s).map(o=>"- "+line(o)).join("\n"):"").filter(Boolean).join("\n\n");
+  const F=(MNT.forecast||[]).filter(f=>f.in_window&&["spec","cylinder"].includes(f.change));
+  const full=`تسليم وردية الصيانة · ${new Date().toLocaleString("ar-EG",{weekday:"long",hour:"numeric",minute:"2-digit"})} · ${(mtMe()||{}).name||""}\n\n${txt||"مفيش أوامر مفتوحة."}${F.length?`\n\nتغييرات جاية (${F.length}):\n`+F.slice(0,10).map(f=>`- ${f.mname} · ${(MNT_CH[f.change]||[f.change])[0]} · ${mntRel(f.eta)}`).join("\n"):""}`;
+  B.innerHTML=`${mtBack()}<div class="flabel" style="margin:0">سلّم الوردية</div><div class="sub">كل الأوامر المفتوحة بحالتها. انسخها وابعتها للمشرف اللي جاي، أو خليه يفتح الكروت بنفسه.</div><pre class="card pad" style="white-space:pre-wrap;font:inherit;margin:0">${esc(full)}</pre><button class="btn primary mtbig" id="mthc">انسخ</button>`;
+  mtBindBack(B,"home"); $("#mthc").onclick=()=>{ navigator.clipboard.writeText(full).then(()=>toast("اتنسخ")).catch(()=>toast("انسخ النص يدوي",true)); }; }
 
 const SP_K={boxes_neg:"صناديق بالسالب",boxes_gt:"صناديق أكبر من الرصيد",dup_code:"كود متكرر",person:"اسم شخص في عمود الماكينة",frac:"رصيد بكسور",zero:"رصيد صفر",typo:"غلط إملائي",no_desc:"كود من غير وصف"};
 let SPD={};
