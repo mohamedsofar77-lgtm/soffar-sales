@@ -807,6 +807,9 @@ input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-
 body.sim .side{box-shadow:inset 4px 0 0 var(--sim)}
 body.sim .hero{box-shadow:inset 0 0 0 2px var(--sim)}
 .icon-btn.simic{color:var(--sim)}
+.updchip{align-self:center;font:inherit;font-size:.82rem;font-weight:800;padding:5px 12px;border-radius:999px;border:1.5px solid #c8471f;background:#fff4ef;color:#c8471f;cursor:pointer;white-space:nowrap;animation:updp 2s ease-in-out infinite}
+.updchip.float{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:40}
+@keyframes updp{0%,100%{box-shadow:0 0 0 0 rgba(200,71,31,.35)}50%{box-shadow:0 0 0 5px rgba(200,71,31,0)}}
 .vsw{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;align-self:center;background:var(--card)}
 .vsw button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.9rem;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .vsw button.on.real{background:#0f7a4a;color:#fff}
@@ -1114,7 +1117,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261213065647";
+const APP_VERSION = "20261213071134";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2212,11 +2215,17 @@ function applyUpdate(v){
   /* reload once per new version and keep the #k= key; if the page still comes back old (server cache), stop and offer a button instead of reloading again and again */
   let tried=""; try{ tried=sessionStorage.getItem("soffar_upd_try")||""; }catch(e){}
   const go=()=>{ S._updating=true; try{ sessionStorage.setItem("soffar_upd_try",v); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash); };
-  if(tried===v){ if(!document.getElementById("updbar")){ const b=document.createElement("div"); b.id="updbar"; b.innerHTML='<span>فيه تحديث جديد للتطبيق</span><button class="btn sm primary" type="button">حدّث دلوقتي</button>'; b.querySelector("button").onclick=()=>{ try{ sessionStorage.removeItem("soffar_upd_try"); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(v)+"&r="+Date.now()+location.hash); }; document.body.appendChild(b); } return; }
+  if(tried===v){ showUpdChip(()=>{ try{ sessionStorage.removeItem("soffar_upd_try"); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(v)+"&r="+Date.now()+location.hash); }); return; }
   const busy=!!document.querySelector("#sheet .sheet")||!!document.querySelector(".lightbox")||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
   if(!busy) return go();
-  if(!document.getElementById("updbar")){ const b=document.createElement("div"); b.id="updbar"; b.innerHTML='<span>فيه تحديث جديد للتطبيق</span><button class="btn sm primary" type="button">حدّث دلوقتي</button>'; b.querySelector("button").onclick=go; document.body.appendChild(b); }
+  showUpdChip(go);
 }
+/* a waiting update shows as a small chip in the page header, next to the original/simulation switch */
+const updChipHTML=()=>S.updGo?`<button type="button" class="updchip" data-updgo title="فيه نسخة جديدة من البرنامج">🔄 حدّث النسخة</button>`:"";
+function showUpdChip(go){ S.updGo=go; document.querySelectorAll(".updchip").forEach(x=>x.remove());
+  const host=document.querySelector(".vsw")||document.querySelector("#view .row"); if(host) host.insertAdjacentHTML("beforebegin",updChipHTML());
+  else if(!document.querySelector(".updchip")){ document.body.insertAdjacentHTML("beforeend",updChipHTML()); document.querySelector("body > .updchip").classList.add("float"); }
+  if(!S._updClick){ S._updClick=true; document.addEventListener("click",e=>{ if(e.target.closest("[data-updgo]")&&S.updGo) S.updGo(); }); } }
 /* ============ technical office: machine running cards ============ */
 /* Nm: the office's own conversion table first (what the paper cards use), then Ne x 1.693 (ply divides the count) or 9000 / denier */
 function tKind(cnt,label){ const c=String(cnt||"").trim(), l=String(label||"");
@@ -4650,7 +4659,7 @@ function header(title, extra=""){
   const today = new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `${SIM?simBar():""}<header class="hero">
     <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
-    <div class="row">${extra}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
+    <div class="row">${extra}${updChipHTML()}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
