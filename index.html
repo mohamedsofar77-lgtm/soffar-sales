@@ -1082,8 +1082,10 @@ button.kpi:hover,.quick button:hover,.fam-card:hover,.item.tkt:hover,.tklist .ro
 #qdh.dygrid{display:grid!important;overflow:visible!important;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #qdh.dygrid>button{min-width:0;width:100%;border-radius:10px;padding:10px 6px;font-weight:700;color:var(--ink);white-space:normal;text-align:center}
 /* ===== dyehouse tickets: fixed, two rows, no scrolling ===== */
-#dyl.dygrid{display:grid!important;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0}
-#dyl.dygrid>button{flex:none;min-width:0;width:100%;border-radius:10px;padding:6px 6px;font-size:.82rem;font-weight:700;line-height:1.25;color:var(--ink);white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
+#dyl.dygrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;background:var(--bg);padding:6px 0}
+@media (min-width:900px){#dyl.dygrid{grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:sticky;top:0;z-index:4}}
+#dyl.dygrid>button .dyn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#dyl.dygrid>button{flex:none;min-width:0;width:100%;min-height:0;height:auto;border-radius:10px;padding:7px 4px;font-size:.8rem;font-weight:700;line-height:1.25;color:var(--ink);white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
 #dyl.dygrid>button .num{font-size:.72rem;font-weight:600;opacity:.75}
 #dyl.dygrid>button[aria-pressed="true"]{color:#fff}
 #dyl.dygrid>button[aria-pressed="true"] .num{opacity:.9}
@@ -1130,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261213071255";
+const APP_VERSION = "20261213071959";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -8704,7 +8706,7 @@ async function bDyeCodes(box){
   const ALL="*", DN=Object.fromEntries(dyes.map(d=>[d.code,d.name]));
   S.dyHouse=ALL; S.dyLim=300;   /* the tab always opens on all dyehouses */
   const drawDyes=()=>{ const tm=dyes.reduce((a,d)=>a+(+d.mapped||0),0), tc=dyes.reduce((a,d)=>a+(+d.codes||0),0);
-    $("#dyl").innerHTML=`<button data-k="${ALL}" aria-pressed="${S.dyHouse===ALL}">كل المصابغ <span class="num">${tm}/${tc}</span></button>`+dyes.map(d=>`<button data-k="${esc(d.code)}" aria-pressed="${S.dyHouse===d.code}">${esc(d.name)} <span class="num">${d.mapped}/${d.codes}</span></button>`).join(""); };
+    $("#dyl").innerHTML=`<button data-k="${ALL}" aria-pressed="${S.dyHouse===ALL}">كل المصابغ <span class="num">${tm}/${tc}</span></button>`+dyes.map(d=>`<button data-k="${esc(d.code)}" aria-pressed="${S.dyHouse===d.code}" title="${esc(d.name)}"><b class="dyn">${esc(String(d.name||"").replace(/^(مصبغ[ةه]|مصنع|الشركة)\s+/,""))}</b><span class="num">${d.mapped}/${d.codes}</span></button>`).join(""); };
   drawDyes();
   let codes=[];
   const load=async()=>{ $("#dylist").innerHTML=`<div class="state">بيحمّل الأكواد…</div>`; S.dyLim=300;
