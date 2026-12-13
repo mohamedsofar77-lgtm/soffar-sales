@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261213154057";
+const APP_VERSION = "20261213160045";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4262,7 +4262,7 @@ function mntCss(){ if(document.getElementById("mntcss")) return; const c=documen
 let MNT={};
 async function viewMnt(tab){
   navRecord(); mntCss(); const v=$("#view"); if(tab) S.mntTab=tab; S.mntTab=S.mntTab||"board";
-  const subs=[["board","اللوحة"],["fc","التغييرات الجاية"],["list","كل الأوامر"],["report","بلاغ عطل"],["pm","الصيانة الدورية"],["cfg","الإعدادات"]];
+  const subs=[["board","اللوحة"],["fc","التغييرات الجاية"],["list","كل الأوامر"],["report","بلاغ عطل"],["pm","الصيانة الدورية"],["sp","قطع الغيار · الإصلاحات"],["cfg","الإعدادات"]];
   v.innerHTML=header("قسم الصيانة",refreshBtn())+`<div class="sub">كل شغل على ماكينة بيمشي في أمر صيانة: من البلاغ أو العدّاد أو خطة الإنتاج، لحد ما الإنتاج يأكد إن الماكينة اشتغلت.</div>
    <div class="bsubs fwrap tgrid" id="mnsubs">${subs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.mntTab===k}">${l}</button>`).join("")}</div><div class="stack" id="mnb"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewMnt();
@@ -4272,7 +4272,7 @@ async function viewMnt(tab){
   if(S.mntOpen){ const i=S.mntOpen; S.mntOpen=null; mntView(i); }
 }
 function mntDraw(){ const B=$("#mnb"); if(!B) return; const t=S.mntTab;
-  if(t==="board") return mntBoard(B); if(t==="fc") return mntFc(B); if(t==="list") return mntList(B); if(t==="report") return mntReportForm(B,()=>viewMnt("board")); if(t==="pm") return mntPm(B); if(t==="cfg") return mntCfg(B); }
+  if(t==="board") return mntBoard(B); if(t==="fc") return mntFc(B); if(t==="list") return mntList(B); if(t==="report") return mntReportForm(B,()=>viewMnt("board")); if(t==="pm") return mntPm(B); if(t==="sp") return mntSp(B); if(t==="cfg") return mntCfg(B); }
 const mntOrders=()=>MNT.orders||[];
 function mntCard(o){ const P=MNT.perm||{}, st=MNT_ST[o.status]||["",""]; const ed=P.edit, cf=P.confirm;
   const b=(a,l,pr)=>`<button class="btn sm ${pr?"primary":""}" data-ma="${a}" data-id="${o.id}">${l}</button>`;
@@ -4401,6 +4401,82 @@ function mntCfg(B){ const c=MNT.cfg||{}, hd=(MNT.perm||{}).head;
     ${hd?`<div class="row"><button class="btn primary grow" id="cfgo">احفظ</button></div>`:`<div class="sub">التعديل لمدير المصنع والإدارة بس.</div>`}</section>`;
   const g=$("#cfgo"); if(g) g.onclick=async()=>{ const lead={}; B.querySelectorAll("[data-cf]").forEach(i=>{ if(i.value!=="") lead[i.dataset.cf]=+i.value; });
     try{ await rpc("fx_mnt_cfg_save",{p_data:{lead,auto:$("#cfa").value.replace(/\s/g,"")}}); toast("اتحفظ"); viewMnt("cfg"); }catch(e){ toast(errText(e),true); } }; }
+
+const SP_K={boxes_neg:"صناديق بالسالب",boxes_gt:"صناديق أكبر من الرصيد",dup_code:"كود متكرر",person:"اسم شخص في عمود الماكينة",frac:"رصيد بكسور",zero:"رصيد صفر",typo:"غلط إملائي",no_desc:"كود من غير وصف"};
+let SPD={};
+async function mntSp(B){ S.spF=S.spF||"must";
+  B.innerHTML=`<div class="state">بيحمّل…</div>`;
+  try{ SPD=await rpc("fx_sp_list",{p_data:{filter:S.spF,q:S.spQ||"",grp:S.spG||""}})||{}; }catch(e){ B.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const K=SPD.kpi||{}, BK=K.by_kind||{}, G=SPD.groups||[], P=SPD.perm||{}, fx=P.fix;
+  const gname=c=>{ const g=G.find(x=>x.code===c); return g?g.name:c; };
+  const chip=(k,l,n)=>`<button data-sf="${k}" aria-pressed="${S.spF===k}">${l}${n!=null?` <span class="num">${fmt(n)}</span>`:""}</button>`;
+  const gFix=G.filter(g=>g.status==="needs_fix");
+  const I=SPD.items||[];
+  B.innerHTML=`<div class="sub">ده رصيد مخزن قطع الغيار اللي اترفع من تقرير الأرصدة (673 صنف). البرنامج علّم على كل سطر شكله فيه مشكلة. رئيس الصيانة يصلّح السطر أو يقول «سليم كده»، وكل تعديل بيتسجل باسم اللي عمله والقيمة القديمة.</div>
+   <div class="tkpis"><div><b class="num">${fmt(K.items)}</b><small>صنف</small></div><div><b class="num" style="color:#A32D2D">${fmt(K.must_fix)}</b><small>لازم يتصلح</small></div><div><b class="num" style="color:#BA7517">${fmt((K.needs_fix||0)-(K.must_fix||0))}</b><small>للمراجعة</small></div><div><b class="num" style="color:#3B6D11">${fmt(K.fixed)}</b><small>اتصلح</small></div><div><b class="num">${fmt(K.groups_fix)}</b><small>مجموعة محتاجة تصليح</small></div></div>
+   <div class="mchips" id="spf">${chip("must","لازم يتصلح",K.must_fix)}${chip("issues","كل اللي محتاج مراجعة",K.needs_fix)}${chip("fixed","اتصلح",K.fixed)}${chip("all","الكل",K.items)}</div>
+   <div class="mchips" id="spk">${Object.keys(SP_K).filter(k=>BK[k]).map(k=>chip(k,SP_K[k],BK[k])).join("")}</div>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><input type="search" id="spq" placeholder="دوّر بالاسم أو الكود" value="${esc(S.spQ||"")}" style="flex:1;min-width:180px">
+     <select id="spg" style="flex:1;min-width:180px"><option value="">كل المجموعات</option>${G.map(g=>`<option value="${g.code}" ${String(S.spG)===String(g.code)?"selected":""}>${g.parent?"— ":""}${g.code} · ${esc(g.name)}</option>`).join("")}</select></div>
+   ${gFix.length&&["must","issues"].includes(S.spF)&&!S.spQ?`<section class="card pad stack"><div class="flabel">مجموعات محتاجة تصليح</div>${gFix.map(g=>`<div class="row-i" style="align-items:center"><div class="mid"><div class="t"><span class="num">${g.code}</span> · ${esc(g.name)}</div>${(g.issues||[]).map(x=>`<div class="m" style="color:#A32D2D">${esc(x.msg)}</div>`).join("")}<div class="m">${fmt(g.n)} صنف · إجمالي التقرير ${fmt2(g.total)}</div></div>${fx?`<button class="btn sm primary" data-sgf="${g.code}">صلّح</button>`:""}</div>`).join("")}</section>`:""}
+   <div class="sub">${I.length?`${fmt(I.length)} سطر${I.length>=800?" (أول 800 — ضيّق البحث)":""}`:"مفيش سطور هنا."}</div>
+   <div class="stack" id="spl">${I.map(spCard).join("")}</div>
+   ${(SPD.log||[]).length?`<details class="card pad"><summary class="flabel">آخر التعديلات</summary><div class="stack" style="margin-top:8px">${SPD.log.map(l=>`<div class="mev"><span><b>${esc(l.by_name||"")}</b> · ${esc({save:"تعديل",ack:"سليم كده",reopen:"رجّعه للمراجعة",split:"كود جديد"}[l.act]||l.act)} · ${l.kind==="group"?"مجموعة":"صنف"} ${esc(String((l.after||{}).code||l.ref))} ${esc((l.after||{}).name||"")}</span><span class="m">${esc(new Date(l.at).toLocaleString("ar-EG"))}</span></div>`).join("")}</div></details>`:""}`;
+  B.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{ S.spF=b.dataset.sf; mntSp(B); });
+  let tq; $("#spq").oninput=e=>{ clearTimeout(tq); tq=setTimeout(()=>{ S.spQ=e.target.value.trim(); if(S.spQ&&["must","issues"].includes(S.spF)) S.spF="all"; mntSp(B).then(()=>{ const q=$("#spq"); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length);} }); },450); };
+  $("#spg").onchange=e=>{ S.spG=e.target.value; if(S.spG&&["must"].includes(S.spF)) S.spF="all"; mntSp(B); };
+  B.querySelectorAll("[data-spe]").forEach(b=>b.onclick=()=>spEdit(+b.dataset.spe,B));
+  B.querySelectorAll("[data-spa]").forEach(b=>b.onclick=()=>spAck(+b.dataset.spa,B));
+  B.querySelectorAll("[data-spr]").forEach(b=>b.onclick=()=>spSend({id:+b.dataset.spr,act:"reopen"},B));
+  B.querySelectorAll("[data-sgf]").forEach(b=>b.onclick=()=>spGroupEdit(+b.dataset.sgf,B));
+  function spCard(i){ const iss=i.issues||[], must=iss.some(x=>x.lvl==="fix");
+    const col=i.status==="fixed"?"#3B6D11":must?"#A32D2D":i.status==="needs_fix"?"#BA7517":"var(--line)";
+    const o=i.orig||{}; const ch=k=>o[k]!==undefined&&String(o[k]??"")!==String(i[k]??"")?`<span class="m" style="text-decoration:line-through">${esc(String(o[k]??"—"))}</span> `:"";
+    return `<div class="mcard" style="--mc:${col}"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><span class="t">${ch("name")}${esc(i.name)}</span><span class="num m">كود ${ch("code")}${i.code}</span></div>
+      <div class="m">${esc(gname(i.grp))}${i.company?` · ${esc(i.company)}`:""}${i.lot_note?` · ${ch("lot_note")}${esc(i.lot_note)}`:""}${i.machine_col?` · ماكينة: ${esc(i.machine_col)}`:""}${(i.machines||[]).length?` · ماكينات ${esc(i.machines.join("، "))}`:""}</div>
+      <div class="m">الرصيد <b class="num">${ch("balance")}${fmt2(i.balance)}</b>${i.unit?` ${esc(i.unit)}`:""} · صناديق <span class="num">${ch("boxes")}${i.boxes==null?"—":fmt2(i.boxes)}</span> · صفحة ${i.src_page} في التقرير</div>
+      ${iss.map(x=>`<div class="m" style="color:${x.lvl==="fix"?"#A32D2D":"#8a5a00"}">● ${esc(x.msg)}</div>`).join("")}
+      ${i.note?`<div class="m">ملاحظة: ${esc(i.note)}</div>`:""}
+      ${i.fixed_by?`<div class="m" style="color:#3B6D11">${i.status==="fixed"?"اتصلح":"اتراجع"} بواسطة ${esc(i.fixed_by)} · ${esc(new Date(i.fixed_at).toLocaleDateString("ar-EG"))}</div>`:""}
+      ${fx?`<div class="acts"><button class="btn sm ${iss.length?"primary":""}" data-spe="${i.id}">صلّح</button>${iss.length?`<button class="btn sm" data-spa="${i.id}">سليم كده</button>`:""}${i.status==="fixed"?`<button class="btn sm" data-spr="${i.id}">رجّعه للمراجعة</button>`:""}</div>`:""}</div>`; }
+}
+function spBy(){ try{ return localStorage.getItem("mnt_by")||""; }catch(e){ return ""; } }
+async function spSend(d,B){ try{ await rpc("fx_sp_fix",{p_data:Object.assign({by:spBy()||"رئيس الصيانة"},d)}); toast("اتسجّل"); mntSp(B); }catch(e){ toast(errText(e),true); } }
+function spAck(id,B){ const i=(SPD.items||[]).find(x=>x.id===id); if(!i) return;
+  sheet(`<div class="sheet-h"><h3>سليم كده · ${esc(i.name)}</h3></div><div class="stack"><div class="sub">هتأكد إن السطر صح زي ما هو، والتنبيهات دي مش هتظهر تاني:</div>${(i.issues||[]).map(x=>`<div class="m">● ${esc(x.msg)}</div>`).join("")}
+    <label><span>ملاحظة (اختياري)</span><input type="text" id="sak"></label><label><span>اسمك</span><input type="text" id="sab" value="${esc(spBy())}"></label><div id="sam"></div>
+    <div class="row"><button class="btn primary grow" id="sago">تأكيد</button></div></div>`);
+  $("#sago").onclick=async()=>{ const by=$("#sab").value.trim(); if(!by) return $("#sam").innerHTML=`<div class="msg err">اكتب اسمك.</div>`; try{ localStorage.setItem("mnt_by",by); }catch(e){}
+    try{ await rpc("fx_sp_fix",{p_data:{id,act:"ack",by,data:{note:$("#sak").value}}}); closeAllSheets(); toast("اتسجّل"); mntSp(B); }catch(e){ $("#sam").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }
+function spEdit(id,B){ const i=(SPD.items||[]).find(x=>x.id===id); if(!i) return; const G=SPD.groups||[];
+  const sug=(i.issues||[]).filter(x=>x.sug);
+  const f=(k,l,v,t,h)=>`<label><span>${l}</span><input type="${t||"text"}" id="se_${k}" value="${esc(v==null?"":String(v))}" ${t==="number"?'step="any"':""}></label>${h?`<div class="sub">${h}</div>`:""}`;
+  sheet(`<div class="sheet-h"><h3>تصليح صنف <span class="num">${i.code}</span></h3></div><div class="stack">
+    ${(i.issues||[]).map(x=>`<div class="msg ${x.lvl==="fix"?"err":""}">${esc(x.msg)}${x.sug?` <button class="btn sm" data-sug='${esc(JSON.stringify(x.sug))}'>طبّق الاقتراح</button>`:""}</div>`).join("")}
+    ${f("name","اسم الصنف",i.name)}
+    ${f("code","كود الصنف",i.code,"number",(i.issues||[]).some(x=>x.k==="dup_code")?"الكود ده متكرر: اكتب كود جديد للنوع ده (من برنامج المخزن)، أو سيبه لو هيتدمجوا.":"")}
+    <label><span>المجموعة</span><select id="se_grp">${G.map(g=>`<option value="${g.code}" ${g.code===i.grp?"selected":""}>${g.code} · ${esc(g.name)}</option>`).join("")}</select></label>
+    ${f("company","الشركة المصنعة",i.company)}${f("lot_note","رقم اللوط / بيان",i.lot_note)}${f("machine_col","الماكينة",i.machine_col,"text","لو فيه اسم شخص (عهدة) اكتبه في الملاحظة وامسحه من هنا.")}
+    <div class="row" style="gap:8px">${f("balance","الرصيد",i.balance,"number")}${f("boxes","عدد الصناديق",i.boxes,"number")}</div>
+    ${f("unit","الوحدة (قطعة، متر، لتر، كيلو، علبة…)",i.unit)}
+    ${f("note","ملاحظة",i.note)}
+    <label><span>اسمك</span><input type="text" id="se_by" value="${esc(spBy())}"></label><div id="sem"></div>
+    <div class="row"><button class="btn primary grow" id="sego">احفظ</button></div></div>`);
+  document.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ const s=JSON.parse(b.dataset.sug); Object.entries(s).forEach(([k,v])=>{ const e=$("#se_"+k); if(e) e.value=v; }); b.disabled=true; });
+  $("#sego").onclick=async()=>{ const g=k=>$("#se_"+k).value.trim(); const by=g("by"); if(!by) return $("#sem").innerHTML=`<div class="msg err">اكتب اسمك.</div>`;
+    try{ localStorage.setItem("mnt_by",by); }catch(e){}
+    const data={name:g("name"),code:g("code")?+g("code"):null,grp:g("grp"),company:g("company"),lot_note:g("lot_note"),machine_col:g("machine_col"),balance:g("balance")===""?null:+g("balance"),boxes:g("boxes"),unit:g("unit"),note:g("note"),
+      ack:(i.issues||[]).filter(x=>["no_desc","typo","zero","frac"].includes(x.k)).map(x=>x.k)};
+    const b=$("#sego"); busyBtn(b,true);
+    try{ await rpc("fx_sp_fix",{p_data:{id,act:"save",by,data}}); closeAllSheets(); toast("اتحفظ"); mntSp(B); }catch(e){ busyBtn(b,false); $("#sem").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }
+function spGroupEdit(code,B){ const g=(SPD.groups||[]).find(x=>x.code===code); if(!g) return; const G=SPD.groups||[];
+  sheet(`<div class="sheet-h"><h3>تصليح مجموعة <span class="num">${g.code}</span></h3></div><div class="stack">${(g.issues||[]).map(x=>`<div class="msg err">${esc(x.msg)}</div>`).join("")}
+    <label><span>اسم المجموعة</span><input type="text" id="sg_n" value="${esc(g.name)}"></label><div class="sub">لو المجموعة لماكينات، اكتبها كده: ماكينة 35 + 36 + 37 — البرنامج بيطلع منها أرقام الماكينات ويربط القطع بيها.</div>
+    <label><span>تحت مجموعة</span><select id="sg_p"><option value="">مجموعة رئيسية</option>${G.filter(x=>!x.parent&&x.code!==g.code).map(x=>`<option value="${x.code}" ${x.code===g.parent?"selected":""}>${x.code} · ${esc(x.name)}</option>`).join("")}</select></label>
+    <label><span>ملاحظة</span><input type="text" id="sg_note"></label><label><span>اسمك</span><input type="text" id="sg_by" value="${esc(spBy())}"></label><div id="sgm"></div>
+    <div class="row"><button class="btn primary grow" id="sggo">احفظ</button></div></div>`);
+  $("#sggo").onclick=async()=>{ const by=$("#sg_by").value.trim(); if(!by) return $("#sgm").innerHTML=`<div class="msg err">اكتب اسمك.</div>`; try{ localStorage.setItem("mnt_by",by); }catch(e){}
+    try{ await rpc("fx_sp_fix",{p_data:{grp_code:code,act:"save",by,data:{name:$("#sg_n").value,parent:$("#sg_p").value,note:$("#sg_note").value}}}); closeAllSheets(); toast("اتحفظ"); mntSp(B); }catch(e){ $("#sgm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }
 
 async function viewIoT(){
   navRecord(); const v=$("#view"); clearTimeout(IOT_T); clearInterval(IOT_TK); const gen=++IOT_GEN;
