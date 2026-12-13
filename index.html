@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261213160045";
+const APP_VERSION = "20261213161339";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4262,17 +4262,17 @@ function mntCss(){ if(document.getElementById("mntcss")) return; const c=documen
 let MNT={};
 async function viewMnt(tab){
   navRecord(); mntCss(); const v=$("#view"); if(tab) S.mntTab=tab; S.mntTab=S.mntTab||"board";
-  const subs=[["board","اللوحة"],["fc","التغييرات الجاية"],["list","كل الأوامر"],["report","بلاغ عطل"],["pm","الصيانة الدورية"],["sp","قطع الغيار · الإصلاحات"],["cfg","الإعدادات"]];
+  const subs=[["board","اللوحة"],["fc","التغييرات الجاية"],["plan","خطة الشهر"],["list","الأوامر المفتوحة"],["hist","السجل والتقارير"],["report","بلاغ عطل"],["pm","الصيانة الدورية"],["sp","قطع الغيار · الإصلاحات"],["cfg","الإعدادات"]];
   v.innerHTML=header("قسم الصيانة",refreshBtn())+`<div class="sub">كل شغل على ماكينة بيمشي في أمر صيانة: من البلاغ أو العدّاد أو خطة الإنتاج، لحد ما الإنتاج يأكد إن الماكينة اشتغلت.</div>
    <div class="bsubs fwrap tgrid" id="mnsubs">${subs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.mntTab===k}">${l}</button>`).join("")}</div><div class="stack" id="mnb"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewMnt();
   $("#mnsubs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ S.mntTab=b.dataset.k; $("#mnsubs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); mntDraw(); });
   try{ MNT=await rpc("fx_mnt_board")||{}; }catch(e){ $("#mnb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   mntDraw();
-  if(S.mntOpen){ const i=S.mntOpen; S.mntOpen=null; mntView(i); }
+  if(S.mntOpen){ const i=S.mntOpen; S.mntOpen=null; mntOpenOrder(i); }
 }
 function mntDraw(){ const B=$("#mnb"); if(!B) return; const t=S.mntTab;
-  if(t==="board") return mntBoard(B); if(t==="fc") return mntFc(B); if(t==="list") return mntList(B); if(t==="report") return mntReportForm(B,()=>viewMnt("board")); if(t==="pm") return mntPm(B); if(t==="sp") return mntSp(B); if(t==="cfg") return mntCfg(B); }
+  if(t==="board") return mntBoard(B); if(t==="fc") return mntFc(B); if(t==="list") return mntList(B); if(t==="report") return mntReportForm(B,()=>viewMnt("board")); if(t==="pm") return mntPm(B); if(t==="sp") return mntSp(B); if(t==="plan") return mntPlan(B); if(t==="hist") return mntHist(B); if(t==="cfg") return mntCfg(B); }
 const mntOrders=()=>MNT.orders||[];
 function mntCard(o){ const P=MNT.perm||{}, st=MNT_ST[o.status]||["",""]; const ed=P.edit, cf=P.confirm;
   const b=(a,l,pr)=>`<button class="btn sm ${pr?"primary":""}" data-ma="${a}" data-id="${o.id}">${l}</button>`;
@@ -4345,7 +4345,7 @@ async function viewMntReport(){ navRecord(); mntCss(); const v=$("#view");
   const mine=(MNT.orders||[]).filter(o=>(o.kind==="breakdown"&&["open","assigned","in_progress","waiting_part"].includes(o.status))||o.status==="done");
   mntReportForm($("#mnb"),()=>viewMntReport());
   if(mine.length) $("#mnb").insertAdjacentHTML("beforeend",`<section class="card pad stack"><div class="flabel">البلاغات المفتوحة</div>${mine.map(mntCard).join("")}</section>`); mntBind($("#mnb")); }
-function mntView(id){ const o=mntOrders().find(x=>x.id===id); if(!o) return toast("الأمر مش موجود",true);
+function mntView(id,obj){ const o=obj||mntOrders().find(x=>x.id===id); if(!o) return toast("الأمر مش موجود",true);
   const EV={new:"اتفتح",assign:"اتسلّم لـ",start:"بدأ",wait:"مستني قطعة",resume:"القطعة وصلت",done:"خلص",confirm:"الإنتاج أكّد",reject:"الإنتاج رجّعه",cancel:"اتلغى",prio:"الأولوية",note:"ملاحظة"};
   const row=(l,x)=>x?`<div class="row-i"><div class="mid"><div class="m">${l}</div><div class="t">${x}</div></div></div>`:"";
   const dur=(a,b)=>a&&b?`${Math.round((new Date(b)-new Date(a))/60000)} دقيقة`:"";
@@ -4401,6 +4401,67 @@ function mntCfg(B){ const c=MNT.cfg||{}, hd=(MNT.perm||{}).head;
     ${hd?`<div class="row"><button class="btn primary grow" id="cfgo">احفظ</button></div>`:`<div class="sub">التعديل لمدير المصنع والإدارة بس.</div>`}</section>`;
   const g=$("#cfgo"); if(g) g.onclick=async()=>{ const lead={}; B.querySelectorAll("[data-cf]").forEach(i=>{ if(i.value!=="") lead[i.dataset.cf]=+i.value; });
     try{ await rpc("fx_mnt_cfg_save",{p_data:{lead,auto:$("#cfa").value.replace(/\s/g,"")}}); toast("اتحفظ"); viewMnt("cfg"); }catch(e){ toast(errText(e),true); } }; }
+
+const MNT_CATN=Object.fromEntries(MNT_CAT);
+const mntDay=d=>new Date(d).toLocaleDateString("ar-EG",{weekday:"short",day:"numeric",month:"short",timeZone:"Africa/Cairo"});
+const mntKey=d=>new Date(d).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+async function mntOpenOrder(id){ let o=mntOrders().find(x=>x.id===id); if(!o){ try{ o=await rpc("fx_mnt_order",{p_id:id}); }catch(e){ return toast(errText(e),true); } } if(o) mntView(id,o); }
+async function mntPlan(B){ B.innerHTML=`<div class="state">بيحمّل…</div>`; let P;
+  try{ P=await rpc("fx_mnt_plan")||{}; }catch(e){ B.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  S.mpF=S.mpF||"all"; const SPN={tech:"فني",elec:"كهربا",oiler:"مزيّت",collar:"ياقات"};
+  const pm=P.pm||[], ch=(P.changes||[]).filter(c=>c.eta), over=pm.filter(x=>x.overdue);
+  const ev=[]; // day buckets
+  const pmBy={}; pm.forEach(x=>{ const d=x.overdue?"0000":mntKey(x.due), k=d+"|"+x.mc; (pmBy[k]=pmBy[k]||{d,mc:x.mc,mname:x.mname,items:[],min:0,due:x.due,over:x.overdue,spec:{}}); const g=pmBy[k]; g.items.push(x.title); g.min+=(+x.minutes||0); g.spec[x.specialty]=(g.spec[x.specialty]||0)+(+x.minutes||0); });
+  Object.values(pmBy).forEach(g=>ev.push({d:g.d,t:"pm",g}));
+  ch.forEach(c=>ev.push({d:mntKey(c.eta),t:"ch",c}));
+  const days={}; ev.filter(e=>S.mpF==="all"||(S.mpF==="pm"&&e.t==="pm")||(S.mpF==="ch"&&e.t==="ch")).filter(e=>!S.mpQ||((e.g?e.g.mname:e.c.mname)||"").includes(S.mpQ)).forEach(e=>{ (days[e.d]=days[e.d]||[]).push(e); });
+  const staff=P.staff||[], cap=staff.filter(s=>s.mrole!=="head"&&s.mrole!=="shift_sup").length*12*60*0.35;
+  const totMin=pm.reduce((a,x)=>a+(+x.minutes||0),0);
+  B.innerHTML=`<div class="sub">كل اللي المفروض يتعمل الـ 30 يوم الجايين: الصيانة الدورية في ميعادها، والتغييرات اللي جاية من خطة الإنتاج. الصيانة اللي ميعادها قريب من تغيير على نفس الماكينة بتتعمل معاه عشان الماكينة توقف مرة واحدة.</div>
+   <div class="tkpis"><div><b class="num">${fmt(pm.length)}</b><small>بند صيانة دورية</small></div><div><b class="num" style="color:#A32D2D">${fmt(over.length)}</b><small>متأخر عن ميعاده</small></div><div><b class="num">${fmt(ch.filter(c=>c.change!=="yarn").length)}</b><small>تغيير مواصفة/سلندر</small></div><div><b class="num">${fmt(Math.round(totMin/60))}</b><small>ساعة شغل مخطط</small></div></div>
+   ${(P.daily||[]).length?`<div class="msg">كل يوم: ${(P.daily||[]).map(d=>`${esc(d.title)} (كل ${d.every_hours} ساعة)`).join(" · ")} على ${fmt(P.auto||0)} ماكينة — ده شغل المزيّت والفني في كل وردية ومش بيطلع له أمر.</div>`:""}
+   <div class="mchips" id="mpf">${[["all","الكل"],["pm","الصيانة الدورية"],["ch","التغييرات"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.mpF===k}">${l}</button>`).join("")}</div>
+   <input type="search" id="mpq" placeholder="دوّر باسم الماكينة" value="${esc(S.mpQ||"")}">
+   <div class="stack">${Object.keys(days).sort().map(d=>{ const L=days[d], mins=L.reduce((a,e)=>a+(e.g?e.g.min:(e.c.change==="cylinder"?480:e.c.change==="spec"?180:0)),0), pct=Math.min(100,Math.round(100*mins/(cap||1)));
+      return `<section class="card pad stack"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="flabel" style="margin:0">${d==="0000"?"متأخر — اتعمله أمر أو هيتعمل":esc(mntDay(d+"T12:00:00"))}</div><span class="m">${mins<60?fmt(Math.round(mins))+" دقيقة":fmt2(Math.round(mins/6)/10)+" ساعة"} شغل${d!=="0000"?` · ${pct}% من وقت الفنيين`:""}</span></div>
+       ${d!=="0000"?`<div class="mbar"><i style="width:${pct}%;background:${pct>80?"#A32D2D":pct>50?"#BA7517":"#3B6D11"}"></i></div>`:""}
+       ${L.map(e=>e.t==="pm"?`<div class="row-i"><div class="mid"><div class="t">${esc(e.g.mname)}</div><div class="m">${e.g.items.map(esc).join(" + ")}</div><div class="m">${fmt(e.g.min)} دقيقة · ${Object.keys(e.g.spec).map(k=>esc(SPN[k]||k)).join("، ")}${e.g.over?` · كان ميعاده ${esc(mntDay(e.g.due))}`:""}</div></div><span class="mk" style="background:${e.g.over?"#A32D2D":"#3B6D11"}">صيانة دورية</span></div>`
+        :`<div class="row-i"><div class="mid"><div class="t">${esc(e.c.mname)}</div><div class="m">${esc(e.c.wo_no||"")} ← ${esc(e.c.next_no||"")} · متوقع ${esc(new Date(e.c.eta).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit",timeZone:"Africa/Cairo"}))}${e.c.card_ready===false&&e.c.change!=="yarn"?` · <b style="color:#993556">الكارت الفني مش معتمد</b>`:""}${e.c.order_no?` · ${esc(e.c.order_no)}`:""}</div></div><span class="mk" style="background:${(MNT_CH[e.c.change]||["","#BA7517"])[1]}">${esc((MNT_CH[e.c.change]||[e.c.change])[0])}</span></div>`).join("")}</section>`; }).join("")||`<div class="state">مفيش حاجة في الفترة دي.</div>`}</div>`;
+  B.querySelectorAll("#mpf button").forEach(b=>b.onclick=()=>{ S.mpF=b.dataset.k; mntPlan(B); });
+  const q=$("#mpq"); q.oninput=()=>{ clearTimeout(q._t); q._t=setTimeout(()=>{ S.mpQ=q.value.trim(); mntPlan(B).then(()=>{ const n=$("#mpq"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length);} }); },400); }; }
+async function mntHist(B){ S.mhF=S.mhF||{}; const F=S.mhF; B.innerHTML=`<div class="state">بيحمّل…</div>`; let H;
+  try{ H=await rpc("fx_mnt_history",{p_data:F})||{}; }catch(e){ B.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const K=H.kpi||{}, M=MNT.machines||[], MO=H.monthly||[], mx=Math.max(1,...MO.map(m=>m.b||0));
+  const kp=(v,l,c)=>`<div><b class="num" ${c?`style="color:${c}"`:""}>${v==null?"—":v}</b><small>${l}</small></div>`;
+  const cats=Object.entries(H.cats||{}).sort((a,b)=>b[1]-a[1]), cmx=Math.max(1,...cats.map(c=>c[1]));
+  const mon=m=>new Date(m+"-15").toLocaleDateString("ar-EG",{month:"short",year:"2-digit"});
+  B.innerHTML=`<section class="card pad stack"><div class="row" style="gap:8px;flex-wrap:wrap">
+     <select id="mhm" style="flex:1;min-width:160px"><option value="">كل الماكينات</option>${M.map(m=>`<option value="${m[0]}" ${F.machine===m[0]?"selected":""}>${esc(m[1])}</option>`).join("")}</select>
+     <select id="mhk" style="flex:1;min-width:140px"><option value="">كل الأنواع</option>${Object.entries(MNT_KIND).map(([k,l])=>`<option value="${k}" ${F.kind===k?"selected":""}>${l}</option>`).join("")}</select>
+     <select id="mhc" style="flex:1;min-width:140px"><option value="">كل الأعطال</option>${MNT_CAT.map(([k,l])=>`<option value="${k}" ${F.cat===k?"selected":""}>${l}</option>`).join("")}</select></div>
+     <div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:140px"><span>من</span><input type="date" id="mhf" value="${esc(F.from||"")}"></label><label style="flex:1;min-width:140px"><span>لحد</span><input type="date" id="mht" value="${esc(F.to||"")}"></label></div>
+     <input type="search" id="mhq" placeholder="رقم الأمر، العطل، القطعة، الفني" value="${esc(F.q||"")}">
+     <div class="row" style="gap:8px"><button class="btn primary" id="mhgo">اعرض</button><button class="btn" id="mhclr">آخر سنة كلها</button></div></section>
+   <div class="tkpis">${kp(fmt(K.breakdowns),"عطل")}${kp(fmt(K.down_h),"ساعة وقوف ماكينات","#A32D2D")}${kp(K.resp,"متوسط الاستجابة (دقيقة)")}${kp(K.fix,"متوسط الإصلاح (دقيقة)")}${kp(K.pm_ok==null?null:K.pm_ok+"%","الصيانة الدورية في ميعادها","#3B6D11")}
+     ${kp(fmt(K.pm_late)+" / "+fmt(K.pm_skip),"دورية اتأخرت / اتلغت")}${kp(fmt(K.changeovers),"تغيير")}${kp((K.co_spec??"—")+" / "+(K.co_cyl??"—"),"مدة تغيير مواصفة / سلندر (دقيقة)")}${kp(fmt(K.co_late),"تغيير اتبلغ بعد ما الأمر خلص","#993C1D")}${kp(fmt(K.co_card),"تغيير والكارت مش معتمد","#993556")}
+     ${kp(fmt(K.qc),"بلاغ من الجودة")}${kp(fmt(K.rejected),"الإنتاج رجّعه")}${kp(fmt(H.repeat),"عطل اتكرر خلال أسبوع","#A32D2D")}${kp(fmt(K.wait_n)+" / "+fmt(K.wait_h)+" س","استنوا قطعة (أمر / ساعة)")}${kp(fmt(K.overhauls),"عمرة")}</div>
+   ${MO.length>1?`<section class="card pad stack" style="min-width:0"><div class="flabel">شهر بشهر</div><div class="tbl" style="max-width:100%;min-width:0"><table><thead><tr><th>الشهر</th><th>أعطال</th><th></th><th>ساعات وقوف</th><th>الاستجابة</th><th>الإصلاح</th><th>تغييرات</th><th>دورية في ميعادها</th></tr></thead><tbody>
+     ${MO.map(m=>`<tr><td>${esc(mon(m.m))}</td><td class="num">${fmt(m.b)}</td><td style="min-width:110px"><div class="mbar"><i style="width:${Math.round(100*(m.b||0)/mx)}%;background:#A32D2D"></i></div></td><td class="num">${fmt(m.down_h)}</td><td class="num">${m.resp??"—"}</td><td class="num">${m.fix??"—"}</td><td class="num">${fmt(m.c)}</td><td class="num">${m.pm_ok==null?"—":m.pm_ok+"%"}</td></tr>`).join("")}</tbody></table></div></section>`:""}
+   <div class="tgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+   <section class="card pad stack"><div class="flabel">أكتر الماكينات أعطال</div>${(H.machines||[]).filter(x=>x.b).slice(0,10).map(x=>`<div class="row-i" style="align-items:center;cursor:pointer" data-mhm="${esc(x.machine_code)}"><div class="mid"><div class="t">${esc(x.mname)}${x.oh?` <span class="mk" style="background:#185FA5">عمرة</span>`:""}</div><div class="m">${Object.entries(x.top||{}).map(([c,n])=>`${esc(MNT_CATN[c]||c)} ${n}`).join(" · ")}</div></div><div style="text-align:end"><b class="num">${fmt(x.b)}</b><div class="m">${fmt(x.down_h)} ساعة وقوف</div></div></div>`).join("")||`<div class="m">—</div>`}</section>
+   <section class="card pad stack"><div class="flabel">نوع العطل</div>${cats.map(([c,n])=>`<div class="stack" style="gap:4px"><div class="row" style="justify-content:space-between"><span>${esc(MNT_CATN[c]||c)}</span><b class="num">${fmt(n)}</b></div><div class="mbar"><i style="width:${Math.round(100*n/cmx)}%;background:#BA7517"></i></div></div>`).join("")||`<div class="m">—</div>`}</section>
+   <section class="card pad stack"><div class="flabel">الفنيين</div>${(H.techs||[]).map(t=>`<div class="row-i"><div class="mid"><div class="t">${esc(t.name)}</div><div class="m">${fmt(t.b)} عطل · متوسط الإصلاح ${t.fix??"—"} دقيقة</div></div><div style="text-align:end"><b class="num">${fmt(t.n)}</b><div class="m">${fmt(t.hours)} ساعة شغل</div></div></div>`).join("")||`<div class="m">—</div>`}</section>
+   <section class="card pad stack"><div class="flabel">أكتر قطع غيار اتصرفت</div>${(H.parts||[]).map(p=>`<div class="row-i"><div class="mid"><div class="t">${esc(p.name)}</div><div class="m">كود ${esc(p.code||"")} · ${fmt(p.n)} مرة</div></div><b class="num">${fmt(p.qty)}</b></div>`).join("")||`<div class="m">—</div>`}<div class="sub">العدد من أوامر الصيانة نفسها. لما مخزن قطع الغيار يشتغل، الصرف هيتسجل من المخزن ويتخصم من الرصيد.</div></section></div>
+   <section class="card pad stack"><div class="flabel">الأوامر (${fmt(H.total)})</div>
+     ${(H.rows||[]).map(o=>{ const st=MNT_ST[o.status]||["",""]; return `<div class="row-i" style="align-items:center;cursor:pointer" data-mho="${o.id}"><div class="mid"><div class="t">${esc(o.mname||o.machine_code)} · ${esc(o.title||"")}</div><div class="m"><span class="num">${esc(o.no)}</span> · ${esc(MNT_KIND[o.kind]||o.kind)}${o.category?` · ${esc(MNT_CATN[o.category]||o.category)}`:""} · ${esc(new Date(o.reported_at).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Africa/Cairo"}))}${o.assigned_to?` · ${esc(o.assigned_to)}`:""}${o.started_at&&o.finished_at?` · ${Math.max(0,Math.round((new Date(o.finished_at)-new Date(o.started_at))/60000-(+o.wait_min||0)))} دقيقة`:""}</div>${o.cause?`<div class="m">${esc(o.cause)}${o.action_done?` ← ${esc(o.action_done)}`:""}</div>`:""}</div><span class="mk" style="background:${st[1]}">${esc(st[0])}</span></div>`; }).join("")||`<div class="m">مفيش أوامر.</div>`}
+     ${H.total>100?`<div class="row" style="gap:8px;justify-content:center">${(F.page||0)>0?`<button class="btn sm" id="mhp">الأحدث</button>`:""}<span class="m">${(F.page||0)*100+1}–${Math.min(H.total,(F.page||0)*100+100)} من ${fmt(H.total)}</span>${((F.page||0)+1)*100<H.total?`<button class="btn sm" id="mhn">الأقدم</button>`:""}</div>`:""}</section>`;
+  const read=()=>{ S.mhF={machine:$("#mhm").value,kind:$("#mhk").value,cat:$("#mhc").value,from:$("#mhf").value,to:$("#mht").value,q:$("#mhq").value.trim(),page:0}; };
+  $("#mhgo").onclick=()=>{ read(); mntHist(B); }; $("#mhclr").onclick=()=>{ S.mhF={}; mntHist(B); };
+  $("#mhq").onkeydown=e=>{ if(e.key==="Enter"){ read(); mntHist(B); } };
+  ["#mhm","#mhk","#mhc"].forEach(s=>$(s).onchange=()=>{ read(); mntHist(B); });
+  const pv=$("#mhp"), nx=$("#mhn"); if(pv) pv.onclick=()=>{ F.page=(F.page||0)-1; mntHist(B); }; if(nx) nx.onclick=()=>{ F.page=(F.page||0)+1; mntHist(B); };
+  B.querySelectorAll("[data-mhm]").forEach(b=>b.onclick=()=>{ S.mhF={...F,machine:b.dataset.mhm,page:0}; mntHist(B); });
+  B.querySelectorAll("[data-mho]").forEach(b=>b.onclick=()=>mntOpenOrder(+b.dataset.mho)); }
 
 const SP_K={boxes_neg:"صناديق بالسالب",boxes_gt:"صناديق أكبر من الرصيد",dup_code:"كود متكرر",person:"اسم شخص في عمود الماكينة",frac:"رصيد بكسور",zero:"رصيد صفر",typo:"غلط إملائي",no_desc:"كود من غير وصف"};
 let SPD={};
