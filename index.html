@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261214142626";
+const APP_VERSION = "20261214144337";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4689,7 +4689,7 @@ function spGroupEdit(code,B){ const g=(SPD.groups||[]).find(x=>x.code===code); i
 
 async function viewIoT(){
   navRecord(); const v=$("#view"); clearTimeout(IOT_T); clearInterval(IOT_TK); const gen=++IOT_GEN;
-  v.innerHTML=header("عدادات الماكينات (واي فاي)",refreshBtn())+`<div class="sub">كل كارتة بتبعت عدد اللفات كل دقيقة. الأرقام بتتحدّث لوحدها، والمربع اللي بيتغيّر بينوّر: <span class="iolg"><i style="background:#C0DD97"></i>زاد</span> <span class="iolg"><i style="background:#FAC775"></i>توب اتفصل</span> <span class="iolg"><i style="background:#F7C1C1"></i>عطل أو انقطاع</span></div><div id="iosum"></div><div id="iob" class="stack"><div class="state">بيحمّل…</div></div>`;
+  v.innerHTML=header("عدادات الماكينات (واي فاي)",refreshBtn())+`<div class="sub">كل كارتة بتبعت عدد اللفات كل دقيقة. الأرقام بتتحدّث لوحدها، والمربع اللي بيتغيّر بينوّر: <span class="iolg"><i style="background:#C0DD97"></i>زاد</span> <span class="iolg"><i style="background:#FAC775"></i>توب اتفصل</span> <span class="iolg"><i style="background:#F7C1C1"></i>عطل أو انقطاع</span></div><div class="io-pal"><span><i style="background:#2e9a4a"></i>شغالة / كويس</span><span><i style="background:#e3b23c"></i>متقطعة / محتاج متابعة</span><span><i style="background:#d9534f"></i>واقفة / مشكلة</span><span><i style="background:#7a1f1a"></i>عطل إنفرتر</span><span><i style="background:#a9a69d"></i>مش متصلة / مفيش بيانات</span><span><i style="background:#2f6fd6"></i>هدف</span><span><i style="background:#8e44ad"></i>الوردية</span><span><i style="background:#0f8a7a"></i>الوزن</span></div><div id="iosum"></div><div id="iob" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewIoT();
   if(!document.getElementById("iocss")){ const c=document.createElement("style"); c.id="iocss"; c.textContent=`.io-spark{display:flex;align-items:flex-end;gap:2px;height:48px;padding:2px 0;border-bottom:1px solid var(--line)}.io-spark i{flex:1;background:#1f3f8f;border-radius:2px 2px 0 0;min-width:2px;transition:height .5s}
 .iolg{white-space:nowrap;margin-inline-start:6px}.iolg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
@@ -4703,9 +4703,23 @@ async function viewIoT(){
 .io-sx{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mut);margin-top:2px}
 .io-stops{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:220px;overflow:auto}.io-stops div{display:flex;gap:8px;align-items:center;font-size:.85rem;border-bottom:1px dashed var(--line);padding-bottom:3px}
 .io-k{font-size:.72rem;border-radius:9px;padding:0 7px;font-weight:600}.io-k.stop{background:#fde7d4;color:#9a4b00}.io-k.fault{background:#f9d6d3;color:#8f1d16}.io-k.off{background:#e8e6df;color:#55524a}
-.io-eta{color:#9a4b00}.io-eta.soon{color:#c0392b;animation:iobad 2.4s ease-out infinite}
+.io-eta{color:inherit}
+:is(.tkpis,.io-sum)>div.tk-g,:is(.tkpis,.io-sum)>div.tk-y,:is(.tkpis,.io-sum)>div.tk-r,:is(.tkpis,.io-sum)>div.tk-d,:is(.tkpis,.io-sum)>div.tk-n,:is(.tkpis,.io-sum)>div.tk-b,:is(.tkpis,.io-sum)>div.tk-v,:is(.tkpis,.io-sum)>div.tk-t{border-inline-start-width:6px}
+:is(.tkpis,.io-sum)>div.tk-g{background:rgba(46,154,74,.10);border-color:rgba(46,154,74,.35);border-inline-start-color:#2e9a4a}.tk-g b{color:#2e8b47}
+:is(.tkpis,.io-sum)>div.tk-y{background:rgba(227,178,60,.16);border-color:rgba(227,178,60,.45);border-inline-start-color:#e3b23c}.tk-y b{color:#a8740f}
+:is(.tkpis,.io-sum)>div.tk-r{background:rgba(217,83,79,.11);border-color:rgba(217,83,79,.38);border-inline-start-color:#d9534f}.tk-r b{color:#c0392b}
+:is(.tkpis,.io-sum)>div.tk-d{background:rgba(122,31,26,.14);border-color:rgba(122,31,26,.4);border-inline-start-color:#7a1f1a}.tk-d b{color:#a3261e}
+:is(.tkpis,.io-sum)>div.tk-n{background:rgba(140,137,128,.10);border-inline-start-color:#a9a69d}.tk-n b{color:var(--muted)}
+:is(.tkpis,.io-sum)>div.tk-b{background:rgba(47,111,214,.09);border-color:rgba(47,111,214,.30);border-inline-start-color:#2f6fd6}.tk-b b{color:#2f62c0}
+:is(.tkpis,.io-sum)>div.tk-v{background:rgba(142,68,173,.09);border-color:rgba(142,68,173,.30);border-inline-start-color:#8e44ad}.tk-v b{color:#7d3c98}
+:is(.tkpis,.io-sum)>div.tk-t{background:rgba(15,138,122,.09);border-color:rgba(15,138,122,.30);border-inline-start-color:#0f8a7a}.tk-t b{color:#0f7a6c}
+.tk-soon{animation:iobad 2.4s ease-out infinite}
+.iod{border-top:5px solid #a9a69d}.iod.st-g{border-top-color:#2e9a4a}.iod.st-y{border-top-color:#e3b23c}.iod.st-r{border-top-color:#d9534f}.iod.st-d{border-top-color:#7a1f1a}
+.io-stc{font-size:.78rem;font-weight:700;border-radius:10px;padding:1px 9px;color:#fff}.io-stc.g{background:#2e9a4a}.io-stc.y{background:#c99412}.io-stc.r{background:#d9534f}.io-stc.d{background:#7a1f1a}.io-stc.n{background:#8c8980}
+.tk-ed{font-size:.72rem;padding:0 8px;margin-inline-start:4px;vertical-align:2px}
+.io-pal{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem;color:var(--muted);margin:0 0 8px}.io-pal i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:-2px}
 .io-sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:8px}@media(max-width:760px){.io-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.io-sum>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.io-sum b{display:block;font-size:1.25rem}.io-sum small{color:var(--mut);font-size:.75rem}
+.io-sum>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.io-sum b{display:block;font-size:1.25rem}.io-sum small{color:var(--mut);font-size:.75rem}
 .io-al{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.io-al span{font-size:.82rem;border-radius:12px;padding:2px 10px;border:1px solid var(--line)}
 .io-al .a1{background:#fff1d6;border-color:#f0c27a}.io-al .a2{background:#fde4e1;border-color:#f3a59c}.io-al .a3{background:#eef1f5}`; document.head.appendChild(c); }
   let since={}; try{ since=JSON.parse(localStorage.getItem("iot_since")||"{}"); }catch(e){}
@@ -4729,6 +4743,10 @@ async function viewIoT(){
     inv:{n:null,t:invTxt(x)}, since:{n:sinceVal(x),t:sinceVal(x)!=null?fmt(sinceVal(x)):"…"} }; };
   let prev={}, sig0="";
   const pct=v=>v==null?"—":Math.round(v)+"%";
+  const lvl=(v,a,b)=>v==null?"n":v>=a?"g":v>=b?"y":"r";
+  const stCls=x=>{ if(!isOn(x)) return "n"; if(x.inv&&x.inv.fault) return "d"; if(!(x.rpm>0)) return "r"; const s=(x.x&&x.x.strip)||[], l=s[s.length-1]; return l&&l[1]>0&&l[0]<l[1]-1?"y":"g"; };
+  const stTxt={g:"شغالة",y:"متقطعة",r:"واقفة",d:"عطل",n:"مش متصلة"};
+  const invCls=x=>!x.inv||!x.inv.ok?"n":x.inv.fault?"d":x.inv.run?"g":"r";
   const pcol=v=>v==null?"inherit":v>=85?"var(--ok)":v>=65?"#b7791f":"var(--bad)";
   const tsrcTxt={manual:"هدف يدوي",rate:"من معدل الماكينة",median:"متوسط آخر الأتواب"};
   const kindTxt={stop:"وقفة",fault:"عطل إنفرتر",off:"مش متصلة"};
@@ -4740,27 +4758,35 @@ async function viewIoT(){
     const st=(X.stops||[]).map(s=>`<div><span class="num" style="min-width:52px">${hm(s.st)}</span><span class="io-k ${s.k}">${kindTxt[s.k]||s.k}</span><b class="num">${fmt(s.min)}</b> دقيقة${s.cur?` <span class="io-k fault">لسه مستمرة</span>`:""}</div>`).join("");
     const rl=(X.rolls||[]).map(r=>`<span class="chip">${hm(r.at)} · <span class="num">${fmt(r.revs)}</span> لفة${X.gpr?` · <span class="num">${fmt2(r.revs*X.gpr/1000)}</span> كجم`:""}</span>`).join(" ");
     const weak=x.rssi!=null&&x.rssi<-80?`<div class="msg err" style="margin:0">إشارة الواي فاي ضعيفة جدًا (<span class="num">${x.rssi}</span> dBm)، وده سبب انقطاعات. الحل: إريال خارجي للكارتة أو جهاز تقوية قريب.</div>`:"";
-    return `<div class="tkpis"><div><b class="num" style="color:${pcol(X.avail)}">${pct(X.avail)}</b><small>الإتاحة النهارده (${fmt(X.run_min||0)} من ${fmt(X.el||0)} دقيقة)</small></div>
-      <div><b class="num" style="color:${pcol(X.perf)}">${pct(X.perf)}</b><small>${X.std_rpm?`الأداء: ${fmt2(X.rpm_avg||0)} من ${fmt2(X.std_rpm)} لفة/دقيقة`:`الأداء (مفيش سرعة قياسية) · متوسط ${X.rpm_avg!=null?fmt2(X.rpm_avg):"—"}`}</small></div>
-      <div><b class="num">${fmt(X.n_stop||0)}</b><small>وقفة النهارده · <span class="num">${fmt(X.stop_min||0)}</span> دقيقة${X.stop_max?` · أطولها ${fmt(X.stop_max)}`:""}</small></div>
-      <div><b class="num io-eta ${E.soon?"soon":""}">${E.t}</b><small>التوب هيخلص ${E.s}</small></div></div>
-      ${strip(X)}${tg}${kg}${weak}
+    const sc=X.stop_min==null?"n":X.stop_min<30?"g":X.stop_min<90?"y":"r";
+    const ec=!E.t||E.t==="—"?"n":X.eta_min<=15?"r":X.eta_min<=30?"y":"g";
+    return `<div class="tkpis"><div class="tk-${lvl(X.avail,85,65)}"><b class="num">${pct(X.avail)}</b><small>الإتاحة النهارده (${fmt(X.run_min||0)} من ${fmt(X.el||0)} دقيقة)</small></div>
+      <div class="tk-${lvl(X.perf,90,75)}"><b class="num">${pct(X.perf)}</b><small>${X.std_rpm?`الأداء: ${fmt2(X.rpm_avg||0)} من ${fmt2(X.std_rpm)} لفة/دقيقة`:`الأداء (مفيش سرعة قياسية) · متوسط ${X.rpm_avg!=null?fmt2(X.rpm_avg):"—"}`}</small></div>
+      <div class="tk-${sc}"><b class="num">${fmt(X.n_stop||0)}</b><small>وقفة النهارده · <span class="num">${fmt(X.stop_min||0)}</span> دقيقة${X.stop_max?` · أطولها ${fmt(X.stop_max)}`:""}</small></div>
+      <div class="tk-${ec} ${ec==="r"?"tk-soon":""}"><b class="num io-eta">${E.t}</b><small>التوب هيخلص ${E.s}</small></div></div>
+      <div class="tkpis"><div class="tk-b"><b class="num">${X.target?fmt(X.target):"—"}${canLink?` <button class="btn sm tk-ed" data-tgt="${esc(x.code)}">تعديل</button>`:""}</b><small>هدف التوب (لفة)${X.target?` · ${tsrcTxt[X.target_src]||""}`:" · مش متحدد"}</small></div>
+      <div class="tk-v"><b class="num">${fmt(X.shift_revs||0)}</b><small>لفة الوردية دي · <span class="num">${X.shift_cuts||0}</span> توب</small></div>
+      <div class="tk-t"><b class="num">${X.gpr?fmt2(X.roll_kg||0):"—"}</b><small>كجم وزن التوب الحالي المتوقع${X.gpr?"":" (مفيش جرام/لفة)"}</small></div>
+      <div class="tk-t"><b class="num">${X.gpr?fmt2(X.kg_today||0):"—"}</b><small>كجم إنتاج النهارده المتوقع${X.gpr?` · ${fmt2(X.gpr)} جرام/لفة`:""}</small></div></div>
+      ${strip(X)}${weak}
       ${(X.stops||[]).length||rl?`<details><summary class="sub" style="cursor:pointer">الوقفات وآخر الأتواب</summary>${rl?`<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:6px">${rl}</div>`:""}<div class="io-stops">${st||'<span class="sub">مفيش وقفات</span>'}</div></details>`:""}`; };
   const sumHtml=d=>{ const devs=(d.devices||[]).filter(x=>x.machine), on=devs.filter(isOn), run=on.filter(x=>x.rpm>0), stopd=on.filter(x=>!(x.rpm>0)), off=devs.filter(x=>!isOn(x));
     const av=on.map(x=>x.x&&x.x.avail).filter(v=>v!=null), avg=av.length?av.reduce((a,b)=>a+b,0)/av.length:null;
     const kg=devs.reduce((a,x)=>a+(x.x&&x.x.kg_today||0),0), revs=devs.reduce((a,x)=>a+(+x.today||0),0), stops=devs.reduce((a,x)=>a+(x.x&&x.x.n_stop||0),0), smin=devs.reduce((a,x)=>a+(x.x&&x.x.stop_min||0),0);
     const soon=devs.filter(x=>x.x&&x.x.eta_min!=null&&x.x.eta_min<=15).sort((a,b)=>a.x.eta_min-b.x.eta_min), flt=on.filter(x=>x.inv&&x.inv.fault), weak=devs.filter(x=>x.rssi!=null&&x.rssi<-80);
     const al=[...soon.map(x=>`<span class="a1">⏱ ${esc(x.mname||x.code)}: التوب هيخلص بعد ${fmt(x.x.eta_min)} دقيقة</span>`),...flt.map(x=>`<span class="a2">⚠ ${esc(x.mname||x.code)}: عطل إنفرتر ${x.inv.fault}</span>`),...off.map(x=>`<span class="a3">${esc(x.mname||x.code)}: مش متصلة</span>`),...weak.map(x=>`<span class="a3">📶 ${esc(x.mname||x.code)}: إشارة ضعيفة ${x.rssi}</span>`)];
-    return `<div class="io-sum"><div><b class="num">${on.length}/${devs.length}</b><small>متصلة</small></div><div><b class="num" style="color:var(--ok)">${run.length}</b><small>شغالة دلوقتي</small></div><div><b class="num" style="color:${stopd.length?"#b7791f":"inherit"}">${stopd.length}</b><small>واقفة</small></div>
-      <div><b class="num" style="color:${pcol(avg)}">${pct(avg)}</b><small>متوسط الإتاحة</small></div><div><b class="num">${fmt(revs)}</b><small>لفة النهارده${kg?` · ${fmt(Math.round(kg))} كجم متوقع`:""}</small></div><div><b class="num">${fmt(stops)}</b><small>وقفة · ${fmt(smin)} دقيقة</small></div></div>
+    const sl=!devs.length?"n":smin/Math.max(1,devs.length)<30?"g":smin/Math.max(1,devs.length)<90?"y":"r";
+    return `<div class="io-sum"><div class="tk-${off.length?"y":"g"}"><b class="num">${on.length}/${devs.length}</b><small>متصلة</small></div><div class="tk-g"><b class="num">${run.length}</b><small>شغالة دلوقتي</small></div><div class="tk-${stopd.length?"r":"g"}"><b class="num">${stopd.length}</b><small>واقفة</small></div>
+      <div class="tk-${lvl(avg,85,65)}"><b class="num">${pct(avg)}</b><small>متوسط الإتاحة</small></div><div class="tk-t"><b class="num">${fmt(revs)}</b><small>لفة النهارده${kg?` · ${fmt(Math.round(kg))} كجم متوقع`:""}</small></div><div class="tk-${sl}"><b class="num">${fmt(stops)}</b><small>وقفة · ${fmt(smin)} دقيقة</small></div></div>
       ${al.length?`<div class="io-al">${al.join("")}</div>`:""}`; };
   const card=x=>{ const on=isOn(x), st=since[x.code], V=vals(x);
-    return `<section class="card pad stack iod" data-d="${esc(x.code)}">
-      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:1.1rem"><span class="iodot ${dotCls(x)}" data-dot></span>${esc(x.mname||"مش مربوطة بماكينة")} <span class="num codev">${esc(x.code)}</span></b>
+    const sc=stCls(x);
+    return `<section class="card pad stack iod st-${sc}" data-d="${esc(x.code)}">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:1.1rem"><span class="iodot ${dotCls(x)}" data-dot></span>${esc(x.mname||"مش مربوطة بماكينة")} <span class="num codev">${esc(x.code)}</span> <span class="io-stc ${sc}" data-stc>${stTxt[sc]}</span></b>
         <span class="chip ${on?"so-approved":"so-pending"}" data-st>${on?"متصلة":"مش متصلة"} · آخر إشارة ${ago(x.last_at)}</span></div>
-      <div class="tkpis"><div data-k="rpm"><b class="num">${V.rpm.t}</b><small>لفة في آخر دقيقة</small></div><div data-k="hour"><b class="num">${V.hour.t}</b><small>لفة في آخر ساعة</small></div><div data-k="today"><b class="num">${V.today.t}</b><small>لفة النهارده (من 7 الصبح)</small></div><div data-k="run"><b class="num">${V.run.t}</b><small>دقيقة شغل النهارده</small></div></div>
+      <div class="tkpis"><div data-k="rpm" class="tk-${sc}"><b class="num">${V.rpm.t}</b><small>لفة في آخر دقيقة</small></div><div data-k="hour"><b class="num">${V.hour.t}</b><small>لفة في آخر ساعة</small></div><div data-k="today"><b class="num">${V.today.t}</b><small>لفة النهارده (من 7 الصبح)</small></div><div data-k="run"><b class="num">${V.run.t}</b><small>دقيقة شغل النهارده</small></div></div>
       <div class="tkpis"><div data-k="roll"><b class="num">${V.roll.t}</b><small data-rollsub>لفات التوب اللي على الماكينة${x.last_cut_at?` (من ${hm(x.last_cut_at)})`:""}</small></div><div data-k="cuts"><b class="num">${V.cuts.t}</b><small>توب اتفصل النهارده</small></div>
-        <div data-k="inv"><b class="num" style="color:${invCol(x)}">${V.inv.t}</b><small>الإنفرتر${!x.inv?" (مش متوصل)":""}</small></div></div>
+        <div data-k="inv" class="tk-${invCls(x)}"><b class="num">${V.inv.t}</b><small>الإنفرتر${!x.inv?" (مش متوصل)":""}</small></div></div>
       <div data-x>${xsec(x)}</div>
       <div class="io-spark" data-sp title="اللفات كل دقيقة، آخر ساعة">${spark(x)}</div>
       <div class="msg ${st?"ok":""}" style="margin:0">${st?`<b>مقارنة شغالة من ${hm(st)}:</b> البرنامج عدّ <span data-k="since"><b class="num" style="font-size:1.2rem">${V.since.t}</b></span> لفة. قارنها بفرق عدّاد الماكينة من نفس الوقت.`:"عشان تقارن بعدّاد الماكينة: اكتب قراية العدّاد في ورقة، ودوس «ابدأ مقارنة» في نفس اللحظة."}</div>
@@ -4791,7 +4817,7 @@ async function viewIoT(){
       const P=prev[x.code]||{V:{}}, V=vals(x), on=isOn(x);
       Object.keys(V).forEach(k=>{ const box=el.querySelector(`[data-k="${k}"]`); if(!box) return; const b=box.querySelector("b"); const o=P.V[k]||{}, n=V[k];
         if(o.t===n.t) return;
-        if(k==="inv"){ b.textContent=n.t; b.style.color=invCol(x); flash(box, x.inv&&x.inv.fault?"io-bad":"io-up"); return; }
+        if(k==="inv"){ b.textContent=n.t; flash(box, x.inv&&x.inv.fault?"io-bad":"io-up"); return; }
         if(n.n!=null&&o.n!=null&&n.n>o.n){ roll(b,o.n,n.n,n.t,["hour","today","since","roll"].includes(k)?n.n-o.n:0); flash(box,k==="cuts"?"io-cut":"io-up"); }
         else { b.textContent=n.t; if(k==="roll"&&n.n!=null&&o.n!=null&&n.n<o.n) flash(box,"io-cut"); }
       });
@@ -4801,6 +4827,9 @@ async function viewIoT(){
       if(x.last_at&&x.last_at!==P.last){ void dot.offsetWidth; dot.classList.add("beat"); const sp=el.querySelector("[data-sp]"); if(sp) sp.innerHTML=spark(x); }
       if(P.on&&!on){ const c=el.querySelector("[data-st]"); flash(c,"io-bad"); }
       el.querySelector("[data-meta]").innerHTML=meta(x);
+      { const sc=stCls(x); el.classList.remove("st-g","st-y","st-r","st-d","st-n"); el.classList.add("st-"+sc); const c=el.querySelector("[data-stc]"); if(c){ c.className="io-stc "+sc; c.textContent=stTxt[sc]; }
+        const rb=el.querySelector('[data-k="rpm"]'); if(rb){ rb.classList.remove("tk-g","tk-y","tk-r","tk-d","tk-n"); rb.classList.add("tk-"+sc); }
+        const ib=el.querySelector('[data-k="inv"]'); if(ib){ ib.classList.remove("tk-g","tk-y","tk-r","tk-d","tk-n"); ib.classList.add("tk-"+invCls(x)); } }
       const xs=el.querySelector("[data-x]"); if(xs){ const op=xs.querySelector("details[open]"); xs.innerHTML=xsec(x); if(op){ const dd=xs.querySelector("details"); if(dd) dd.open=true; } }
       prev[x.code]={V,last:x.last_at,inv:x.inv,on};
     });
