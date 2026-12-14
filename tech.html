@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261214144337";
+const APP_VERSION = "20261214153234";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1208,7 +1208,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1452,6 +1452,8 @@ function allSections(role){
   if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
+  if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
+  if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
   if(sees("production","shift_head")) L.push(["shift","توزيع الورديات (العمال على الماكينات)",ICONS.clock,"الإنتاج"]);
   if(sees("production")) L.push(["wrep","كفاءة العمال",ICONS.chart,"الإنتاج"],["iot","عدادات الماكينات (واي فاي)",ICONS.clock,"الإنتاج"]);
@@ -1478,7 +1480,7 @@ const DEPTS=[
   steps:[["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["new","طلب تشغيل","لو المخزن مش مكفي: اطلب تشغيل من التخطيط"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"]],
   tip:"قبل أي طلب تشغيل جديد ابحث في المخزن والحجوزات: الأرخص إنك تبيع من الموجود."},
  {id:"rawp",n:"التخطيط الخام",c:"#534AB7",t:"#EEEDFE",d:"#3C3489",lead:"من الطلب لحد ما الأمر يتحط على ماكينة بلوط غزل",
-  steps:[["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["holds","الباقي المعلّق","شغّل الباقي أو أجّله بسبب","holds"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["plan","تقرير المتابعة","المتأخر والقريب"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"]],
+  steps:[["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["holds","الباقي المعلّق","شغّل الباقي أو أجّله بسبب","holds"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["plan","تقرير المتابعة","المتأخر والقريب"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"]],
   tip:"اختار الماكينة اللي عملت نفس الخامة قبل كده، والغزل اتحجز للأمر كله حتى الباقي المعلّق."},
  {id:"prod",n:"الإنتاج",c:"#3B6D11",t:"#EAF3DE",d:"#27500A",lead:"من الماكينة لحد ما التوب يتفصل ويروح الجودة",
   steps:[["prod","جدول الماكينات","الأوامر اللي على المكن دلوقتي واللي بعدها","onm"],["shift","توزيع الورديات","العمال على الماكينات في كل وردية"],["iot","عدادات الماكينات","اللفات الحيّة وحالة الإنفرتر"],["plate","المتأخر","أوامر عدّت ميعاد تسليم الخام","late"],["yarnm","غزل الماكينات","صرف ورصيد وجرد الغزل اللي على المكن"],["woret","المرتجعات","غزل أو خام راجع من الماكينة"],["wrep","كفاءة العمال","إنتاج كل عامل"],["tstudy","دراسة الوقت","زمن الوقفات وأسبابها"],["wo","أوامر التشغيل","كل الأوامر"]],
@@ -5246,11 +5248,296 @@ function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j
 window.addEventListener("popstate",()=>{ if(!S.me) return;
   if($("#sheet")&&$("#sheet").innerHTML){ if(SH.back.length) shBack(); else closeAllSheets(); try{ history.pushState({soffarNav:NAV.i},""); }catch(e){} return; }
   if(NAV.i>0) navGo(-1); });
+/* ============ التشغيل الخارجي · قسم التخطيط والمتابعة (نسخة المحاكاة الأول) ============ */
+const EXT_ST={planned:["مخطط","#534AB7","#EEEDFE","#3C3489"],knitting:["عند المقاول","#185FA5","#E6F1FB","#0C447C"],receiving:["بيستلم","#BA7517","#FAEEDA","#633806"],closed:["اتقفل","#3B6D11","#EAF3DE","#27500A"],cancelled:["اتلغى","#888780","#F1EFE8","#444441"]};
+const EXT_RS={time:"الوقت مش مكفي",qty:"الكمية أكبر من طاقتنا",spec:"مواصفة مالهاش ماكينة",nomachine:"الماكينات مشغولة",price:"أرخص بره",other:"سبب تاني"};
+const EXT_TIER={"أ":"g","ب":"b","ج":"y","موقوف":"r","جديد":"n"};
+const EXT_ERR={no_price:"مفيش سعر للخامة دي عند المقاول ده: اكتب السعر أو ضيفه في جدول الأسعار",b_pending:"فيه درجة تانية لسه مستنية قرار (تعدي ولا تتخصم): قرّر الأول",has_yarn:"اتصرف خيط على الأمر ده، مينفعش يتلغي: رجّع الخيط واقفله",reason_required:"اختار سبب التشغيل بره",contractor:"اختار مقاول شغّال",material_required:"اختار الخامة",qty_required:"اكتب الكمية",order_closed:"الأمر ده مقفول",nothing_received:"لسه ما استلمناش حاجة",already_external:"الأمر ده متبعت بره فعلاً",not_allowed:"الصلاحية دي مش ليك",name_required:"اكتب اسم المقاول",not_found:"مش لاقيه",bad_value:"قيمة غلط"};
+function extErr(e){ const m=String((e&&(e.message||e.error_description))||e||""); for(const k in EXT_ERR) if(m.includes(k)) return EXT_ERR[k]; try{ return errText(e); }catch(_){ return m; } }
+const extD=d=>d?new Date(String(d).slice(0,10)+"T00:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"short"}):"—";
+const extP=v=>v==null||v===""?"—":`${fmt2(v)}%`;
+function extCss(){ if(document.getElementById("extcss")) return; const c=document.createElement("style"); c.id="extcss"; c.textContent=`
+.ex-tabs{flex-wrap:wrap;gap:6px!important;margin:4px 0 12px}.ex-tabs button{border:2px solid var(--line)!important;border-radius:10px!important;padding:7px 16px!important;background:var(--card)!important;color:inherit!important;font-weight:800!important;cursor:pointer}.ex-tabs button.on{background:#12263f!important;color:#fff!important;border-color:#12263f!important}
+.ex-k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}@media(max-width:900px){.ex-k{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.ex-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ex-k>div,.ex-kk>div{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid #a9a69d;border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ex-k b,.ex-kk b{font-size:1.45rem;font-weight:800;line-height:1.2;white-space:nowrap}.ex-k span,.ex-kk span{font-size:.8rem;font-weight:700;opacity:.8}.ex-k small,.ex-kk small{font-size:.74rem;opacity:.75}
+.ex-kk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.x-g{border-inline-start-color:#2e9a4a!important;background:#eef7e9!important}.x-g b{color:#1f6d33}
+.x-y{border-inline-start-color:#e3b23c!important;background:#fdf4df!important}.x-y b{color:#8a5a00}
+.x-r{border-inline-start-color:#d9534f!important;background:#fcebea!important}.x-r b{color:#a32d2d}
+.x-b{border-inline-start-color:#2f6fd6!important;background:#e8f0fc!important}.x-b b{color:#1d4f9e}
+.x-v{border-inline-start-color:#8e44ad!important;background:#f3eaf8!important}.x-v b{color:#6c2f86}
+.x-t{border-inline-start-color:#0f8a7a!important;background:#e3f4f1!important}.x-t b{color:#0b6559}
+.x-n{border-inline-start-color:#a9a69d!important}
+@media(prefers-color-scheme:dark){.x-g,.x-y,.x-r,.x-b,.x-v,.x-t{background:var(--card)!important}}
+.ex-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ex-f button{border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:700;border-radius:999px;padding:4px 12px;cursor:pointer}.ex-f button.on{background:#12263f;color:#fff;border-color:#12263f}
+.ex-tb{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ex-tb table{width:100%;border-collapse:collapse;font-size:.88rem}.ex-tb th,.ex-tb td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.ex-tb th{font-size:.78rem;opacity:.8;background:rgba(0,0,0,.03)}
+.ex-tb tr.best td{background:#eef7e9}.ex-tb td.ok{color:#1f6d33;font-weight:800}.ex-tb td.no{color:#a32d2d;font-weight:800}
+.ex-chip{display:inline-block;border-radius:8px;padding:1px 9px;font-size:.78rem;font-weight:800}
+.ex-chip.g{background:#d9efcf;color:#1f6d33}.ex-chip.b{background:#dbe7fb;color:#1d4f9e}.ex-chip.y{background:#fbe7b5;color:#7a4f00}.ex-chip.r{background:#f7c9c7;color:#8f2420}.ex-chip.n{background:#eceae4;color:#444}
+.ex-rec{border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:700;line-height:1.7}.ex-rec.in{background:#eef7e9;border:2px solid #2e9a4a}.ex-rec.out{background:#e8f0fc;border:2px solid #2f6fd6}.ex-rec.warn{background:#fdf4df;border:2px solid #e3b23c}
+.ex-frm{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;align-items:end}.ex-frm label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;font-weight:700}.ex-frm input,.ex-frm select,.ex-frm textarea{font:inherit;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit;min-width:0}
+.ex-sc{display:grid;gap:6px;margin:8px 0}.ex-sc div{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:.84rem}.ex-sc i{display:block;height:10px;border-radius:6px;background:#eceae4;overflow:hidden}.ex-sc i u{display:block;height:100%;background:#2f6fd6}
+.ex-mb{display:flex;align-items:flex-end;gap:4px;height:120px;padding:6px 0;border-bottom:1px solid var(--line)}.ex-mb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;height:100%}.ex-mb i{width:100%;background:#2f6fd6;border-radius:4px 4px 0 0}.ex-mb small{font-size:.66rem;opacity:.75}
+.ex-note{font-size:.8rem;opacity:.8;margin:4px 0}
+.ex-sec{margin:14px 0 6px;font-size:1rem}
+`; document.head.appendChild(c); }
+function extK(cls,v,l,sm){ return `<div class="x-${cls}"><b class="num">${v}</b><span>${l}</span>${sm?`<small>${sm}</small>`:""}</div>`; }
+async function extTables(force){ if(!S.extT||force) S.extT=await rpc("fx_ext_tables"); return S.extT; }
+function extMatName(c){ const m=(S.extT&&S.extT.materials||[]).find(x=>x.c===c); return m?m.n:c; }
+function extMatList(){ return `<datalist id="exmats">${(S.extT&&S.extT.materials||[]).map(m=>`<option value="${esc(m.c)}">${esc(m.n)}</option>`).join("")}</datalist>`; }
+
+function viewExt(){
+  navRecord(); extCss(); const v=$("#view"), t=S.extTab||"board";
+  const T=[["board","أوامر بره"],["decide","داخلي ولا خارجي؟"],["cons","المقاولين"],["tables","الأسعار والسماح"],["report","التقرير الشهري"]];
+  v.innerHTML=header("التشغيل الخارجي",refreshBtn())+`<div class="sub">مخطط التشغيل الخارجي بيخطط ويتابع ويراقب الجودة عند المقاولين، بنفس معايير الإنتاج الداخلي.</div>
+   <div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-xt="${k}">${l}</button>`).join("")}</div><div id="exb"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>{ S.extT=null; viewExt(); };
+  v.querySelectorAll("[data-xt]").forEach(b=>b.onclick=()=>{ S.extTab=b.dataset.xt; viewExt(); });
+  ({board:extBoard,decide:extDecide,cons:extCons,tables:extTabs,report:extReport}[t]||extBoard)($("#exb"));
+}
+
+/* ---------- 1. الأوامر ---------- */
+async function extBoard(box){
+  let d; try{ d=await rpc("fx_ext_board"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+  const k=d.kpi||{}, O=d.orders||[]; S.extCan=d.can||{};
+  const bc=k.m_b==null?"n":k.m_b<=3?"g":k.m_b<=6?"y":"r";
+  const F=S.extF||"open";
+  const fl=[["open","المفتوح"],["late","متأخر"],["planned","مخطط"],["knitting","عند المقاول"],["receiving","بيستلم"],["closed","اتقفل (30 يوم)"]];
+  const pick=o=>F==="open"?!["closed","cancelled"].includes(o.status):F==="late"?o.s.late:o.status===F;
+  const L=O.filter(pick);
+  box.innerHTML=`<div class="ex-k">
+    ${extK("b",fmt(k.open_n),"أمر مفتوح بره",`${fmt(k.open_kg)} كجم باقي`)}
+    ${extK("t",fmt(k.yarn_at),"كجم خيط عند المقاولين","لسه ما رجعش قماش")}
+    ${extK(+k.late_n?"r":"g",fmt(k.late_n),"أمر متأخر",+k.late_n?"عدّى ميعاده":"كله في ميعاده")}
+    ${extK(+k.bpend?"y":"g",fmt(k.bpend),"كجم درجة تانية","مستنية قرار: تعدي ولا تتخصم")}
+    ${extK("v",fmt(k.m_kg),"كجم استلام الشهر","من كل المقاولين")}
+    ${extK(bc,k.m_b==null?"—":`${fmt2(k.m_b)}%`,"درجة تانية الشهر",k.m_c==null?"":`تالتة ${fmt2(k.m_c)}%`)}</div>
+   <div class="ex-bar">${d.can&&d.can.order?`<button class="btn primary" id="exnew">+ أمر تشغيل خارجي</button>`:""}<div class="ex-f">${fl.map(([a,l])=>`<button class="${F===a?"on":""}" data-xf="${a}">${l} <span class="num">${O.filter(o=>a==="open"?!["closed","cancelled"].includes(o.status):a==="late"?o.s.late:o.status===a).length}</span></button>`).join(" ")}</div></div>
+   ${L.length?`<div class="tk-grid">${L.map(extTk).join("")}</div>`:`<div class="state">مفيش أوامر هنا</div>`}`;
+  box.querySelectorAll("[data-xf]").forEach(b=>b.onclick=()=>{ S.extF=b.dataset.xf; extBoard(box); });
+  box.querySelectorAll("[data-exo]").forEach(b=>b.onclick=()=>extOrder(+b.dataset.exo));
+  const nb=$("#exnew"); if(nb) nb.onclick=()=>extNew({});
+}
+function extTk(o){ const st=EXT_ST[o.status]||EXT_ST.planned, s=o.s||{}, late=s.late;
+  const pal=late?["#A32D2D","#FCEBEB","#791F1F"]:[st[1],st[2],st[3]];
+  const chips=[[esc(o.mat_name||o.material||""),"#F1EFE8","#444441"],[esc(EXT_RS[o.reason]||""),"#EEEDFE","#3C3489"]];
+  if(late) chips.unshift([`متأخر ${s.late_days} يوم`,"#F7C1C1","#791F1F"]);
+  if(+s.bpend) chips.push([`${fmt(s.bpend)} كجم تانية مستنية قرار`,"#FAEEDA","#633806"]);
+  return tkt({pal,no:esc(o.no),st:st[0],title:`${esc(o.cname||o.contractor)}${o.customer?` · <small>${esc(o.customer)}</small>`:""}`,chips,
+    nums:[[fmt(o.qty),"كجم مطلوب"],[fmt(s.recv),"استلمنا"],[fmt(Math.max(+s.at_con||0,0)),"خيط عنده"],[extD(o.due),"الميعاد",late?"#a32d2d":""]],
+    prog:{p:+s.pct||0,l:`استلمنا ${fmt(s.recv)} من ${fmt(o.qty)} كجم`},next:o.status==="planned"?"اصرف الخيط للمقاول":o.status==="knitting"?"تابع المقاول وابدأ الاستلام والفحص":o.status==="receiving"?(+s.bpend?"قرّر الدرجة التانية: تعدي ولا تتخصم":"كمّل الاستلام واقفل الأمر"):"",attrs:`data-exo="${o.id}" role="button" tabindex="0"`}); }
+
+async function extOrder(id){
+  sheet(`<div class="state">بيحمّل الأمر…</div>`);
+  let d; try{ d=await rpc("fx_ext_order",{p_id:id}); }catch(e){ sheet(`<div class="msg err">${esc(extErr(e))}</div>`); return; }
+  const o=d.o, s=d.s||{}, st=EXT_ST[o.status]||EXT_ST.planned, open=!["closed","cancelled"].includes(o.status), can=d.can||{};
+  const over=s.over_kg!=null?+s.over_kg:Math.max((+s.ynet||0)-(+s.recv||0)-(+s.allow_kg||0),0);
+  const pend=(d.recv||[]).filter(r=>r.b_dec==="pending"&&+r.b_kg>0);
+  sheet(`<h2 style="margin:0 0 4px">${esc(o.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span>${s.late?` <span class="ex-chip r">متأخر ${s.late_days} يوم</span>`:""}</h2>
+   <div class="ex-note"><b>${esc(d.cname||o.contractor)}</b> · ${esc(d.mat_name||o.material_code)}${d.spec_name?` (${esc(o.spec_code)})`:""}${o.color?` · ${esc(o.color)}`:""}${d.customer?` · العميل: ${esc(d.customer)}`:""}${d.wo_no?` · أمر شغل ${esc(d.wo_no)}`:""}</div>
+   <div class="ex-note">السبب: <b>${esc(EXT_RS[o.reason]||"—")}</b> · السعر <b class="num">${fmt2(o.price_kg)}</b> ج/كجم · سماح الفاقد <b class="num">${fmt2(o.loss_pct)}%</b> · الميعاد <b>${extD(o.due)}</b>${o.dec&&o.dec.oc!=null?` · فرق التكلفة وقت القرار <b class="num">${fmt(o.dec.oc)}</b> ج`:""}</div>
+   <h3 class="ex-sec">ميزان الخيط والقماش</h3>
+   <div class="ex-kk">${extK("t",fmt2(s.yout),"كجم خيط طلع")}${extK("n",fmt2(s.yret),"كجم خيط رجع")}${extK("b",fmt2(s.recv),"كجم قماش استلمنا",`${fmt(s.pct)}% من ${fmt(o.qty)}`)}
+    ${extK("g",fmt2(s.a),"درجة أولى")}${extK(+s.b?"y":"g",fmt2(s.b),"درجة تانية",s.b_pct!=null?`${fmt2(s.b_pct)}%`:"")}${extK(+s.c?"r":"g",fmt2(s.c),"درجة تالتة",s.c_pct!=null?`${fmt2(s.c_pct)}%`:"")}
+    ${extK("n",fmt2(s.allow_kg),"كجم سماح فاقد")}${o.status==="closed"?extK(over>0?"r":"g",fmt2(over),"كجم فاقد زيادة","بيتخصم على المقاول"):extK("t",fmt2(Math.max(+s.at_con||0,0)),"كجم لسه عنده")}
+    ${extK(+s.deduct_kg?"r":"g",fmt2(s.deduct_kg),"كجم خصم",+s.deduct_val?`${fmt(s.deduct_val)} ج`:"تالتة + تانية متخصمة")}</div>
+   ${pend.length&&can.recv?`<h3 class="ex-sec">درجة تانية مستنية قرار</h3><div class="ex-note">الدرجة التالتة بتتخصم دايماً. التانية: لو هتعدي مع العميل ماتتخصمش، ولو مش هتعدي تتخصم.</div>${pend.map(r=>`<div class="row" style="gap:8px;align-items:center;margin:6px 0"><span>${new Date(r.at).toLocaleDateString("ar-EG")} · <b class="num">${fmt2(r.b_kg)}</b> كجم</span><button class="btn" data-bd="pass" data-rid="${r.id}">تعدي مع العميل</button><button class="btn" data-bd="deduct" data-rid="${r.id}" style="color:#a32d2d">تتخصم عليه</button></div>`).join("")}`:""}
+   ${open&&(can.order||can.recv)?`<h3 class="ex-sec">الخطوة الجاية</h3>
+    <div class="qd-tabs ex-tabs" id="exacts">${can.order?`<button data-xa="yarn">صرف / رجوع خيط</button>`:""}${can.recv?`<button data-xa="recv">استلام وفحص</button>`:""}${can.order?`<button data-xa="due">تغيير الميعاد</button><button data-xa="close">اقفل الأمر</button>${(d.yarn||[]).length?"":`<button data-xa="cancel">إلغاء</button>`}`:""}</div><div id="exform"></div>`:""}
+   ${(d.yarn||[]).length?`<h3 class="ex-sec">حركة الخيط</h3><div class="ex-tb"><table><tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>اللوط</th><th>كجم</th><th>الإذن</th></tr>${d.yarn.map(y=>`<tr><td>${new Date(y.at).toLocaleDateString("ar-EG")}</td><td>${y.kind==="out"?"صرف للمقاول":"رجوع"}</td><td>${esc(y.item_code||"")}</td><td>${esc(y.lot_no||"")}</td><td class="num">${fmt2(y.kg)}</td><td>${esc(y.doc_no||"")}</td></tr>`).join("")}</table></div>`:""}
+   ${(d.recv||[]).length?`<h3 class="ex-sec">الاستلام والفحص</h3><div class="ex-tb"><table><tr><th>التاريخ</th><th>أتواب</th><th>أولى</th><th>تانية</th><th>تالتة</th><th>قرار التانية</th><th>المفتش</th></tr>${d.recv.map(r=>`<tr><td>${new Date(r.at).toLocaleDateString("ar-EG")}</td><td class="num">${r.rolls??""}</td><td class="num">${fmt2(r.a_kg)}</td><td class="num">${fmt2(r.b_kg)}</td><td class="num">${fmt2(r.c_kg)}</td><td>${+r.b_kg?{pending:"مستني",pass:"عدّت",deduct:"اتخصمت"}[r.b_dec]:"—"}</td><td>${esc(r.inspector||"")}</td></tr>`).join("")}</table></div>`:""}
+   ${o.note?`<div class="ex-note" style="margin-top:10px">ملاحظات: ${esc(o.note)}</div>`:""}`);
+  const act=async(p,msg)=>{ try{ await rpc("fx_ext_order_act",{p_data:Object.assign({id},p)}); toast(msg); extOrder(id); if(S.tab==="ext"&&(S.extTab||"board")==="board") extBoard($("#exb")); }catch(e){ toast(extErr(e),true); } };
+  document.querySelectorAll("[data-bd]").forEach(b=>b.onclick=()=>act({act:"bdec",rid:+b.dataset.rid,dec:b.dataset.bd},b.dataset.bd==="pass"?"اتسجلت: تعدي مع العميل":"اتسجلت: تتخصم على المقاول"));
+  const F=$("#exform");
+  document.querySelectorAll("[data-xa]").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#exacts button").forEach(x=>x.classList.toggle("on",x===b)); const a=b.dataset.xa;
+    if(a==="yarn") F.innerHTML=`<div class="ex-frm"><label>الحركة<select id="xk"><option value="out">صرف للمقاول</option><option value="ret">رجوع من المقاول</option></select></label>
+      <label>صنف الخيط<select id="xi"><option value="">—</option>${(d.yarn_items||[]).map(y=>`<option value="${esc(y.code||"")}">${esc(y.name)} (${fmt(y.pct)}%)</option>`).join("")}</select></label>
+      <label>اللوط<input id="xl"></label><label>الكمية كجم<input id="xg" type="number" inputmode="decimal" min="0" step="0.1"></label><label>رقم الإذن<input id="xd"></label>
+      <button class="btn primary" id="xs">سجّل</button></div><div class="ex-note">المطلوب صرفه تقريباً <b class="num">${fmt(o.qty/(1-(+o.loss_pct||0)/100))}</b> كجم (الكمية + سماح الفاقد).</div>`,
+      $("#xs").onclick=()=>act({act:"yarn",kind:$("#xk").value,item:$("#xi").value,lot:$("#xl").value,kg:$("#xg").value,doc:$("#xd").value},"اتسجلت حركة الخيط");
+    if(a==="recv") F.innerHTML=`<div class="ex-frm"><label>عدد الأتواب<input id="xr" type="number" min="0"></label><label>درجة أولى كجم<input id="xa" type="number" step="0.1" min="0"></label><label>درجة تانية كجم<input id="xb" type="number" step="0.1" min="0"></label><label>درجة تالتة كجم<input id="xc" type="number" step="0.1" min="0"></label>
+      <label>قرار التانية<select id="xbd"><option value="pending">لسه (أسأل المبيعات)</option><option value="pass">تعدي مع العميل</option><option value="deduct">تتخصم على المقاول</option></select></label><label>المفتش<input id="xin"></label><label>ملاحظة<input id="xn"></label><button class="btn primary" id="xs">سجّل الاستلام</button></div>
+      <div class="ex-note">نفس معايير فحص الإنتاج الداخلي. الدرجة التالتة بتتخصم على المقاول دايماً.</div>`,
+      $("#xs").onclick=()=>act({act:"recv",rolls:$("#xr").value,a:$("#xa").value,b:$("#xb").value,c:$("#xc").value,b_dec:$("#xbd").value,inspector:$("#xin").value,note:$("#xn").value},"اتسجل الاستلام");
+    if(a==="due") F.innerHTML=`<div class="ex-frm"><label>الميعاد الجديد<input id="xdt" type="date" value="${esc(o.due||"")}"></label><label>السبب<input id="xn"></label><button class="btn primary" id="xs">احفظ</button></div>`,
+      $("#xs").onclick=()=>$("#xdt").value?act({act:"due",due:$("#xdt").value,note:$("#xn").value},"الميعاد اتغير"):toast("اختار التاريخ",true);
+    if(a==="close") F.innerHTML=`<div class="ex-note">${pend.length?"<b style='color:#a32d2d'>قرّر الدرجة التانية الأول.</b> ":""}بعد القفل: الفاقد الزيادة عن السماح (<b class="num">${fmt2(Math.max((+s.ynet||0)-(+s.recv||0)-(+s.allow_kg||0),0))}</b> كجم لو ما رجعش خيط تاني) بيتحسب على المقاول.</div><div class="ex-frm"><label>ملاحظة<input id="xn"></label><button class="btn primary" id="xs">اقفل الأمر</button></div>`,
+      $("#xs").onclick=()=>act({act:"close",note:$("#xn").value},"الأمر اتقفل");
+    if(a==="cancel") F.innerHTML=`<div class="ex-frm"><label>سبب الإلغاء<input id="xn"></label><button class="btn" id="xs" style="color:#a32d2d">ألغِ الأمر</button></div><div class="ex-note">لو الأمر جاي من أمر شغل، هيرجع داخلي تاني.</div>`,
+      $("#xs").onclick=()=>$("#xn").value.trim()?act({act:"cancel",note:$("#xn").value},"الأمر اتلغى"):toast("اكتب السبب",true);
+  });
+}
+
+/* ---------- أمر جديد ---------- */
+async function extNew(pre){
+  sheet(`<div class="state">بيحمّل…</div>`);
+  let W=[]; try{ await extTables(); W=await rpc("fx_ext_wo_options"); }catch(e){ sheet(`<div class="msg err">${esc(extErr(e))}</div>`); return; }
+  const T=S.extT;
+  sheet(`<h2 style="margin:0 0 8px">أمر تشغيل خارجي جديد</h2>${extMatList()}
+   <div class="ex-frm"><label style="grid-column:1/-1">من أمر شغل (اختياري)<select id="nw"><option value="">— أمر جديد من غير أمر شغل —</option>${W.map(w=>`<option value="${w.id}" ${pre.wo_id==w.id?"selected":""}>${esc(w.no||w.id)} · ${esc(w.spec_name||w.spec||"")} · ${fmt(w.qty)} كجم${w.customer?` · ${esc(w.customer)}`:""}${w.due?` · ${extD(w.due)}`:""}</option>`).join("")}</select></label>
+    <label>الخامة<input id="nm" list="exmats" value="${esc(pre.material||"")}" placeholder="كود الخامة"></label><label>الكمية كجم<input id="nq" type="number" min="1" value="${esc(pre.qty||"")}"></label><label>الميعاد<input id="nd" type="date" value="${esc(pre.due||"")}"></label>
+    <label>السبب<select id="nr"><option value="">اختار</option>${Object.entries(EXT_RS).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label></div>
+   <div class="ex-note" id="nmn"></div>
+   <h3 class="ex-sec">المقاول</h3><div id="ncons" class="ex-note">اختار الخامة والكمية عشان تظهر الأسعار والمقارنة.</div>
+   <div class="ex-frm" style="margin-top:8px"><label>السعر ج/كجم<input id="np" type="number" step="0.01" placeholder="من الجدول"></label><label>سماح الفاقد %<input id="nl" type="number" step="0.1" placeholder="من الجدول"></label><label style="grid-column:span 2">ملاحظة<input id="nn"></label><button class="btn primary" id="ns">اعمل الأمر</button></div>`);
+  let con=pre.contractor||"", D=null;
+  const load=async()=>{ const m=$("#nm").value.trim(); $("#nmn").textContent=m?extMatName(m):""; if(!m) return;
+    try{ D=await rpc("fx_ext_decide",{p_data:{material:m,qty:$("#nq").value,due:$("#nd").value}}); }catch(e){ $("#ncons").innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+    const ci=(D.types||[]).find(x=>x.c_in!=null), cin=ci?+ci.c_in:null, q=+$("#nq").value||0;
+    $("#ncons").innerHTML=`${cin!=null?`<div class="ex-note">تكلفة الكيلو جوه (${esc(ci.type)}): <b class="num">${fmt2(cin)}</b> ج</div>`:`<div class="ex-note">مفيش تكلفة داخلية متسجلة للخامة دي.</div>`}
+     <div class="ex-tb"><table><tr><th></th><th>المقاول</th><th>التصنيف</th><th>السعر</th><th>السماح</th><th>تانية</th><th>في الميعاد</th><th>تكلفة الكيلو بره</th><th>الفرق على الكمية</th></tr>
+     ${(D.contractors||[]).map(c=>`<tr><td><input type="radio" name="ncr" value="${esc(c.code)}" ${c.code===con?"checked":""}></td><td>${esc(c.name)}</td><td><span class="ex-chip ${EXT_TIER[c.tier]||"n"}">${esc(c.tier||"—")}</span> <span class="num">${c.score??""}</span></td><td class="num">${c.price!=null?fmt2(c.price):"—"}</td><td class="num">${fmt2(c.loss)}%</td><td class="num">${extP(c.b)}</td><td class="num">${extP(c.ontime)}</td><td class="num">${c.c_ex!=null?fmt2(c.c_ex):"—"}</td><td class="num">${c.c_ex!=null&&cin!=null&&q?fmt((c.c_ex-cin)*q):"—"}</td></tr>`).join("")}</table></div>`;
+    document.querySelectorAll("[name=ncr]").forEach(r=>r.onchange=()=>{ con=r.value; const c=D.contractors.find(x=>x.code===con); $("#np").placeholder=c&&c.price!=null?fmt2(c.price):"مفيش سعر: اكتبه"; $("#nl").placeholder=c?fmt2(c.loss):""; });
+    const cur=document.querySelector("[name=ncr]:checked"); if(cur) cur.onchange(); };
+  $("#nw").onchange=()=>{ const w=W.find(x=>x.id==$("#nw").value); if(w){ $("#nm").value=w.material||""; $("#nq").value=w.qty||""; if(w.due) $("#nd").value=w.due; } load(); };
+  $("#nm").onchange=load; $("#nq").onchange=load; $("#nd").onchange=load;
+  if(pre.wo_id) $("#nw").onchange(); else if(pre.material) load();
+  $("#ns").onclick=async()=>{ if(!con) return toast("اختار المقاول",true);
+    const c=D&&D.contractors.find(x=>x.code===con), ci=D&&(D.types||[]).find(x=>x.c_in!=null), q=+$("#nq").value||0, price=+$("#np").value||(c&&+c.price)||null;
+    const dec=D?{c_in:ci?+ci.c_in:null,c_ex:c?c.c_ex:null,oc:c&&c.c_ex!=null&&ci?Math.round((c.c_ex-ci.c_in)*q):null,meets_in:(D.machines||[]).some(m=>m.meets&&m.ran)}:null;
+    const b=$("#ns"); b.disabled=true;
+    try{ const r=await rpc("fx_ext_order_new",{p_data:{wo_id:$("#nw").value,material:$("#nm").value.trim(),qty:$("#nq").value,due:$("#nd").value,reason:$("#nr").value,contractor:con,price:$("#np").value,loss:$("#nl").value,note:$("#nn").value,dec}});
+      toast(`اتعمل الأمر ${r.no}`); S.extTab="board"; S.extF="open"; if(S.tab==="ext") viewExt(); extOrder(r.id);
+    }catch(e){ b.disabled=false; toast(extErr(e),true); } };
+}
+
+/* ---------- 2. داخلي ولا خارجي ---------- */
+async function extDecide(box){
+  try{ await extTables(); }catch(e){ box.innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+  const P=S.extDP||{};
+  box.innerHTML=`${extMatList()}<div class="card" style="padding:12px"><div class="ex-frm"><label>الخامة<input id="dm" list="exmats" value="${esc(P.material||"")}" placeholder="اكتب الكود أو الاسم"></label><label>الكمية كجم<input id="dq" type="number" min="1" value="${esc(P.qty||"")}"></label><label>ميعاد الخام المطلوب<input id="dd" type="date" value="${esc(P.due||"")}"></label><button class="btn primary" id="dgo">قارن</button></div><div class="ex-note" id="dmn"></div></div><div id="dres"></div>`;
+  const nm=()=>{ $("#dmn").textContent=$("#dm").value?extMatName($("#dm").value.trim()):""; }; $("#dm").oninput=nm; nm();
+  const go=async()=>{ const p={material:$("#dm").value.trim(),qty:$("#dq").value,due:$("#dd").value}; S.extDP=p; if(!p.material) return toast("اختار الخامة",true);
+    const R=$("#dres"); R.innerHTML=`<div class="state">بيحسب…</div>`; let D; try{ D=await rpc("fx_ext_decide",{p_data:p}); }catch(e){ R.innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+    const q=+p.qty||0, ci=(D.types||[]).find(x=>x.c_in!=null), cin=ci?+ci.c_in:null, M=D.machines||[], C=(D.contractors||[]).filter(c=>c.price!=null);
+    const okIn=M.filter(m=>m.meets&&m.ran), okAny=M.filter(m=>m.meets);
+    const good=C.filter(c=>["أ","ب","جديد"].includes(c.tier)).sort((a,b)=>a.c_ex-b.c_ex), best=good[0]||C.slice().sort((a,b)=>a.c_ex-b.c_ex)[0];
+    const st=D.settings||{};
+    let rec;
+    if(okIn.length) rec=`<div class="ex-rec in">داخلي: <b>${esc(/ماكين/.test(okIn[0].name||"")?okIn[0].name:`ماكينة ${okIn[0].name||okIn[0].code}`)}</b> اشتغلت الخامة دي قبل كده، وتقدر تخلّص الكمية يوم <b>${extD(okIn[0].finish)}</b>${p.due?` قبل الميعاد`:""}.${best&&cin!=null&&q?` التشغيل بره عند أرخص مقاول كان هيكلّف <b class="num">${fmt((best.c_ex-cin)*q)}</b> ج زيادة.`:""}</div>`;
+    else if(okAny.length) rec=`<div class="ex-rec warn">فيه ماكينة من نفس النوع تلحق الميعاد (<b>${esc(okAny[0].name||okAny[0].code)}</b> تخلّص <b>${extD(okAny[0].finish)}</b>)، بس ما اشتغلتش الخامة دي قبل كده: اسأل المكتب الفني الأول.${best?` البديل بره: <b>${esc(best.name)}</b> بتكلفة <b class="num">${fmt2(best.c_ex)}</b> ج/كجم.`:""}</div>`;
+    else rec=`<div class="ex-rec out">خارجي: مفيش ماكينة جوه تلحق ${p.due?"الميعاد":"بسرعة"}.${best?` أنسب مقاول <b>${esc(best.name)}</b> (تصنيف ${esc(best.tier)})، تكلفة الكيلو بره <b class="num">${fmt2(best.c_ex)}</b> ج${cin!=null?` مقابل <b class="num">${fmt2(cin)}</b> جوه، يعني فرق <b class="num">${fmt((best.c_ex-cin)*q)}</b> ج على الكمية`:""}.`:" ومفيش أسعار متسجلة للخامة دي عند أي مقاول."}</div>`;
+    R.innerHTML=`${st.yarn==null?`<div class="msg warn">سعر كيلو الخيط مش متسجل: تكلفة الفاقد مش داخلة في الحساب. سجّله في «الأسعار والسماح».</div>`:""}${rec}
+     <h3 class="ex-sec">جوه المصنع</h3><div class="ex-kk">${(D.types||[]).map(t=>extK(t.cost==null?"n":"g",t.c_in!=null?fmt2(t.c_in):"—",`ج/كجم · ${esc(t.type)}`,t.cost==null?"التكلفة مش متسجلة":`تشغيل ${fmt2(t.cost)} + مخاطر تانية`)).join("")||`<div class="state">الخامة دي ما اشتغلتش جوه في آخر سنة</div>`}</div>
+     ${M.length?`<div class="ex-tb"><table><tr><th>الماكينة</th><th>النوع</th><th>اشتغلت الخامة</th><th>كجم/يوم</th><th>عليها</th><th>تفضى بعد</th><th>تخلّص الكمية</th><th>تلحق؟</th></tr>${M.map(m=>`<tr><td>${esc(/ماكين/.test(m.name||"")?m.name:`ماكينة ${m.name||m.code}`)}</td><td>${esc(m.type)}</td><td>${m.ran?"✓":"—"}</td><td class="num">${fmt(m.kgd)}</td><td><b class="num">${fmt(m.load)}</b> كجم</td><td><b class="num">${fmt(m.free_in)}</b> يوم</td><td>${extD(m.finish)}</td><td class="${m.meets?"ok":"no"}">${m.meets?"آه":"لا"}</td></tr>`).join("")}</table></div>`:""}
+     <h3 class="ex-sec">بره عند المقاولين</h3><div class="ex-note">تكلفة الكيلو بره = السعر + الفاقد الزيادة عن الهالك الداخلي (${fmt2(st.int_waste)}%) × سعر الخيط + النقل + مخاطر الدرجة التانية حسب تاريخ المقاول.</div>
+     <div class="ex-tb"><table><tr><th>المقاول</th><th>التصنيف</th><th>السعر</th><th>السماح</th><th>تانية</th><th>تالتة</th><th>في الميعاد</th><th>شغل مفتوح عنده</th><th>الكيلو بره</th><th>الفرق على الكمية</th></tr>
+     ${(D.contractors||[]).map(c=>`<tr class="${best&&c.code===best.code?"best":""}"><td>${esc(c.name)}</td><td><span class="ex-chip ${EXT_TIER[c.tier]||"n"}">${esc(c.tier||"—")}</span> <span class="num">${c.score??""}</span></td><td class="num">${c.price!=null?fmt2(c.price):"مفيش سعر"}</td><td class="num">${fmt2(c.loss)}%</td><td class="num">${extP(c.b)}</td><td class="num">${extP(c.c)}</td><td class="num">${extP(c.ontime)}</td><td><span class="num">${fmt(c.open_kg)}</span> كجم</td><td class="num"><b>${c.c_ex!=null?fmt2(c.c_ex):"—"}</b></td><td class="num">${c.c_ex!=null&&cin!=null&&q?fmt((c.c_ex-cin)*q):"—"}</td></tr>`).join("")}</table></div>
+     ${!S.extCan||S.extCan.order?`<div class="row" style="margin-top:10px"><button class="btn primary" id="dnew">اعمل أمر خارجي${best?` عند ${esc(best.name)}`:""}</button></div>`:""}`;
+    const nb=$("#dnew"); if(nb) nb.onclick=()=>extNew({material:p.material,qty:p.qty,due:p.due,contractor:best?best.code:""});
+  };
+  $("#dgo").onclick=go; if(P.material) go();
+}
+
+/* ---------- 3. المقاولين ---------- */
+async function extCons(box){
+  let L; try{ L=await rpc("fx_ext_contractors"); await extTables(); }catch(e){ box.innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+  const can=S.extT&&S.extT.can_edit;
+  box.innerHTML=`<div class="ex-bar">${can?`<button class="btn primary" id="cnew">+ مقاول جديد</button>`:""}<span class="ex-note">التقييم على آخر 6 شهور: الجودة 40 · الميعاد 25 · الخيط 15 · السعر 15 · التعاون 5. أ ≥ 85 · ب 70–84 · ج 55–69 · أقل من 55 موقوف.</span></div>
+   <div class="tk-grid">${L.map(c=>{ const tc=EXT_TIER[c.tier]||"n", P={g:["#3B6D11","#EAF3DE","#27500A"],b:["#185FA5","#E6F1FB","#0C447C"],y:["#BA7517","#FAEEDA","#633806"],r:["#A32D2D","#FCEBEB","#791F1F"],n:["#888780","#F1EFE8","#444441"]}[tc];
+     return tkt({pal:c.active?P:["#888780","#F1EFE8","#444441"],no:esc(c.name),st:`${c.active?"":"موقوف · "}تصنيف ${esc(c.tier)} · <b class="num">${c.score}</b>`,
+       chips:[[`${fmt2(c.share||0)}% من الشغل بره`,"#F1EFE8","#444441"],...(+c.late_n?[[`${c.late_n} متأخر`,"#F7C1C1","#791F1F"]]:[]),...(+c.open_n?[[`${c.open_n} أمر مفتوح · ${fmt(c.open_kg)} كجم`,"#E6F1FB","#0C447C"]]:[])],
+       nums:[[fmt(c.kg),"كجم (6 شهور)"],[extP(c.b_pct),"تانية",+c.b_pct>6?"#a32d2d":+c.b_pct>3?"#8a5a00":"#1f6d33"],[extP(c.c_pct),"تالتة",+c.c_pct>1?"#a32d2d":"#1f6d33"],[extP(c.ontime),"في الميعاد",+c.ontime<70?"#a32d2d":+c.ontime<90?"#8a5a00":"#1f6d33"]],
+       attrs:`data-con="${esc(c.code)}" role="button" tabindex="0"`}); }).join("")}</div>`;
+  box.querySelectorAll("[data-con]").forEach(b=>b.onclick=()=>extCon(b.dataset.con));
+  const nb=$("#cnew"); if(nb) nb.onclick=()=>extConEdit({});
+}
+async function extCon(code){
+  sheet(`<div class="state">بيحمّل…</div>`);
+  let d; try{ d=await rpc("fx_ext_contractor",{p_code:code}); }catch(e){ sheet(`<div class="msg err">${esc(extErr(e))}</div>`); return; }
+  const c=d.c||{}, s=d.score||{}, M=d.months||[], mx=Math.max(1,...M.map(m=>+m.kg||0));
+  const bar=(l,v,max)=>`<div><span>${l}</span><i><u style="width:${Math.max(0,Math.min(100,100*(+v||0)/max))}%"></u></i><b class="num">${fmt2(v)}/${max}</b></div>`;
+  sheet(`<h2 style="margin:0 0 4px">${esc(c.name)} <span class="ex-chip ${EXT_TIER[s.tier]||"n"}">تصنيف ${esc(s.tier||"—")} · ${s.score??""}</span>${c.active?"":` <span class="ex-chip r">موقوف</span>`}</h2>
+   <div class="ex-note">${[c.area,c.machines,c.cap_kg_day?`طاقة حوالي ${fmt(c.cap_kg_day)} كجم/يوم`:"",c.phone].filter(Boolean).map(esc).join(" · ")}${c.note?`<br>${esc(c.note)}`:""}</div>
+   ${d.can_edit?`<button class="btn" id="cedit">تعديل البيانات</button>`:""}
+   <h3 class="ex-sec">كارت التقييم (آخر 6 شهور)</h3><div class="ex-sc">${bar("الجودة",s.s_q,40)}${bar("الميعاد",s.s_t,25)}${bar("الخيط والفاقد",s.s_y,15)}${bar("السعر",s.s_p,15)}${bar("التعاون",s.s_c,5)}</div>
+   <div class="ex-kk">${extK("b",fmt(s.kg),"كجم استلمنا",`${fmt2(s.share||0)}% من الخارجي`)}${extK(+s.b_pct>6?"r":+s.b_pct>3?"y":"g",extP(s.b_pct),"درجة تانية")}${extK(+s.c_pct>1?"r":"g",extP(s.c_pct),"درجة تالتة")}${extK(+s.ontime<70?"r":+s.ontime<90?"y":"g",extP(s.ontime),"في الميعاد")}${extK(+s.over_pct>1?"r":"g",extP(s.over_pct),"فاقد زيادة عن السماح")}${extK("n",s.price_idx!=null?`${fmt2(100*(s.price_idx-1))}%`:"—","سعره عن المتوسط")}</div>
+   ${M.length?`<h3 class="ex-sec">الاستلام بالشهر</h3><div class="ex-mb">${M.map(m=>`<div title="${m.m}: ${fmt(m.kg)} كجم · تانية ${m.b??0}%"><small class="num">${fmt(m.kg/1000)}ط</small><i style="height:${Math.max(3,90*m.kg/mx)}%;${+m.b>6?"background:#d9534f":""}"></i><small>${m.m.slice(5)}</small></div>`).join("")}</div><div class="ex-note">العمود الأحمر = شهر الدرجة التانية فيه أكتر من 6%.</div>`:""}
+   <h3 class="ex-sec">الأسعار الحالية لكل خامة</h3>${d.prices.length?`<div class="ex-tb"><table><tr><th>الخامة</th><th>السعر</th><th>أقل سعر عند غيره</th><th>سماح الفاقد</th><th>من تاريخ</th></tr>${d.prices.map(p=>`<tr><td>${esc(p.mat_name||"")} <small class="num">${esc(p.material)}</small></td><td class="num"><b>${fmt2(p.price)}</b></td><td class="num ${+p.price>+p.min?"no":"ok"}">${fmt2(p.min)}</td><td class="num">${fmt2(p.loss)}%</td><td>${extD(p.from)}</td></tr>`).join("")}</table></div>`:`<div class="state">مفيش أسعار متسجلة</div>`}
+   <h3 class="ex-sec">آخر الأوامر</h3>${d.orders.length?`<div class="ex-tb"><table><tr><th>الأمر</th><th>الخامة</th><th>الكمية</th><th>استلمنا</th><th>تانية</th><th>الحالة</th></tr>${d.orders.map(o=>`<tr data-exo="${o.id}" style="cursor:pointer"><td>${esc(o.no)}</td><td>${esc(extMatName(o.material))}</td><td class="num">${fmt(o.qty)}</td><td class="num">${fmt(o.s.recv)}</td><td class="num">${extP(o.s.b_pct)}</td><td>${(EXT_ST[o.status]||[""])[0]}${o.s.late?" · متأخر":""}</td></tr>`).join("")}</table></div>`:`<div class="state">لسه مفيش أوامر</div>`}`);
+  document.querySelectorAll(".sheet [data-exo]").forEach(r=>r.onclick=()=>extOrder(+r.dataset.exo));
+  const e=$("#cedit"); if(e) e.onclick=()=>extConEdit(c);
+}
+function extConEdit(c){
+  sheet(`<h2 style="margin:0 0 8px">${c.code?`تعديل ${esc(c.name)}`:"مقاول جديد"}</h2><div class="ex-frm">
+   <label>الاسم<input id="ce_n" value="${esc(c.name||"")}"></label><label>كود المورد (الحسابات)<input id="ce_c" value="${esc(c.code||"")}" ${c.code?"disabled":""} placeholder="لو فاضي يتعمل كود"></label>
+   <label>التليفون<input id="ce_p" value="${esc(c.phone||"")}" inputmode="tel"></label><label>المسؤول<input id="ce_ct" value="${esc(c.contact||"")}"></label><label>المنطقة<input id="ce_a" value="${esc(c.area||"")}"></label>
+   <label>الماكينات<input id="ce_m" value="${esc(c.machines||"")}" placeholder="مثلاً 6 دبل · 3 ميلتون"></label><label>الطاقة كجم/يوم<input id="ce_cap" type="number" value="${esc(c.cap_kg_day||"")}"></label>
+   <label>التعاون (1–5)<select id="ce_co">${[5,4,3,2,1].map(n=>`<option ${+(c.coop||3)===n?"selected":""}>${n}</option>`).join("")}</select></label>
+   <label>الحالة<select id="ce_ac"><option value="true">شغّال</option><option value="false" ${c.active===false?"selected":""}>موقوف</option></select></label>
+   <label style="grid-column:1/-1">ملاحظات<input id="ce_no" value="${esc(c.note||"")}"></label><button class="btn primary" id="ce_s">احفظ</button></div>`);
+  $("#ce_s").onclick=async()=>{ try{ const r=await rpc("fx_ext_save_contractor",{p_data:{code:c.code||$("#ce_c").value,name:$("#ce_n").value,phone:$("#ce_p").value,contact:$("#ce_ct").value,area:$("#ce_a").value,machines:$("#ce_m").value,cap:$("#ce_cap").value,coop:$("#ce_co").value,active:$("#ce_ac").value==="true",note:$("#ce_no").value}});
+    toast("اتحفظ"); S.extT=null; if(S.tab==="ext") viewExt(); extCon(r.code); }catch(e){ toast(extErr(e),true); } };
+}
+
+/* ---------- 4. الأسعار والسماح والتكلفة الداخلية ---------- */
+async function extTabs(box){
+  let T; try{ T=await extTables(true); }catch(e){ box.innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+  const can=T.can_edit, st=T.settings||{}, cn=Object.fromEntries((T.contractors||[]).map(c=>[c.code,c.name]));
+  const Q=S.extQ||"";
+  const PR=(T.prices||[]).filter(p=>!Q||norm(`${cn[p.contractor]||""} ${p.material} ${extMatName(p.material)}`).includes(norm(Q)));
+  const setF=(k,l,v,u)=>`<label>${l}<span class="row" style="gap:4px"><input data-sk="${k}" type="number" step="0.01" value="${v??""}" ${can?"":"disabled"} style="width:100%"><small>${u}</small></span></label>`;
+  box.innerHTML=`${extMatList()}
+   <h3 class="ex-sec">أرقام الحساب</h3><div class="card" style="padding:12px"><div class="ex-frm">${setF("ext_yarn_price","سعر كيلو الخيط (للخصم والفاقد)",st.yarn,"ج")}${setF("ext_b_disc","خسارة الدرجة التانية في الكيلو",st.bdisc,"ج")}${setF("ext_transport_kg","نقل الكيلو للمقاول ورجوع",st.transport,"ج")}${setF("ext_int_waste","الهالك الداخلي",st.int_waste,"%")}${can?`<button class="btn primary" id="sks">احفظ الأرقام</button>`:""}</div></div>
+   <h3 class="ex-sec">التكلفة الداخلية الحدية لكل نوع ماكينة (من الحسابات)</h3>
+   <div class="ex-kk">${(T.types||[]).map(t=>{ const c=(T.icosts||[]).find(x=>x.type===t); return extK(c?"g":"n",c?fmt2(c.cost):"—",`ج/كجم · ${esc(t)}`,c?`من ${extD(c.from)}`:"مش متسجلة"); }).join("")}</div>
+   ${can?`<div class="ex-frm"><label>نوع الماكينة<select id="icT">${(T.types||[]).map(t=>`<option>${esc(t)}</option>`).join("")}</select></label><label>التكلفة ج/كجم<input id="icC" type="number" step="0.01"></label><label>من تاريخ<input id="icD" type="date"></label><button class="btn" id="icS">سجّل</button></div>`:""}
+   <h3 class="ex-sec">أسعار المقاولين (كل خامة ليها سعر عند كل مقاول)</h3>
+   <div class="ex-bar"><input id="prq" placeholder="دوّر بمقاول أو خامة" value="${esc(Q)}" style="flex:1;min-width:180px;font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit"><span class="ex-note">${fmt(PR.length)} سعر</span></div>
+   ${can?`<div class="ex-frm" style="margin-bottom:8px"><label>المقاول<select id="prC">${(T.contractors||[]).map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("")}</select></label><label>الخامة<input id="prM" list="exmats" placeholder="كود الخامة"></label><label>السعر ج/كجم<input id="prP" type="number" step="0.01"></label><label>من تاريخ<input id="prD" type="date"></label><button class="btn" id="prS">سجّل السعر</button></div>`:""}
+   <div class="ex-tb" style="max-height:380px;overflow:auto"><table><tr><th>المقاول</th><th>الخامة</th><th>السعر</th><th>من تاريخ</th><th>سجّله</th></tr>${PR.map(p=>`<tr><td>${esc(cn[p.contractor]||p.contractor)}</td><td>${esc(extMatName(p.material))} <small class="num">${esc(p.material)}</small></td><td class="num"><b>${fmt2(p.price)}</b></td><td>${extD(p.from)}</td><td>${esc(p.by||"")}</td></tr>`).join("")}</table></div>
+   <h3 class="ex-sec">سماح الفاقد</h3><div class="ex-note">الأولوية: مقاول + خامة ← الخامة ← المقاول ← السماح العام. لو مفيش حاجة: 3%.</div>
+   ${can?`<div class="ex-frm" style="margin-bottom:8px"><label>المقاول<select id="lsC"><option value="">كل المقاولين</option>${(T.contractors||[]).map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("")}</select></label><label>الخامة<input id="lsM" list="exmats" placeholder="فاضي = كل الخامات"></label><label>السماح %<input id="lsP" type="number" step="0.1"></label><label>من تاريخ<input id="lsD" type="date"></label><button class="btn" id="lsS">سجّل السماح</button></div>`:""}
+   <div class="ex-tb"><table><tr><th>المقاول</th><th>الخامة</th><th>السماح</th><th>من تاريخ</th><th>ملاحظة</th>${can?"<th></th>":""}</tr>${(T.losses||[]).map(l=>`<tr><td>${l.contractor?esc(cn[l.contractor]||l.contractor):"كل المقاولين"}</td><td>${l.material?`${esc(extMatName(l.material))} <small class="num">${esc(l.material)}</small>`:"كل الخامات"}</td><td class="num"><b>${fmt2(l.loss)}%</b></td><td>${extD(l.from)}</td><td>${esc(l.note||"")}</td>${can?`<td><button class="btn" data-ld="${l.id}">مسح</button></td>`:""}</tr>`).join("")}</table></div>
+   ${can?`<h3 class="ex-sec">رفع بيانات قديمة من الإكسل</h3><div class="card" style="padding:12px"><div class="ex-note">انسخ الصفوف من الإكسل والصقها هنا. الأعمدة بالترتيب:<br><b>أسعار:</b> المقاول (الاسم أو الكود) · كود الخامة · السعر · من تاريخ (اختياري)<br><b>سماح:</b> المقاول (أو فاضي) · كود الخامة (أو فاضي) · النسبة % · من تاريخ (اختياري)<br><b>تكلفة داخلية:</b> نوع الماكينة · التكلفة · من تاريخ (اختياري)</div>
+     <div class="ex-frm"><label>نوع البيانات<select id="imT"><option value="price">أسعار المقاولين</option><option value="loss">سماح الفاقد</option><option value="icost">التكلفة الداخلية</option></select></label></div>
+     <textarea id="imX" rows="6" style="width:100%;margin-top:8px;font:inherit;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit" placeholder="فؤاد خاطر	10211	18.25	2026-01-01"></textarea>
+     <div class="row" style="margin-top:6px"><button class="btn" id="imP">راجع قبل الرفع</button><button class="btn primary" id="imS" disabled>ارفع</button></div><div id="imR"></div></div>`:""}`;
+  const pq=$("#prq"); pq.onchange=()=>{ S.extQ=pq.value; extTabs(box); };
+  if(!can) return;
+  const save=async(t,rows,msg)=>{ try{ const r=await rpc("fx_ext_set",{p_data:{t,rows}}); if(r.bad&&r.bad.length) toast(`${r.n} اتسجل · ${r.bad.length} فيه مشكلة`,true); else toast(msg); S.extT=null; extTabs(box); return r; }catch(e){ toast(extErr(e),true); } };
+  $("#sks").onclick=async()=>{ try{ for(const i of box.querySelectorAll("[data-sk]")) await rpc("fx_ext_set",{p_data:{t:"setting",key:i.dataset.sk,value:i.value}}); toast("الأرقام اتحفظت"); S.extT=null; }catch(e){ toast(extErr(e),true); } };
+  $("#icS").onclick=()=>+$("#icC").value>0?save("icost",[{type:$("#icT").value,cost:$("#icC").value,from:$("#icD").value}],"التكلفة اتسجلت"):toast("اكتب التكلفة",true);
+  $("#prS").onclick=()=>+$("#prP").value>0&&$("#prM").value?save("price",[{contractor:$("#prC").value,material:$("#prM").value.trim(),price:$("#prP").value,from:$("#prD").value}],"السعر اتسجل"):toast("اكتب الخامة والسعر",true);
+  $("#lsS").onclick=()=>$("#lsP").value!==""?save("loss",[{contractor:$("#lsC").value,material:$("#lsM").value.trim(),loss:$("#lsP").value,from:$("#lsD").value}],"السماح اتسجل"):toast("اكتب النسبة",true);
+  box.querySelectorAll("[data-ld]").forEach(b=>b.onclick=async()=>{ try{ await rpc("fx_ext_set",{p_data:{t:"loss_del",id:+b.dataset.ld}}); toast("اتمسح"); S.extT=null; extTabs(box); }catch(e){ toast(extErr(e),true); } });
+  let rows=[];
+  const byName=n=>{ n=String(n||"").trim(); if(!n) return ""; if(cn[n]) return n; const k=Object.keys(cn).find(c=>norm(cn[c])===norm(n)); return k||n; };
+  const dt=v=>{ v=String(v||"").trim(); if(!v) return ""; const m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:v; };
+  $("#imP").onclick=()=>{ const t=$("#imT").value; rows=$("#imX").value.split(/\r?\n/).map(l=>l.split("\t").map(x=>x.trim())).filter(r=>r.some(Boolean));
+    rows=rows.map(r=>t==="price"?{contractor:byName(r[0]),material:r[1],price:r[2],from:dt(r[3])}:t==="loss"?{contractor:byName(r[0]),material:r[1]||"",loss:String(r[2]||"").replace("%",""),from:dt(r[3])}:{type:r[0],cost:r[1],from:dt(r[2])});
+    const bad=rows.filter(r=>t==="price"?!cn[r.contractor]||!(+r.price>0):t==="loss"?(r.contractor&&!cn[r.contractor])||r.loss===""||isNaN(+r.loss):!(+r.cost>0));
+    $("#imR").innerHTML=`<div class="ex-note">${rows.length} صف${bad.length?` · <b style="color:#a32d2d">${bad.length} فيهم مشكلة (مقاول مش معروف أو رقم ناقص)</b>`:" · كله تمام"}</div><div class="ex-tb" style="max-height:220px;overflow:auto"><table>${rows.slice(0,50).map(r=>`<tr class="${bad.includes(r)?"":"best"}">${Object.values(r).map(v=>`<td>${esc(cn[v]||v)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+    $("#imS").disabled=!rows.length||rows.length===bad.length; rows=rows.filter(r=>!bad.includes(r)); };
+  $("#imS").onclick=async()=>{ const t=$("#imT").value; const r=await save(t,rows,`اترفع ${rows.length} صف`); if(r&&r.bad&&r.bad.length) $("#imR").innerHTML=`<div class="msg warn">${r.bad.map(b=>`صف ${b.row}: ${esc(b.err==="material"?"كود الخامة مش موجود":b.err==="contractor"?"المقاول مش معروف":b.err)}`).join("<br>")}</div>`; };
+}
+
+/* ---------- 5. التقرير الشهري ---------- */
+async function extReport(box){
+  const now=new Date(), ms=[...Array(12)].map((_,i)=>{ const d=new Date(now.getFullYear(),now.getMonth()-i,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; });
+  const m=S.extM||ms[0];
+  box.innerHTML=`<div class="ex-bar"><select id="rpm" style="font:inherit;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit">${ms.map(x=>`<option ${x===m?"selected":""} value="${x}">${new Date(x+"-01T00:00:00").toLocaleDateString("ar-EG",{month:"long",year:"numeric"})}</option>`).join("")}</select></div><div id="rpb"><div class="state">بيحمّل…</div></div>`;
+  $("#rpm").onchange=()=>{ S.extM=$("#rpm").value; extReport(box); };
+  let d; try{ d=await rpc("fx_ext_report",{p_month:m}); }catch(e){ $("#rpb").innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+  const E=d.ext||{}, I=d.int||{}, share=(+E.kg||0)+(+I.kg||0)?100*(+E.kg||0)/((+E.kg||0)+(+I.kg||0)):0, M=d.months||[], mx=Math.max(1,...M.map(x=>+x.kg||0));
+  const tot=(d.by_con||[]).reduce((a,x)=>a+(+x.kg||0),0);
+  $("#rpb").innerHTML=`<div class="ex-k">${extK("b",fmt(E.kg),"كجم استلمنا من بره",`${fmt2(share)}% من الإنتاج كله`)}${extK("v",fmt(I.kg),"كجم إنتاج جوه")}
+   ${extK(+E.b>+I.b?"r":"g",extP(E.b),"تانية بره",`جوه ${extP(I.b)}`)}${extK(+E.c>+I.c?"r":"g",extP(E.c),"تالتة بره",`جوه ${extP(I.c)}`)}${extK("t",fmt(E.cost),"ج تكلفة التشغيل بره","السعر × الكمية")}${extK("n",fmt((d.by_con||[]).reduce((a,x)=>a+(+x.ded||0),0)),"كجم اتخصمت","تالتة + تانية متخصمة")}</div>
+   <h3 class="ex-sec">آخر 12 شهر (كجم بره)</h3><div class="ex-mb">${M.map(x=>`<div><small class="num">${fmt(x.kg/1000)}ط</small><i style="height:${Math.max(3,90*x.kg/mx)}%;${x.m===d.month?"background:#8e44ad":""}"></i><small>${x.m.slice(5)}</small></div>`).join("")}</div>
+   <h3 class="ex-sec">حسب المقاول</h3><div class="ex-tb"><table><tr><th>المقاول</th><th>كجم</th><th>النسبة</th><th>تانية</th><th>تالتة</th><th>اتخصم</th></tr>${(d.by_con||[]).map(x=>`<tr><td>${esc(x.name||x.code)}</td><td class="num">${fmt(x.kg)}</td><td class="num">${fmt2(tot?100*x.kg/tot:0)}%</td><td class="num ${+x.b>+I.b?"no":"ok"}">${extP(x.b)}</td><td class="num">${extP(x.c)}</td><td><span class="num">${fmt(x.ded)}</span> كجم</td></tr>`).join("")}</table></div>
+   <h3 class="ex-sec">أكبر الخامات بره</h3><div class="ex-tb"><table><tr><th>الخامة</th><th>كجم</th><th>متوسط السعر</th></tr>${(d.by_mat||[]).map(x=>`<tr><td>${esc(x.name||"")} <small class="num">${esc(x.code)}</small></td><td class="num">${fmt(x.kg)}</td><td class="num">${fmt2(x.price)}</td></tr>`).join("")}</table></div>
+   <h3 class="ex-sec">ليه طلع بره (أوامر الشهر)</h3><div class="ex-kk">${Object.entries(d.reasons||{}).map(([k,v])=>extK("b",fmt(v),"كجم",esc(EXT_RS[k]||k))).join("")||`<div class="state">مفيش أوامر الشهر ده</div>`}</div>`;
+}
+
 function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
