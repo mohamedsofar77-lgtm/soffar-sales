@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261214153234";
+const APP_VERSION = "20261214223546";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1208,7 +1208,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1452,6 +1452,7 @@ function allSections(role){
   if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
+  if(SIM&&IN_CLAUDE()&&role==="admin"&&(!dp||["management","followup","factory_manager"].includes(dp))) L.push(["sup","التوريد والبنوك (الإدارة)",ICONS.chart,"المتابعة والإدارة"]);
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
@@ -5533,11 +5534,142 @@ async function extReport(box){
    <h3 class="ex-sec">ليه طلع بره (أوامر الشهر)</h3><div class="ex-kk">${Object.entries(d.reasons||{}).map(([k,v])=>extK("b",fmt(v),"كجم",esc(EXT_RS[k]||k))).join("")||`<div class="state">مفيش أوامر الشهر ده</div>`}</div>`;
 }
 
+/* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
+const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
+const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
+const SUP_FE={draw:"سحب",repay:"سداد",interest:"فوايد مدفوعة",fee:"عمولة",opening:"رصيد افتتاحي"};
+const supOK=()=>SIM&&IN_CLAUDE()&&S.me&&S.me.role==="admin";
+const supM=(v,c)=>`<span class="num">${fmt(v)}</span>${c&&c!=="EGP"?` <small>${esc(c)}</small>`:""}`;
+function supErr(e){ const m=String((e&&e.message)||e||""); if(m.includes("not_allowed")) return "القسم ده متاح لنسخة الإدارة بس"; if(m.includes("cheque_required")) return "اكتب رقم الشيك وتاريخ استحقاقه"; if(m.includes("facility_required")) return "اختار التسهيل"; return extErr(e); }
+function viewSup(){
+  navRecord(); extCss(); const v=$("#view");
+  if(!supOK()){ v.innerHTML=header("التوريد والبنوك",refreshBtn())+`<div class="msg warn">القسم ده متاح لنسخة الإدارة في المحاكاة بس.</div>`; bindHeader(); return; }
+  const t=S.supTab||"sup", T=[["sup","سجل الموردين"],["imp","الاستيراد والحاويات"],["chq","الشيكات الصادرة"],["bank","البنوك والتسهيلات"],["cal","تقويم السداد"]];
+  v.innerHTML=header("التوريد والبنوك",refreshBtn())+`<div class="sub">نسخة الإدارة بس · مسحوب من تطبيق الحسابات القديم · محاكاة</div>
+   <div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-st="${k}">${l}</button>`).join("")}</div><div id="sb0"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewSup(); v.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ S.supTab=b.dataset.st; viewSup(); });
+  ({sup:supBoard,imp:supImports,chq:supCheques,bank:supBanks,cal:supCal}[t]||supBoard)($("#sb0"));
+}
+async function supBoard(box){
+  let d; try{ d=await rpc("fx_sup_board"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(supErr(e))}</div>`; return; } S.supD=d;
+  const k=d.kpi||{}, K=S.supKind||"all", L=d.suppliers.filter(s=>K==="all"||s.kind===K), Q=norm(S.supQ||"");
+  const LL=L.filter(s=>!Q||norm(s.name+" "+s.code).includes(Q));
+  box.innerHTML=`<div class="ex-k">${extK("b",fmt(k.pay_egp),"ج مستحق للموردين",`منه ${fmt(k.pay_usd)} دولار`)}${extK(+k.overdue?"r":"g",fmt(k.overdue),"ج عدّى ميعاده")}${extK("y",fmt(k.chq_egp),`ج في ${fmt(k.chq_n)} شيك لسه في البنك`,`${fmt(k.chq_7)} ج خلال 7 أيام`)}
+    ${extK(+k.fac_out/(+k.fac_lim||1)>0.8?"r":"t",fmt(k.fac_out),"ج مسحوب من التسهيلات",`من ${fmt(k.fac_lim)} · متاح ${fmt(k.fac_lim-k.fac_out)}`)}${extK("v",fmt(k.fac_int),"ج فوايد مستحقة لحد النهارده")}${extK("n",fmt(k.cm_30),"ج التزامات 30 يوم",`${fmt(k.ship)} حاوية في الطريق`)}</div>
+   <div class="ex-bar" style="flex-wrap:wrap"><button class="btn primary" id="snew">+ مورد</button><button class="btn" id="sinv">+ فاتورة</button><button class="btn" id="spay">+ دفعة / شيك</button>
+    <input id="sq" placeholder="دوّر باسم أو كود" value="${esc(S.supQ||"")}" style="flex:1 1 220px;min-width:0;max-width:100%;font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit"></div>
+   <div class="ex-f ex-bar">${[["all","الكل"],...Object.entries(SUP_K)].map(([a,l])=>`<button class="${K===a?"on":""}" data-sk="${a}">${l} <span class="num">${a==="all"?d.suppliers.length:d.suppliers.filter(s=>s.kind===a).length}</span></button>`).join(" ")}</div>
+   <div class="tk-grid">${LL.map(s=>{ const b=s.b||{}, ov=+b.overdue>0, pal=ov?["#A32D2D","#FCEBEB","#791F1F"]:+b.bal_egp>0?["#185FA5","#E6F1FB","#0C447C"]:["#3B6D11","#EAF3DE","#27500A"];
+     return tkt({pal,no:esc(s.name),st:esc(SUP_K[s.kind]||""),chips:[[esc(s.code),"#F1EFE8","#444441"],...(s.country&&s.country!=="مصر"?[[esc(s.country),"#EEEDFE","#3C3489"]]:[]),...(ov?[[`${fmt(b.overdue)} ج عدّى ميعاده`,"#F7C1C1","#791F1F"]]:[]),...(+b.chq_n?[[`${b.chq_n} شيك في البنك`,"#FAEEDA","#633806"]]:[])],
+       nums:[[b.cur!=="EGP"?`${fmt(b.bal_fc)} ${esc(b.cur)}`:fmt(b.bal_egp),"الرصيد المستحق"],[fmt(b.bal_egp),"بالجنيه"],[fmt(b.due_soon),"مستحق خلال 14 يوم"],[s.pay_days?`${s.pay_days} يوم`:"—","مدة السداد"]],attrs:`data-sup="${esc(s.code)}" role="button" tabindex="0"`}); }).join("")||`<div class="state">مفيش موردين هنا</div>`}</div>`;
+  box.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{ S.supKind=b.dataset.sk; supBoard(box); });
+  box.querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>supStmt(b.dataset.sup));
+  $("#sq").onchange=()=>{ S.supQ=$("#sq").value; supBoard(box); };
+  $("#snew").onclick=()=>supEdit({}); $("#sinv").onclick=()=>supInv(""); $("#spay").onclick=()=>supPay("");
+}
+async function supStmt(code){
+  sheet(`<div class="state">بيحمّل كشف الحساب…</div>`);
+  let d; try{ d=await rpc("fx_sup_statement",{p_code:code}); }catch(e){ sheet(`<div class="msg err">${esc(supErr(e))}</div>`); return; }
+  const s=d.s, b=d.b||{}, a=d.aging||{}, fc=s.cur!=="EGP";
+  sheet(`<h2 style="margin:0 0 4px">${esc(s.name)} <span class="ex-chip n">${esc(s.code)}</span> <span class="ex-chip b">${esc(SUP_K[s.kind]||"")}</span></h2>
+   <div class="ex-note">${[s.country,s.cur,s.pay_days?`سداد ${s.pay_days} يوم`:"",s.limit?`حد ائتمان ${fmt(s.limit)} ج`:"",s.phone,s.contact].filter(Boolean).map(esc).join(" · ")}</div>
+   <div class="ex-bar"><button class="btn primary" id="xpay">+ دفعة / شيك</button><button class="btn" id="xinv">+ فاتورة</button><button class="btn" id="xed">تعديل البيانات</button></div>
+   <div class="ex-kk">${extK(+b.bal_egp>0?"b":"g",fc?`${fmt(b.bal_fc)} ${esc(b.cur)}`:fmt(b.bal_egp),"الرصيد المستحق",fc?`≈ ${fmt(b.bal_egp)} ج`:"")}${extK(+b.overdue?"r":"g",fmt(b.overdue),"ج عدّى ميعاده")}${extK("y",fmt(b.chq_egp),`ج في ${b.chq_n} شيك في البنك`,b.chq_next?`أقرب استحقاق ${extD(b.chq_next)}`:"")}${extK("n",fmt(b.due_soon),"ج مستحق خلال 14 يوم")}</div>
+   <h3 class="ex-sec">أعمار المديونية</h3><div class="ex-kk">${extK("g",fmt(a.b0),"لحد 30 يوم")}${extK("y",fmt(a.b30),"31–60 يوم")}${extK(+a.b60?"r":"g",fmt(a.b60),"61–90 يوم")}${extK(+a.b90?"r":"g",fmt(a.b90),"أكتر من 90 يوم")}</div>
+   <h3 class="ex-sec">كشف الحساب</h3><div class="ex-tb" style="max-height:420px;overflow:auto"><table><tr><th>التاريخ</th><th>البيان</th><th>المرجع</th><th>عليه (فاتورة)</th><th>له (دفعة)</th><th>الرصيد ج</th>${fc?`<th>الرصيد ${esc(s.cur)}</th>`:""}</tr>
+    ${d.lines.map(l=>{ const bad=["returned","cancelled"].includes(l.st); return `<tr style="${bad?"opacity:.55;text-decoration:line-through":""}"><td>${extD(l.d)}</td><td>${esc(l.descr)}${l.st?` <span class="ex-chip ${(SUP_CHQ[l.st]||["","n"])[1]}" style="text-decoration:none">${(SUP_CHQ[l.st]||[l.st])[0]}</span>`:""}</td><td>${esc(l.ref||"")}</td><td class="num">${+l.egp>0?fmt(l.egp):""}</td><td class="num">${+l.egp<0?fmt(-l.egp):""}</td><td class="num"><b>${fmt(l.run)}</b></td>${fc?`<td class="num">${fmt2(l.run_fc)}</td>`:""}</tr>`; }).join("")}</table></div>
+   ${d.orders.length?`<h3 class="ex-sec">أوامر الاستيراد</h3><div class="ex-tb"><table><tr><th>البروفورما</th><th>التاريخ</th><th>الحالة</th><th>القيمة</th><th>كجم</th><th>حاويات</th></tr>${d.orders.map(o=>`<tr><td>${esc(o.no)}</td><td>${extD(o.d)}</td><td>${esc(o.st)}</td><td class="num">${fmt2(o.val)} ${esc(o.cur)}</td><td class="num">${fmt(o.kg)}</td><td class="num">${o.cn}</td></tr>`).join("")}</table></div>`:""}`);
+  $("#xpay").onclick=()=>supPay(code); $("#xinv").onclick=()=>supInv(code); $("#xed").onclick=()=>supEdit(s);
+}
+function supOpts(sel){ return (S.supD&&S.supD.suppliers||[]).map(s=>`<option value="${esc(s.code)}" ${s.code===sel?"selected":""}>${esc(s.name)} · ${esc(SUP_K[s.kind]||"")}</option>`).join(""); }
+async function supNeed(){ if(!S.supD) S.supD=await rpc("fx_sup_board"); if(!S.supB) S.supB=await rpc("fx_sup_banks"); }
+async function supAct(p,msg,after){ try{ const r=await rpc("fx_sup_act",{p_data:p}); toast(msg); S.supD=null; S.supB=null; if(S.tab==="sup") viewSup(); if(after) after(r); return r; }catch(e){ toast(supErr(e),true); } }
+function supEdit(s){
+  const f=(id,l,v,t)=>`<label>${l}<input id="${id}" ${t?`type="${t}"`:""} value="${esc(v??"")}"></label>`;
+  sheet(`<h2 style="margin:0 0 8px">${s.code?`تعديل ${esc(s.name)}`:"مورد جديد"}</h2><div class="ex-frm">${f("e_n","الاسم",s.name)}${f("e_c","الكود",s.code)}
+   <label>النوع<select id="e_k">${Object.entries(SUP_K).map(([k,l])=>`<option value="${k}" ${s.kind===k?"selected":""}>${l}</option>`).join("")}</select></label>
+   ${f("e_co","البلد",s.country||"مصر")}<label>العملة<select id="e_cu">${["EGP","USD","EUR","CNY"].map(c=>`<option ${(s.cur||"EGP")===c?"selected":""}>${c}</option>`).join("")}</select></label>
+   ${f("e_o","رصيد افتتاحي",s.opening,"number")}${f("e_od","تاريخه",s.opening_date,"date")}${f("e_pd","مدة السداد (يوم)",s.pay_days,"number")}${f("e_l","حد الائتمان ج",s.limit,"number")}${f("e_p","التليفون",s.phone)}${f("e_ct","المسؤول",s.contact)}
+   <label style="grid-column:1/-1">ملاحظات<input id="e_no" value="${esc(s.note||"")}"></label><button class="btn primary" id="e_s">احفظ</button></div>
+   <div class="ex-note">لو العملة مش جنيه، الرصيد الافتتاحي بيتكتب بعملة المورد.</div>`);
+  if(s.code) $("#e_c").disabled=true;
+  $("#e_s").onclick=()=>supAct({act:"supplier",code:s.code||$("#e_c").value,name:$("#e_n").value,kind:$("#e_k").value,country:$("#e_co").value,cur:$("#e_cu").value,opening:$("#e_o").value,opening_date:$("#e_od").value,pay_days:$("#e_pd").value,limit:$("#e_l").value,phone:$("#e_p").value,contact:$("#e_ct").value,note:$("#e_no").value},"اتحفظ",r=>supStmt(r.code));
+}
+async function supInv(code){
+  sheet(`<div class="state">بيحمّل…</div>`); try{ await supNeed(); }catch(e){ sheet(`<div class="msg err">${esc(supErr(e))}</div>`); return; }
+  sheet(`<h2 style="margin:0 0 8px">فاتورة مورد</h2><div class="ex-frm"><label style="grid-column:span 2">المورد<select id="i_s">${supOpts(code)}</select></label>
+   <label>رقم الفاتورة<input id="i_r"></label><label>التاريخ<input id="i_d" type="date"></label><label>العملة<select id="i_c"><option>EGP</option><option>USD</option><option>EUR</option></select></label><label>سعر الصرف<input id="i_fx" type="number" step="0.01" placeholder="آخر سعر"></label>
+   <label>القيمة<input id="i_a" type="number" step="0.01"></label><label>الكمية كجم<input id="i_k" type="number"></label><label>الاستحقاق<input id="i_du" type="date" placeholder="حسب مدة السداد"></label><label style="grid-column:span 2">البيان<input id="i_ds" placeholder="فاتورة غزل / صباغة / تشغيل"></label><button class="btn primary" id="i_sv">سجّل الفاتورة</button></div>`);
+  $("#i_sv").onclick=()=>supAct({act:"invoice",supplier:$("#i_s").value,ref:$("#i_r").value,date:$("#i_d").value,cur:$("#i_c").value,fx:$("#i_fx").value,amount:$("#i_a").value,kg:$("#i_k").value,due:$("#i_du").value,descr:$("#i_ds").value},"الفاتورة اتسجلت",()=>supStmt($("#i_s")?$("#i_s").value:code));
+}
+async function supPay(code){
+  sheet(`<div class="state">بيحمّل…</div>`); try{ await supNeed(); }catch(e){ sheet(`<div class="msg err">${esc(supErr(e))}</div>`); return; }
+  const B=S.supB.banks||[], F=S.supB.facilities||[];
+  sheet(`<h2 style="margin:0 0 8px">دفعة لمورد</h2><div class="ex-frm"><label style="grid-column:span 2">المورد<select id="p_s">${supOpts(code)}</select></label>
+   <label>طريقة الدفع<select id="p_m"><option value="transfer">تحويل بنكي</option><option value="cheque">شيك</option><option value="cash">نقدي</option></select></label>
+   <label>البنك<select id="p_b"><option value="">—</option>${B.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select></label>
+   <label>التاريخ<input id="p_d" type="date"></label><label>العملة<select id="p_c"><option>EGP</option><option>USD</option><option>EUR</option></select></label><label>سعر الصرف<input id="p_fx" type="number" step="0.01" placeholder="آخر سعر"></label><label>المبلغ<input id="p_a" type="number" step="0.01"></label>
+   <label class="pchq">رقم الشيك<input id="p_cn"></label><label class="pchq">تاريخ الاستحقاق<input id="p_cd" type="date"></label>
+   <label>التمويل<select id="p_f"><option value="own">من الحساب</option><option value="facility">من تسهيل</option></select></label>
+   <label class="pfac">التسهيل<select id="p_fi">${F.map(f=>`<option value="${f.id}">${esc(f.name)} · متاح ${fmt(f.st&&f.st.avail)}</option>`).join("")}</select></label><label class="pfac">ميعاد سداد السحب<input id="p_fd" type="date"></label>
+   <label>المرجع<input id="p_r"></label><label style="grid-column:span 2">ملاحظة<input id="p_n"></label><button class="btn primary" id="p_sv">سجّل الدفعة</button></div>
+   <div class="ex-note">الشيك بيتسجل «في البنك» ومايخصمش من الرصيد لو رجع. الدفع من تسهيل بيسجّل سحب على التسهيل تلقائياً وتبدأ فوايده من يوم الدفع.</div>`);
+  const tog=()=>{ document.querySelectorAll(".pchq").forEach(x=>x.hidden=$("#p_m").value!=="cheque"); document.querySelectorAll(".pfac").forEach(x=>x.hidden=$("#p_f").value!=="facility"); }; $("#p_m").onchange=tog; $("#p_f").onchange=tog; tog();
+  $("#p_sv").onclick=()=>supAct({act:"payment",supplier:$("#p_s").value,method:$("#p_m").value,bank_id:$("#p_b").value,date:$("#p_d").value,cur:$("#p_c").value,fx:$("#p_fx").value,amount:$("#p_a").value,cheque_no:$("#p_cn").value,cheque_date:$("#p_cd").value,funding:$("#p_f").value,facility_id:$("#p_fi").value,fac_due:$("#p_fd").value,ref:$("#p_r").value,note:$("#p_n").value},"الدفعة اتسجلت",()=>supStmt($("#p_s")?$("#p_s").value:code));
+}
+async function supImports(box){
+  let L; try{ L=await rpc("fx_sup_imports"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(supErr(e))}</div>`; return; }
+  const ST={proforma:["بروفورما","#534AB7","#EEEDFE","#3C3489"],confirmed:["مؤكد","#185FA5","#E6F1FB","#0C447C"],shipped:["مشحون","#BA7517","#FAEEDA","#633806"],received:["اتسلّم","#3B6D11","#EAF3DE","#27500A"],closed:["اتقفل","#888780","#F1EFE8","#444441"],cancelled:["اتلغى","#888780","#F1EFE8","#444441"]};
+  box.innerHTML=`<div class="ex-note">كل بروفورما بتمشي: بروفورما ← دفعة مقدمة ← شحن ← وصول ← استلام ← فاتورة نهائية. تكلفة الكيلو الواصل = البضاعة × سعر صرف الدفعات + الشحن + المصاريف ÷ الوزن الصافي.</div>
+   <div class="tk-grid">${L.map(o=>{ const st=ST[o.st]||ST.confirmed, cn=(o.cont||[]), pk=cn.map(c=>c.cost&&+c.cost.per_kg).filter(Boolean);
+     return tkt({pal:[st[1],st[2],st[3]],no:esc(o.no),st:st[0],title:`${esc(o.sname||o.supplier)}${o.country?` · <small>${esc(o.country)}</small>`:""}`,chips:[[`${cn.length} حاوية`,"#F1EFE8","#444441"],...(o.incoterm?[[esc(o.incoterm),"#EEEDFE","#3C3489"]]:[])],
+       nums:[[`${fmt(o.val)} ${esc(o.cur)}`,"قيمة البروفورما"],[fmt(o.kg),"كجم"],[`${fmt(o.paid_fc)} ${esc(o.cur)}`,"اتدفع"],[pk.length?fmt2(pk.reduce((a,b)=>a+b,0)/pk.length):"—","ج/كجم واصل"]],prog:{p:o.val?100*o.paid_fc/o.val:0,l:"المدفوع من القيمة"},attrs:`data-imp="${o.id}" role="button" tabindex="0"`}); }).join("")}</div>`;
+  box.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>{ const o=L.find(x=>x.id==b.dataset.imp); sheet(`<h2 style="margin:0 0 4px">${esc(o.no)} · ${esc(o.sname||"")}</h2><div class="ex-note">${extD(o.d)} · ${esc(o.cur)} ${o.fx?`· سعر العقد ${fmt2(o.fx)}`:""} · اتدفع ${fmt(o.paid_egp)} ج</div>
+     <h3 class="ex-sec">البنود</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>القيمة</th></tr>${(o.lines||[]).map(l=>`<tr><td>${esc(l.item)}</td><td class="num">${fmt(l.qty)} ${esc(l.unit)}</td><td class="num">${fmt2(l.price)}</td><td class="num">${fmt2(l.qty*l.price)}</td></tr>`).join("")}</table></div>
+     ${(o.plan||[]).length?`<h3 class="ex-sec">خطة الدفع</h3><div class="ex-tb"><table>${o.plan.map(p=>`<tr><td>${esc(p.kind)}</td><td>${extD(p.due)}</td><td class="num">${fmt2(p.pct)}%</td><td class="num">${fmt2(p.amt)}</td><td>${esc(p.st)}</td></tr>`).join("")}</table></div>`:""}
+     <h3 class="ex-sec">الحاويات وتكلفة الكيلو الواصل</h3>${(o.cont||[]).map(c=>{ const k=c.cost||{}; return `<div class="card" style="padding:10px;margin:6px 0"><b>${esc(c.no||"حاوية")}</b> · ${esc(c.st)} · شحن ${extD(c.shipped)} · وصول ${extD(c.arrived||c.eta)} · استلام ${extD(c.received)}
+       <div class="ex-kk">${extK("b",fmt(k.goods_egp),"ج البضاعة",`${fmt2(k.val_fc)} × ${fmt2(k.fx)}`)}${extK("n",fmt(k.freight_egp),"ج شحن")}${extK("y",fmt(k.charges_egp),"ج مصاريف")}${extK("t",fmt(k.kg),"كجم صافي")}${extK("v",k.per_kg!=null?fmt2(k.per_kg):"—","ج/كجم واصل",k.per_kg_usd!=null?`$${fmt2(k.per_kg_usd)}`:"")}</div>
+       ${(c.charges||[]).length?`<div class="ex-note">${c.charges.map(x=>`${esc(x.label||x.kind)}: ${fmt(x.egp)} ج${x.prov?` (${esc(x.prov)})`:""}`).join(" · ")}</div>`:""}</div>`; }).join("")||`<div class="state">لسه مفيش حاويات</div>`}`); });
+}
+async function supCheques(box){
+  let L; try{ L=await rpc("fx_sup_cheques"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(supErr(e))}</div>`; return; }
+  const F=S.supCF||"issued", LL=L.filter(c=>F==="all"||c.st===F), today=new Date().toISOString().slice(0,10);
+  box.innerHTML=`<div class="ex-f ex-bar">${[["issued","في البنك"],["cleared","اتصرف"],["returned","مرتجع"],["all","الكل"]].map(([a,l])=>`<button class="${F===a?"on":""}" data-cf="${a}">${l} <span class="num">${a==="all"?L.length:L.filter(c=>c.st===a).length}</span></button>`).join(" ")}</div>
+   <div class="ex-tb"><table><tr><th>الاستحقاق</th><th>المورد</th><th>رقم الشيك</th><th>البنك</th><th>المبلغ ج</th><th>الحالة</th><th></th></tr>${LL.map(c=>{ const late=c.st==="issued"&&c.due<today, soon=c.st==="issued"&&!late&&(new Date(c.due)-new Date())/864e5<=7;
+     return `<tr><td class="${late?"no":soon?"":""}"><b>${extD(c.due)}</b>${soon?` <span class="ex-chip y">خلال أسبوع</span>`:""}${late?` <span class="ex-chip r">فات ميعاده</span>`:""}</td><td>${esc(c.sname||c.supplier)}</td><td class="num">${esc(c.no||"")}</td><td>${esc(c.bank||"")}</td><td class="num"><b>${fmt(c.egp)}</b>${c.cur!=="EGP"?` <small>(${fmt2(c.fc)} ${esc(c.cur)})</small>`:""}</td><td><span class="ex-chip ${(SUP_CHQ[c.st]||["","n"])[1]}">${(SUP_CHQ[c.st]||[c.st])[0]}</span></td>
+       <td>${c.st==="issued"?`<button class="btn" data-cq="${c.id}" data-v="cleared">اتصرف</button> <button class="btn" data-cq="${c.id}" data-v="returned" style="color:#a32d2d">مرتجع</button>`:""}</td></tr>`; }).join("")}</table></div>`;
+  box.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{ S.supCF=b.dataset.cf; supCheques(box); });
+  box.querySelectorAll("[data-cq]").forEach(b=>b.onclick=()=>supAct({act:"cheque",id:+b.dataset.cq,st:b.dataset.v},b.dataset.v==="cleared"?"الشيك اتصرف":"الشيك اتسجل مرتجع: رجع على رصيد المورد"));
+}
+async function supBanks(box){
+  let d; try{ d=await rpc("fx_sup_banks"); S.supB=d; }catch(e){ box.innerHTML=`<div class="msg err">${esc(supErr(e))}</div>`; return; }
+  const F=d.facilities||[], lim=F.reduce((a,f)=>a+(+f.limit||0),0), out=F.reduce((a,f)=>a+(+f.st.out||0),0), it=F.reduce((a,f)=>a+(+f.st.int_due||0),0), dly=F.reduce((a,f)=>a+(+f.st.daily_int||0),0);
+  box.innerHTML=`<div class="ex-k">${extK("b",fmt(lim),"ج حدود التسهيلات")}${extK(out/lim>0.8?"r":"t",fmt(out),"ج مسحوب",`${fmt2(lim?100*out/lim:0)}%`)}${extK("g",fmt(lim-out),"ج متاح")}${extK("v",fmt(it),"ج فوايد مستحقة")}${extK("y",fmt(dly),"ج فوايد في اليوم")}${extK("n",fmt(d.banks.length),"بنك")}</div>
+   <h3 class="ex-sec">التسهيلات</h3><div class="tk-grid">${F.map(f=>{ const s=f.st||{}, p=+s.use_pct||0, pal=p>85?["#A32D2D","#FCEBEB","#791F1F"]:p>60?["#BA7517","#FAEEDA","#633806"]:["#3B6D11","#EAF3DE","#27500A"];
+     return tkt({pal,no:esc(f.name),st:`${esc(f.bank||"")} · ${fmt2(100*f.rate)}% سنوي`,nums:[[fmt(s.out),"مسحوب"],[fmt(s.avail),"متاح"],[fmt(s.int_due),"فوايد مستحقة"],[s.next_due?extD(s.next_due):"—","أقرب سداد"]],prog:{p,l:`مستخدم من حد ${fmt(f.limit)}`},attrs:`data-fac="${f.id}" role="button" tabindex="0"`}); }).join("")}</div>
+   <h3 class="ex-sec">البنوك</h3><div class="ex-tb"><table><tr><th>البنك</th><th>الحسابات</th><th>اتدفع منه آخر 30 يوم</th><th>شيكات لسه في البنك</th></tr>${d.banks.map(b=>`<tr><td><b>${esc(b.name)}</b>${b.branch?` <small>${esc(b.branch)}</small>`:""}</td><td>${(b.accounts||[]).map(a=>`${esc(a.name)} (${esc(a.cur)})`).join("<br>")||"—"}</td><td class="num">${fmt(b.paid_30)}</td><td class="num">${fmt(b.chq_out)}</td></tr>`).join("")}</table></div>`;
+  box.querySelectorAll("[data-fac]").forEach(b=>b.onclick=()=>{ const f=F.find(x=>x.id==b.dataset.fac), s=f.st||{};
+    sheet(`<h2 style="margin:0 0 4px">${esc(f.name)}</h2><div class="ex-note">${esc(f.bank||"")} · الحد ${fmt(f.limit)} ج · ${fmt2(100*f.rate)}% سنوي على ${f.basis} يوم · السداد بالأقدم فالأحدث</div>
+     <div class="ex-kk">${extK("t",fmt(s.out),"ج مسحوب")}${extK("g",fmt(s.avail),"ج متاح")}${extK("v",fmt(s.int_acc),"ج فوايد اتحسبت",`اتدفع ${fmt(s.int_paid)}`)}${extK("y",fmt(s.int_due),"ج فوايد مستحقة")}${extK("n",fmt(s.daily_int),"ج في اليوم")}</div>
+     <h3 class="ex-sec">السحوبات المفتوحة</h3><div class="ex-tb"><table><tr><th>تاريخ السحب</th><th>المبلغ</th><th>الباقي</th><th>من كام يوم</th><th>ميعاد السداد</th></tr>${(s.tranches||[]).map(t=>`<tr><td>${extD(t.d)}</td><td class="num">${fmt(t.amt)}</td><td class="num"><b>${fmt(t.left)}</b></td><td class="num">${fmt(t.days)}</td><td>${extD(t.due)}</td></tr>`).join("")||`<tr><td colspan="5">مفيش</td></tr>`}</table></div>
+     <h3 class="ex-sec">حركة جديدة</h3><div class="ex-frm"><label>النوع<select id="f_k">${Object.entries(SUP_FE).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label><label>المبلغ ج<input id="f_a" type="number"></label><label>التاريخ<input id="f_d" type="date"></label><label>ميعاد السداد (للسحب)<input id="f_du" type="date"></label><label>المرجع<input id="f_r"></label><button class="btn primary" id="f_s">سجّل</button></div>
+     <h3 class="ex-sec">الحركة</h3><div class="ex-tb" style="max-height:260px;overflow:auto"><table>${(f.events||[]).map(e=>`<tr><td>${extD(e.d)}</td><td>${SUP_FE[e.kind]||e.kind}</td><td class="num">${fmt(e.egp)}</td><td>${esc(e.ref||"")}</td></tr>`).join("")}</table></div>`);
+    $("#f_s").onclick=()=>supAct({act:"fac",facility_id:f.id,kind:$("#f_k").value,amount:$("#f_a").value,date:$("#f_d").value,due:$("#f_du").value,ref:$("#f_r").value},"الحركة اتسجلت"); });
+}
+async function supCal(box){
+  let L; try{ L=await rpc("fx_sup_calendar"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(supErr(e))}</div>`; return; }
+  const today=new Date(new Date().toDateString()), dd=x=>Math.round((new Date(x+"T00:00:00")-today)/864e5);
+  const B=[["فات ميعاده",x=>dd(x.d)<0,"r"],["الأسبوع ده",x=>dd(x.d)>=0&&dd(x.d)<=7,"y"],["الشهر ده",x=>dd(x.d)>7&&dd(x.d)<=30,"b"],["لحد 90 يوم",x=>dd(x.d)>30,"n"]];
+  const KN={cheque:"شيك",commit:"التزام",plan:"دفعة استيراد",invoice:"فاتورة مستحقة"};
+  box.innerHTML=`<div class="ex-k">${B.map(([l,f,c])=>extK(c,fmt(L.filter(f).reduce((a,x)=>a+(+x.egp||0),0)),`ج · ${l}`,`${L.filter(f).length} بند`)).join("")}</div>
+   ${B.map(([l,f])=>{ const R=L.filter(f); return R.length?`<h3 class="ex-sec">${l}</h3><div class="ex-tb"><table>${R.map(x=>`<tr><td>${extD(x.d)}</td><td><span class="ex-chip n">${KN[x.k]||x.k}</span></td><td>${esc(x.t)}</td><td class="num"><b>${fmt(x.egp)}</b></td><td>${esc(x.src||"")}</td></tr>`).join("")}</table></div>`:""; }).join("")}`;
+}
+
 function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
