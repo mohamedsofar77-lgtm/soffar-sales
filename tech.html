@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215065358";
+const APP_VERSION = "20261215073619";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1208,7 +1208,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1452,7 +1452,7 @@ function allSections(role){
   if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
-  if(SIM){ L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role==="admin"||["purchasing","management","training","import_desk"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
+  if(SIM){ L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role==="admin"||["import_desk","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
   if(SIM&&IN_CLAUDE()&&role==="admin"&&(!dp||["management","followup","factory_manager"].includes(dp))) L.push(["sup","🔒 حسابات الموردين والبنوك",ICONS.chart,"الموردين"]);
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
@@ -1506,7 +1506,7 @@ const DEPTS=[
   steps:[["preq","طلبات الاحتياج","أي قسم يطلب اللي محتاجه"],["pur","لوحة رئيس المشتريات","القرار وأوامر الشراء والاستلام والفاتورة"],["pcat","كتالوج مستلزمات التشغيل","زيوت ونظافة وتغليف ومطبوعات"]],
   tip:"الطلب بيطلع من نقص حقيقي: عجز غزل أو قطعة غيار مش موجودة."},
  {id:"supp",n:"الموردين",c:"#854F0B",t:"#FAEEDA",d:"#633806",lead:"الغزل والمصابغ والتريكو الخارجي",
-  steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"],["sup","🔒 حسابات الموردين والبنوك","ليك إنت بس: حساب الموردين، البنوك والتسهيلات، الشيكات والتحويلات والنقدية"]],
+  steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"],["ybuy","شراء الغزل","طلبات التخطيط وأوامر الغزل والاستيراد"],["sup","🔒 حسابات الموردين والبنوك","ليك إنت بس: حساب الموردين، البنوك والتسهيلات، الشيكات والتحويلات والنقدية"]],
   tip:"قارن اللوط الجديد بالقديم قبل ما تحجزه لأمر شغّال."},
  {id:"gen",n:"صفحات عامة",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"التقارير والتنبيهات والأساسيات ودليل التشغيل",
   steps:[["home","لوحة المتابعة","الصورة العامة للمصنع"],["reports","التقارير","تقارير كل الأقسام"],["inbox","التنبيهات والتحويلات","الرسايل بين الأقسام"],["basics","الأساسيات والتكويد","الخامات والمواصفات والماكينات"],["guide","دليل التشغيل","شرح كل شاشة"],["fix","تصحيح البيانات","مفتوح مؤقتًا"],["simx","ملاحظات المحاكاة","مؤشرات وملاحظات التجويد"]],
@@ -5548,12 +5548,12 @@ function supErr(e){ const m=String((e&&e.message)||e||""); if(m.includes("not_al
 function viewSup(){
   navRecord(); extCss(); const v=$("#view");
   if(!supOK()){ v.innerHTML=header("حسابات الموردين والبنوك",refreshBtn())+`<div class="msg warn">القسم ده مقفول: متاح لصاحب الشركة بس في نسخة المحاكاة.</div>`; bindHeader(); return; }
-  const t=S.supTab||"sup", T=[["حساب الموردين",[["sup","سجل الموردين"],["imp","الاستيراد والحاويات"]]],["حساب البنوك",[["banks","البنوك والتسهيلات"]]],["السداد",[["pay","ادفع لمورد"],["chq","الشيكات"],["trf","التحويلات"],["cash","النقدية (الخزنة)"],["cal","تقويم السداد"]]]];
+  S.supOwner=true; const t=S.supTab||"sup", T=[["حساب الموردين",[["sup","سجل الموردين"],["imp","الاستيراد والحاويات"]]],["حساب البنوك",[["banks","البنوك والتسهيلات"]]],["السداد",[["payreq","طلبات الدفع للاعتماد"],["pay","ادفع لمورد"],["chq","الشيكات"],["trf","التحويلات"],["cash","النقدية (الخزنة)"],["cal","تقويم السداد"]]]];
   v.innerHTML=header("🔒 حسابات الموردين والبنوك",refreshBtn())+`<div class="sub">ليك إنت بس · نسخة المحاكاة</div>
    <div class="sup-nav">${T.map(([g,L])=>`<div class="sup-g"><small>${g}</small><div class="qd-tabs ex-tabs">${L.map(([k,l])=>`<button class="${t===k?"on":""}" data-st="${k}">${l}</button>`).join("")}</div></div>`).join("")}</div><div id="sb0"><div class="state">بيحمّل…</div></div>`;
   if(!document.getElementById("supcss")){ const c=document.createElement("style"); c.id="supcss"; c.textContent=`.sup-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 10px}.sup-g{display:flex;flex-direction:column;gap:2px;min-width:0}.sup-g small{font-weight:800;opacity:.65;font-size:.74rem}.sup-g .ex-tabs{margin:0}`; document.head.appendChild(c); }
   bindHeader(); $("#rf").onclick=()=>viewSup(); v.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ S.supTab=b.dataset.st; viewSup(); });
-  ({sup:supBoard,imp:supImports,banks:supBanks,pay:b=>supPay("",b),chq:supCheques,trf:supTransfers,cash:supCash,cal:supCal}[t]||supBoard)($("#sb0"));
+  ({payreq:supPayApprovals,sup:supBoard,imp:supImports,banks:supBanks,pay:b=>supPay("",b),chq:supCheques,trf:supTransfers,cash:supCash,cal:supCal}[t]||supBoard)($("#sb0"));
 }
 async function supBoard(box){
   let d; try{ d=await rpc("fx_sup_board"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(supErr(e))}</div>`; return; } S.supD=d;
@@ -5599,7 +5599,7 @@ async function supLinkPick(supplier,order_id,after){
   const c=$("#lk_c"); if(c) c.onclick=async()=>{ try{ await rpc("fx_sup_link",{p_data:{supplier,clear:"1"}}); toast("الربط اتشال"); after&&after(); }catch(e){ toast(supErr(e),true); } };
 }
 function supOpts(sel){ return (S.supD&&S.supD.suppliers||[]).map(s=>`<option value="${esc(s.code)}" ${s.code===sel?"selected":""}>${esc(s.name)} · ${esc(SUP_K[s.kind]||"")}</option>`).join(""); }
-async function supNeed(){ if(!S.supD) S.supD=await rpc("fx_sup_board"); if(!S.supB) S.supB=await rpc("fx_sup_banks"); }
+async function supNeed(){ if(!S.supOwner){ if(!S.supD) S.supD={suppliers:await rpc("fx_pay_suppliers",{p_route:"yarn"})}; S.supB=S.supB||{banks:[],facilities:[]}; return; } if(!S.supD) S.supD=await rpc("fx_sup_board"); if(!S.supB) S.supB=await rpc("fx_sup_banks"); }
 async function supAct(p,msg,after){ try{ const r=await rpc("fx_sup_act",{p_data:p}); toast(msg); S.supD=null; S.supB=null; if(S.tab==="sup") viewSup(); if(after) after(r); return r; }catch(e){ toast(supErr(e),true); } }
 function supEdit(s){
   const f=(id,l,v,t)=>`<label>${l}<input id="${id}" ${t?`type="${t}"`:""} value="${esc(v??"")}"></label>`;
@@ -5686,7 +5686,7 @@ async function supOrderNew(){
    <label>شرط التسليم<select id="o_inc"><option>CIF</option><option>CFR</option><option>FOB</option><option>EXW</option></select></label><label>بلد المنشأ<input id="o_or"></label></div>
    <datalist id="yil2">${(S.supYI||[]).map(y=>`<option value="${esc(y.c)}">${esc(y.n)}</option>`).join("")}</datalist><h3 class="ex-sec">البنود</h3><div id="o_lines">${row()}${row()}</div><button class="btn" id="o_add">+ بند</button>
    <h3 class="ex-sec">خطة الدفع</h3><div class="ex-frm"><label>مقدم %<input id="o_p1" type="number" value="30"></label><label>ميعاده<input id="o_d1" type="date"></label><label>الباقي %<input id="o_p2" type="number" value="70"></label><label>ميعاده<input id="o_d2" type="date"></label></div>
-   <h3 class="ex-sec">البنك اللي هيدفع</h3><div id="o_src" class="ex-note">اختار المورد واكتب البنود عشان أقترح البنك.</div><label class="ex-note"><input type="checkbox" id="o_lk" checked> خلّي البنك ده المعتاد للمورد</label>
+   ${S.supOwner?`<h3 class="ex-sec">البنك اللي هيدفع</h3><div id="o_src" class="ex-note">اختار المورد واكتب البنود عشان أقترح البنك.</div><label class="ex-note"><input type="checkbox" id="o_lk" checked> خلّي البنك ده المعتاد للمورد</label>`:""}
    <div class="ex-rec in" id="o_sum" style="margin-top:8px"></div><div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="o_no"></label><button class="btn primary" id="o_sv">احفظ البروفورما</button></div>`);
   const lines=()=>[...document.querySelectorAll(".ol")].map(r=>({item:r.querySelector(".ol_i").value.trim(),yarn_item:r.querySelector(".ol_y").value.trim(),qty:r.querySelector(".ol_q").value,price:r.querySelector(".ol_p").value})).filter(l=>l.item||l.qty);
   const sum=()=>{ if(!$("#o_sum")) return; const L=lines(), v=L.reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0), q=L.reduce((a,l)=>a+(+l.qty||0),0), fx=+$("#o_fx").value||0; $("#o_sum").innerHTML=`القيمة <b class="num">${fmt2(v)}</b> ${esc($("#o_c").value)} · <b class="num">${fmt(q)}</b> كجم${fx?` · حوالي <b class="num">${fmt(v*fx)}</b> ج`:""} · المقدم <b class="num">${fmt2(v*(+$("#o_p1").value||0)/100)}</b>`; };
@@ -5696,7 +5696,7 @@ async function supOrderNew(){
     if(my!==OT||!$("#o_src")) return; $("#o_src").innerHTML=supSrcHTML(OS,OSel); document.querySelectorAll("#o_src [name=psrc]").forEach(r=>r.onchange=()=>{ OSel=r.value; }); const c=document.querySelector("#o_src [name=psrc]:checked"); OSel=c?c.value:""; };
   let OTT; document.querySelector(".sheet").addEventListener("change",e=>{ if(e.target.name==="psrc") return; clearTimeout(OTT); OTT=setTimeout(osrc,200); }); osrc();
   document.querySelector(".sheet").addEventListener("input",sum); $("#o_add").onclick=()=>{ $("#o_lines").insertAdjacentHTML("beforeend",row()); }; sum();
-  $("#o_sv").onclick=()=>supImpAct({act:"order_new",supplier:$("#o_s").value,no:$("#o_n").value,date:$("#o_d").value,cur:$("#o_c").value,fx:$("#o_fx").value,incoterm:$("#o_inc").value,origin:$("#o_or").value,note:$("#o_no").value,src:OSel,save_link:$("#o_lk").checked?"1":"",lines:lines(),plan:[{kind:"advance",pct:$("#o_p1").value,due:$("#o_d1").value},{kind:"final",pct:$("#o_p2").value,due:$("#o_d2").value}]},"البروفورما اتسجلت",r=>supOrder(r.id));
+  $("#o_sv").onclick=()=>supImpAct({act:"order_new",supplier:$("#o_s").value,no:$("#o_n").value,date:$("#o_d").value,cur:$("#o_c").value,fx:$("#o_fx").value,incoterm:$("#o_inc").value,origin:$("#o_or").value,note:$("#o_no").value,src:OSel,save_link:$("#o_lk")&&$("#o_lk").checked?"1":"",lines:lines(),plan:[{kind:"advance",pct:$("#o_p1").value,due:$("#o_d1").value},{kind:"final",pct:$("#o_p2").value,due:$("#o_d2").value}]},"البروفورما اتسجلت",r=>supOrder(r.id));
 }
 function supOrder(id){
   const o=(S.supImp||[]).find(x=>x.id==id); if(!o) return;
@@ -5704,8 +5704,8 @@ function supOrder(id){
   sheet(`<h2 style="margin:0 0 4px">${esc(o.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2>
    <div class="ex-note"><b>${esc(o.sname||"")}</b>${o.country?` · ${esc(o.country)}`:""} · ${extD(o.d)} · ${esc(o.cur)}${o.incoterm?` · ${esc(o.incoterm)}`:""}${o.fx?` · سعر العقد ${fmt2(o.fx)}`:""}</div>
    <div class="ex-kk">${extK("b",`${fmt2(o.val)}`,`${esc(o.cur)} القيمة`)}${extK("t",fmt(o.kg),"كجم")}${extK("g",fmt2(o.paid_fc),`${esc(o.cur)} اتدفع`,`${fmt(o.paid_egp)} ج`)}${extK(o.val-o.paid_fc>0?"y":"g",fmt2(o.val-o.paid_fc),`${esc(o.cur)} باقي`)}</div>
-   <div class="ex-note">🏦 البنك اللي هيدفع: ${o.bank?`<b>${esc(o.bank)}</b> · ${o.funding==="facility"?`تسهيل ${esc(o.fac||"")}`:`حساب ${esc(o.acc||"جاري")}`}`:"<b>مش محدد</b>"} <button class="btn" id="od_bk" style="padding:2px 10px">${o.bank?"تغيير":"حدد البنك"}</button></div>
-   <div class="ex-bar"><button class="btn primary" id="od_c">+ حاوية</button><button class="btn" id="od_p">+ دفعة على الأمر</button><label class="ex-note">الحالة <select id="od_s">${Object.entries(IMP_ST).map(([k,v])=>`<option value="${k}" ${o.st===k?"selected":""}>${v[0]}</option>`).join("")}</select></label></div>
+   ${S.supOwner?`<div class="ex-note">🏦 البنك اللي هيدفع: ${o.bank?`<b>${esc(o.bank)}</b> · ${o.funding==="facility"?`تسهيل ${esc(o.fac||"")}`:`حساب ${esc(o.acc||"جاري")}`}`:"<b>مش محدد</b>"} <button class="btn" id="od_bk" style="padding:2px 10px">${o.bank?"تغيير":"حدد البنك"}</button></div>`:""}
+   <div class="ex-bar"><button class="btn primary" id="od_c">+ حاوية</button><button class="btn" id="od_p">${S.supOwner?"+ دفعة على الأمر":"طلب دفع للإدارة"}</button><label class="ex-note">الحالة <select id="od_s">${Object.entries(IMP_ST).map(([k,v])=>`<option value="${k}" ${o.st===k?"selected":""}>${v[0]}</option>`).join("")}</select></label></div>
    <h3 class="ex-sec">البنود</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>صنف الغزل عندنا</th><th>الكمية</th><th>اتشحن</th><th>السعر</th><th>القيمة</th></tr>${(o.lines||[]).map(l=>`<tr><td>${esc(l.item)}</td><td>${l.yarn_item?esc(l.yarn_name||l.yarn_item):`<span class="ex-chip y">مش مربوط</span>`} <button class="btn" data-ly="${l.id}" style="padding:0 8px">${l.yarn_item?"تغيير":"اربط"}</button></td><td class="num">${fmt(l.qty)}</td><td class="num ${+l.shipped>=+l.qty?"ok":""}">${fmt(l.shipped)}</td><td class="num">${fmt2(l.price)}</td><td class="num">${fmt2(l.qty*l.price)}</td></tr>`).join("")}</table></div>
    ${(o.plan||[]).length?`<h3 class="ex-sec">خطة الدفع</h3><div class="ex-tb"><table>${o.plan.map(p=>`<tr><td>${{advance:"مقدم",interim:"دفعة",cad:"مستندات",final:"نهائي"}[p.kind]||esc(p.kind||"")}</td><td>${extD(p.due)}</td><td class="num">${fmt2(p.pct)}%</td><td class="num">${fmt2(p.amt)} ${esc(o.cur)}</td><td><button class="btn" data-pp="${p.id}">${p.st==="paid"?"✓ اتدفع":"علّم اتدفع"}</button></td></tr>`).join("")}</table></div>`:""}
    <h3 class="ex-sec">الحاويات</h3>${(o.cont||[]).map(c=>{ const k=c.cost||{}, done=(c.lines||[]).every(l=>l.lot_id); return `<div class="card" style="padding:10px;margin:6px 0">
@@ -5715,7 +5715,7 @@ function supOrder(id){
      ${(c.charges||[]).length?`<div class="ex-note">${c.charges.map(x=>`${esc(CH_K[x.kind]||x.label||x.kind)}${x.label&&CH_K[x.kind]?` (${esc(x.label)})`:""}: ${fmt(x.egp)} ج${x.prov?` · ${esc(x.prov)}`:""} <button class="btn" data-chd="${x.id}" style="padding:0 6px">×</button>`).join(" · ")}</div>`:""}
      <div class="ex-bar" style="margin-top:6px"><button class="btn" data-ce="${c.id}">تحديث الحالة والتواريخ</button><button class="btn" data-ch="${c.id}">+ مصروف</button>${c.invoiced?`<span class="ex-chip g">فاتورة نهائية ✓</span>`:`<button class="btn" data-fi="${c.id}">فاتورة نهائية</button>`}${done?`<span class="ex-chip g">في مخزن الغزل ✓</span>`:`<button class="btn primary" data-rc="${c.id}">استلم في مخزن الغزل</button>`}</div></div>`; }).join("")||`<div class="state">لسه مفيش حاويات</div>`}`);
   const R=()=>supOrder(id), C=cid=>(o.cont||[]).find(x=>x.id==cid);
-  $("#od_c").onclick=()=>supContNew(o); $("#od_p").onclick=()=>{ supPay(o.supplier,null,o.id); }; $("#od_bk").onclick=()=>supLinkPick(o.supplier,o.id,()=>supOrder(id));
+  $("#od_c").onclick=()=>supContNew(o); $("#od_p").onclick=()=>{ if(S.supOwner) supPay(o.supplier,null,o.id); else payReqNew("yarn",{supplier:o.supplier,sup_order_id:o.id,cur:o.cur,note:`دفعة بروفورما ${o.no}`},()=>supOrder(id)); }; if($("#od_bk")) $("#od_bk").onclick=()=>supLinkPick(o.supplier,o.id,()=>supOrder(id));
   $("#od_s").onchange=()=>supImpAct({act:"order_status",id,st:$("#od_s").value},"الحالة اتغيرت",R);
   document.querySelectorAll("[data-ly]").forEach(b=>b.onclick=async()=>{ try{ if(!S.supYI) S.supYI=await rpc("fx_sup_yarn_items"); }catch(e){ return toast(supErr(e),true); } const ln=(o.lines||[]).find(x=>x.id==b.dataset.ly);
     sheet(`<h2 style="margin:0 0 8px">${esc(ln.item)} = أنهي صنف غزل عندنا؟</h2><div class="ex-note">الربط ده بيخلّي الكمية تظهر للتخطيط والمبيعات «في الطريق» بميعاد وصول الحاوية.</div><datalist id="yil3">${S.supYI.map(y=>`<option value="${esc(y.c)}">${esc(y.n)}</option>`).join("")}</datalist><div class="ex-frm"><label style="grid-column:span 2">صنف الغزل<input id="ly_v" list="yil3" value="${esc(ln.yarn_item||"")}"></label><button class="btn primary" id="ly_s">احفظ</button></div>`);
@@ -5873,41 +5873,44 @@ async function purReqNew(pre){
     try{ const r=await rpc("fx_pur_request_new",{p_data:{kind:k,need_by:$("#rq_d").value,reason:$("#rq_r").value,note:$("#rq_n").value,lines}}); toast(`اتبعت ${r.no} لرئيس المشتريات`); closeAllSheets(); if(S.tab==="preq") viewPreq(); if(S.tab==="pur") viewPur(); }catch(e){ toast(purErr(e),true); } };
 }
 function purReqSheet(q,can){
-  const st=PUR_ST[q.status]||PUR_ST.new, head=can&&can.head, open=(q.lines||[]).filter(l=>!l.route&&l.status==="new");
+  const st=PUR_ST[q.status]||PUR_ST.new, yarnR=q.route_to==="yarn", head=can&&(yarnR?can.yarn:can.head), open=(q.lines||[]).filter(l=>!l.route&&l.status==="new");
   sheet(`<h2 style="margin:0 0 4px">${esc(q.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span>${q.auto?` <span class="ex-chip r">تلقائي</span>`:""}</h2>
    <div class="ex-note">${esc(q.dept_name||"")} · ${esc(PUR_K[q.kind]||"")}${q.need_by?` · مطلوب قبل <b>${extD(q.need_by)}</b>`:""} · ${new Date(q.created_at).toLocaleDateString("ar-EG")}</div>${q.reason?`<div class="ex-note">السبب: ${esc(q.reason)}</div>`:""}${q.decision_note?`<div class="ex-note">قرار المشتريات: ${esc(q.decision_note)}</div>`:""}
    <div class="ex-tb"><table><tr>${head?"<th></th>":""}<th>الصنف</th><th>الكمية</th><th>الرصيد</th><th>الحالة</th></tr>${(q.lines||[]).map(l=>`<tr>${head?`<td>${!l.route&&l.status==="new"?`<input type="checkbox" class="pl_c" value="${l.id}" checked>`:""}</td>`:""}<td>${esc(l.name)}${l.code?` <small class="num">${esc(l.code)}</small>`:""}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${l.stock==null?"—":fmt(l.stock)}</td><td>${PUR_LS[l.status]||esc(l.status)}${l.po?` · ${esc(l.po)}`:""}</td></tr>`).join("")}</table></div>
    ${head&&open.length?`<h3 class="ex-sec">قرار رئيس المشتريات على البنود المختارة</h3><div class="ex-frm"><label style="grid-column:1/-1">ملاحظة للقسم<input id="pd_n"></label></div>
-    <div class="ex-bar" style="margin-top:6px"><button class="btn primary" id="pd_po">أمر شراء محلي</button><button class="btn" id="pd_im">حوّل للاستيراد</button><button class="btn" id="pd_st">موجود في المخزن</button><button class="btn" id="pd_rj" style="color:#a32d2d">ارفض</button></div>`:""}`);
+    <div class="ex-bar" style="margin-top:6px"><button class="btn primary" id="pd_po">أمر شراء محلي</button>${yarnR?`<button class="btn" id="pd_im">حوّل للاستيراد</button>`:""}<button class="btn" id="pd_st">موجود في المخزن</button><button class="btn" id="pd_rj" style="color:#a32d2d">ارفض</button></div>`:""}`);
   if(!(head&&open.length)) return;
   const ids=()=>[...document.querySelectorAll(".pl_c:checked")].map(x=>+x.value);
   const act=async(a,msg)=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); if(a==="reject"&&!$("#pd_n").value.trim()) return toast("اكتب سبب الرفض",true);
     try{ await rpc("fx_pur_act",{p_data:{act:a,line_ids:L,note:$("#pd_n").value}}); toast(msg); closeAllSheets(); purRefresh(); }catch(e){ toast(purErr(e),true); } };
-  $("#pd_im").onclick=()=>act("import","اتحول لإدارة الاستيراد"); $("#pd_st").onclick=()=>act("stock","اترد على القسم: موجود في المخزن"); $("#pd_rj").onclick=()=>act("reject","الطلب اترفض");
+  if($("#pd_im")) $("#pd_im").onclick=()=>act("import","اتحول للاستيراد: اعمل البروفورما من تبويب «الاستيراد»"); $("#pd_st").onclick=()=>act("stock","اترد على القسم: موجود في المخزن"); $("#pd_rj").onclick=()=>act("reject","الطلب اترفض");
   $("#pd_po").onclick=()=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); purPoNew((q.lines||[]).filter(l=>L.includes(l.id)),q.kind); };
 }
-function purRefresh(){ if(S.tab==="pur") viewPur(); else if(S.tab==="preq") viewPreq(); else if(S.tab==="pcat") viewPcat(); }
+function purRefresh(){ if(S.tab==="ybuy") viewYbuy(); else if(S.tab==="pur") viewPur(); else if(S.tab==="preq") viewPreq(); else if(S.tab==="pcat") viewPcat(); }
 
 /* ---------- لوحة رئيس المشتريات ---------- */
 async function viewPur(){
   navRecord(); const v=$("#view"), t=S.purTab||"req";
-  const T=[["req","الطلبات"],["po","أوامر الشراء"],["imp","محوّل للاستيراد"]];
+  const T=[["req","الطلبات"],["po","أوامر الشراء"],["pay","طلبات الدفع"]];
   v.innerHTML=purHdr("لوحة رئيس المشتريات")+`<div class="sub">كل طلبات الأقسام في مكان واحد. رئيس القسم بيقرر ويعتمد.</div><div id="pk0"></div><div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-pt="${k}">${l}</button>`).join("")}</div><div id="pb0"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.purI=null; viewPur(); }; v.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{ S.purTab=b.dataset.pt; viewPur(); });
   let d; try{ d=await rpc("fx_pur_board"); S.purD=d; }catch(e){ $("#pb0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
   if(!d.can||!d.can.head){ $("#pb0").innerHTML=`<div class="msg warn">اللوحة دي لرئيس قسم المشتريات. اعمل طلبك من «طلبات الاحتياج».</div>`; return; }
-  const k=d.kpi||{}; $("#pk0").innerHTML=`<div class="ex-k">${extK(+k.new?"y":"g",fmt(k.new),"طلب جديد",+k.auto?`${k.auto} تلقائي من الصيانة`:"")}${extK("b",fmt(k.po_open),"أمر شراء مفتوح",`${fmt(k.po_val)} ج باقي`)}${extK(+k.late?"r":"g",fmt(k.late),"أمر متأخر")}${extK("t",fmt(k.import),"طلب عند الاستيراد")}${extK(+k.uninv?"y":"g",fmt(k.uninv),"ج مستلم من غير فاتورة")}${extK(+k.yarn_short?"r":"g",fmt(k.yarn_short),"صنف غزل عليه عجز")}</div>`;
+  const k=d.kpi||{}; $("#pk0").innerHTML=`<div class="ex-k">${extK(+k.new?"y":"g",fmt(k.new),"طلب جديد",+k.auto?`${k.auto} تلقائي من الصيانة`:"")}${extK("b",fmt(k.po_open),"أمر شراء مفتوح",`${fmt(k.po_val)} ج باقي`)}${extK(+k.late?"r":"g",fmt(k.late),"أمر متأخر")}${extK("t",fmt(k.import),"طلب عند الاستيراد")}${extK(+k.uninv?"y":"g",fmt(k.uninv),"ج مستلم من غير فاتورة")}${extK("t",`${fmt(k.y_new)} · ${fmt(k.y_po)}`,"شراء الغزل: طلب جديد · أمر مفتوح",+k.y_late?`${k.y_late} متأخر · متابعة بس`:"متابعة بس")}</div>`;
   const box=$("#pb0");
-  if(t==="req"){ const R=(d.requests||[]).filter(q=>!["received","rejected","closed"].includes(q.status));
+  if(t==="pay") return payBoard(box,"purchasing");
+  if(t==="req"){ const R=(d.requests||[]).filter(q=>q.route_to!=="yarn"&&!["received","rejected","closed"].includes(q.status));
     box.innerHTML=`<div class="ex-bar"><button class="btn" id="pqn">+ طلب احتياج</button><button class="btn" id="pon">+ أمر شراء مباشر</button></div>${R.length?`<div class="tk-grid">${R.map(q=>purReqTk(q,true)).join("")}</div>`:`<div class="state">مفيش طلبات مفتوحة</div>`}`;
     $("#pqn").onclick=()=>purReqNew({}); $("#pon").onclick=()=>purPoNew([],"supply");
     box.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>purReqSheet(R.find(q=>q.id==b.dataset.pq),d.can)); }
-  if(t==="po"){ const O=d.orders||[];
+  if(t==="po") purPoList(box,(d.orders||[]).filter(o=>o.route!=="yarn"));
+}
+async function purPoList(box,O){ {
     box.innerHTML=O.length?`<div class="tk-grid">${O.map(o=>{ const st=PO_ST[o.status]||PO_ST.open, L=o.lines||[], val=L.reduce((a,l)=>a+l.qty*l.price,0), rec=L.reduce((a,l)=>a+l.received*l.price,0), late=["open","partial"].includes(o.status)&&o.due&&o.due<new Date().toISOString().slice(0,10);
       return tkt({pal:late?["#A32D2D","#FCEBEB","#791F1F"]:[st[1],st[2],st[3]],no:esc(o.no),st:st[0],title:esc(o.sname||o.supplier),chips:[...(late?[["متأخر","#F7C1C1","#791F1F"]]:[]),...(o.due?[[`التوريد ${extD(o.due)}`,"#FAEEDA","#633806"]]:[]),[`${L.length} بند`,"#F1EFE8","#444441"]],
         nums:[[fmt(val),"قيمة الأمر ج"],[fmt(rec),"اتسلم ج"]],prog:{p:val?100*rec/val:0,l:"الاستلام"},attrs:`data-po="${o.id}" role="button" tabindex="0"`}); }).join("")}</div>`:`<div class="state">مفيش أوامر شراء</div>`;
     box.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>purPoSheet(O.find(o=>o.id==b.dataset.po))); }
-  if(t==="imp"){ let Q=[]; try{ Q=await rpc("fx_pur_import_queue"); }catch(e){}
+  if(false){ let Q=[]; try{ Q=await rpc("fx_pur_import_queue"); }catch(e){}
     box.innerHTML=`<div class="ex-note">الطلبات دي اتحولت لإدارة الاستيراد وشراء الغزل. البروفورما بتتعمل من «حسابات الموردين والبنوك ← الاستيراد».</div>${Q.length?`<div class="ex-tb"><table><tr><th>الطلب</th><th>القسم</th><th>الصنف</th><th>الكمية</th><th>مطلوب قبل</th></tr>${Q.map(x=>`<tr><td>${esc(x.req)}</td><td>${esc(x.dept||"")}</td><td>${esc(x.name)}</td><td class="num">${fmt(x.qty)} ${esc(x.unit||"")}</td><td>${extD(x.need_by)}</td></tr>`).join("")}</table></div>`:`<div class="state">مفيش طلبات عند الاستيراد</div>`}`; }
 }
 async function purPoNew(lines,kind){
@@ -5924,19 +5927,21 @@ async function purPoNew(lines,kind){
   document.querySelector(".sheet").addEventListener("input",tot); tot();
   $("#po_sv").onclick=async()=>{ const L=lines.length?lines.map((l,i)=>({req_line_id:l.id,qty:document.querySelector(`.pn_q[data-i="${i}"]`).value,price:document.querySelector(`.pn_p[data-i="${i}"]`).value})):[{kind:$("#pn_kind").value,name:$("#pn_name").value,qty:$("#pn_qty").value,price:$("#pn_price").value}];
     if(L.some(l=>!(+l.price>0))) return toast("اكتب السعر لكل بند",true);
-    try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:$("#po_s").value,due:$("#po_d").value,kind:$("#po_k").value,note:$("#po_n").value,lines:L}}); toast("أمر الشراء اتعمل"); S.yarnAvail=null; S.purTab="po"; closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } };
+    try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:$("#po_s").value,due:$("#po_d").value,kind:$("#po_k").value,note:$("#po_n").value,lines:L}}); toast("أمر الشراء اتعمل"); S.yarnAvail=null; closeAllSheets(); if(S.tab==="ybuy"){ S.ybTab="po"; viewYbuy(); } else { S.purTab="po"; viewPur(); } }catch(e){ toast(purErr(e),true); } };
 }
 function purPoSheet(o){
   const st=PO_ST[o.status]||PO_ST.open, L=o.lines||[], open=["open","partial"].includes(o.status), uninv=L.reduce((a,l)=>a+(l.received-l.invoiced)*l.price,0);
   sheet(`<h2 style="margin:0 0 4px">${esc(o.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2><div class="ex-note"><b>${esc(o.sname||o.supplier)}</b> · ${extD(o.d)}${o.due?` · التوريد ${extD(o.due)}`:""}${o.note?` · ${esc(o.note)}`:""}</div>
    <div class="ex-tb"><table><tr><th>الصنف</th><th>النوع</th><th>الكمية</th><th>السعر</th><th>اتسلم</th><th>اتفوتر</th>${open?"<th>استلام الآن</th><th>لوط</th>":""}</tr>${L.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(PUR_K[l.kind]||l.kind)}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${fmt2(l.price)}</td><td class="num ${l.received>=l.qty?"ok":""}">${fmt(l.received)}</td><td class="num">${fmt(l.invoiced)}</td>${open?`<td><input class="rv_q" data-id="${l.id}" type="number" value="${Math.max(l.qty-l.received,0)}" style="width:90px"></td><td>${l.kind==="yarn"?`<input class="rv_l" data-id="${l.id}" style="width:90px" placeholder="تلقائي">`:""}</td>`:""}</tr>`).join("")}</table></div>
    ${open?`<div class="row" style="margin-top:8px;gap:8px"><button class="btn primary" id="rv_s">سجّل الاستلام</button>${L.every(l=>!l.received)?`<button class="btn" id="po_c" style="color:#a32d2d">ألغِ الأمر</button>`:""}</div><div class="ex-note">الغزل بيدخل مخزن الغزل لوط، وقطع الغيار بتزود رصيد مخزن قطع الغيار، والمستلزمات بتزود رصيد الكتالوج.</div>`:""}
+   ${L.some(l=>l.received>0)?`<div class="row" style="margin-top:8px"><button class="btn" id="po_pay">طلب دفع للإدارة</button></div>`:""}
    ${uninv>0?`<h3 class="ex-sec">فاتورة المورد (مطابقة)</h3><div class="ex-note">المستلم من غير فاتورة = <b class="num">${fmt(uninv)}</b> ج. لو قيمة الفاتورة مختلفة، البرنامج هينبهك قبل التسجيل.</div><div class="ex-frm"><label>رقم الفاتورة<input id="iv_r"></label><label>قيمة الفاتورة ج<input id="iv_a" type="number" step="0.01" value="${uninv.toFixed(2)}"></label><label>التاريخ<input id="iv_d" type="date"></label><button class="btn primary" id="iv_s">سجّل الفاتورة على المورد</button></div><div id="iv_m"></div>`:""}`);
-  const rv=$("#rv_s"); if(rv) rv.onclick=async()=>{ try{ await rpc("fx_pur_act",{p_data:{act:"receive",po_id:o.id,lines:[...document.querySelectorAll(".rv_q")].map(q=>({id:+q.dataset.id,qty:q.value,lot:(document.querySelector(`.rv_l[data-id="${q.dataset.id}"]`)||{}).value||""}))}}); toast("الاستلام اتسجل والمخزن اتحدث"); S.yarnAvail=null; S.purI=null; closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } };
-  const pc=$("#po_c"); if(pc) pc.onclick=async()=>{ try{ await rpc("fx_pur_act",{p_data:{act:"po_cancel",id:o.id}}); toast("الأمر اتلغى والطلبات رجعت جديدة"); closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } };
+  const pp=$("#po_pay"); if(pp) pp.onclick=()=>payReqNew(o.route||"purchasing",{supplier:o.supplier,po_id:o.id,amount:L.reduce((a,l)=>a+l.received*l.price,0).toFixed(2),note:`أمر شراء ${o.no}`},()=>{ if(S.tab==="ybuy"){ S.ybTab="pay"; viewYbuy(); } else { S.purTab="pay"; viewPur(); } });
+  const rv=$("#rv_s"); if(rv) rv.onclick=async()=>{ try{ await rpc("fx_pur_act",{p_data:{act:"receive",po_id:o.id,lines:[...document.querySelectorAll(".rv_q")].map(q=>({id:+q.dataset.id,qty:q.value,lot:(document.querySelector(`.rv_l[data-id="${q.dataset.id}"]`)||{}).value||""}))}}); toast("الاستلام اتسجل والمخزن اتحدث"); S.yarnAvail=null; S.purI=null; closeAllSheets(); purRefresh(); }catch(e){ toast(purErr(e),true); } };
+  const pc=$("#po_c"); if(pc) pc.onclick=async()=>{ try{ await rpc("fx_pur_act",{p_data:{act:"po_cancel",id:o.id}}); toast("الأمر اتلغى والطلبات رجعت جديدة"); closeAllSheets(); purRefresh(); }catch(e){ toast(purErr(e),true); } };
   const iv=$("#iv_s"); if(iv){ const go=async force=>{ try{ const r=await rpc("fx_pur_act",{p_data:{act:"invoice",po_id:o.id,ref:$("#iv_r").value,amount:$("#iv_a").value,date:$("#iv_d").value,force:force?"1":""}});
       if(r&&r.mismatch){ $("#iv_m").innerHTML=`<div class="msg warn">قيمة الفاتورة <b class="num">${fmt2(r.given)}</b> ج مختلفة عن المستلم <b class="num">${fmt2(r.expected)}</b> ج. <button class="btn" id="iv_f">سجّلها بالفرق</button></div>`; $("#iv_f").onclick=()=>go(true); return; }
-      toast("الفاتورة اتسجلت في حساب المورد"); closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } }; iv.onclick=()=>go(false); }
+      toast("الفاتورة اتسجلت في حساب المورد"); closeAllSheets(); purRefresh(); }catch(e){ toast(purErr(e),true); } }; iv.onclick=()=>go(false); }
 }
 
 /* ---------- كتالوج المستلزمات ---------- */
@@ -5955,11 +5960,112 @@ async function viewPcat(){
   $("#pc0").querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>ed(I.find(x=>x.c===b.dataset.ce)));
 }
 
+/* ============ طلبات الدفع: طلب ← اعتماد الإدارة ← تنفيذ بمستند ← مراجعة ============ */
+const PAY_M={transfer:"تحويل بنكي",cheque:"شيك",cash:"نقدي من الخزنة",instapay:"إنستاباي",wallet:"محفظة إلكترونية",lc:"اعتماد مستندي",offset:"مقاصة / خصم من رصيده",petty:"من عهدة المشتريات"};
+const PAY_ST={pending:["مستني اعتماد الإدارة","#534AB7","#EEEDFE","#3C3489"],postponed:["مؤجل","#888780","#F1EFE8","#444441"],approved:["معتمد · جاهز للتنفيذ","#185FA5","#E6F1FB","#0C447C"],partial:["معتمد جزئي · جاهز للتنفيذ","#185FA5","#E6F1FB","#0C447C"],executed:["اتنفذ · مستني المراجعة","#BA7517","#FAEEDA","#633806"],reviewed:["اتراجع واتقفل","#3B6D11","#EAF3DE","#27500A"],issue:["فيه ملاحظة من الإدارة","#A32D2D","#FCEBEB","#791F1F"],rejected:["مرفوض","#A32D2D","#FCEBEB","#791F1F"]};
+function payErr(e){ const m=String((e&&e.message)||e||""); const M={proof_required:"لازم ترفق صورة أو PDF مستند السداد الأول",ref_required:"اكتب رقم العملية",cheque_required:"اكتب رقم الشيك وتاريخ استحقاقه",wallet_required:"اكتب رقم المحفظة اللي اتحول لها",bad_amount:"المبلغ أكبر من المعتمد",bad_source:"المصدر مش مناسب للطريقة دي",bad_method:"اختار الطريقة",bad_state:"الطلب مش في الحالة دي",note_required:"اكتب السبب",not_allowed:"الصلاحية دي مش ليك",qty_required:"اكتب المبلغ"}; for(const k in M) if(m.includes(k)) return M[k]; return purErr(e); }
+function payTk(r){ const st=PAY_ST[r.status]||PAY_ST.pending, late=r.due&&["pending","approved","partial"].includes(r.status)&&r.due<new Date().toISOString().slice(0,10);
+  return tkt({pal:late?["#A32D2D","#FCEBEB","#791F1F"]:[st[1],st[2],st[3]],no:esc(r.no||""),st:st[0],title:esc(r.sname||r.supplier),
+    chips:[[esc(PAY_M[r.ap_method||r.method]||""),"#F1EFE8","#444441"],...(r.ap_src?[[esc(r.ap_src),"#E6F1FB","#0C447C"]]:[]),...(r.po||r.pi||r.inv?[[esc(r.po||r.pi||r.inv),"#EEEDFE","#3C3489"]]:[]),...(late?[["عدّى ميعاده","#F7C1C1","#791F1F"]]:[])],
+    nums:[[`${fmt2(r.ap_amount||r.amount)} ${r.cur!=="EGP"?esc(r.cur):""}`,r.ap_amount&&r.ap_amount<r.amount?`معتمد من ${fmt(r.amount)}`:"المبلغ"],[extD(r.due),"مطلوب"]],attrs:`data-pr="${r.id}" role="button" tabindex="0"`}); }
+async function payBoard(box,route){
+  let L; try{ L=await rpc("fx_pay_reqs",{p_route:route}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(payErr(e))}</div>`; return; }
+  const G=[["جاهز للتنفيذ",r=>["approved","partial","issue"].includes(r.status)],["مستني اعتماد الإدارة",r=>["pending","postponed"].includes(r.status)],["اتنفذ · مستني المراجعة",r=>r.status==="executed"],["اتقفل أو اترفض",r=>["reviewed","rejected"].includes(r.status)]];
+  box.innerHTML=`<div class="ex-bar"><button class="btn primary" id="prn">+ طلب دفع</button><span class="ex-note">الإدارة بتعتمد وتحدد الطريقة والمصدر، وإنت بتنفّذ وترفق المستند.</span></div>
+   ${G.map(([t,f])=>{ const R=L.filter(f); return R.length?`<h3 class="ex-sec">${t} <small class="num">${R.length}</small></h3><div class="tk-grid">${R.map(payTk).join("")}</div>`:""; }).join("")||`<div class="state">مفيش طلبات دفع</div>`}`;
+  $("#prn").onclick=()=>payReqNew(route,{},()=>payBoard(box,route));
+  box.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>payReqSheet(L.find(r=>r.id==b.dataset.pr),route,()=>payBoard(box,route)));
+}
+async function payReqNew(route,pre,after){
+  sheet(`<div class="state">بيحمّل الموردين…</div>`);
+  let SP=[]; try{ SP=await rpc("fx_pay_suppliers",{p_route:route}); }catch(e){ sheet(`<div class="msg err">${esc(payErr(e))}</div>`); return; }
+  sheet(`<h2 style="margin:0 0 8px">طلب دفع للإدارة</h2><div class="ex-frm"><label style="grid-column:span 2">المورد<select id="pn_s"><option value="">اختار</option>${SP.map(s=>`<option value="${esc(s.code)}" ${pre.supplier===s.code?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+   <label>المبلغ<input id="pn_a" type="number" step="0.01" value="${esc(pre.amount||"")}"></label><label>العملة<select id="pn_c">${["EGP","USD","EUR"].map(c=>`<option ${(pre.cur||"EGP")===c?"selected":""}>${c}</option>`).join("")}</select></label><label>مطلوب يوم<input id="pn_d" type="date"></label>
+   <label>الطريقة المقترحة<select id="pn_m">${Object.entries(PAY_M).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label><label style="grid-column:span 2">البيان<input id="pn_n" value="${esc(pre.note||"")}" placeholder="فاتورة رقم… / دفعة مقدمة بروفورما…"></label></div>
+   <div id="pn_b" class="ex-note"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="pn_sv">ابعت للإدارة</button></div>`);
+  const bal=()=>{ const s=SP.find(x=>x.code===$("#pn_s").value); if(!s) return $("#pn_b").innerHTML=""; const b=s.b||{}; $("#pn_b").innerHTML=`رصيد المورد: <b class="num">${b.cur!=="EGP"?`${fmt(b.bal_fc)} ${esc(b.cur)}`:fmt(b.bal_egp)+" ج"}</b>${+b.overdue?` · عدّى ميعاده <b class="num">${fmt(b.overdue)}</b> ج`:""}${+b.chq_n?` · ${b.chq_n} شيك لسه في البنك`:""}`; if(s.cur&&s.cur!=="EGP") $("#pn_c").value=s.cur; };
+  $("#pn_s").onchange=bal; bal();
+  $("#pn_sv").onclick=async()=>{ if(!$("#pn_s").value) return toast("اختار المورد",true);
+    try{ await rpc("fx_pay_req_new",{p_data:{route,supplier:$("#pn_s").value,amount:$("#pn_a").value,cur:$("#pn_c").value,due:$("#pn_d").value,method:$("#pn_m").value,note:$("#pn_n").value,po_id:pre.po_id||"",sup_order_id:pre.sup_order_id||"",invoice_id:pre.invoice_id||""}}); toast("طلب الدفع اتبعت للإدارة"); closeAllSheets(); after&&after(); }catch(e){ toast(payErr(e),true); } };
+}
+function payInfo(r){ return `<div class="ex-note"><b>${esc(r.sname||r.supplier)}</b> · طلب <b class="num">${fmt2(r.amount)}</b> ${esc(r.cur)} · ${esc(PAY_M[r.method]||"")} مقترح${r.due?` · مطلوب ${extD(r.due)}`:""}${r.po?` · ${esc(r.po)}`:""}${r.pi?` · بروفورما ${esc(r.pi)}`:""} · طلبه ${esc(r.by||"")}</div>${r.note?`<div class="ex-note">البيان: ${esc(r.note)}</div>`:""}
+  ${r.ap_at?`<div class="ex-rec in">قرار الإدارة: <b>${esc(PAY_M[r.ap_method]||"")}</b> · <b class="num">${fmt2(r.ap_amount)}</b> ${esc(r.cur)}${r.ap_src?` · من <b>${esc(r.ap_src)}</b>`:""}${r.ap_note?` · ${esc(r.ap_note)}`:""}</div>`:""}
+  ${r.ex_at?`<div class="ex-rec warn">التنفيذ: ${extD(r.ex_date)} · رقم العملية <b class="num">${esc(r.ex_ref||"")}</b> · <b class="num">${fmt2(r.ex_amount)}</b>${r.cheque_no?` · شيك ${esc(r.cheque_no)} استحقاق ${extD(r.cheque_date)}`:""}${r.wallet_no?` · محفظة ${esc(r.wallet_no)}`:""}${r.payee?` · المستلم ${esc(r.payee)}`:""}${+r.ex_fees?` · مصاريف ${fmt(r.ex_fees)}`:""} · نفّذه ${esc(r.ex_by||"")}${r.chq?` · الشيك: ${(SUP_CHQ[r.chq]||[r.chq])[0]}`:""}</div>`:""}
+  ${r.rv_at?`<div class="ex-note">مراجعة الإدارة: ${r.status==="issue"?"<b style='color:#a32d2d'>فيه ملاحظة</b>":"اتراجع ✓"}${r.rv_note?` · ${esc(r.rv_note)}`:""}</div>`:""}`; }
+function payReqSheet(r,route,after){
+  const st=PAY_ST[r.status]||PAY_ST.pending, canEx=["approved","partial"].includes(r.status), m=r.ap_method;
+  sheet(`<h2 style="margin:0 0 4px">${esc(r.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2>${payInfo(r)}
+   ${canEx?`<h3 class="ex-sec">التنفيذ · ${esc(PAY_M[m]||"")}</h3><div class="ex-note">نفّذ بنفس الطريقة والمصدر اللي الإدارة حددتهم، وبمبلغ لحد <b class="num">${fmt2(r.ap_amount)}</b> ${esc(r.cur)}. لو محتاج تغيير، اكتب ملاحظة وابعت طلب جديد.</div>
+    <div class="ex-frm"><label>${m==="cheque"?"رقم إيصال تسليم الشيك":m==="cash"||m==="petty"?"رقم إيصال الاستلام":m==="offset"?"رقم إشعار الخصم":"رقم العملية / المرجع"}<input id="ex_r"></label><label>التاريخ<input id="ex_d" type="date"></label><label>المبلغ المدفوع<input id="ex_a" type="number" step="0.01" value="${r.ap_amount}"></label>
+     ${r.cur!=="EGP"?`<label>سعر الصرف<input id="ex_fx" type="number" step="0.01"></label>`:""}
+     ${m==="cheque"?`<label>رقم الشيك<input id="ex_cn"></label><label>تاريخ الاستحقاق<input id="ex_cd" type="date"></label><label>اسم المستلم<input id="ex_p"></label>`:""}
+     ${m==="wallet"?`<label>رقم المحفظة المحوَّل لها<input id="ex_w" inputmode="tel"></label>`:""}
+     ${m==="cash"||m==="petty"?`<label>اسم المستلم<input id="ex_p"></label>`:""}
+     ${["transfer","instapay","lc"].includes(m)?`<label>مصاريف بنكية ج<input id="ex_f" type="number" step="0.01"></label>`:""}
+     <label style="grid-column:1/-1">ملاحظة<input id="ex_n"></label></div>
+    <h3 class="ex-sec">مستند السداد (إجباري)</h3><div class="ex-note">صورة إشعار التحويل / الشيك / إيصال الاستلام / شاشة إنستاباي أو المحفظة.</div><div id="ex_g"></div>
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="ex_s">نفّذت · اقفل الطلب</button></div>`:`<h3 class="ex-sec">المستندات</h3><div id="ex_g"></div>`}`);
+  gallery($("#ex_g"),"payreq",r.id,{canAdd:canEx});
+  const s=$("#ex_s"); if(s) s.onclick=async()=>{ const v=id=>($(id)||{}).value||"";
+    try{ await rpc("fx_pay_exec",{p_data:{id:r.id,ref:v("#ex_r"),date:v("#ex_d"),amount:v("#ex_a"),fx:v("#ex_fx"),cheque_no:v("#ex_cn"),cheque_date:v("#ex_cd"),payee:v("#ex_p"),wallet_no:v("#ex_w"),fees:v("#ex_f"),note:v("#ex_n")}}); toast("اتنفذ واتسجل في حساب المورد · مستني مراجعة الإدارة"); closeAllSheets(); after&&after(); }catch(e){ toast(payErr(e),true); } };
+}
+/* ---------- الإدارة: اعتماد ومراجعة ---------- */
+async function supPayApprovals(box){
+  let L; try{ L=await rpc("fx_pay_reqs",{p_route:"all"}); if(!S.supB) S.supB=await rpc("fx_sup_banks"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(supErr(e))}</div>`; return; }
+  const G=[["مستني اعتمادك",r=>["pending","postponed"].includes(r.status)],["اتنفذ · مستني مراجعتك",r=>r.status==="executed"],["اعتمدته ولسه ما اتنفذش",r=>["approved","partial"].includes(r.status)],["فيه ملاحظة",r=>r.status==="issue"],["اتقفل أو اترفض",r=>["reviewed","rejected"].includes(r.status)]];
+  const sum=f=>L.filter(f).reduce((a,r)=>a+(+r.ap_amount||+r.amount||0)*(r.cur==="EGP"?1:52),0);
+  box.innerHTML=`<div class="ex-k">${extK(L.some(G[0][1])?"y":"g",fmt(L.filter(G[0][1]).length),"طلب مستني اعتمادك",`≈ ${fmt(sum(G[0][1]))} ج`)}${extK("v",fmt(L.filter(G[1][1]).length),"مستني مراجعتك")}${extK("b",fmt(L.filter(G[2][1]).length),"معتمد ولسه ما اتنفذش",`≈ ${fmt(sum(G[2][1]))} ج`)}</div>
+   ${G.map(([t,f])=>{ const R=L.filter(f); return R.length?`<h3 class="ex-sec">${t} <small class="num">${R.length}</small></h3><div class="tk-grid">${R.map(payTk).join("")}</div>`:""; }).join("")||`<div class="state">مفيش طلبات دفع</div>`}`;
+  box.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>supPayDecide(L.find(r=>r.id==b.dataset.pr),()=>supPayApprovals(box)));
+}
+function supPayDecide(r,after){
+  const st=PAY_ST[r.status]||PAY_ST.pending, dec=["pending","postponed","issue"].includes(r.status), rev=r.status==="executed";
+  const B=(S.supB&&S.supB.banks)||[], F=(S.supB&&S.supB.facilities)||[];
+  const srcs=m=>{ const acc=k=>B.filter(b=>b.kind===k).flatMap(b=>(b.accounts||[]).map(a=>({k:"a:"+a.id,t:`${b.name} · ${a.name}`,av:a.b&&a.b.avail,cur:a.cur})));
+    if(m==="offset") return []; if(m==="cash") return acc("cash").filter(x=>!/عهدة/.test(x.t)); if(m==="petty") return acc("cash").filter(x=>/عهدة/.test(x.t)); if(m==="wallet") return acc("wallet");
+    const L=acc("bank"); return ["transfer","lc"].includes(m)?L.concat(F.map(f=>({k:"f:"+f.id,t:`تسهيل ${f.name} · ${f.bank||""}`,av:f.st&&f.st.avail,cur:"EGP",rate:f.rate}))):L; };
+  sheet(`<h2 style="margin:0 0 4px">${esc(r.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2>${payInfo(r)}
+   ${r.sb?`<div class="ex-note">رصيد المورد: <b class="num">${r.sb.cur!=="EGP"?`${fmt(r.sb.bal_fc)} ${esc(r.sb.cur)}`:fmt(r.sb.bal_egp)+" ج"}</b>${+r.sb.chq_n?` · ${r.sb.chq_n} شيك في البنك بـ ${fmt(r.sb.chq_egp)} ج`:""}</div>`:""}
+   ${dec?`<h3 class="ex-sec">قرارك</h3><div class="ex-frm"><label>المبلغ المعتمد<input id="dc_a" type="number" step="0.01" value="${r.amount}"></label><label>طريقة الدفع<select id="dc_m">${Object.entries(PAY_M).map(([k,l])=>`<option value="${k}" ${r.method===k?"selected":""}>${l}</option>`).join("")}</select></label><label style="grid-column:span 2">ملاحظة<input id="dc_n"></label></div>
+    <h3 class="ex-sec">يتدفع منين</h3><div id="dc_src"></div>
+    <div class="ex-bar" style="margin-top:8px"><button class="btn primary" id="dc_ok">اعتمد</button><label class="ex-note">أجّل لـ <input id="dc_pd" type="date"></label><button class="btn" id="dc_pp">أجّل</button><button class="btn" id="dc_rj" style="color:#a32d2d">ارفض</button></div>`:""}
+   ${rev||r.status==="reviewed"||r.status==="issue"?`<h3 class="ex-sec">مستند السداد</h3><div id="dc_g"></div>${rev?`<div class="ex-frm" style="margin-top:8px"><label style="grid-column:span 2">ملاحظة المراجعة<input id="rv_n"></label><button class="btn primary" id="rv_ok">اتراجعت ✓</button><button class="btn" id="rv_x" style="color:#a32d2d">فيه ملاحظة</button></div>`:""}`:""}`);
+  if(rev||r.status==="reviewed"||r.status==="issue") gallery($("#dc_g"),"payreq",r.id,{canAdd:false});
+  const act=async(p,msg)=>{ try{ await rpc("fx_pay_decide",{p_data:Object.assign({id:r.id},p)}); toast(msg); closeAllSheets(); after&&after(); }catch(e){ toast(payErr(e),true); } };
+  if(dec){ const draw=()=>{ const m=$("#dc_m").value, S2=srcs(m);
+      $("#dc_src").innerHTML=m==="offset"?`<div class="ex-note">مفيش فلوس هتطلع: المبلغ هيتخصم من رصيد ليك عند المورد (مرتجع أو خصم أو فاقد زيادة).</div>`:S2.length?`<div class="ex-tb"><table><tr><th></th><th>المصدر</th><th>المتاح</th><th></th></tr>${S2.map((x,i)=>`<tr class="${i?"":"best"}"><td><input type="radio" name="dcs" value="${x.k}" ${i?"":"checked"}></td><td>${esc(x.t)}</td><td class="num">${fmt(x.av)} ${esc(x.cur||"")}</td><td>${x.rate?`<small>${fmt2(100*x.rate)}% سنوي</small>`:""}</td></tr>`).join("")}</table></div>`:`<div class="msg warn">مفيش حساب مسجل للطريقة دي. ضيفه من «البنوك والتسهيلات».</div>`; };
+    $("#dc_m").onchange=draw; draw();
+    $("#dc_ok").onclick=()=>act({act:"approve",amount:$("#dc_a").value,method:$("#dc_m").value,src:(document.querySelector("[name=dcs]:checked")||{}).value||"",note:$("#dc_n").value},"اتعتمد · راح للتنفيذ");
+    $("#dc_pp").onclick=()=>act({act:"postpone",date:$("#dc_pd").value,note:$("#dc_n").value},"اتأجل");
+    $("#dc_rj").onclick=()=>act({act:"reject",note:$("#dc_n").value},"اترفض"); }
+  if(rev){ $("#rv_ok").onclick=()=>act({act:"review",ok:"1",note:$("#rv_n").value},"اتراجع واتقفل"); $("#rv_x").onclick=()=>$("#rv_n").value.trim()?act({act:"review",ok:"0",note:$("#rv_n").value},"اترجع بملاحظة"):toast("اكتب الملاحظة",true); }
+}
+/* ---------- شراء الغزل ---------- */
+async function viewYbuy(){
+  navRecord(); extCss(); S.supOwner=false; S.supD=null; const v=$("#view"), t=S.ybTab||"req";
+  const T=[["req","طلبات التخطيط"],["po","أوامر شراء الغزل"],["imp","الاستيراد"],["sup","موردين الغزل والاستيراد"],["pay","طلبات الدفع"]];
+  v.innerHTML=header("شراء الغزل",refreshBtn())+`<div class="sub">طلبات الغزل من التخطيط بتوصل هنا على طول. الدفع بيحتاج اعتماد الإدارة.</div><div id="yk0"></div><div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-yt="${k}">${l}</button>`).join("")}</div><div id="yb0"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewYbuy(); v.querySelectorAll("[data-yt]").forEach(b=>b.onclick=()=>{ S.ybTab=b.dataset.yt; viewYbuy(); });
+  const box=$("#yb0");
+  if(t==="imp") return supImports(box);
+  if(t==="pay") return payBoard(box,"yarn");
+  if(t==="sup"){ let L; try{ L=await rpc("fx_pay_suppliers",{p_route:"yarn"}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(payErr(e))}</div>`; return; }
+    box.innerHTML=`<div class="tk-grid">${L.map(s=>{ const b=s.b||{}; return tkt({pal:+b.overdue?["#A32D2D","#FCEBEB","#791F1F"]:["#185FA5","#E6F1FB","#0C447C"],no:esc(s.name),st:esc(SUP_K[s.kind]||""),chips:[...(+b.chq_n?[[`${b.chq_n} شيك في البنك`,"#FAEEDA","#633806"]]:[])],nums:[[b.cur!=="EGP"?`${fmt(b.bal_fc)} ${esc(b.cur)}`:fmt(b.bal_egp),"الرصيد"],[fmt(b.overdue),"عدّى ميعاده"]],attrs:`data-ys="${esc(s.code)}" role="button" tabindex="0"`}); }).join("")}</div>`;
+    box.querySelectorAll("[data-ys]").forEach(b=>b.onclick=()=>payReqNew("yarn",{supplier:b.dataset.ys},()=>{ S.ybTab="pay"; viewYbuy(); })); return; }
+  let d; try{ d=await rpc("fx_pur_board"); S.purD=d; }catch(e){ box.innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
+  const k=d.kpi||{}; $("#yk0").innerHTML=`<div class="ex-k">${extK(+k.y_new?"y":"g",fmt(k.y_new),"طلب غزل جديد")}${extK("b",fmt(k.y_po),"أمر غزل مفتوح")}${extK(+k.y_late?"r":"g",fmt(k.y_late),"أمر متأخر")}${extK("t",fmt(k.y_transit),"كجم في الطريق")}${extK(+k.yarn_short?"r":"g",fmt(k.yarn_short),"صنف عليه عجز")}</div>`;
+  if(t==="req"){ const R=(d.requests||[]).filter(q=>q.route_to==="yarn"&&!["received","rejected","closed"].includes(q.status)), SH=d.short||[];
+    box.innerHTML=`${SH.length?`<h3 class="ex-sec">عجز الغزل</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>الرصيد</th><th>محجوز</th><th>في الطريق</th><th>العجز</th><th>مطلوب</th></tr>${SH.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${fmt(x.stock)}</td><td class="num">${fmt(x.reserved)}</td><td class="num">${fmt(x.transit)}</td><td class="num no"><b>${fmt(x.short)}</b></td><td class="num">${fmt(x.requested)}</td></tr>`).join("")}</table></div>`:""}
+     <h3 class="ex-sec">طلبات التخطيط</h3>${R.length?`<div class="tk-grid">${R.map(q=>purReqTk(q)).join("")}</div>`:`<div class="state">مفيش طلبات غزل مفتوحة</div>`}`;
+    box.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>purReqSheet(R.find(q=>q.id==b.dataset.pq),d.can)); }
+  if(t==="po"){ purPoList(box,(d.orders||[]).filter(o=>o.route==="yarn")); }
+}
+
 function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, preq:viewPreq, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
