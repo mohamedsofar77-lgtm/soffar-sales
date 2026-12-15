@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215193101";
+const APP_VERSION = "20261215194908";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1230,7 +1230,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -5811,6 +5811,9 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .st-pc{display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px 8px;cursor:pointer;background:var(--card,#fff);font-size:13px}
 .st-pc.on{outline:2px solid #185FA5}.st-ai{background:#FAECE7;color:#712B13;border-radius:12px;padding:10px 12px;font-size:14px}
 .st-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.st-tools .btn{padding:6px 10px}
+.fbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}.fb-c{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line,#e3e1da);border-radius:12px;padding:8px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;text-align:start}.fb-c img,.fb-ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.fb-ph{display:grid;place-items:center;background:var(--soft,#f1efe8);color:var(--muted);text-align:center}.fb-ph svg{width:28px;height:28px}
+.fw-ims{display:flex;gap:6px;flex-wrap:wrap}.fw-im{border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:64px;height:64px;overflow:hidden}.fw-im.on{border-color:#185FA5}.fw-im img{width:100%;height:100%;object-fit:cover}
+.fw-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.fw-t{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px;background:var(--card,#fff)}.fw-t canvas{width:100%;height:auto;border-radius:6px;display:block}.fw-t small{color:var(--muted);font-size:11px;text-align:center}
 .chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:10px}.chg-t{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}.chg-t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.chg-t small{color:var(--muted);font-size:11px}
 .st46g{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.st46c{border:1px solid var(--line,#e3e1da);border-radius:12px;padding:10px;background:var(--card,#fff);display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
 .st46i{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.st46{display:block;max-width:100%;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.15)}.st46m{width:4.6cm;max-width:45vw}.st46m svg{width:100%;height:auto}
@@ -5904,10 +5907,10 @@ async function viewStudio(){
   navRecord(); extCss(); stCss(); const v=$("#view"), t=S.stTab||"ai";
   v.innerHTML=header("استوديو تصميم الألوان",refreshBtn())+`<div class="sub">تصميمات سترايب من ألوان الغزل والشانيه الموجودين في المخزن، بإيدك أو بالابتكار مع Claude. نمرة واحدة في كل تصميم.</div><div class="qd-tabs ex-tabs" id="st_t"></div><div id="st_b"><div class="state">بيحمّل الألوان…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.stPal=null; viewStudio(); };
-  $("#st_t").innerHTML=[["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mr","المرياجات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
+  $("#st_t").innerHTML=[["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mr","المرياجات"],["fab","الخامات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
   $("#st_t").querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{ S.stTab=b.dataset.tt; viewStudio(); });
   try{ await stLoad(); }catch(e){ $("#st_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="mr") return stCw(box); if(t==="col") return stColors(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
+  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="mr") return stCw(box); if(t==="fab") return S.stFab?stFabWork(box):stFabrics(box); if(t==="col") return stColors(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
 const stModelOpts=sel=>((S.stPal.models||[]).filter(m=>m.active||m.code===sel)).map(m=>`<option value="${esc(m.code)}" ${m.code===sel?"selected":""}>${esc(m.name)}</option>`).join("");
 /* ---------- معاينة حية 4×6 سم: كل اتجاه له قاعدة بتطلّع رسمة من ألوان المخزن على طول، من غير Claude ---------- */
 const ST_REC={
@@ -6301,6 +6304,86 @@ async function cwPreview(s){ sheet(`<h2 style="margin:0 0 6px">ورقة العم
     $("#cw_dl").onclick=async e=>{ busyBtn(e.target,true); try{ const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4",compress:true}); P.forEach((c,i)=>{ if(i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",0.96),"JPEG",0,0,210,297,undefined,"NONE"); });
       await saveBlob(pdf.output("blob"),`${s.no||"مرياجات"}${s.customer?"_"+s.customer:""}.pdf`); busyBtn(e.target,false); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; }
   catch(x){ const b=$("#cw_pv"); if(b) b.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }
+
+/* ---------- الخامات: صور حقيقية لكل خامة، تتلوّن بألوان المخزن أو بتصميم، وكتالوج PDF ---------- */
+const FAB_MT=[["Single","سنجل"],["Double","دبل"],["Melton","فليس / ميلتون"],["Jacquard","جاكارد"],["Collar and Cuff","ياقات وأساور"]];
+async function stFabrics(box){ box.innerHTML=`<div class="state">بيحمّل…</div>`; let r; try{ r=await rpc("fx_fabric_types"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  S.fabCan=!!r.can&&!S.me.preview; const L=r.items||[];
+  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="sub">ارفع صور حقيقية لكل خامة من قماشكم، وبعدين «لوّن الخامة» عشان تطلّع كتالوج بألوان المخزن أو بتصميم من المكتبة.</div>${S.fabCan?`<button class="btn" id="fb_new">+ خامة جديدة</button>`:""}</div>
+    <div class="fbg">${L.map(f=>`<button type="button" class="fb-c" data-fb="${f.id}">${f.cover?`<img src="${f.cover.thumb}" alt="${esc(f.name)}">`:`<span class="fb-ph">${ICONS.camera||"📷"}<small>لسه مفيش صورة</small></span>`}
+      <b>${esc(f.name)}</b><small class="sub">${esc(f.name_en||"")}${f.construction?` · ${esc(f.construction)}`:""}</small><small class="sub">${esc(f.composition||"")}</small><small class="sub">${esc(f.uses||"")}</small><small class="num sub">${f.n} صورة</small></button>`).join("")}</div>`;
+  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>stFabSheet(L.find(f=>f.id==b.dataset.fb),box));
+  if($("#fb_new")) $("#fb_new").onclick=()=>stFabSheet({},box); }
+function stFabSheet(f,listBox){ const can=S.fabCan, isNew=!f.id;
+  sheet(`<h2 style="margin:0 0 6px">${isNew?"خامة جديدة":esc(f.name)}</h2>
+    <div class="st-frm">${[["name","الاسم"],["name_en","الاسم بالإنجليزي"],["construction","التركيب"],["composition","الخامة / التركيبة"],["uses","الاستخدام"],["gsm","الوزن (جم/م²)"]].map(([k,l])=>`<label>${l}<input id="fbf_${k}" value="${esc(f[k]||"")}" ${can?"":"disabled"}></label>`).join("")}
+      <label>نوع المكنة<select id="fbf_machine_type" ${can?"":"disabled"}><option value="">—</option>${FAB_MT.map(([k,l])=>`<option value="${k}" ${f.machine_type===k?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>عرض الصورة بالسنتي<input id="fbf_cm_w" type="number" min="1" step="0.5" value="${f.cm_w||10}" ${can?"":"disabled"}></label></div>
+    <label style="display:block;margin-top:6px"><small>ملاحظات</small><textarea id="fbf_note" rows="2" ${can?"":"disabled"}>${esc(f.note||"")}</textarea></label>
+    ${can?`<div class="row" style="gap:8px;margin-top:8px"><button class="btn primary" id="fbf_sv">احفظ</button></div>`:""}<div id="fbf_m"></div>
+    ${isNew?`<div class="sub" style="margin-top:8px">احفظ الخامة الأول، وبعدين ارفع صورها.</div>`:`<h3 class="ex-sec" style="margin-top:12px">صور الخامة</h3><div class="sub">صوّر القماش في نور النهار، صورة قريبة للنسيج (حوالي 10 سم) وصورة للقماشة متطوّية. آخر صورة بتبقى صورة الغلاف.</div><div id="fbf_g"></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="fbf_col">🎨 لوّن الخامة واعمل كتالوج</button></div>`}`);
+  if(!isNew) gallery($("#fbf_g"),"fabric",f.id,{pdf:false,canAdd:can,addLabel:"ارفع صورة الخامة",onChange:()=>stFabrics(listBox)});
+  if($("#fbf_sv")) $("#fbf_sv").onclick=async e=>{ const d={id:f.id||null}; ["name","name_en","construction","composition","uses","gsm","machine_type","cm_w","note"].forEach(k=>d[k]=$("#fbf_"+k).value);
+    busyBtn(e.target,true); try{ const r=await rpc("fx_fabric_type_save",{p_data:d}); toast("اتحفظت"); closeAllSheets(); await stFabrics(listBox); if(isNew){ const nf=await rpc("fx_fabric_types"); const x=(nf.items||[]).find(i=>i.id==r.id); if(x) stFabSheet(x,listBox); } }
+    catch(x){ busyBtn(e.target,false); $("#fbf_m").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+  if($("#fbf_col")) $("#fbf_col").onclick=()=>{ closeAllSheets(); S.stFab={f,img:null,imgId:null,colors:[],mode:"solid",design:null,count:(S.stPal.counts[0]||{}).c,cmw:+f.cm_w||10}; viewStudio(); }; }
+/* recolour: keep the photo's light and shade (texture), replace its colour; works in linear light so dark and light colours both look natural */
+function fabPaint(img,W,H,colAt){ const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  const sw=img.naturalWidth||img.width, sh=img.naturalHeight||img.height, sc=Math.max(W/sw,H/sh), dw=sw*sc, dh=sh*sc; g.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
+  const D=g.getImageData(0,0,W,H), a=D.data, LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i);
+  let sum=0; const Y=new Float32Array(W*H); for(let i=0,j=0;i<a.length;i+=4,j++){ Y[j]=0.2126*LT[a[i]]+0.7152*LT[a[i+1]]+0.0722*LT[a[i+2]]; sum+=Y[j]; } const m=sum/(W*H)||1e-4;
+  const enc=c=>{ c=Math.max(0,Math.min(1,c)); return Math.round(255*(c<=0.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-0.055)); };
+  for(let y=0;y<H;y++){ const T=colAt(y/H); for(let x=0;x<W;x++){ const j=y*W+x, i=j*4; const k=Math.min(3,Math.pow(Y[j]/m,0.9)); a[i]=enc(T[0]*k); a[i+1]=enc(T[1]*k); a[i+2]=enc(T[2]*k); } }
+  g.putImageData(D,0,0); return cv; }
+const fabLinHex=h=>{ h=String(h||"#999999").replace("#",""); return [0,2,4].map(i=>CM.lin(parseInt(h.slice(i,i+2),16))); };
+function fabDesignAt(d,cmTall){ const R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, T=R.reduce((a,x)=>a+x.n/cpc,0)||1, H=R.map(x=>[x.n/cpc,fabLinHex(stInfo(x.c,d).hex)]);
+  return t=>{ let p=(t*cmTall)%T; for(const [h,c] of H){ if(p<h) return c; p-=h; } return H[H.length-1][1]; }; }
+async function stFabWork(box){ const W=S.stFab, f=W.f; let list=[]; try{ list=await rpc("fx_images",{p_kind:"fabric",p_ref:String(f.id)})||[]; }catch(e){}
+  if(!W.imgId&&list.length) W.imgId=list[0].id;
+  let D=[]; if(W.mode==="design"){ try{ D=(await rpc("fx_designs"))||[]; D=Array.isArray(D)?D:(D.items||D.designs||[]); }catch(e){} }
+  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🎨 ${esc(f.name)} <small class="sub">${esc(f.composition||"")}</small></h3><button class="btn sm" id="fw_bk">‹ رجوع للخامات</button></div>
+    ${list.length?`<div class="sub" style="margin:6px 0">اختار الصورة:</div><div class="fw-ims">${list.map(x=>`<button type="button" class="fw-im ${x.id===W.imgId?"on":""}" data-im="${x.id}"><img src="${x.thumb}" alt=""></button>`).join("")}</div>`:`<div class="msg err">مفيش صور للخامة دي. ارفع صورة من كارت الخامة الأول.</div>`}
+    <div class="st-frm" style="margin-top:8px"><label>التلوين<select id="fw_m"><option value="solid" ${W.mode==="solid"?"selected":""}>ألوان سادة من المخزن</option><option value="design" ${W.mode==="design"?"selected":""}>تصميم من المكتبة على الخامة</option></select></label>
+      <label>النمرة<select id="fw_c">${S.stPal.counts.filter(c=>c.kg>0).map(c=>`<option value="${esc(c.c)}" ${c.c===W.count?"selected":""}>${esc(c.c)}</option>`).join("")}</select></label>
+      <label>عرض الصورة بالسنتي<input id="fw_w" type="number" min="1" step="0.5" value="${W.cmw}"></label></div>
+    ${W.mode==="solid"?`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn" id="fw_pk">+ اختار الألوان</button><button class="btn sm" id="fw_all">كل ألوان النمرة</button><span class="sub">${W.colors.length} لون</span></div>`
+      :`<label style="display:block;margin-top:6px"><small>التصميم</small><select id="fw_d"><option value="">اختار تصميم…</option>${D.map(d=>`<option value="${d.id}" ${W.design&&W.design.id===d.id?"selected":""}>${esc(d.no||"")} ${esc(d.name||"")} · ${esc(stCnt(d.count))}</option>`).join("")}</select></label>`}
+    <div id="fw_out" style="margin-top:10px"></div>`;
+  $("#fw_bk").onclick=()=>{ S.stFab=null; viewStudio(); };
+  box.querySelectorAll("[data-im]").forEach(b=>b.onclick=()=>{ W.imgId=+b.dataset.im; W.img=null; stFabWork(box); });
+  $("#fw_m").onchange=e=>{ W.mode=e.target.value; stFabWork(box); }; $("#fw_c").onchange=e=>{ W.count=e.target.value; W.colors=[]; stFabWork(box); }; $("#fw_w").onchange=e=>{ W.cmw=Math.max(1,+e.target.value||10); stFabWork(box); };
+  if($("#fw_pk")) $("#fw_pk").onclick=()=>stPickColors(W.count,W.colors,L=>{ W.colors=L; stFabWork(box); });
+  if($("#fw_all")) $("#fw_all").onclick=()=>{ W.colors=stAvail(W.count).map(x=>String(x.c)).slice(0,60); stFabWork(box); };
+  if($("#fw_d")) $("#fw_d").onchange=e=>{ W.design=D.find(d=>String(d.id)===e.target.value)||null; stFabWork(box); };
+  if(!W.imgId) return; const out=$("#fw_out");
+  if(!W.img||W.imgSrcId!==W.imgId){ out.innerHTML=`<div class="state">بيحمّل الصورة…</div>`; try{ const x=await rpc("fx_image",{p_id:W.imgId}); W.img=await new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=bad; im.src=x.data; }); W.imgSrcId=W.imgId; }catch(e){ out.innerHTML=`<div class="msg err">الصورة ماحمّلتش</div>`; return; } }
+  const tiles=fabTiles(W); if(!tiles.length){ out.innerHTML=`<div class="sub">${W.mode==="solid"?"اختار ألوان عشان تشوف الخامة بيها.":"اختار تصميم."}</div>`; return; }
+  out.innerHTML=`<div class="row wrapbtns"><button class="btn primary" id="fw_pdf">نزّل كتالوج PDF</button><label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="fw_pp">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===(+W.per||12)?"selected":""}>${k}</option>`).join("")}</select></label></div><div class="fw-g" id="fw_g"></div>`;
+  const g=$("#fw_g"); tiles.forEach(t=>{ const c=document.createElement("div"); c.className="fw-t"; const cv=fabPaint(W.img,300,300,t.at); cv.setAttribute("role","img"); cv.setAttribute("aria-label",t.title); c.appendChild(cv); c.insertAdjacentHTML("beforeend",`<b class="num">${esc(t.code)}</b><small>${esc(t.name)}</small>`); g.appendChild(c); });
+  $("#fw_pp").onchange=e=>{ W.per=+e.target.value; };
+  $("#fw_pdf").onclick=async e=>{ busyBtn(e.target,true); try{ await fabPdf(W,tiles); }catch(x){ toast(errText(x),true); } busyBtn(e.target,false); }; }
+function fabTiles(W){ const d0={count:W.count};
+  if(W.mode==="solid") return W.colors.map(c=>{ const fi=stInfo(c,d0), T=fabLinHex(fi.hex); return {code:String(c).replace(/^Y:/,""),name:fi.name||"",title:fi.name,at:()=>T}; });
+  if(!W.design) return []; const d=W.design, img=W.img, tall=W.cmw*((img.naturalHeight||1)/(img.naturalWidth||1));
+  return [{code:d.no||"",name:d.name||"",title:d.name,at:fabDesignAt(d,Math.min(tall,W.cmw))}]; }
+async function fabPdf(W,tiles){ const f=W.f, per=+W.per||12, [cols,rows]=CW_PP[per]||CW_PP[12], PW=2480, PH=3508, M=130, Fn="system-ui,'Segoe UI',Tahoma,Arial,sans-serif", N=Math.ceil(tiles.length/per);
+  const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4",compress:true}); const today=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
+  for(let p=0;p<N;p++){ const cv=document.createElement("canvas"); cv.width=PW; cv.height=PH; const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,PW,PH); g.direction="rtl";
+    g.fillStyle="#13284f"; g.fillRect(PW-M-144,M,144,144); g.fillStyle="#fff"; g.font=`bold 88px ${Fn}`; g.textAlign="center"; g.fillText("ص",PW-M-72,M+102);
+    g.textAlign="right"; g.fillStyle="#13284f"; g.font=`bold 70px ${Fn}`; g.fillText("صفار جروب",PW-M-180,M+66); g.font=`500 36px ${Fn}`; g.fillStyle="#6b7280"; g.fillText("SOFFAR GROUP · تريكو دائري",PW-M-180,M+124);
+    g.textAlign="left"; g.fillStyle="#111"; g.font=`bold 58px ${Fn}`; g.fillText(`${f.name}${f.name_en?" · "+f.name_en:""}`,M,M+66); g.font=`500 34px ${Fn}`; g.fillStyle="#555";
+    g.fillText([f.composition,f.gsm?f.gsm+" جم":"",W.count,today].filter(Boolean).join(" · "),M,M+124);
+    g.strokeStyle="#d9d6cc"; g.lineWidth=3; g.beginPath(); g.moveTo(M,M+184); g.lineTo(PW-M,M+184); g.stroke();
+    const top=M+224, foot=140, gap=30, cw=(PW-2*M-(cols-1)*gap)/cols, L=tiles.slice(p*per,(p+1)*per), rw=N===1?Math.max(1,Math.ceil(L.length/cols)):rows, ch=Math.min((PH-top-M-foot-(rw-1)*gap)/rw,cw*1.3), lab=Math.max(34,Math.min(70,ch*0.12)), im=Math.floor(Math.min(cw,ch-lab*2.1));
+    for(let i=0;i<L.length;i++){ const t=L[i], c=i%cols, r=Math.floor(i/cols), X=PW-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap);
+      const tc=fabPaint(W.img,im,im,t.at); g.drawImage(tc,Math.round(X+(cw-im)/2),Math.round(Y)); g.strokeStyle="rgba(0,0,0,.2)"; g.lineWidth=2; g.strokeRect(Math.round(X+(cw-im)/2),Math.round(Y),im,im);
+      g.textAlign="center"; g.fillStyle="#13284f"; g.font=`bold ${Math.round(lab*0.8)}px ${Fn}`; g.direction="ltr"; g.fillText(t.code,X+cw/2,Y+im+lab*0.95); g.direction="rtl";
+      g.fillStyle="#444"; g.font=`500 ${Math.round(lab*0.62)}px ${Fn}`; g.fillText(cwFit(g,t.name,cw-10),X+cw/2,Y+im+lab*1.85); }
+    g.textAlign="right"; g.fillStyle="#333"; g.font=`500 36px ${Fn}`; g.fillText("الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",PW-M,PH-M-40);
+    g.textAlign="left"; g.fillStyle="#888"; g.font=`500 30px ${Fn}`; g.direction="ltr"; g.fillText(`${p+1} / ${N}`,M,PH-M-40); g.direction="rtl";
+    if(p) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.93),"JPEG",0,0,210,297,undefined,"NONE"); }
+  await saveBlob(pdf.output("blob"),`كتالوج_${f.name}.pdf`); }
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
