@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215212756";
+const APP_VERSION = "20261215214726";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5847,6 +5847,7 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .vw-cv{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}.vw-cv canvas{max-width:100%;max-height:100%;width:auto!important;height:auto!important;display:block;border-radius:6px}.vw-cv #mk_dl{position:absolute;bottom:6px;inset-inline-start:6px;margin:0!important}
 .vw-lb{position:absolute;top:0;inset-inline-start:0;background:rgba(255,255,255,.92);color:#222;border-radius:6px;padding:2px 9px;font-size:12px;z-index:1}
 .vw-lens{position:absolute;width:220px;height:220px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;background:#f3f2ee;z-index:3}.vw-lens>.vw-in{transform-origin:0 0}
+.vw-dp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#e3e1da);border-radius:8px;padding:0 8px;height:32px}.vw-dp input{width:110px}.vw-dp small{font-size:12px}.vw-dp b{font-size:12px;min-width:34px}
 .vw-hint{position:absolute;top:6px;inset-inline-end:8px;background:rgba(255,255,255,.85);color:#555;border-radius:6px;padding:1px 8px;font-size:11px;pointer-events:none}
 .vw-foot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px}.vw-cols{display:flex;flex-wrap:wrap;gap:6px}.vw-cols button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:999px;padding:3px 10px 3px 6px;font:inherit;font-size:12px;cursor:pointer;color:inherit}.vw-cols button:hover{border-color:#185FA5}
 .vw.vw-max{position:fixed;inset:0;z-index:9000;background:var(--bg,#fff);padding:12px 16px;margin:0;overflow:auto}.vw.vw-max .vw-port{height:calc(100vh - 150px)}
@@ -5919,7 +5920,9 @@ function stFoldSVG(x,y,s,dx,base,TX,u,hole){ /* dx=-1 الركن يمين، +1 �
    <g filter="url(#${u}fs)"><path d="${flap}" fill="#000" opacity=".5" transform="translate(${-dx*s*0.06} ${s*0.08})"/></g>
    <path d="${flap}" fill="${base}"/>${ov(flap,TX.back)}<path d="${flap}" fill="url(#${u}fg)"/>
    <path d="M${A} L${B}" stroke="rgba(255,255,255,.55)" stroke-width="${(s/30).toFixed(2)}"/><path d="M${A} L${Cp} L${B}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="${(s/50).toFixed(2)}"/>`; }
-const ST_NOGARM=true; /* صاحب المصنع طلب: القماشة بس، من غير رسم قطع */
+const ST_NOGARM=true;
+/* عمق اللون: تشبّع وتباين أقوى عشان اللون يبان عميق (١ = زي ما هو) */
+const stDepth=()=>{ let v=S.stDepth; if(v==null){ try{ v=+localStorage.getItem("soffar_depth"); }catch(e){} if(!v) v=1.35; S.stDepth=v; } return v; }; /* صاحب المصنع طلب: القماشة بس، من غير رسم قطع */
 function stSVG(d,o){ o=o||{}; if(ST_NOGARM&&!o.fabric) o={...o,fabric:true,zoom:o.zoom||6,fold:o.fold!==false}; const tpl=ST_TPL[(o.base||stBase(d))]||ST_TPL.tee, R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, u="s"+Math.random().toString(36).slice(2,8), codes=stCodesOf(d);
   const pxcm=o.fabric?(o.zoom||6):3.2, H=Math.max(1,R.reduce((a,x)=>a+x.n/cpc*pxcm,0)); let y=0, st="";
   R.forEach(x=>{ const h=x.n/cpc*pxcm; st+=`<rect x="0" y="${y.toFixed(2)}" width="240" height="${(h+0.3).toFixed(2)}" fill="${stFill(x.c,d,u,codes)}"/>`; y+=h; });
@@ -5931,9 +5934,10 @@ function stSVG(d,o){ o=o||{}; if(ST_NOGARM&&!o.fabric) o={...o,fabric:true,zoom:
   if(o.fabric){ const s=o.fold?96:0, lab=o.fold&&o.lbl;
     let ru=""; if(o.ruler){ const cm=240/(o.zoom||24); for(let i=0;i<=cm+0.001;i+=(cm>12?2:1)){ const p=(i*(o.zoom||24)).toFixed(2), L=i%(cm>12?10:5)===0?7:4; ru+=`<path d="M${p} 0 V${L} M240 ${p} H${240-L}" stroke="#111" stroke-width="1.1"/><path d="M${p} 0 V${L} M240 ${p} H${240-L}" stroke="#fff" stroke-width=".8" transform="translate(.7 .7)" opacity=".7"/>`; }
       ru+=`<g font-family="system-ui,Tahoma,sans-serif" font-size="7"><rect x="4" y="226" width="44" height="11" rx="2" fill="rgba(255,255,255,.85)"/><text x="26" y="234" text-anchor="middle" fill="#111">${(240/(o.zoom||24)).toFixed(cm<4?1:0)} سم</text></g>`; }
-    return `<svg class="g" viewBox="0 0 240 240" role="img" aria-label="قماشة${fab&&ST_FAB[fab]?" "+ST_FAB[fab].n:""}">${defs}<g ${soft?`filter="url(#${u}sf)"`:""}><rect x="-4" y="-4" width="248" height="248" fill="${base}"/></g>${ov("M0 0 H240 V240 H0 Z",TX.face)}
+    const DP=stDepth(), sl=(1+(DP-1)*0.35).toFixed(3), ic=(-(sl-1)/2).toFixed(3), cd=DP>1.01?`<filter id="${u}cd" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="${DP.toFixed(2)}"/><feComponentTransfer><feFuncR type="linear" slope="${sl}" intercept="${ic}"/><feFuncG type="linear" slope="${sl}" intercept="${ic}"/><feFuncB type="linear" slope="${sl}" intercept="${ic}"/></feComponentTransfer></filter>`:"";
+    return `<svg class="g" viewBox="0 0 240 240" role="img" aria-label="قماشة${fab&&ST_FAB[fab]?" "+ST_FAB[fab].n:""}">${defs}${cd?`<defs>${cd}</defs>`:""}<g ${cd?`filter="url(#${u}cd)"`:""}><g ${soft?`filter="url(#${u}sf)"`:""}><rect x="-4" y="-4" width="248" height="248" fill="${base}"/></g>${ov("M0 0 H240 V240 H0 Z",TX.face)}
       ${s?stFoldSVG(0,240,s,1,base,TX,u,"#e9e6de"):""}${lab?`<g font-family="system-ui,Tahoma,sans-serif" font-size="7"><rect x="204" y="6" width="30" height="12" rx="3" fill="rgba(255,255,255,.88)"/><text x="219" y="15" text-anchor="middle" fill="#111">الوش</text><rect x="${s*0.667-15}" y="${240-s*0.667-6}" width="30" height="12" rx="3" fill="rgba(255,255,255,.88)"/><text x="${s*0.667}" y="${240-s*0.667+3}" text-anchor="middle" fill="#111">الظهر</text></g>`:""}${ru}
-      <rect width="240" height="240" fill="none" stroke="rgba(0,0,0,.25)"/></svg>`; }
+      </g><rect width="240" height="240" fill="none" stroke="rgba(0,0,0,.25)"/></svg>`; }
   const en=new Set(stParts(d)), P=d.parts||{}, first=R[0]?R[0].c:"";
   const fillP=k=>{ const v=P[k]; if(v==="body"||(!v&&!ST_TRIM.has(k))) return `url(#${u}st)`; return stFill(v||first,d,u,codes); };
   const RIBP=new Set(["collar","cuff","rib","waist"]);
@@ -6654,7 +6658,7 @@ function wzViewer(W,d,g){ const vs=WZ_VIEWS.filter(([k])=>k==="photo"?MKS().leng
   return `<div class="vw ${W.max?"vw-max":""}" id="wz_vw">
    <div class="vw-top"><div class="wz-chips">${vs.map(([k,l])=>`<button type="button" data-view="${k}" class="${W.view===k?"on":""}" aria-pressed="${W.view===k}">${l}</button>`).join("")}</div>
     <div class="vw-ctl"><button type="button" data-z="-" aria-label="تصغير">−</button><span class="num" id="vw_zl">١٠٠٪</span><button type="button" data-z="+" aria-label="تكبير">+</button><button type="button" data-z="0" aria-label="رجّع للحجم الأصلي">⟲</button>
-     <button type="button" id="vw_lens" class="${W.lens?"on":""}" aria-pressed="${!!W.lens}">🔍 عدسة</button>${cmpOK?`<button type="button" id="vw_cmp" class="${cmp?"on":""}" aria-pressed="${!!cmp}">مقارنة</button>`:""}<button type="button" id="vw_max">${W.max?"✕ اقفل":"⛶ ملء الشاشة"}</button></div></div>
+     <button type="button" id="vw_lens" class="${W.lens?"on":""}" aria-pressed="${!!W.lens}">🔍 عدسة</button>${cmpOK?`<button type="button" id="vw_cmp" class="${cmp?"on":""}" aria-pressed="${!!cmp}">مقارنة</button>`:""}<label class="vw-dp" title="عمق اللون"><small>عمق اللون</small><input type="range" id="vw_dp" min="1" max="1.8" step="0.05" value="${stDepth()}" aria-label="عمق اللون"><b class="num" id="vw_dpv">${Math.round((stDepth()-1)/0.8*100)}٪</b></label><button type="button" id="vw_max">${W.max?"✕ اقفل":"⛶ ملء الشاشة"}</button></div></div>
    ${cmpOK&&W.cmpOpen?`<div class="wz-chips"><small class="sub">قارن ${esc(F.n||"")} مع:</small>${Object.keys(ST_FX).filter(k=>k!==W.fab).map(k=>`<button type="button" data-cmp="${k}" class="${cmp===k?"on":""}" aria-pressed="${cmp===k}">${esc(ST_FAB[k].n)}</button>`).join("")}${cmp?`<button type="button" data-cmp="">بلاش مقارنة</button>`:""}</div>`:""}
    
    ${W.view==="photo"?mkBar(W):""}
@@ -6687,6 +6691,7 @@ function wzViewerInit(W,d,re){ const port=$("#vw_port"), inn=$("#vw_in"), ln=$("
   $("#vw_lens").onclick=()=>{ W.lens=!W.lens; re(); };
   if($("#vw_cmp")) $("#vw_cmp").onclick=()=>{ W.cmpOpen=!W.cmpOpen; if(!W.cmpOpen) W.cmp=null; re(); };
   document.querySelectorAll("#wz_vw [data-cmp]").forEach(b=>b.onclick=()=>{ W.cmp=b.dataset.cmp||null; if(!W.cmp) W.cmpOpen=false; re(); });
+  const dp=$("#vw_dp"); if(dp){ dp.oninput=()=>{ $("#vw_dpv").textContent=Math.round((+dp.value-1)/0.8*100)+"٪"; }; dp.onchange=()=>{ S.stDepth=+dp.value; try{ localStorage.setItem("soffar_depth",dp.value); }catch(e){} re(); }; }
   $("#vw_max").onclick=()=>{ W.max=!W.max; W.vz=null; re(); };
   if(!S._vwEsc){ S._vwEsc=1; document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.wz&&S.wz.max&&S.wz._re){ S.wz.max=false; S.wz.vz=null; S.wz._re(); } }); } W._re=re;
   document.querySelectorAll("#wz_vw [data-rc]").forEach(b=>b.onclick=()=>{ const old=b.dataset.rc; stPickColors(W.count,[],L=>{ const nc=L&&L[0]; if(!nc||String(nc)===old) return; const sw=x=>String(x)===old?String(nc):x;
@@ -6721,12 +6726,13 @@ function mkPaint(P,d,ppc,y0,TXP){ const {w,h,A,Sh,V}=P, cpc=+((d.meta||{}).cpc)|
   const dt=1/ppc, SS=[-1/3,0,1/3], c=[0,0,0];
   for(let y=0;y<h;y++){ for(let x=0;x<w;x++){ const j=y*w+x, al=A[j]; if(al<0.02) continue; const i=j*4, t0=(V[j]-y0)/ppc, sh=Sh[j], nz=NZ.u[(y%NZ.N)*NZ.N+(x%NZ.N)];
       c[0]=c[1]=c[2]=0; for(const s of SS){ const S=at(t0+s*dt); if(S.mel){ const k=Math.max(0,Math.min(1,(S.p-nz)/0.4+0.5)); for(let q=0;q<3;q++) c[q]+=0.55*S.c[q]+0.45*(Wh[q]*(1-k)+S.F[q]*k); } else for(let q=0;q<3;q++) c[q]+=S.c[q]; }
-      let tv=0; if(TXP){ const tx=Math.floor(x*TXP.k)%TXP.N, ty=Math.floor(y*TXP.k)%TXP.N; tv=TXP.T[ty*TXP.N+tx]*TXP.op; }
-      for(let q=0;q<3;q++){ let nv=c[q]/3*sh; if(tv>0) nv=nv*(1-tv*0.75)+tv*0.75; else if(tv<0) nv=nv*(1+tv); const ov=LT[o[i+q]]; o[i+q]=enc(nv*al+ov*(1-al)); } } }
+      const DP=TXP?TXP.dp:1; let tv=0; if(TXP){ const tx=Math.floor(x*TXP.k)%TXP.N, ty=Math.floor(y*TXP.k)%TXP.N; tv=TXP.T[ty*TXP.N+tx]*TXP.op; }
+      if(DP>1.01){ const Yc=(0.2126*c[0]+0.7152*c[1]+0.0722*c[2]); for(let q=0;q<3;q++){ c[q]=Math.max(0,Yc+(c[q]-Yc)*DP); } }
+      for(let q=0;q<3;q++){ let nv=c[q]/3*sh; if(DP>1.01) nv=Math.pow(Math.max(0,nv),1+(DP-1)*0.25); if(tv>0) nv=nv*(1-tv*0.75)+tv*0.75; else if(tv<0) nv=nv*(1+tv); const ov=LT[o[i+q]]; o[i+q]=enc(nv*al+ov*(1-al)); } } }
   return O; }
 async function mkShow(W,d,re){ const box=$("#wz_pic"); if(!box) return; const m=MKS().find(x=>x.id===W.mk); if(!m){ box.innerHTML=`<div class="sub">مفيش صور.</div>`; return; }
   document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ W.mk=b.dataset.mk; re(); }); const ch=$("#mk_ch"); if(ch) ch.onchange=e=>{ W.mkCh=Math.max(20,+e.target.value||50); re(); };
-  try{ const P=await mkPrep(m); const cv=document.createElement("canvas"); cv.width=P.w; cv.height=P.h; const g=cv.getContext("2d"); const ppc=m.bw/(W.mkCh||50), X=ST_FX[W.fab]; let TXP=null; if(X){ const t=await ftxPix(X.f[0]); if(t) TXP={N:t.N,T:t.T,op:Math.min(1,X.f[2]*1.1),k:t.N/(FTX_MM[X.f[0]]*ppc/10*2)}; } const O=mkPaint(P,d,ppc,m.y0,TXP);
+  try{ const P=await mkPrep(m); const cv=document.createElement("canvas"); cv.width=P.w; cv.height=P.h; const g=cv.getContext("2d"); const ppc=m.bw/(W.mkCh||50), X=ST_FX[W.fab]; let TXP=null; if(X){ const t=await ftxPix(X.f[0]); if(t) TXP={N:t.N,T:t.T,op:Math.min(1,X.f[2]*1.1),k:t.N/(FTX_MM[X.f[0]]*ppc/10*2),dp:stDepth()}; } if(!TXP) TXP={N:1,T:new Float32Array(1),op:0,k:1,dp:stDepth()}; const O=mkPaint(P,d,ppc,m.y0,TXP);
     g.putImageData(O,0,0); cv.setAttribute("role","img"); cv.setAttribute("aria-label",`${m.n} بالتصميم`); cv.style.width="100%"; cv.style.height="auto"; box.innerHTML=""; box.appendChild(cv);
     box.insertAdjacentHTML("beforeend",`<button class="btn sm" id="mk_dl" style="margin-top:6px">نزّل الصورة</button>`); $("#mk_dl").onclick=()=>cv.toBlob(b=>saveBlob(b,`${m.n}.png`),"image/png"); }
   catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
