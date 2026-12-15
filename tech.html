@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215204405";
+const APP_VERSION = "20261215205447";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -6684,24 +6684,32 @@ function mkBar(W){ const L=mkList(W); if(!W.mk||!L.find(m=>m.id===W.mk)) W.mk=(L
 const MKC={};
 async function mkPrep(m){ if(MKC[m.id]) return MKC[m.id];
   const ld=src=>new Promise((ok,bad)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>bad(new Error("الصورة ماحمّلتش")); i.src=src; });
-  const [im,mk]=await Promise.all([ld(m.img),ld(m.mask)]); const w=im.naturalWidth, h=im.naturalHeight, cv=document.createElement("canvas"); cv.width=w; cv.height=h; const g=cv.getContext("2d");
-  g.drawImage(mk,0,0,w,h); const M=g.getImageData(0,0,w,h).data; g.drawImage(im,0,0,w,h); const D=g.getImageData(0,0,w,h);
-  const LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i); const n=w*h, A=new Float32Array(n), Y=new Float32Array(n), a=D.data;
-  for(let j=0,i=0;j<n;j++,i+=4){ A[j]=M[i]/255; Y[j]=0.2126*LT[a[i]]+0.7152*LT[a[i+1]]+0.0722*LT[a[i+2]]; }
-  /* the original stripes are removed from the light: every pixel is divided by the mean of its colour group (3 groups by lightness) */
-  let c=[0.03,0.2,0.6]; for(let it=0;it<12;it++){ const s=[0,0,0], k=[0,0,0]; for(let j=0;j<n;j++){ if(A[j]<0.5) continue; const v=Math.log(Y[j]+1e-3); let b=0,bd=1e9; for(let q=0;q<3;q++){ const dd=Math.abs(v-Math.log(c[q]+1e-3)); if(dd<bd){ bd=dd; b=q; } } s[b]+=Y[j]; k[b]++; } c=c.map((x,q)=>k[q]?s[q]/k[q]:x); }
-  let Sh=new Float32Array(n); for(let j=0;j<n;j++){ if(A[j]<0.05){ Sh[j]=1; continue; } const v=Math.log(Y[j]+1e-3); let b=0,bd=1e9; for(let q=0;q<3;q++){ const dd=Math.abs(v-Math.log(c[q]+1e-3)); if(dd<bd){ bd=dd; b=q; } } Sh[j]=Math.max(0.3,Math.min(1.8,Y[j]/(c[b]||1))); }
-  const blur=(src,r,hz)=>{ const o=new Float32Array(n); for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let s=0,k=0; for(let t=-r;t<=r;t++){ const xx=hz?x+t:x, yy=hz?y:y+t; if(xx<0||yy<0||xx>=w||yy>=h) continue; s+=src[yy*w+xx]; k++; } o[y*w+x]=s/k; } return o; };
-  Sh=blur(blur(Sh,2,1),2,0);
-  const P={w,h,A,Sh,base:D,m}; MKC[m.id]=P; return P; }
+  const [im,mk,mp]=await Promise.all([ld(m.img),ld(m.mask),m.map?ld(m.map):null]); const w=im.naturalWidth, h=im.naturalHeight, cv=document.createElement("canvas"); cv.width=w; cv.height=h; const g=cv.getContext("2d",{willReadFrequently:true});
+  g.drawImage(mk,0,0,w,h); const M=g.getImageData(0,0,w,h).data; const n=w*h, A=new Float32Array(n), V=new Float32Array(n), Sh=new Float32Array(n);
+  for(let j=0,i=0;j<n;j++,i+=4) A[j]=M[i]/255;
+  if(mp){ g.clearRect(0,0,w,h); g.drawImage(mp,0,0,w,h); const X=g.getImageData(0,0,w,h).data; for(let j=0,i=0;j<n;j++,i+=4){ V[j]=(X[i]*256+X[i+1])/16; Sh[j]=X[i+2]/127.5; } }
+  g.drawImage(im,0,0,w,h); const D=g.getImageData(0,0,w,h);
+  if(!mp){ /* صور قديمة من غير خريطة: الضوء من الصورة نفسها */ const LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i); const a=D.data; let mx=0;
+    for(let j=0,i=0;j<n;j++,i+=4){ const y=0.2126*LT[a[i]]+0.7152*LT[a[i+1]]+0.0722*LT[a[i+2]]; Sh[j]=y; if(A[j]>0.5&&y>mx) mx=y; V[j]=Math.floor(j/w); } for(let j=0;j<n;j++) Sh[j]=Math.max(0.3,Math.min(1.6,Sh[j]/(mx*0.8||1))); }
+  const P={w,h,A,Sh,V,base:D,m}; MKC[m.id]=P; return P; }
+/* نويز مستطيل على اتجاه الصف: بيدّي الشانيه شكل الخيط المخلوط الحقيقي */
+function mkNoise(){ if(MKC._nz) return MKC._nz; const N=512, r=new Float32Array(N*N); for(let i=0;i<r.length;i++) r[i]=Math.random();
+  const o=new Float32Array(N*N), R=5; for(let y=0;y<N;y++) for(let x=0;x<N;x++){ let s=0; for(let t=-R;t<=R;t++) s+=r[y*N+((x+t+N)%N)]; o[y*N+x]=s/(2*R+1)+0.35*r[y*N+x]; }
+  const idx=Array.from(o.keys()).sort((a,b)=>o[a]-o[b]), u=new Float32Array(N*N); idx.forEach((k,i)=>u[k]=i/(N*N)); MKC._nz={N,u}; return MKC._nz; }
+function mkPaint(P,d,ppc,y0){ const {w,h,A,Sh,V}=P, cpc=+((d.meta||{}).cpc)||6, bs=(d.meta||{}).base_solid, Wh=fabLinHex(ST_W), NZ=mkNoise();
+  const seg=c=>{ const f=stInfo(c,d); return (f.kind==="chaneh"||f.kind==="heather")?{F:fabLinHex(f.F),p:f.p,mel:1,c:fabLinHex(f.hex)}:{c:fabLinHex(f.hex)}; };
+  const R=bs?[[1,seg(bs)]]:(d.repeat||[]).filter(x=>+x.n>0).map(x=>[x.n/cpc,seg(x.c)]), T=R.reduce((s,x)=>s+x[0],0)||1;
+  const O=new ImageData(new Uint8ClampedArray(P.base.data),w,h), o=O.data, LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i);
+  const enc=v=>{ v=Math.max(0,Math.min(1,v)); return Math.round(255*(v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055)); };
+  const at=t=>{ let p=((t%T)+T)%T; for(const r of R){ if(p<r[0]) return r[1]; p-=r[0]; } return R[R.length-1][1]; };
+  const dt=1/ppc, SS=[-1/3,0,1/3], c=[0,0,0];
+  for(let y=0;y<h;y++){ for(let x=0;x<w;x++){ const j=y*w+x, al=A[j]; if(al<0.02) continue; const i=j*4, t0=(V[j]-y0)/ppc, sh=Sh[j], nz=NZ.u[(y%NZ.N)*NZ.N+(x%NZ.N)];
+      c[0]=c[1]=c[2]=0; for(const s of SS){ const S=at(t0+s*dt); if(S.mel){ const k=Math.max(0,Math.min(1,(S.p-nz)/0.4+0.5)); for(let q=0;q<3;q++) c[q]+=0.55*S.c[q]+0.45*(Wh[q]*(1-k)+S.F[q]*k); } else for(let q=0;q<3;q++) c[q]+=S.c[q]; }
+      for(let q=0;q<3;q++){ const nv=c[q]/3*sh, ov=LT[o[i+q]]; o[i+q]=enc(nv*al+ov*(1-al)); } } }
+  return O; }
 async function mkShow(W,d,re){ const box=$("#wz_pic"); if(!box) return; const m=MKS().find(x=>x.id===W.mk); if(!m){ box.innerHTML=`<div class="sub">مفيش صور.</div>`; return; }
   document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ W.mk=b.dataset.mk; re(); }); const ch=$("#mk_ch"); if(ch) ch.onchange=e=>{ W.mkCh=Math.max(20,+e.target.value||50); re(); };
-  try{ const P=await mkPrep(m); const cv=document.createElement("canvas"); cv.width=P.w; cv.height=P.h; const g=cv.getContext("2d"); const O=new ImageData(new Uint8ClampedArray(P.base.data),P.w,P.h), o=O.data;
-    const cpc=+((d.meta||{}).cpc)||6, bs=(d.meta||{}).base_solid, R=bs?[[1,fabLinHex(stInfo(bs,d).hex)]]:(d.repeat||[]).filter(x=>+x.n>0).map(x=>[x.n/cpc,fabLinHex(stInfo(x.c,d).hex)]), T=R.reduce((s,x)=>s+x[0],0)||1, ppc=m.bw/(W.mkCh||50);
-    const enc=v=>{ v=Math.max(0,Math.min(1,v)); return Math.round(255*(v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055)); }, LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i);
-    for(let y=0;y<P.h;y++){ let p=(((y-m.y0)/ppc)%T+T)%T, C=R[R.length-1][1]; for(const [hh,cc] of R){ if(p<hh){ C=cc; break; } p-=hh; }
-      for(let x=0;x<P.w;x++){ const j=y*P.w+x, al=P.A[j]; if(al<0.02) continue; const i=j*4, sh=P.Sh[j];
-        for(let q=0;q<3;q++){ const nv=C[q]*sh, ov=LT[o[i+q]]; o[i+q]=enc(nv*al+ov*(1-al)); } } }
+  try{ const P=await mkPrep(m); const cv=document.createElement("canvas"); cv.width=P.w; cv.height=P.h; const g=cv.getContext("2d"); const O=mkPaint(P,d,m.bw/(W.mkCh||50),m.y0);
     g.putImageData(O,0,0); cv.setAttribute("role","img"); cv.setAttribute("aria-label",`${m.n} بالتصميم`); cv.style.width="100%"; cv.style.height="auto"; box.innerHTML=""; box.appendChild(cv);
     box.insertAdjacentHTML("beforeend",`<button class="btn sm" id="mk_dl" style="margin-top:6px">نزّل الصورة</button>`); $("#mk_dl").onclick=()=>cv.toBlob(b=>saveBlob(b,`${m.n}.png`),"image/png"); }
   catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
