@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215150727";
+const APP_VERSION = "20261215151326";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -4744,9 +4744,12 @@ function spGroupEdit(code,B){ const g=(SPD.groups||[]).find(x=>x.code===code); i
 
 async function viewIoT(){
   navRecord(); const v=$("#view"); clearTimeout(IOT_T); clearInterval(IOT_TK); const gen=++IOT_GEN;
-  v.innerHTML=header("عدادات الماكينات (واي فاي)",refreshBtn())+`<div class="sub">كل كارتة بتبعت عدد اللفات كل دقيقة. الأرقام بتتحدّث لوحدها، والمربع اللي بيتغيّر بينوّر: <span class="iolg"><i style="background:#C0DD97"></i>زاد</span> <span class="iolg"><i style="background:#FAC775"></i>توب اتفصل</span> <span class="iolg"><i style="background:#F7C1C1"></i>عطل أو انقطاع</span></div><div class="io-pal"><span><i style="background:#2e9a4a"></i>شغالة / كويس</span><span><i style="background:#e3b23c"></i>متقطعة / محتاج متابعة</span><span><i style="background:#d9534f"></i>واقفة / مشكلة</span><span><i style="background:#7a1f1a"></i>عطل إنفرتر</span><span><i style="background:#a9a69d"></i>مش متصلة / مفيش بيانات</span><span><i style="background:#2f6fd6"></i>هدف</span><span><i style="background:#8e44ad"></i>الوردية</span><span><i style="background:#0f8a7a"></i>الوزن</span></div><div id="iosum"></div><div id="iob" class="stack"><div class="state">بيحمّل…</div></div>`;
+  v.innerHTML=header("عدادات الماكينات (واي فاي)",refreshBtn())+`<div class="sub">كل كارتة بتبعت عدد اللفات كل دقيقة. الأرقام بتتحدّث لوحدها، والمربع اللي بيتغيّر بينوّر: <span class="iolg"><i style="background:#C0DD97"></i>زاد</span> <span class="iolg"><i style="background:#FAC775"></i>توب اتفصل</span> <span class="iolg"><i style="background:#F7C1C1"></i>عطل أو انقطاع</span></div><div class="io-pal"><span><i style="background:#2e9a4a"></i>شغالة / كويس</span><span><i style="background:#e3b23c"></i>متقطعة / محتاج متابعة</span><span><i style="background:#d9534f"></i>واقفة / مشكلة</span><span><i style="background:#7a1f1a"></i>عطل إنفرتر</span><span><i style="background:#a9a69d"></i>مش متصلة / مفيش بيانات</span><span><i style="background:#2f6fd6"></i>هدف</span><span><i style="background:#8e44ad"></i>الوردية</span><span><i style="background:#0f8a7a"></i>الوزن</span></div><div id="iosum"></div><div id="iog" class="iogseg" role="group" aria-label="نوع الماكينات"></div><div id="iob" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewIoT();
   if(!document.getElementById("iocss")){ const c=document.createElement("style"); c.id="iocss"; c.textContent=`.io-spark{display:flex;align-items:flex-end;gap:2px;height:48px;padding:2px 0;border-bottom:1px solid var(--line)}.io-spark i{flex:1;background:#1f3f8f;border-radius:2px 2px 0 0;min-width:2px;transition:height .5s}
+.iogseg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.iogseg button{border:1px solid var(--line);background:var(--surface,#fff);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;color:inherit}.iogseg button.on{background:#13284f;color:#fff;border-color:#13284f}.iogseg button b{margin-inline-start:4px;opacity:.85}
+.io-grp{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--soft,#f6f5f1)}.io-gh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#13284f;color:#fff;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;text-align:start;flex-wrap:wrap}.io-gh b{font-size:1.1rem}.io-gh .sub{color:#d9e2f5}.io-gb{margin-top:8px}
+.io-tix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 2px}.io-tk{border:1px dashed var(--line);border-radius:8px;padding:4px 10px;font-size:.85rem;background:var(--surface,#fff);color:var(--muted)}.io-tk small{opacity:.8}
 .iolg{white-space:nowrap;margin-inline-start:6px}.iolg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
 .iodot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;vertical-align:0;background:#b4b2a9}.iodot.run{background:#2e9a4a}.iodot.idle{background:#d08a14}.iodot.flt{background:#d63a2f}
 .iodot.beat{animation:iobeat 1s ease-out}@keyframes iobeat{0%{box-shadow:0 0 0 0 rgba(46,154,74,.75)}100%{box-shadow:0 0 0 13px rgba(46,154,74,0)}}
@@ -4864,10 +4867,30 @@ async function viewIoT(){
     $("#iob").querySelectorAll("[data-cmpx]").forEach(b=>b.onclick=()=>{ delete since[b.dataset.cmpx]; try{ localStorage.setItem("iot_since",JSON.stringify(since)); }catch(e){} viewIoT(); });
     $("#iob").querySelectorAll("[data-link]").forEach(s=>s.onchange=async()=>{ try{ await rpc("fx_iot_link",{p_dev:s.dataset.link,p_machine:s.value||null}); toast("اتربطت"); viewIoT(); }catch(e){ toast(errText(e),true); } });
   };
+  /* machines in number order (1, 2, 3 …), as one list, as a tree by type, or one type only */
+  const IO_GRP=[["Single","سنجل"],["Double","دبل"],["Melton","ميلتون"],["Jacquard","جاكارد"],["Collar and Cuff","ياقات وأساور"]];
+  const ioNo=n=>{ const m=String(n||"").match(/(\d+)\s*$/); return m?+m[1]:1e6; };
+  const ioCmp=(a,b)=>String(a||"").localeCompare(String(b||""),"ar",{numeric:true});
+  const ioName=k=>(IO_GRP.find(g=>g[0]===k)||[k,k==="_none"?"كروت مش مربوطة بماكينة":k||"أخرى"])[1];
+  const ioView=d=>{ const MT=new Map((d.machines||[]).map(m=>[m[0],m])), devs=(d.devices||[]).slice(), linked=new Set(devs.map(x=>x.machine).filter(Boolean));
+    const gOf=x=>x.machine?((MT.get(x.machine)||[])[2]||"أخرى"):"_none";
+    const bare=(d.machines||[]).filter(m=>!linked.has(m[0])).map(m=>({code:m[0],name:m[1],g:m[2]||"أخرى",sub:m[3]}));
+    const keys=[...new Set([...IO_GRP.map(g=>g[0]),...devs.map(gOf),...bare.map(b=>b.g)])].filter(k=>devs.some(x=>gOf(x)===k)||bare.some(b=>b.g===k));
+    if(keys.includes("_none")){ keys.splice(keys.indexOf("_none"),1); keys.push("_none"); }
+    const f=S.ioG||"all"; const cnt=k=>devs.filter(x=>gOf(x)===k).length+bare.filter(b=>b.g===k).length;
+    $("#iog").innerHTML=[["all","الكل",devs.length+bare.length],["tree","شجرة الماكينات",null],...keys.map(k=>[k,ioName(k),cnt(k)])].map(([k,l,n])=>`<button type="button" data-iog="${esc(k)}" class="${f===k?"on":""}" aria-pressed="${f===k}">${esc(l)}${n!=null?` <b class="num">${n}</b>`:""}</button>`).join("");
+    const sortD=A=>A.sort((a,b)=>(a.machine?0:1)-(b.machine?0:1)||ioCmp(a.mname||a.code,b.mname||b.code)), tix=B=>B.length?`<div class="io-tix"><small class="sub">مكن لسه مالهاش عداد:</small>${B.sort((a,b)=>ioCmp(a.name,b.name)).map(b=>`<span class="io-tk">${esc(b.name)}${b.sub?` <small>${esc(b.sub)}</small>`:""}</span>`).join("")}</div>`:"";
+    if(f==="all") return sortD(devs).map(card).join("")+tix(bare);
+    const grp=k=>{ const D=sortD(devs.filter(x=>gOf(x)===k)), B=bare.filter(b=>b.g===k), on=D.filter(isOn), run=on.filter(x=>x.rpm>0), cl=(S.ioC||{})[k];
+      return `<section class="io-grp"><button type="button" class="io-gh" data-iot="${esc(k)}" aria-expanded="${!cl}"><span class="chev">${cl?"◂":"▾"}</span><b>${esc(ioName(k))}</b><span class="sub">${D.length} عداد · ${run.length} شغالة · ${D.length-on.length} مش متصلة${B.length?` · ${B.length} مكنة من غير عداد`:""}</span></button><div class="io-gb stack" ${cl?"hidden":""}>${D.map(card).join("")}${tix(B)}</div></section>`; };
+    if(f==="tree") return keys.map(grp).join("");
+    return keys.includes(f)?grp(f):`<div class="state">مفيش مكن في المجموعة دي</div>`; };
   const apply=(d,initial)=>{
     DATA=d; skew=new Date(d.now).getTime()-Date.now(); const sm=$("#iosum"); if(sm) sm.innerHTML=sumHtml(d);
     const devs=d.devices||[], shape=devs.map(x=>x.code+"|"+(x.machine||"")+"|"+(x.mname||"")+"|"+(!x.inv)).join(",")+"#"+(d.machines||[]).length;
-    if(initial||shape!==sig0){ sig0=shape; $("#iob").innerHTML=devs.map(card).join("")||`<div class="state">مفيش كروت متسجلة</div>`; bindCards(); devs.forEach(x=>prev[x.code]={V:vals(x),last:x.last_at,inv:x.inv,on:isOn(x)}); return; }
+    if(initial||shape!==sig0){ sig0=shape; $("#iob").innerHTML=ioView(d)||`<div class="state">مفيش كروت متسجلة</div>`; bindCards();
+      if(!$("#iog")._b){ $("#iog")._b=1; $("#iog").onclick=e=>{ const b=e.target.closest("[data-iog]"); if(!b) return; S.ioG=b.dataset.iog; apply(DATA,true); }; }
+      if(!$("#iob")._gt){ $("#iob")._gt=1; $("#iob").addEventListener("click",e=>{ const h=e.target.closest("[data-iot]"); if(!h) return; S.ioC=S.ioC||{}; S.ioC[h.dataset.iot]=!S.ioC[h.dataset.iot]; const gb=h.nextElementSibling; gb.hidden=!!S.ioC[h.dataset.iot]; h.setAttribute("aria-expanded",!gb.hidden); h.querySelector(".chev").textContent=gb.hidden?"◂":"▾"; }); } devs.forEach(x=>prev[x.code]={V:vals(x),last:x.last_at,inv:x.inv,on:isOn(x)}); return; }
     devs.forEach(x=>{ const el=$("#iob").querySelector(`[data-d="${CSS.escape(x.code)}"]`); if(!el) return;
       const P=prev[x.code]||{V:{}}, V=vals(x), on=isOn(x);
       Object.keys(V).forEach(k=>{ const box=el.querySelector(`[data-k="${k}"]`); if(!box) return; const b=box.querySelector("b"); const o=P.V[k]||{}, n=V[k];
