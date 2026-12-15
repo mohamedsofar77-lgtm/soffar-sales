@@ -1143,7 +1143,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215131122";
+const APP_VERSION = "20261215133257";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5726,181 +5726,298 @@ async function viewCTree(){
 }
 
 /* ============ استوديو تصميم الألوان (محاكاة) + Claude ============ */
-const ST_MODELS={tee:{n:"تيشيرت",parts:[["sleeve","الكُم"],["collar","الياقة"]]},polo:{n:"بولو",parts:[["sleeve","الكُم"],["collar","الياقة"],["placket","المرد"]]},fabric:{n:"قطعة قماش",parts:[]}};
+const ST_W="#F2F0EA", ST_BK="#1B1B1B";
+const ST_TPL={ /* front views, viewBox 0 -14 240 276 */
+ tee:{body:"M72 30 L98 20 Q120 36 142 20 L168 30 L168 248 L72 248 Z",parts:{sleeve:["الكُم","M72 30 L28 58 L46 96 L72 80 Z M168 30 L212 58 L194 96 L168 80 Z"],collar:["الياقة","M98 20 Q120 36 142 20 L146 25 Q120 46 94 25 Z"],hem:["الديل","M72 238 L168 238 L168 248 L72 248 Z"],yoke:["الصدر العلوي (بلوك)","M72 30 L98 20 Q120 36 142 20 L168 30 L168 96 L72 96 Z"],chest:["قلم الصدر","M72 108 L168 108 L168 126 L72 126 Z"],side:["الجنب","M72 96 L84 96 L84 248 L72 248 Z M156 96 L168 96 L168 248 L156 248 Z"],pocket:["الجيب","M138 66 L158 66 L158 90 L138 90 Z"]}},
+ polo:{body:"M72 30 L98 20 Q120 36 142 20 L168 30 L168 248 L72 248 Z",parts:{sleeve:["الكُم","M72 30 L28 58 L46 96 L72 80 Z M168 30 L212 58 L194 96 L168 80 Z"],cuff:["إسورة الكُم","M28 58 L46 96 L52 93 L34 55 Z M212 58 L194 96 L188 93 L206 55 Z"],collar:["الياقة","M94 18 L120 34 L146 18 L154 30 L124 48 L116 48 L86 30 Z"],placket:["المرد","M114 34 L126 34 L126 82 L114 82 Z"],hem:["الديل","M72 238 L168 238 L168 248 L72 248 Z"],yoke:["الصدر العلوي (بلوك)","M72 30 L98 20 Q120 36 142 20 L168 30 L168 96 L72 96 Z"],chest:["قلم الصدر","M72 108 L168 108 L168 126 L72 126 Z"],side:["الجنب","M72 96 L84 96 L84 248 L72 248 Z M156 96 L168 96 L168 248 L156 248 Z"],pocket:["الجيب","M138 66 L158 66 L158 90 L138 90 Z"]}},
+ longsl:{body:"M72 30 L98 20 Q120 36 142 20 L168 30 L168 248 L72 248 Z",parts:{sleeve:["الكُم","M72 30 L34 58 L18 182 L40 186 L72 92 Z M168 30 L206 58 L222 182 L200 186 L168 92 Z"],cuff:["الإسورة","M19 172 L41 176 L40 186 L18 182 Z M221 172 L199 176 L200 186 L222 182 Z"],collar:["الياقة","M98 20 Q120 36 142 20 L146 25 Q120 46 94 25 Z"],hem:["الديل","M72 238 L168 238 L168 248 L72 248 Z"],yoke:["الصدر العلوي (بلوك)","M72 30 L98 20 Q120 36 142 20 L168 30 L168 96 L72 96 Z"],chest:["قلم الصدر","M72 108 L168 108 L168 126 L72 126 Z"],side:["الجنب","M72 96 L84 96 L84 248 L72 248 Z M156 96 L168 96 L168 248 L156 248 Z"]}},
+ sweat:{body:"M70 30 L98 20 Q120 36 142 20 L170 30 L170 248 L70 248 Z",parts:{sleeve:["الكُم","M70 30 L32 58 L16 182 L40 186 L70 92 Z M170 30 L208 58 L224 182 L200 186 L170 92 Z"],cuff:["الإسورة","M17 170 L41 175 L40 186 L16 182 Z M223 170 L199 175 L200 186 L224 182 Z"],collar:["الياقة","M98 20 Q120 36 142 20 L147 26 Q120 48 93 26 Z"],rib:["الريب","M70 232 L170 232 L170 248 L70 248 Z"],yoke:["الصدر العلوي (بلوك)","M70 30 L98 20 Q120 36 142 20 L170 30 L170 96 L70 96 Z"],chest:["قلم الصدر","M70 108 L170 108 L170 126 L70 126 Z"],side:["الجنب","M70 96 L82 96 L82 232 L70 232 Z M158 96 L170 96 L170 232 L158 232 Z"]}},
+ hoodie:{body:"M70 30 L98 20 Q120 36 142 20 L170 30 L170 248 L70 248 Z",parts:{sleeve:["الكُم","M70 30 L32 58 L16 182 L40 186 L70 92 Z M170 30 L208 58 L224 182 L200 186 L170 92 Z"],hood:["الكابيشون","M92 26 Q90 -10 120 -12 Q150 -10 148 26 Q134 40 120 40 Q106 40 92 26 Z"],cuff:["الإسورة","M17 170 L41 175 L40 186 L16 182 Z M223 170 L199 175 L200 186 L224 182 Z"],rib:["الريب","M70 232 L170 232 L170 248 L70 248 Z"],pocket:["الجيب الكانجارو","M88 168 L152 168 L162 214 L78 214 Z"],yoke:["الصدر العلوي (بلوك)","M70 30 L98 20 Q120 36 142 20 L170 30 L170 96 L70 96 Z"],side:["الجنب","M70 96 L82 96 L82 232 L70 232 Z M158 96 L170 96 L170 232 L158 232 Z"]}},
+ zipjk:{body:"M70 30 L98 20 Q120 36 142 20 L170 30 L170 248 L70 248 Z",parts:{sleeve:["الكُم","M70 30 L32 58 L16 182 L40 186 L70 92 Z M170 30 L208 58 L224 182 L200 186 L170 92 Z"],collar:["الياقة الواقفة","M94 10 L146 10 L148 28 Q120 40 92 28 Z"],cuff:["الإسورة","M17 170 L41 175 L40 186 L16 182 Z M223 170 L199 175 L200 186 L224 182 Z"],rib:["الريب","M70 232 L170 232 L170 248 L70 248 Z"],zip:["السوستة","M118 28 L122 28 L122 248 L118 248 Z"],pocket:["الجيوب","M84 170 L104 170 L100 210 L80 210 Z M156 170 L136 170 L140 210 L160 210 Z"],yoke:["الصدر العلوي (بلوك)","M70 30 L98 20 Q120 36 142 20 L170 30 L170 96 L70 96 Z"],side:["الجنب","M70 96 L82 96 L82 232 L70 232 Z M158 96 L170 96 L170 232 L158 232 Z"]}},
+ pyjama:{body:"M78 24 L100 16 Q120 30 140 16 L162 24 L162 140 L78 140 Z",parts:{sleeve:["الكُم","M78 24 L36 52 L30 132 L48 134 L78 74 Z M162 24 L204 52 L210 132 L192 134 L162 74 Z"],collar:["الياقة","M100 16 Q120 30 140 16 L144 20 Q120 38 96 20 Z"],pants:["البنطلون","M80 148 L160 148 L170 258 L128 258 L120 196 L112 258 L70 258 Z"],waist:["الوسط","M80 148 L160 148 L160 158 L80 158 Z"],side:["جنب البنطلون","M80 158 L88 158 L78 258 L70 258 Z M160 158 L152 158 L162 258 L170 258 Z"]}},
+ shorts:{body:"M62 40 L178 40 L192 176 L126 176 L120 124 L114 176 L48 176 Z",parts:{waist:["الوسط","M62 40 L178 40 L179 56 L61 56 Z"],side:["الجنب","M61 56 L72 56 L58 176 L48 176 Z M179 56 L168 56 L182 176 L192 176 Z"],pocket:["الجيوب","M74 64 L96 64 L92 92 L70 92 Z"]}},
+ fabric:{body:"M10 -4 L230 -4 L230 256 L10 256 Z",parts:{}}
+};
+const ST_TRIM=new Set(["collar","hem","cuff","rib","waist","placket","zip"]);
+const ST_TRENDS=["رياضي ريترو","ساحلي هادي","يوتيليتي","ألوان مشبّعة جريئة","شانيه ميني ماليست","تدرّج (أومبريه)","كولور بلوك","بريبي كلاسيك","Y2K"];
+const ST_CHC={"انديجو":"#2F4B7E","اخضر":"#3E8E4F","رمادى":"#8A8A8A","NECTER":"#E8A65A","روز":"#E8A0A8","كافية":"#8B6B4E","سماوي":"#87CEEB","بيج فاتح":"#E3D5BC","بيج غامق":"#B8A27F","بني غامق":"#4A3222"};
 function stCss(){ if(document.getElementById("st-css")) return; const s=document.createElement("style"); s.id="st-css"; s.textContent=`
-.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .st-card{border:1px solid var(--line,#e3e1da);border-radius:14px;padding:10px;background:var(--card,#fff);display:flex;flex-direction:column;gap:6px}
-.st-card svg{width:100%;height:auto;background:#f6f5f1;border-radius:10px}
-.st-chips{display:flex;flex-wrap:wrap;gap:4px}.st-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 6px;border-radius:8px;background:#f1efe8}
-.st-dot{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2);display:inline-block;flex:none}
-.st-frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.st-frm label{display:flex;flex-direction:column;gap:4px;font-size:13px}
-.st-ed{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px}@media(max-width:640px){.st-ed{grid-template-columns:minmax(0,1fr)}}
-.st-row{display:flex;gap:6px;align-items:center;margin:4px 0}.st-row select{flex:1;min-width:0}.st-row input{width:64px}
+.st-card svg.g{width:100%;height:auto;background:#f6f5f1;border-radius:10px}
+.st-chips{display:flex;flex-wrap:wrap;gap:4px}.st-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 6px;border-radius:8px;background:#f1efe8;color:#2c2c2a}
+.st-sw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);display:inline-block;flex:none;vertical-align:-3px;overflow:hidden}
+.st-frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.st-frm label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.st-ed{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}@media(max-width:760px){.st-ed{grid-template-columns:minmax(0,1fr)}}
+.st-row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:nowrap}.st-row select{flex:1;min-width:0}.st-row input[type=number]{width:70px}
+.st-seg{display:inline-flex;gap:4px;flex-wrap:wrap}.st-seg button.on{background:#185FA5;color:#fff;border-color:#185FA5}
 .st-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
 .st-pc{display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px 8px;cursor:pointer;background:var(--card,#fff);font-size:13px}
 .st-pc.on{outline:2px solid #185FA5}.st-ai{background:#FAECE7;color:#712B13;border-radius:12px;padding:10px 12px;font-size:14px}
+.st-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.st-tools .btn{padding:6px 10px}
 `; document.head.appendChild(s); }
-async function stLoad(force){ if(S.stPal&&!force) return S.stPal; const r=await rpc("fx_dyed_palette"); const M=new Map((r.colors||[]).map(c=>[c.c,c])); S.stPal={...r,M}; return S.stPal; }
-function stCol(code){ const P=S.stPal; if(!P) return null; if(String(code).startsWith("N")){ const n=(S.stCur&&S.stCur.new_colors||[]).find(x=>x.id===code); return n?{c:code,n:n.name,hex:n.hex,tcx:n.tcx,isNew:true,st:{}}:null; } return P.M.get(String(code))||null; }
-function stHex(code,d){ if(String(code).startsWith("N")){ const n=((d&&d.new_colors)||[]).find(x=>x.id===code); return n?n.hex:"#cccccc"; } const c=S.stPal&&S.stPal.M.get(String(code)); return c?c.hex:"#cccccc"; }
-function stName(code,d){ if(String(code).startsWith("N")){ const n=((d&&d.new_colors)||[]).find(x=>x.id===code); return n?`${n.name} (جديد${n.tcx?` · ${n.tcx}`:""})`:"لون جديد"; } const c=S.stPal&&S.stPal.M.get(String(code)); return c?c.n:String(code); }
-function stSVG(d,w){
-  const R=(d.repeat||[]).filter(x=>+x.n>0), T=R.reduce((a,x)=>a+ +x.n,0)||1, k=Math.max(1.2,Math.min(6,220/(T*2.4))), P=d.parts||{};
-  const bands=(h,ox)=>{ let y=0,s=""; while(y<h){ for(const x of R){ const hh=x.n*k; s+=`<rect x="0" y="${y.toFixed(1)}" width="240" height="${(hh+0.6).toFixed(1)}" fill="${stHex(x.c,d)}"/>`; y+=hh; if(y>=h) break; } } return s; };
-  const part=(p,path,id)=>{ const v=P[p]; if(!v||v==="body") return `<clipPath id="${id}"><path d="${path}"/></clipPath><g clip-path="url(#${id})">${bands(260)}</g>`; return `<path d="${path}" fill="${stHex(v,d)}"/>`; };
-  const u="s"+Math.random().toString(36).slice(2,7), ol=`fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"`;
-  if(d.model==="fabric") return `<svg viewBox="0 0 240 240" ${w?`width="${w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}"><clipPath id="${u}"><rect x="10" y="10" width="220" height="220" rx="6"/></clipPath><g clip-path="url(#${u})">${bands(260)}</g><rect x="10" y="10" width="220" height="220" rx="6" ${ol}/></svg>`;
-  const body="M70 22 L96 14 Q120 30 144 14 L170 22 L170 236 L70 236 Z", sl="M70 22 L96 14 L70 22 L24 52 L44 88 L70 72 Z M170 22 L216 52 L196 88 L170 72 Z", col=d.model==="polo"?"M96 14 Q120 30 144 14 L150 20 Q120 44 90 20 Z":"M96 14 Q120 30 144 14 L148 18 Q120 38 92 18 Z", pk="M114 26 L126 26 L126 70 L114 70 Z";
-  return `<svg viewBox="0 0 240 240" ${w?`width="${w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}"><clipPath id="${u}b"><path d="${body}"/></clipPath><g clip-path="url(#${u}b)">${bands(260)}</g>${part("sleeve","M70 22 L24 52 L44 88 L70 72 Z M170 22 L216 52 L196 88 L170 72 Z",u+"s")}
-   ${d.model==="polo"&&P.placket?`<path d="${pk}" fill="${stHex(P.placket==="body"?R[0]&&R[0].c:P.placket,d)}"/>`:""}<path d="${col}" fill="${stHex(P.collar&&P.collar!=="body"?P.collar:(R[0]||{}).c,d)}"/>
-   <path d="M70 22 L96 14 Q120 30 144 14 L170 22 L216 52 L196 88 L170 72 L170 236 L70 236 L70 72 L44 88 L24 52 Z" ${ol}/></svg>`;
-}
-function stNeed(d){ const P=S.stPal, q=+d.qty||0, R=(d.repeat||[]).filter(x=>+x.n>0), T=R.reduce((a,x)=>a+ +x.n,0)||1, pp=d.parts||{}, sh=new Map(); let body=0.8;
-  const add=(c,v)=>sh.set(c,(sh.get(c)||0)+v);
-  if(d.model!=="fabric"){ const sl=pp.sleeve, co=pp.collar, pk=pp.placket; if(sl&&sl!=="body"){ add(sl,0.14); } else body+=0.14; if(co&&co!=="body") add(co,0.04); else body+=0.04; if(d.model==="polo"&&pk&&pk!=="body") add(pk,0.02); else body+=0.02; } else body=1;
-  R.forEach(x=>add(x.c,body*x.n/T));
-  return [...sh.entries()].map(([c,s])=>{ const col=stCol(c)||{}, kg=Math.ceil(q*s*1.03), av=String(c).startsWith("N")?0:+((col.st||{})[d.count]||0); return {c,s,kg,av,newc:String(c).startsWith("N"),short:Math.max(0,kg-av)}; }); }
-function stStatus(d){ const N=stNeed(d); if(N.some(x=>x.newc)) return ["محتاج صباغة","#FAEEDA","#633806"]; const s=N.filter(x=>x.short>0).length; return s?[`ناقص ${s} لون`,"#FCEBEB","#791F1F"]:["متاح في المخزن","#EAF3DE","#27500A"]; }
+async function stLoad(force){ if(S.stPal&&!force) return S.stPal; const r=await rpc("fx_dyed_palette");
+  const M=new Map((r.colors||[]).map(c=>[c.c,c])), CH=new Map((r.chaneh||[]).map(c=>[c.c,c])); S.stPal={...r,M,CH}; return S.stPal; }
+const stCntCode=c=>{ const m=String(c||"").match(/^(\d+)\/(\d+)/); return m?String(m[1]).padStart(3,"0")+"/"+String(m[2]).padStart(3,"0"):""; };
+const stCnt=c=>String(c||"").split(" ")[0];
+function stMix(a,b,t){ const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const A=p(a),B=p(b); return "#"+A.map((x,i)=>Math.round(x+(B[i]-x)*Math.max(0,Math.min(1,t))).toString(16).padStart(2,"0")).join(""); }
+function stInfo(code,d){ code=String(code); const P=S.stPal||{M:new Map(),CH:new Map()}, cnt=stCnt((d||{}).count);
+  if(code.startsWith("Y:")){ const y=P.CH.get(code)||{n:"شانيه",pct:50,tt:21,kg:0,cnt:""}; const col=y.tt==30, F=col?(ST_CHC[Object.keys(ST_CHC).find(k=>y.n.includes(k))]||"#888888"):ST_BK, p=col?0.55:(y.pct||50)/100;
+    return {kind:"chaneh",name:y.n,F,p,hex:stMix(ST_W,F,p),kg:y.cnt===cnt?+y.kg||0:0,ref:y.pct!=null?`${y.pct}%`:"شانيه ألوان"}; }
+  if(/^H\d/.test(code)){ const h=((d&&d.new_colors)||[]).find(x=>x.id===code)||{name:"شانيه مخصص",hex:"#888888",pct:30}; return {kind:"heather",name:`${h.name} ${h.pct}%`,F:h.hex,p:(+h.pct||30)/100,hex:stMix(ST_W,h.hex,(+h.pct||30)/100),kg:0,newc:true}; }
+  if(/^N\d/.test(code)){ const n=((d&&d.new_colors)||[]).find(x=>x.id===code)||{name:"لون جديد",hex:"#cccccc"}; return {kind:"new",name:`${n.name}${n.tcx?` · ${n.tcx}`:""}`,hex:n.hex,kg:0,newc:true}; }
+  const c=P.M.get(code)||{n:code,hex:"#cccccc",st:{}}; const kg=Object.entries(c.st||{}).filter(([k])=>stCnt(k)===cnt||k===((d||{}).count)).reduce((a,[,v])=>a+ +v,0);
+  return {kind:"dyed",name:c.n,hex:c.hex,kg,ref:c.ref}; }
+function stHeathDefs(codes,d,u,scale){ let s=""; [...new Set(codes)].forEach((c,i)=>{ const f=stInfo(c,d); if(f.kind!=="chaneh"&&f.kind!=="heather") return; const z=(scale||1)*6, lt=stMix(ST_W,f.F,Math.max(0,f.p-0.4)), dk=stMix(ST_W,f.F,Math.min(1,f.p+0.4));
+  const D=[[0.6,1.1],[3.4,0.4],[1.8,3.2],[4.6,2.6],[0.2,4.8],[2.9,5.1],[5.2,4.3],[1.1,2.2],[3.9,3.8],[5.5,0.9]];
+  s+=`<pattern id="${u}h${i}" patternUnits="userSpaceOnUse" width="${z}" height="${z}"><rect width="${z}" height="${z}" fill="${f.hex}"/>${D.map((p,j)=>`<rect x="${(p[0]*z/6).toFixed(2)}" y="${(p[1]*z/6).toFixed(2)}" width="${(z/5).toFixed(2)}" height="${(z/9).toFixed(2)}" fill="${j%2?dk:lt}"/>`).join("")}</pattern>`; }); return s; }
+function stFill(code,d,u,codes){ const f=stInfo(code,d); if(f.kind==="chaneh"||f.kind==="heather"){ const i=[...new Set(codes)].indexOf(String(code)); return `url(#${u}h${i})`; } return f.hex; }
+function stSwatch(code,d,sz){ sz=sz||16; const u="w"+Math.random().toString(36).slice(2,7); return `<svg class="st-sw" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><defs>${stHeathDefs([code],d,u,0.5)}</defs><rect width="${sz}" height="${sz}" fill="${stFill(code,d,u,[code])}"/></svg>`; }
+function stCodesOf(d){ const P=d.parts||{}; return [...((d.meta||{}).base_solid?[String(d.meta.base_solid)]:[]),...(d.repeat||[]).map(x=>String(x.c)),...Object.values(P).filter(v=>v&&v!=="body").map(String)]; }
+function stSVG(d,o){ o=o||{}; const tpl=ST_TPL[(o.base||stBase(d))]||ST_TPL.tee, R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, u="s"+Math.random().toString(36).slice(2,8), codes=stCodesOf(d);
+  const pxcm=o.fabric?(o.zoom||6):3.2, H=Math.max(1,R.reduce((a,x)=>a+x.n/cpc*pxcm,0)); let y=0, st="";
+  R.forEach(x=>{ const h=x.n/cpc*pxcm; st+=`<rect x="0" y="${y.toFixed(2)}" width="240" height="${(h+0.3).toFixed(2)}" fill="${stFill(x.c,d,u,codes)}"/>`; y+=h; });
+  const defs=`<defs>${stHeathDefs(codes,d,u,o.fabric?1:0.6)}<pattern id="${u}st" patternUnits="userSpaceOnUse" width="240" height="${H.toFixed(2)}">${st}</pattern></defs>`;
+  if(o.fabric) return `<svg class="g" viewBox="0 0 240 240" role="img" aria-label="قطعة القماش">${defs}<rect width="240" height="240" fill="url(#${u}st)"/><rect width="240" height="240" fill="none" stroke="rgba(0,0,0,.25)"/></svg>`;
+  const en=new Set(stParts(d)), P=d.parts||{}, first=R[0]?R[0].c:"";
+  const fillP=k=>{ const v=P[k]; if(v==="body"||(!v&&!ST_TRIM.has(k))) return `url(#${u}st)`; return stFill(v||first,d,u,codes); };
+  const bs=(d.meta||{}).base_solid; let g=`<path d="${tpl.body}" fill="${bs?stFill(bs,d,u,codes):`url(#${u}st)`}"/>`;
+  Object.entries(tpl.parts).forEach(([k,[l,p]])=>{ if(!en.has(k)) return; g+=`<path d="${p}" fill="${fillP(k)}" stroke="rgba(0,0,0,.28)" stroke-width="0.8"/>`; });
+  return `<svg class="g" viewBox="0 -14 240 276" ${o.w?`width="${o.w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}">${defs}${g}<path d="${tpl.body}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`; }
+function stModel(d){ return ((S.stPal&&S.stPal.models)||[]).find(m=>m.code===d.model)||{code:d.model,base:ST_TPL[d.model]?d.model:"tee",parts:["sleeve","collar","hem"]}; }
+const stBase=d=>stModel(d).base;
+const stParts=d=>{ const m=stModel(d), tpl=ST_TPL[m.base]||ST_TPL.tee; const L=(d.meta&&Array.isArray(d.meta.parts_on))?d.meta.parts_on:(m.parts||[]); return L.filter(k=>tpl.parts[k]); };
+function stNeed(d){ const q=+d.qty||0, R=(d.repeat||[]).filter(x=>+x.n>0), T=R.reduce((a,x)=>a+ +x.n,0)||1, P=d.parts||{}, sh=new Map(), en=stParts(d), first=R[0]?R[0].c:"";
+  const share={sleeve:0.16,hood:0.12,pants:0.45,collar:0.03,hem:0.02,cuff:0.02,rib:0.04,waist:0.03,placket:0.01,zip:0,yoke:0.18,chest:0.05,side:0.06,pocket:0.04};
+  let body=1; const add=(c,v)=>sh.set(String(c),(sh.get(String(c))||0)+v);
+  const bs=(d.meta||{}).base_solid; let striped=0;
+  en.forEach(k=>{ const s=share[k]||0, v=P[k]; if(v==="body"||(!v&&!ST_TRIM.has(k))){ striped+=s; return; } body-=s; add(v||first,s); });
+  if(bs){ body-=striped; add(bs,Math.max(0.05,body)); R.forEach(x=>add(x.c,Math.max(0.01,striped)*x.n/T)); } else R.forEach(x=>add(x.c,Math.max(0.1,body)*x.n/T)); const tot=[...sh.values()].reduce((a,b)=>a+b,0)||1;
+  return [...sh.entries()].map(([c,s])=>{ const f=stInfo(c,d), kg=Math.ceil(q*s/tot*1.03); return {c,s:s/tot,kg,av:f.kg||0,newc:!!f.newc,short:f.newc?kg:Math.max(0,kg-(f.kg||0)),f}; }); }
+function stStatus(d){ const N=stNeed(d); if(N.some(x=>x.newc)) return ["محتاج صباغة / تصنيع","#FAEEDA","#633806"]; const s=N.filter(x=>x.short>0).length; return s?[`ناقص ${s} لون`,"#FCEBEB","#791F1F"]:["متاح في المخزن","#EAF3DE","#27500A"]; }
 function stFit(d,F){ const R=d.repeat||[]; const T=R.reduce((a,x)=>a+ +x.n,0); if(!F||!T||F%T===0) return d;
   const divs=[]; for(let i=2;i<=F;i++) if(F%i===0) divs.push(i); const D=divs.reduce((b,x)=>Math.abs(x-T)<Math.abs(b-T)?x:b,divs[0]||T);
   let N=R.map(x=>Math.max(1,Math.round(x.n*D/T))); let diff=D-N.reduce((a,b)=>a+b,0), i=0; while(diff!==0&&i<500){ const j=N.indexOf(Math.max(...N)); if(diff>0){ N[j]++; diff--; } else if(N[j]>1){ N[j]--; diff++; } i++; }
   return {...d,repeat:R.map((x,j)=>({...x,n:N[j]})),fitted:true}; }
+function stAvail(count,min){ const P=S.stPal, cnt=stCnt(count), out=[];
+  P.M.forEach(c=>{ const kg=Object.entries(c.st||{}).filter(([k])=>stCnt(k)===cnt).reduce((a,[,v])=>a+ +v,0); if(kg>=(min||0.01)) out.push({c:c.c,n:c.n,ref:c.ref,hex:c.hex,kg,kind:"dyed"}); });
+  P.CH.forEach(y=>{ if(y.cnt===cnt&&+y.kg>=(min||0.01)) out.push({c:y.c,n:y.n,ref:y.pct!=null?y.pct+"%":"",kg:+y.kg,kind:"chaneh",pct:y.pct}); });
+  return out.sort((a,b)=>b.kg-a.kg); }
 async function stSample(){ if(S._smp!==undefined) return S._smp; S._smp=null; try{ if(window.claude&&window.claude.use) S._smp=await window.claude.use("sample"); }catch(e){ S._smp=null; } return S._smp; }
-function stPalText(count,limit){ const L=[...S.stPal.M.values()].map(c=>({c,kg:+((c.st||{})[count]||0)})).filter(x=>x.kg>=(limit||15)).sort((a,b)=>b.kg-a.kg).slice(0,90);
-  return L.map(x=>`${x.c.c}|${x.c.n}|${x.c.hex}|${Math.round(x.kg)}kg${x.c.tcx?`|TCX ${x.c.tcx}`:""}`).join("\n"); }
-async function stAsk(o){ /* o:{count,model,feeders,lock,src,maxc,idea,n,base,img} */
+async function stAsk(o){
   const smp=await stSample(); if(!smp) throw new Error("no_claude");
-  const pal=stPalText(o.count, o.qty?Math.min(60,o.qty*0.05):15), allowNew=o.src==="new"||o.src==="img";
-  const parts=(ST_MODELS[o.model].parts||[]).map(p=>p[0]);
+  const cnt=stCnt(o.count), A=stAvail(cnt,o.qty?Math.min(60,o.qty*0.04):15), dy=A.filter(x=>x.kind==="dyed").slice(0,80), ch=A.filter(x=>x.kind==="chaneh");
+  const allowNew=o.src==="new"||o.src==="img", m=((S.stPal.models||[]).find(x=>x.code===o.model))||{name:"تيشيرت",base:"tee",parts:["sleeve","collar"]}, tpl=ST_TPL[m.base]||ST_TPL.tee;
+  const parts=(m.parts||[]).filter(k=>tpl.parts[k]), cpc=o.cpc||6;
   const base=o.base?JSON.stringify({repeat:o.base.repeat,parts:o.base.parts,new_colors:o.base.new_colors||[]}):"";
-  const prompt=`You are a senior knitwear colour designer for a circular-knitting fabric mill in Egypt (Soffar Group). Design yarn-dyed stripe colourways for a ${ST_MODELS[o.model].n} (${o.model}) knitted from ${o.count} dyed cotton yarn on a circular machine with ${o.feeders} feeders.
-A stripe repeat is a list of {c: colour code, n: number of feeders}. The total feeders in one repeat MUST divide ${o.feeders} exactly (use totals like ${[...Array(o.feeders).keys()].map(i=>i+1).filter(i=>o.feeders%i===0&&i>=4&&i<=o.feeders).slice(0,10).join(", ")}). Each stripe n is a whole number >= 1.
-Garment parts: ${parts.length?parts.join(", ")+" — each is either \"body\" (same stripes as the body) or one solid colour code.":"none (fabric only)."}
-Available dyed yarn in stock for ${o.count} (code|name in Arabic|approx hex|kg in stock):
-${pal}
-Rules: ${allowNew?"Prefer stock colours. You MAY add up to 2 new colours that must be dyed; give each an id N1, N2 with Arabic name, hex and the closest Pantone TCX code (format 00-0000).":"Use ONLY codes from the stock list above. No new colours."}${o.maxc?` Use at most ${o.maxc} colours per design.`:""}
-${o.lock==="model"&&base?`LOCKED MODEL: keep exactly this repeat structure (same number of stripes, same n values, same part assignments to body/solid); change only the colours. Base: ${base}`:""}
+  const prompt=`You are a bold, commercially sharp knitwear colour designer for Soffar Group, a circular-knitting mill in Egypt, designing for the 2027-2028 seasons.
+Design yarn-dyed stripe fabrics for a "${m.name}" (template ${m.base}) knitted ONLY from ${cnt} yarn (one yarn count per design, never mix counts) on a circular machine with ${o.feeders} feeders, ${cpc} courses per cm (so a stripe of n feeders is n/${cpc} cm wide).
+A stripe repeat is a list of {c: colour code, n: feeders}. The repeat total MUST divide ${o.feeders} exactly (allowed totals: ${[...Array(o.feeders).keys()].map(i=>i+1).filter(i=>o.feeders%i===0&&i>=4).join(", ")}). Each n is a whole number >= 1.
+Garment parts you may treat: ${parts.length?parts.map(k=>`${k} (${tpl.parts[k][0]})`).join(", ")+'. Each part is "body" (same stripe fabric) or one colour code (solid).':"none (fabric only)."}
+Dyed colours in stock for ${cnt} (code|Arabic name|approx hex|kg):
+${dy.map(x=>`${x.c}|${x.n}|${x.hex}|${Math.round(x.kg)}kg`).join("\n")}
+Melange (شانيه) yarns in stock for ${cnt} — percent = share of black fibre in white unless it is a coloured melange (code|name|kg):
+${ch.length?ch.map(x=>`${x.c}|${x.n}|${Math.round(x.kg)}kg`).join("\n"):"none in this count"}
+Rules: ${allowNew?"Prefer stock. You MAY add up to 2 new items: a new solid dye colour {id:N1,name,hex,tcx} and/or a custom melange {id:H1,name,hex (fibre colour),pct (fibre % 2-90)}.":"Use ONLY codes listed above. No new colours."}${o.maxc?` At most ${o.maxc} colours per design.`:""}
+Boldness ${o.bold||2}/3 (1 = safe commercial, 3 = daring, irregular widths, strong contrast, unexpected placements).${o.trends&&o.trends.length?` Directions: ${o.trends.join("، ")}.`:""}
+${o.lock==="model"&&base?`LOCKED MODEL: keep exactly this repeat structure (same stripes, same n values, same body/solid part assignments) and change only the colours. Base: ${base}`:""}
 ${o.lock==="colors"&&o.colors&&o.colors.length?`LOCKED COLOURS: use only these codes: ${o.colors.join(", ")}. Invent new stripe structures and part treatments.`:""}
-${o.img?"A reference image is attached: build the colourways from its palette, mapping to the nearest stock colours.":""}
-Brief from the planner (Arabic): ${o.idea||"تصميمات متنوعة تجارية للسوق المصري"}
-Make ${o.n||6} clearly different designs (vary stripe widths, rhythm, contrast, accent stripes, part treatments). Everything a person reads must be in Egyptian Arabic.
-Reply with JSON only: {"designs":[{"name":"short Arabic name","idea":"one Arabic sentence why it sells","repeat":[{"c":"code","n":4}],"parts":{${parts.map(p=>`"${p}":"body or code"`).join(",")}},"new_colors":[{"id":"N1","name":"","hex":"#000000","tcx":"00-0000"}]}]}`;
+${o.img?"A reference image is attached: build colourways from its palette mapped to the nearest stock colours.":""}
+Planner brief (Arabic): ${o.idea||"تصميمات متنوعة تجارية للسوق المصري"}
+Make ${o.n||6} clearly different designs. Everything a person reads must be in Egyptian Arabic. Be honest that trends are directions, not guaranteed forecasts.
+Reply with JSON only: {"designs":[{"name":"","idea":"one Arabic sentence","repeat":[{"c":"code","n":4}],"parts":{${parts.map(p=>`"${p}":"body or code"`).join(",")}},"new_colors":[]}]}`;
   const opts={modelTier:"default"}; if(o.img){ try{ const lim=await smp.limits(); if(lim&&lim.images) opts.images=[o.img]; }catch(e){} }
-  const r=await smp.json(prompt,opts);
-  const valid=new Set([...S.stPal.M.keys()]);
-  return ((r&&r.designs)||[]).map(x=>{ const nc=(Array.isArray(x.new_colors)?x.new_colors:[]).filter(n=>n&&/^N\d$/.test(n.id)&&/^#[0-9a-fA-F]{6}$/.test(n.hex||"")).slice(0,2); const ok=c=>valid.has(String(c))||nc.some(n=>n.id===c);
+  const r=await smp.json(prompt,opts); const valid=new Set(A.map(x=>String(x.c)));
+  return ((r&&r.designs)||[]).map(x=>{ const nc=(Array.isArray(x.new_colors)?x.new_colors:[]).filter(n=>n&&/^[NH]\d$/.test(n.id)&&/^#[0-9a-fA-F]{6}$/.test(n.hex||"")).slice(0,2).map(n=>n.id[0]==="H"?{id:n.id,name:String(n.name||"شانيه").slice(0,30),hex:n.hex,pct:Math.max(2,Math.min(90,Math.round(+n.pct||30)))}:{id:n.id,name:String(n.name||"لون").slice(0,30),hex:n.hex,tcx:/^\d{2}-\d{4}$/.test(n.tcx||"")?n.tcx:""});
+    const ok=c=>valid.has(String(c))||nc.some(n=>n.id===c);
     let rep=(Array.isArray(x.repeat)?x.repeat:[]).map(s=>({c:String(s.c),n:Math.max(1,Math.round(+s.n||1))})).filter(s=>ok(s.c));
     if(o.lock==="model"&&o.base){ const B=o.base.repeat; rep=B.map((b,i)=>({c:rep[i]&&ok(rep[i].c)?rep[i].c:b.c,n:b.n})); }
     const pr={}; parts.forEach(p=>{ const v=x.parts&&x.parts[p]; pr[p]=v&&v!=="body"&&ok(String(v))?String(v):"body"; });
-    return stFit({name:String(x.name||"تصميم").slice(0,60),idea:String(x.idea||"").slice(0,240),repeat:rep,parts:pr,new_colors:nc,model:o.model,count:o.count,feeders:o.feeders,qty:o.qty,source:"ai"},o.feeders); }).filter(d=>d.repeat.length);
-}
+    return stFit({name:String(x.name||"تصميم").slice(0,60),idea:String(x.idea||"").slice(0,240),repeat:rep,parts:pr,new_colors:nc,model:o.model,count:cnt,feeders:o.feeders,qty:o.qty,source:"ai",meta:{cpc,parts_on:parts}},o.feeders); }).filter(d=>d.repeat.length); }
 function stAiErr(e){ const c=e&&(e.code||e.message)||""; return /no_claude/.test(c)?"الابتكار بـ Claude بيشتغل لما البرنامج يتفتح جوه Claude بس. تقدر تصمم بإيدك من «تصميم جديد».":/not_granted/.test(c)?"لازم توافق إن الصفحة تسأل Claude (من رسالة الموافقة).":/rate_limited/.test(c)?"Claude مشغول دلوقتي، جرّب كمان شوية.":"Claude مرجّعش تصميمات صالحة. جرّب تاني أو غيّر الفكرة."; }
 
 async function viewStudio(){
   navRecord(); extCss(); stCss(); const v=$("#view"), t=S.stTab||"ai";
-  v.innerHTML=header("استوديو تصميم الألوان",refreshBtn())+`<div class="sub">تصميمات سترايب من ألوان الغزل الموجودة في المخزن، بإيدك أو بالابتكار مع Claude. التصميم المحفوظ يوصل للمبيعات ويتعرض على العميل.</div><div class="qd-tabs ex-tabs" id="st_t"></div><div id="st_b"><div class="state">بيحمّل الألوان…</div></div>`;
+  v.innerHTML=header("استوديو تصميم الألوان",refreshBtn())+`<div class="sub">تصميمات سترايب من ألوان الغزل والشانيه الموجودين في المخزن، بإيدك أو بالابتكار مع Claude. نمرة واحدة في كل تصميم.</div><div class="qd-tabs ex-tabs" id="st_t"></div><div id="st_b"><div class="state">بيحمّل الألوان…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.stPal=null; viewStudio(); };
-  $("#st_t").innerHTML=[["ai","ابتكار"],["lib","مكتبة التصميمات"],["col","كارتيلة ألوان الغزل"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
+  $("#st_t").innerHTML=[["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
   $("#st_t").querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{ S.stTab=b.dataset.tt; viewStudio(); });
   try{ await stLoad(); }catch(e){ $("#st_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  if(t==="lib") return stLib($("#st_b")); if(t==="col") return stColors($("#st_b"));
-  stAiForm($("#st_b"));
-}
+  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="col") return stColors(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
+const stModelOpts=sel=>((S.stPal.models||[]).filter(m=>m.active||m.code===sel)).map(m=>`<option value="${esc(m.code)}" ${m.code===sel?"selected":""}>${esc(m.name)}</option>`).join("");
 function stAiForm(box){
-  const P=S.stPal, o=S.stOpt=S.stOpt||{count:(P.counts[0]||{}).c||"",model:"tee",feeders:96,lock:"free",src:"stock",maxc:4,idea:"",n:6,qty:1000,colors:[]};
+  const P=S.stPal, o=S.stOpt=S.stOpt||{count:(P.counts[0]||{}).c||"24/1",model:"round",feeders:96,cpc:6,lock:"free",src:"stock",maxc:4,idea:"",n:6,qty:1000,colors:[],bold:2,trends:[]};
   box.innerHTML=`<section class="card" style="padding:12px"><div class="st-frm">
-    <label>النمرة<select id="so_c">${P.counts.map(c=>`<option value="${esc(c.c)}" ${c.c===o.count?"selected":""}>${esc(c.c)} · ${c.n} لون · ${fmt(c.kg)} كجم</option>`).join("")}</select></label>
-    <label>الموديل<select id="so_m">${Object.entries(ST_MODELS).map(([k,m])=>`<option value="${k}" ${k===o.model?"selected":""}>${m.n}</option>`).join("")}</select></label>
-    <label>عدد المغذيات في الماكينة<input id="so_f" type="number" min="12" step="1" value="${o.feeders}"></label>
+    <label>النمرة (واحدة بس)<select id="so_c">${P.counts.filter(c=>c.kg>0).map(c=>`<option value="${esc(c.c)}" ${c.c===o.count?"selected":""}>${esc(c.c)} · ${c.n} صنف · ${fmt(c.kg)} كجم</option>`).join("")}</select></label>
+    <label>الموديل<select id="so_m">${stModelOpts(o.model)}</select></label>
+    <label>المغذيات في الماكينة<input id="so_f" type="number" min="12" step="1" value="${o.feeders}"></label>
+    <label>صفوف في السم<input id="so_cp" type="number" min="1" step="0.5" value="${o.cpc}"></label>
     <label>كمية القماش كجم<input id="so_q" type="number" step="100" value="${o.qty}"></label>
-    <label>الألوان<select id="so_s"><option value="stock" ${o.src==="stock"?"selected":""}>من المخزن بس</option><option value="new" ${o.src==="new"?"selected":""}>المخزن + ألوان جديدة تتصبغ</option><option value="img" ${o.src==="img"?"selected":""}>من صورة (عميل أو موضة)</option></select></label>
+    <label>الألوان<select id="so_s"><option value="stock" ${o.src==="stock"?"selected":""}>من المخزن بس</option><option value="new" ${o.src==="new"?"selected":""}>المخزن + ألوان وشانيه جديد</option><option value="img" ${o.src==="img"?"selected":""}>من صورة (عميل أو موضة)</option></select></label>
     <label>القفل<select id="so_l"><option value="free" ${o.lock==="free"?"selected":""}>حر: موديل وألوان</option><option value="colors" ${o.lock==="colors"?"selected":""}>ثبّت الألوان اللي هختارها</option></select></label>
+    <label>الجرأة<select id="so_b"><option value="1" ${o.bold==1?"selected":""}>تجاري آمن</option><option value="2" ${o.bold==2?"selected":""}>متوازن</option><option value="3" ${o.bold==3?"selected":""}>جريء ومبتكر</option></select></label>
     <label>أقصى عدد ألوان<input id="so_x" type="number" min="2" max="8" step="1" value="${o.maxc}"></label>
     <label>عدد التصميمات<input id="so_n" type="number" min="2" max="8" step="1" value="${o.n}"></label></div>
-    <label style="display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13px">الفكرة (اكتب بكلامك)<textarea id="so_i" rows="2" placeholder="تيشيرت شبابي صيفي، سترايب عريض، طابع بحري">${esc(o.idea||"")}</textarea></label>
+    <div style="margin-top:8px"><div class="sub">اتجاهات 2027–2028 (اختار اللي تحبه):</div><div class="st-seg" id="so_tr">${ST_TRENDS.map(t=>`<button class="btn sm ${o.trends.includes(t)?"on":""}" data-tr="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
+    <label style="display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13px">الفكرة (اكتب بكلامك)<textarea id="so_i" rows="2" placeholder="هودي شبابي شتوي، شانيه رمادي مع قلم أصفر جريء">${esc(o.idea||"")}</textarea></label>
     <div id="so_img" style="margin-top:8px;${o.src==="img"?"":"display:none"}"><input type="file" id="so_if" accept="image/*"> <span class="sub">الصورة بتتبعت لـ Claude يطلّع منها الألوان</span></div>
-    <div id="so_cols" style="margin-top:8px;${o.lock==="colors"?"":"display:none"}"><div class="sub">اختار الألوان اللي تتثبت:</div><div class="st-chips" id="so_cl"></div><button class="btn sm" id="so_pick">+ اختار ألوان</button></div>
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="so_go">ابتكر تصميمات مع Claude</button><button class="btn" id="so_man">تصميم جديد بإيدي</button></div><div id="so_m2"></div></section>
-   <div id="so_res" style="margin-top:12px">${S.stRes&&S.stRes.length?"":`<div class="state"><strong>اكتب الفكرة واضغط «ابتكر»</strong><span>Claude هيقترح تصميمات من ألوان المخزن، والبرنامج يتأكد من الأرصدة والمغذيات قبل ما يعرضها.</span></div>`}</div>`;
-  const sync=()=>{ Object.assign(o,{count:$("#so_c").value,model:$("#so_m").value,feeders:Math.max(12,Math.round(+$("#so_f").value||96)),qty:+$("#so_q").value||1000,src:$("#so_s").value,lock:$("#so_l").value,maxc:+$("#so_x").value||4,n:Math.min(8,Math.max(2,+$("#so_n").value||6)),idea:$("#so_i").value}); $("#so_img").style.display=o.src==="img"?"":"none"; $("#so_cols").style.display=o.lock==="colors"?"":"none"; };
+    <div id="so_cols" style="margin-top:8px;${o.lock==="colors"?"":"display:none"}"><div class="sub">الألوان اللي تتثبت:</div><div class="st-chips" id="so_cl"></div><button class="btn sm" id="so_pick">+ اختار ألوان</button></div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="so_go">ابتكر تصميمات مع Claude</button><button class="btn" id="so_man">تصميم جديد بإيدي</button></div><div class="sub" style="margin-top:6px">اتجاهات الموضة اللي Claude بيستخدمها أفكار مبنية على اتجاهات معروفة لحد منتصف 2026، مش توقعات مؤكدة.</div></section>
+   <div id="so_res" style="margin-top:12px">${S.stRes&&S.stRes.length?"":`<div class="state"><strong>اكتب الفكرة واضغط «ابتكر»</strong><span>Claude هيقترح من الألوان والشانيه اللي في النمرة دي، والبرنامج يتأكد من الأرصدة والمغذيات قبل ما يعرض.</span></div>`}</div>`;
+  const sync=()=>{ Object.assign(o,{count:$("#so_c").value,model:$("#so_m").value,feeders:Math.max(12,Math.round(+$("#so_f").value||96)),cpc:Math.max(1,+$("#so_cp").value||6),qty:+$("#so_q").value||1000,src:$("#so_s").value,lock:$("#so_l").value,bold:+$("#so_b").value||2,maxc:+$("#so_x").value||4,n:Math.min(8,Math.max(2,+$("#so_n").value||6)),idea:$("#so_i").value}); $("#so_img").style.display=o.src==="img"?"":"none"; $("#so_cols").style.display=o.lock==="colors"?"":"none"; };
   box.querySelectorAll("select,input,textarea").forEach(e=>e.addEventListener("change",sync));
-  const drawCl=()=>{ $("#so_cl").innerHTML=o.colors.map(c=>`<span class="st-chip"><span class="st-dot" style="background:${stHex(c)}"></span>${esc(stName(c))}</span>`).join("")||`<span class="sub">لسه مفيش</span>`; }; drawCl();
-  $("#so_pick").onclick=()=>stPickColors(o.count,o.colors,L=>{ o.colors=L; drawCl(); });
-  $("#so_man").onclick=()=>{ sync(); const first=[...S.stPal.M.values()].filter(c=>+((c.st||{})[o.count]||0)>50).slice(0,3).map(c=>c.c); stEditor({model:o.model,count:o.count,feeders:o.feeders,qty:o.qty,name:"تصميم جديد",repeat:[{c:first[0]||"353",n:8},{c:first[1]||"391",n:4},{c:first[2]||"349",n:4}],parts:{sleeve:"body",collar:first[0]||"353",placket:"body"},new_colors:[],source:"manual"}); };
+  box.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ const t=b.dataset.tr, i=o.trends.indexOf(t); i>=0?o.trends.splice(i,1):o.trends.push(t); b.classList.toggle("on"); });
+  const drawCl=()=>{ $("#so_cl").innerHTML=o.colors.map(c=>`<span class="st-chip">${stSwatch(c,{count:o.count})}${esc(stInfo(c,{count:o.count}).name)}</span>`).join("")||`<span class="sub">لسه مفيش</span>`; }; drawCl();
+  $("#so_pick").onclick=()=>{ sync(); stPickColors(o.count,o.colors,L=>{ o.colors=L; drawCl(); }); };
+  $("#so_man").onclick=()=>{ sync(); const A=stAvail(o.count,50); const f=i=>(A[i]||A[0]||{c:""}).c; S.stCur={model:o.model,count:stCnt(o.count),feeders:o.feeders,qty:o.qty,name:"تصميم جديد",repeat:[{c:f(0),n:12},{c:f(1),n:6},{c:f(2),n:6}],parts:{},new_colors:[],source:"manual",meta:{cpc:o.cpc,mode:"man",unit:"cm"}}; S.stHist=[]; S.stRedo=[]; S.stTab="ed"; viewStudio(); };
   $("#so_go").onclick=async()=>{ sync(); if(o.lock==="colors"&&o.colors.length<2) return toast("اختار لونين على الأقل",true); const f=$("#so_if")&&$("#so_if").files[0]; if(o.src==="img"&&!f) return toast("ارفع صورة الأول",true);
     $("#so_go").disabled=true; $("#so_res").innerHTML=`<div class="st-ai">Claude بيفكر في ${o.n} تصميمات… ممكن ياخد نص دقيقة.</div>`;
     try{ S.stRes=await stAsk({...o,img:f||null}); stRes(); }catch(e){ $("#so_res").innerHTML=`<div class="msg err">${esc(stAiErr(e))}</div>`; } finally{ if($("#so_go")) $("#so_go").disabled=false; } };
-  if(S.stRes&&S.stRes.length) stRes();
-}
-function stCardHTML(d,i,act){ const st=stStatus(d), cs=[...new Set((d.repeat||[]).map(x=>x.c))];
+  if(S.stRes&&S.stRes.length) stRes(); }
+function stCardHTML(d,act){ const st=stStatus(d), cs=[...new Set(stCodesOf(d))], cpc=+((d.meta||{}).cpc)||6, T=(d.repeat||[]).reduce((a,x)=>a+ +x.n,0);
   return `<div class="st-card">${stSVG(d)}<div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${esc(d.name||d.no||"تصميم")}</b><span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span></div>
-   ${d.idea?`<div class="sub" style="font-size:12px">${esc(d.idea)}</div>`:""}<div class="st-chips">${cs.map(c=>`<span class="st-chip"><span class="st-dot" style="background:${stHex(c,d)}"></span>${esc(stName(c,d))}</span>`).join("")}</div>
-   <div class="sub" style="font-size:12px">${(d.repeat||[]).length} قلم · تكرار ${(d.repeat||[]).reduce((a,x)=>a+ +x.n,0)} مغذي${d.fitted?" · اتظبط على المغذيات":""}${d.no?` · ${esc(d.no)}`:""}</div>
+   ${d.idea?`<div class="sub" style="font-size:12px">${esc(d.idea)}</div>`:""}<div class="st-chips">${cs.map(c=>`<span class="st-chip">${stSwatch(c,d)}${esc(stInfo(c,d).name)}</span>`).join("")}</div>
+   <div class="sub" style="font-size:12px">${esc(stModel(d).name||"")} · ${esc(stCnt(d.count))} · ${(d.repeat||[]).length} قلم · تكرار ${T} مغذي = ${Math.round(T/cpc*10)/10} سم${d.no?` · ${esc(d.no)}`:""}</div>
    <div class="row" style="gap:6px;flex-wrap:wrap">${act}</div></div>`; }
 function stRes(){ const R=S.stRes||[], box=$("#so_res"); if(!box) return;
-  box.innerHTML=R.length?`<div class="st-grid">${R.map((d,i)=>stCardHTML(d,i,`<button class="btn sm primary" data-ro="${i}">افتح وعدّل</button><button class="btn sm" data-rv="${i}">بدائل ألوان</button>`)).join("")}</div>`:`<div class="msg err">مفيش تصميمات صالحة.</div>`;
-  box.querySelectorAll("[data-ro]").forEach(b=>b.onclick=()=>stEditor(R[+b.dataset.ro]));
+  box.innerHTML=R.length?`<div class="st-grid">${R.map((d,i)=>stCardHTML(d,`<button class="btn sm primary" data-ro="${i}">افتح في لوحة التصميم</button><button class="btn sm" data-rv="${i}">بدائل ألوان</button>`)).join("")}</div>`:`<div class="msg err">مفيش تصميمات صالحة.</div>`;
+  box.querySelectorAll("[data-ro]").forEach(b=>b.onclick=()=>stOpen(R[+b.dataset.ro]));
   box.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>stVariants(R[+b.dataset.rv])); }
+function stOpen(d){ S.stCur=JSON.parse(JSON.stringify(d)); S.stCur.meta=S.stCur.meta||{cpc:6}; S.stHist=[]; S.stRedo=[]; S.stTab="ed"; closeAllSheets(); if(S.tab!=="studio") goTab("studio"); else viewStudio(); }
 async function stVariants(d){ const o=S.stOpt||{}; toast("Claude بيطلّع بدائل ألوان للموديل ده…");
-  try{ const L=await stAsk({...o,model:d.model,count:d.count,feeders:d.feeders,qty:d.qty||o.qty,lock:"model",base:d,n:5,idea:`بدائل ألوان لنفس الموديل «${d.name||""}». ${o.idea||""}`}); S.stRes=[d,...L]; S.stTab="ai"; if(S.tab!=="studio"){ goTab("studio"); } else { closeAllSheets(); stAiForm($("#st_b")); } }catch(e){ toast(stAiErr(e),true); } }
-function stPickColors(count,cur,done){ const sel=new Set(cur); const L=[...S.stPal.M.values()].map(c=>({c,kg:+((c.st||{})[count]||0)})).filter(x=>x.kg>0).sort((a,b)=>b.kg-a.kg);
-  sheet(`<h2 style="margin:0 0 6px">اختار ألوان · ${esc(count)}</h2><input id="pk_q" placeholder="ابحث باسم اللون أو الكود" style="width:100%;margin-bottom:8px"><div class="st-pal" id="pk_l"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="pk_ok">تمام</button></div>`);
-  const draw=()=>{ const q=norm($("#pk_q").value||""); $("#pk_l").innerHTML=L.filter(x=>!q||norm(x.c.n+" "+x.c.c+" "+(x.c.ref||"")).includes(q)).map(x=>`<div class="st-pc ${sel.has(x.c.c)?"on":""}" data-pk="${esc(x.c.c)}"><span class="st-dot" style="width:22px;height:22px;background:${x.c.hex}"></span><span style="flex:1;min-width:0">${esc(x.c.n)} <span class="sub">${esc(x.c.ref||"")}</span></span><span class="num sub">${fmt(x.kg)}</span></div>`).join("");
+  try{ const L=await stAsk({...o,model:d.model,count:d.count,feeders:d.feeders||96,cpc:+((d.meta||{}).cpc)||6,qty:d.qty||o.qty||1000,lock:"model",base:d,n:5,idea:`بدائل ألوان لنفس الموديل «${d.name||""}». ${o.idea||""}`}); S.stRes=[d,...L]; S.stTab="ai"; closeAllSheets(); if(S.tab!=="studio") goTab("studio"); else viewStudio(); }catch(e){ toast(stAiErr(e),true); } }
+function stPickColors(count,cur,done){ const sel=new Set(cur); const L=stAvail(count);
+  sheet(`<h2 style="margin:0 0 6px">اختار ألوان · ${esc(stCnt(count))}</h2><input id="pk_q" placeholder="ابحث باسم اللون أو الكود أو نسبة الشانيه" style="width:100%;margin-bottom:8px"><div class="st-pal" id="pk_l"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="pk_ok">تمام</button></div>`);
+  const draw=()=>{ const q=norm($("#pk_q").value||""); $("#pk_l").innerHTML=L.filter(x=>!q||norm(x.n+" "+x.c+" "+(x.ref||"")).includes(q)).map(x=>`<div class="st-pc ${sel.has(x.c)?"on":""}" data-pk="${esc(x.c)}">${stSwatch(x.c,{count},24)}<span style="flex:1;min-width:0">${esc(x.n)} <span class="sub">${x.kind==="chaneh"?"شانيه":esc(x.ref||"")}</span></span><span class="num sub">${fmt(x.kg)}</span></div>`).join("");
     $("#pk_l").querySelectorAll("[data-pk]").forEach(e=>e.onclick=()=>{ const k=e.dataset.pk; sel.has(k)?sel.delete(k):sel.add(k); e.classList.toggle("on"); }); };
   $("#pk_q").oninput=draw; draw(); $("#pk_ok").onclick=()=>{ closeAllSheets(); done([...sel]); }; }
-function stEditor(d0){
-  const d=S.stCur=JSON.parse(JSON.stringify(d0)); d.parts=d.parts||{}; d.new_colors=d.new_colors||[];
-  const cnt=d.count, opts=sel=>{ const L=[...S.stPal.M.values()].map(c=>({c,kg:+((c.st||{})[cnt]||0)})).filter(x=>x.kg>0||x.c.c===sel).sort((a,b)=>b.kg-a.kg);
-    return d.new_colors.map(n=>`<option value="${n.id}" ${n.id===sel?"selected":""}>${esc(n.name)} · جديد</option>`).join("")+L.map(x=>`<option value="${esc(x.c.c)}" ${x.c.c===sel?"selected":""}>${esc(x.c.n)} · \u2068${esc(x.c.ref||"")}\u2069 · ${fmt(x.kg)} كجم</option>`).join(""); };
-  sheet(`<h2 style="margin:0 0 6px">${esc(d.no||"")} ${esc(d.name||"تصميم")}</h2><div class="st-ed"><div id="se_pv"></div><div>
-     <div class="st-frm"><label>الاسم<input id="se_n" value="${esc(d.name||"")}"></label><label>العميل (اختياري)<input id="se_cu" value="${esc(d.customer||"")}"></label><label>كمية القماش كجم<input id="se_q" type="number" step="100" value="${esc(d.qty||1000)}"></label><label>المغذيات<input id="se_f" type="number" value="${esc(d.feeders||96)}"></label></div>
-     <h3 class="ex-sec">التكرار (الأقلام)</h3><div id="se_r"></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" id="se_add">+ قلم</button><button class="btn sm" id="se_fit">ظبّط على المغذيات</button></div>
-     ${(ST_MODELS[d.model]||ST_MODELS.tee).parts.length?`<h3 class="ex-sec">التلبيس</h3><div class="st-frm">${ST_MODELS[d.model].parts.map(([p,l])=>`<label>${l}<select data-pp="${p}"><option value="body">نفس سترايب البدن</option>${opts(d.parts[p]&&d.parts[p]!=="body"?d.parts[p]:"")}</select></label>`).join("")}</div>`:""}
-     <h3 class="ex-sec">احتياج الغزل</h3><div id="se_need"></div>
-     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:8px">ملاحظة<input id="se_no" value="${esc(d.note||"")}"></label>
-     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="se_sv">احفظ</button><button class="btn" id="se_sh">احفظ وابعت للمبيعات</button><button class="btn" id="se_var">بدائل ألوان (Claude)</button></div></div></div>`);
-  document.querySelectorAll("[data-pp]").forEach(s=>{ if(d.parts[s.dataset.pp]&&d.parts[s.dataset.pp]!=="body") s.value=d.parts[s.dataset.pp]; s.onchange=()=>{ d.parts[s.dataset.pp]=s.value; draw(); }; });
-  const rows=()=>{ $("#se_r").innerHTML=d.repeat.map((x,i)=>`<div class="st-row"><span class="st-dot" style="width:22px;height:22px;background:${stHex(x.c,d)}"></span><select data-rc="${i}">${opts(x.c)}</select><input type="number" min="1" step="1" value="${x.n}" data-rn="${i}" aria-label="عدد المغذيات"><button class="btn sm" data-rx="${i}" aria-label="شيل القلم">×</button></div>`).join("");
-    document.querySelectorAll("[data-rc]").forEach(s=>s.onchange=()=>{ d.repeat[+s.dataset.rc].c=s.value; rows(); draw(); });
-    document.querySelectorAll("[data-rn]").forEach(s=>s.onchange=()=>{ d.repeat[+s.dataset.rn].n=Math.max(1,Math.round(+s.value||1)); d.fitted=false; draw(); });
-    document.querySelectorAll("[data-rx]").forEach(s=>s.onclick=()=>{ if(d.repeat.length>1){ d.repeat.splice(+s.dataset.rx,1); rows(); draw(); } }); };
-  const draw=()=>{ d.qty=+$("#se_q").value||0; d.feeders=Math.max(12,Math.round(+$("#se_f").value||96)); $("#se_pv").innerHTML=stSVG(d)+`<div class="sub" style="margin-top:4px">${esc(cnt||"")} · ${(ST_MODELS[d.model]||{}).n||""}</div>`;
+
+/* ---------- لوحة التصميم اليدوي ---------- */
+const ST_PRESETS={breton:["بريتون",[[0,8],[1,4]]],rugby:["رجبي",[[0,12],[1,12]]],pencil:["قلم رفيع",[[0,10],[1,1]]],block:["كولور بلوك",[[0,24],[1,24],[2,24]]],triple:["تلات أقلام",[[0,12],[1,2],[2,2],[1,2]]]};
+function stEditor(box){
+  const d=S.stCur; if(!d){ box.innerHTML=`<div class="state"><strong>مفيش تصميم مفتوح</strong><span>ابدأ من «ابتكار» أو افتح تصميم من المكتبة، أو اضغط «تصميم جديد بإيدي».</span></div>`; return; }
+  d.meta=d.meta||{}; const m=d.meta; m.cpc=+m.cpc||6; m.mode=m.mode||"man"; m.unit=m.unit||"cm"; m.rmin=m.rmin||0.5; m.rmax=m.rmax||4; m.rw=m.rw||2; d.parts=d.parts||{}; d.new_colors=d.new_colors||[]; d.count=stCnt(d.count); d.feeders=+d.feeders||96; d.qty=+d.qty||1000;
+  if(!m.parts_on) m.parts_on=(stModel(d).parts||[]).slice();
+  const push=()=>{ (S.stHist=S.stHist||[]).push(JSON.stringify({repeat:d.repeat,parts:d.parts,new_colors:d.new_colors,meta:d.meta})); if(S.stHist.length>60) S.stHist.shift(); S.stRedo=[]; };
+  const A=stAvail(d.count), dyed=A.filter(x=>x.kind==="dyed"), chn=A.filter(x=>x.kind==="chaneh");
+  const opts=sel=>`<optgroup label="ألوان مصبوغة">${dyed.map(x=>`<option value="${esc(x.c)}" ${x.c===sel?"selected":""}>${esc(x.n)} · ⁨${esc(x.ref||"")}⁩ · ${fmt(x.kg)} كجم</option>`).join("")}</optgroup>${chn.length?`<optgroup label="شانيه">${chn.map(x=>`<option value="${esc(x.c)}" ${x.c===sel?"selected":""}>${esc(x.n)} · ${fmt(x.kg)} كجم</option>`).join("")}</optgroup>`:""}${d.new_colors.length?`<optgroup label="جديد (محتاج صباغة أو تصنيع)">${d.new_colors.map(n=>`<option value="${n.id}" ${n.id===sel?"selected":""}>${esc(stInfo(n.id,d).name)}</option>`).join("")}</optgroup>`:""}${sel&&!A.some(x=>x.c===sel)&&!d.new_colors.some(n=>n.id===sel)?`<option value="${esc(sel)}" selected>${esc(stInfo(sel,d).name)} · مش في النمرة دي</option>`:""}`;
+  const tpl=ST_TPL[stBase(d)]||ST_TPL.tee;
+  box.innerHTML=`<div class="st-ed"><div><div id="se_pv"></div><div class="sub" style="margin:8px 0 4px">قطعة القماش · <span id="se_zl"></span></div><div id="se_fb"></div><input id="se_z" type="range" min="2" max="16" step="1" value="${m.zoom||6}" style="width:100%" aria-label="تكبير القماش"></div>
+   <div><div class="st-frm"><label>الاسم<input id="se_n" value="${esc(d.name||"")}"></label><label>العميل (اختياري)<input id="se_cu" value="${esc(d.customer||"")}"></label><label>الموديل<select id="se_m">${stModelOpts(d.model)}</select></label>
+     <label>النمرة (مقفولة)<div class="row" style="gap:4px"><b style="padding:6px 0">${esc(d.count)}</b><button class="btn sm" id="se_cc">غيّر (نسخة)</button></div></label>
+     <label>المغذيات<input id="se_f" type="number" value="${d.feeders}"></label><label>صفوف في السم<input id="se_cp" type="number" step="0.5" value="${m.cpc}"></label><label>كمية القماش كجم<input id="se_q" type="number" step="100" value="${d.qty}"></label></div>
+    <h3 class="ex-sec">الأقلام</h3>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="st-seg">العرض: ${[["reg","منتظم"],["rnd","عشوائي"],["man","يدوي"]].map(([k,l])=>`<button class="btn sm ${m.mode===k?"on":""}" data-md="${k}">${l}</button>`).join("")}</span><span class="st-seg">الوحدة: ${[["cm","سم"],["fd","مغذيات"]].map(([k,l])=>`<button class="btn sm ${m.unit===k?"on":""}" data-un="${k}">${l}</button>`).join("")}</span></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">${m.mode==="reg"?`<label class="sub">عرض كل قلم (سم) <input id="se_rw" type="number" step="0.5" min="0.2" value="${m.rw}" style="width:70px"></label><button class="btn sm" id="se_ap">طبّق</button>`:m.mode==="rnd"?`<label class="sub">من (سم) <input id="se_mi" type="number" step="0.5" min="0.2" value="${m.rmin}" style="width:64px"></label><label class="sub">لحد (سم) <input id="se_ma" type="number" step="0.5" value="${m.rmax}" style="width:64px"></label><button class="btn sm" id="se_ap">عشوائي تاني</button>`:`<span class="sub">اكتب عرض كل قلم بإيدك.</span>`}<span class="sub">الأقلام المقفولة 🔒 مبتتغيّرش.</span></div>
+    <div id="se_r"></div>
+    <div class="st-tools"><button class="btn" id="se_add">+ قلم</button><button class="btn" id="se_h">+ شانيه مخصص</button><button class="btn" id="se_mir">مراية</button><button class="btn" id="se_rev">اعكس</button><button class="btn" id="se_dup">كرّر التكرار</button><button class="btn" id="se_omb">تدرّج شانيه</button><button class="btn" id="se_acc">قلم تأكيد</button><button class="btn" id="se_fit">ظبّط على المغذيات</button><button class="btn" id="se_un">↶ تراجع</button><button class="btn" id="se_re">↷ إعادة</button>
+      <select id="se_pr" style="width:auto"><option value="">قالب جاهز…</option>${Object.entries(ST_PRESETS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div>
+    <div id="se_chk"></div>
+    ${Object.keys(tpl.parts).length?`<h3 class="ex-sec">التلبيس والأجزاء</h3><div class="st-tools"><button class="btn sm" data-ps="solidsl">البدن سترايب والأكمام سادة</button><button class="btn sm" data-ps="block">كولور بلوك</button><button class="btn sm" data-ps="side">جنب كونتراست</button><button class="btn sm" data-ps="chest">قلم صدر بس</button><button class="btn sm" data-ps="all">كله سترايب</button></div>
+      <div class="st-frm" id="se_pt"></div>`:""}
+    <h3 class="ex-sec">احتياج الغزل</h3><div id="se_need"></div>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:8px">ملاحظة<input id="se_no" value="${esc(d.note||"")}"></label>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="se_sv">احفظ</button><button class="btn" id="se_sh">احفظ وابعت للمبيعات</button><button class="btn" id="se_var">بدائل ألوان (Claude)</button><button class="btn" id="se_cp2">نسخة جديدة</button></div></div></div>`;
+  const fw=n=>m.unit==="cm"?Math.round(n/m.cpc*10)/10:n, tw=v=>m.unit==="cm"?Math.max(1,Math.round(v*m.cpc)):Math.max(1,Math.round(v));
+  const rows=()=>{ $("#se_r").innerHTML=d.repeat.map((x,i)=>`<div class="st-row"><button class="btn sm" data-lk="${i}" aria-label="قفل القلم" title="قفل">${x.lock?"🔒":"🔓"}</button>${stSwatch(x.c,d,22)}<select data-rc="${i}">${opts(String(x.c))}</select><input type="number" min="0.1" step="${m.unit==="cm"?0.5:1}" value="${fw(x.n)}" data-rn="${i}" aria-label="العرض" ${m.mode!=="man"&&!x.lock?"":""}><span class="sub">${m.unit==="cm"?"سم":"مغذي"}</span><button class="btn sm" data-up="${i}" aria-label="لفوق">▲</button><button class="btn sm" data-rx="${i}" aria-label="شيل">×</button></div>`).join("");
+    box.querySelectorAll("[data-rc]").forEach(s=>s.onchange=()=>{ push(); d.repeat[+s.dataset.rc].c=s.value; rows(); draw(); });
+    box.querySelectorAll("[data-rn]").forEach(s=>s.onchange=()=>{ push(); d.repeat[+s.dataset.rn].n=tw(+s.value||1); d.fitted=false; draw(); });
+    box.querySelectorAll("[data-lk]").forEach(s=>s.onclick=()=>{ const x=d.repeat[+s.dataset.lk]; x.lock=!x.lock; rows(); });
+    box.querySelectorAll("[data-up]").forEach(s=>s.onclick=()=>{ const i=+s.dataset.up; if(i>0){ push(); [d.repeat[i-1],d.repeat[i]]=[d.repeat[i],d.repeat[i-1]]; rows(); draw(); } });
+    box.querySelectorAll("[data-rx]").forEach(s=>s.onclick=()=>{ if(d.repeat.length>1){ push(); d.repeat.splice(+s.dataset.rx,1); rows(); draw(); } }); };
+  const parts=()=>{ const el=$("#se_pt"); if(!el) return; const on=new Set(m.parts_on);
+    el.innerHTML=Object.entries(tpl.parts).map(([k,[l]])=>`<label><span><input type="checkbox" data-po="${k}" ${on.has(k)?"checked":""}> ${l}</span><select data-pp="${k}" ${on.has(k)?"":"disabled"}><option value="body">نفس القماش</option>${opts(d.parts[k]&&d.parts[k]!=="body"?d.parts[k]:(ST_TRIM.has(k)&&!d.parts[k]?String((d.repeat[0]||{}).c):""))}</select></label>`).join("");
+    el.querySelectorAll("[data-pp]").forEach(s=>{ const k=s.dataset.pp; if(!d.parts[k]&&!ST_TRIM.has(k)) s.value="body"; s.onchange=()=>{ push(); d.parts[k]=s.value; draw(); }; });
+    el.querySelectorAll("[data-po]").forEach(c=>c.onchange=()=>{ push(); const k=c.dataset.po; m.parts_on=c.checked?[...new Set([...m.parts_on,k])]:m.parts_on.filter(x=>x!==k); parts(); draw(); }); };
+  const draw=()=>{ d.qty=+$("#se_q").value||0; d.feeders=Math.max(12,Math.round(+$("#se_f").value||96)); m.cpc=Math.max(1,+$("#se_cp").value||6); m.zoom=+$("#se_z").value||6;
+    $("#se_pv").innerHTML=stSVG(d); $("#se_fb").innerHTML=stSVG(d,{fabric:true,zoom:m.zoom}); $("#se_zl").textContent=`${Math.round(240/m.zoom)} × ${Math.round(240/m.zoom)} سم`;
     const T=d.repeat.reduce((a,x)=>a+ +x.n,0), ok=d.feeders%T===0, N=stNeed(d);
-    $("#se_need").innerHTML=`${ok?"":`<div class="msg warn">التكرار ${T} مغذي مش بيقسم على ${d.feeders}. اضغط «ظبّط على المغذيات».</div>`}<div class="ex-tb"><table><tr><th>اللون</th><th>النسبة</th><th>محتاج كجم</th><th>المتاح</th></tr>${N.map(x=>`<tr><td><span class="st-dot" style="background:${stHex(x.c,d)}"></span> ${esc(stName(x.c,d))}</td><td class="num">${Math.round(x.s*100)}%</td><td class="num">${fmt(x.kg)}</td><td class="num" style="color:${x.newc||x.short?"#a32d2d":"#3b6d11"}">${x.newc?"محتاج صباغة":fmt(x.av)+(x.short?` · ناقص ${fmt(x.short)}`:"")}</td></tr>`).join("")}</table></div><div class="sub">النسب تقديرية (البدن والكُم والياقة) وبالهالك 3%.</div>`; };
-  rows(); draw(); ["#se_q","#se_f"].forEach(k=>$(k).onchange=draw);
-  $("#se_add").onclick=()=>{ d.repeat.push({c:d.repeat[0].c,n:2}); rows(); draw(); };
-  $("#se_fit").onclick=()=>{ const f=stFit(d,d.feeders); d.repeat=f.repeat; d.fitted=true; rows(); draw(); };
+    $("#se_chk").innerHTML=`<div class="msg ${ok?"ok":"warn"}">التكرار ${T} مغذي = ${Math.round(T/m.cpc*10)/10} سم · ${ok?`بيقسم على ${d.feeders} (${d.feeders/T} تكرار في اللفة)`:`مش بيقسم على ${d.feeders}. اضغط «ظبّط على المغذيات».`}</div>`;
+    $("#se_need").innerHTML=`<div class="ex-tb"><table><tr><th>اللون</th><th>النسبة</th><th>محتاج كجم</th><th>المتاح في ${esc(d.count)}</th></tr>${N.map(x=>`<tr><td>${stSwatch(x.c,d)} ${esc(x.f.name)}</td><td class="num">${Math.round(x.s*100)}%</td><td class="num">${fmt(x.kg)}</td><td class="num" style="color:${x.newc||x.short?"#a32d2d":"#3b6d11"}">${x.newc?(x.f.kind==="heather"?"محتاج تصنيع شانيه":"محتاج صباغة"):fmt(x.av)+(x.short?` · ناقص ${fmt(x.short)}`:"")}</td></tr>`).join("")}</table></div><div class="sub">النسب تقديرية حسب أجزاء الموديل، وبالهالك 3%.</div>`; };
+  const regen=()=>{ push(); if(m.mode==="reg") d.repeat.forEach(x=>{ if(!x.lock) x.n=tw(m.unit==="cm"?m.rw:m.rw*m.cpc); });
+    if(m.mode==="rnd") d.repeat.forEach(x=>{ if(!x.lock){ const cm=m.rmin+Math.random()*(Math.max(m.rmin,m.rmax)-m.rmin); x.n=Math.max(1,Math.round(cm*m.cpc)); } }); rows(); draw(); };
+  rows(); parts(); draw();
+  ["#se_q","#se_f","#se_cp","#se_z"].forEach(k=>$(k).addEventListener(k==="#se_z"?"input":"change",()=>{ draw(); if(k==="#se_cp") rows(); }));
+  $("#se_m").onchange=()=>{ push(); d.model=$("#se_m").value; m.parts_on=(stModel(d).parts||[]).slice(); stEditor(box); };
+  box.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{ m.mode=b.dataset.md; stEditor(box); });
+  box.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{ m.unit=b.dataset.un; stEditor(box); });
+  if($("#se_ap")) $("#se_ap").onclick=()=>{ if($("#se_rw")) m.rw=Math.max(0.2,+$("#se_rw").value||2); if($("#se_mi")){ m.rmin=Math.max(0.2,+$("#se_mi").value||0.5); m.rmax=Math.max(m.rmin,+$("#se_ma").value||4); } regen(); };
+  $("#se_add").onclick=()=>{ push(); d.repeat.push({c:String((d.repeat[0]||{}).c||""),n:Math.max(1,Math.round(m.cpc))}); rows(); draw(); };
+  $("#se_mir").onclick=()=>{ push(); d.repeat=d.repeat.concat(d.repeat.slice(1,-1).reverse().map(x=>({...x}))); rows(); draw(); };
+  $("#se_rev").onclick=()=>{ push(); d.repeat.reverse(); rows(); draw(); };
+  $("#se_dup").onclick=()=>{ push(); d.repeat=d.repeat.concat(d.repeat.map(x=>({...x}))); rows(); draw(); };
+  $("#se_omb").onclick=()=>{ const C=chn.filter(x=>x.pct!=null).sort((a,b)=>a.pct-b.pct); if(C.length<2) return toast(`مفيش شانيه كفاية في ${d.count} للتدرّج`,true); push(); d.repeat=C.map(x=>({c:x.c,n:Math.max(1,Math.round(m.cpc*1.5))})); rows(); draw(); };
+  $("#se_acc").onclick=()=>{ push(); const acc=(dyed.find(x=>!d.repeat.some(r=>r.c===x.c))||dyed[0]||{}).c; const out=[]; d.repeat.forEach(x=>{ out.push(x); out.push({c:acc,n:1}); }); d.repeat=out; rows(); draw(); };
+  $("#se_fit").onclick=()=>{ push(); const f=stFit(d,d.feeders); d.repeat=f.repeat; rows(); draw(); };
+  $("#se_un").onclick=()=>{ const h=(S.stHist||[]).pop(); if(!h) return; (S.stRedo=S.stRedo||[]).push(JSON.stringify({repeat:d.repeat,parts:d.parts,new_colors:d.new_colors,meta:d.meta})); Object.assign(d,JSON.parse(h)); stEditor(box); };
+  $("#se_re").onclick=()=>{ const h=(S.stRedo||[]).pop(); if(!h) return; (S.stHist=S.stHist||[]).push(JSON.stringify({repeat:d.repeat,parts:d.parts,new_colors:d.new_colors,meta:d.meta})); Object.assign(d,JSON.parse(h)); stEditor(box); };
+  $("#se_pr").onchange=()=>{ const p=ST_PRESETS[$("#se_pr").value]; if(!p) return; push(); const cs=[...new Set(d.repeat.map(x=>x.c))].concat(dyed.map(x=>x.c)); d.repeat=p[1].map(([i,n])=>({c:String(cs[i]||cs[0]),n})); rows(); draw(); };
+  $("#se_h").onclick=()=>{ sheet(`<h2 style="margin:0 0 6px">شانيه مخصص</h2><div class="sub">اختار لون الألياف ونسبته في الأبيض. الشانيه ده مش في المخزن ومحتاج تصنيع.</div><div class="st-frm"><label>لون الألياف<select id="hh_c">${dyed.map(x=>`<option value="${esc(x.c)}">${esc(x.n)} · ${esc(x.ref||"")}</option>`).join("")}<option value="#1B1B1B">أسود</option></select></label><label>النسبة %<select id="hh_p">${[2,8,25,40,50,65,75,90].map(p=>`<option>${p}</option>`).join("")}</select></label></div><div id="hh_v" style="margin:8px 0"></div><button class="btn primary" id="hh_ok">ضيف</button>`);
+    const cur=()=>{ const v=$("#hh_c").value, hex=v.startsWith("#")?v:(S.stPal.M.get(v)||{}).hex, nm=v.startsWith("#")?"أسود":(S.stPal.M.get(v)||{}).n; return {hex,nm,pct:+$("#hh_p").value}; };
+    const pv=()=>{ const c=cur(); const t={new_colors:[{id:"H0",name:`شانيه ${c.nm}`,hex:c.hex,pct:c.pct}]}; $("#hh_v").innerHTML=`${stSwatch("H0",t,60)} <b>شانيه ${esc(c.nm)} ${c.pct}%</b>`; }; $("#hh_c").onchange=pv; $("#hh_p").onchange=pv; pv();
+    $("#hh_ok").onclick=()=>{ const c=cur(); push(); let i=1; while(d.new_colors.some(n=>n.id==="H"+i)) i++; d.new_colors.push({id:"H"+i,name:`شانيه ${c.nm}`,hex:c.hex,pct:c.pct}); d.repeat.push({c:"H"+i,n:Math.round(m.cpc)}); closeAllSheets(); stEditor(box); }; };
+  box.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{ push(); const k=b.dataset.ps, c0=String((d.repeat[0]||{}).c), c1=String((d.repeat[1]||d.repeat[0]||{}).c), on=new Set(m.parts_on);
+    const P=d.parts; if(k==="solidsl"){ on.add("sleeve"); P.sleeve=c0; } if(k==="block"&&tpl.parts.yoke){ on.add("yoke"); P.yoke=c1; } if(k==="side"&&tpl.parts.side){ on.add("side"); P.side=c0; }
+    if(k==="chest"&&tpl.parts.chest){ on.add("chest"); P.chest="body"; d.meta.base_solid=c0; } if(k==="all"){ Object.keys(P).forEach(x=>P[x]="body"); delete d.meta.base_solid; }
+    m.parts_on=[...on].filter(x=>tpl.parts[x]); parts(); draw(); });
+  $("#se_cc").onclick=()=>{ const C=(S.stPal.counts||[]).filter(c=>c.kg>0&&c.c!==d.count); sheet(`<h2 style="margin:0 0 6px">نسخة على نمرة تانية</h2><div class="sub">التصميم الحالي بيفضل زي ما هو. النسخة الجديدة بتاخد نفس اللون في النمرة الجديدة، واللي مش موجود يتعلّم «محتاج صباغة».</div><select id="cc_n">${C.map(c=>`<option>${esc(c.c)}</option>`).join("")}</select><div class="row" style="margin-top:8px"><button class="btn primary" id="cc_ok">اعمل النسخة</button></div>`);
+    $("#cc_ok").onclick=()=>{ const nc=$("#cc_n").value, n=JSON.parse(JSON.stringify(d)); delete n.id; delete n.no; n.count=nc; n.name=(d.name||"تصميم")+" · "+nc; n.status="draft";
+      const mapC=c=>{ c=String(c); if(c.startsWith("Y:")){ const alt="Y:"+c.slice(2).replace(/-\d{3}\/\d{3}-/,"-"+stCntCode(nc)+"-"); return S.stPal.CH.has(alt)?alt:c; } return c; };
+      n.repeat=n.repeat.map(x=>({...x,c:mapC(x.c)})); Object.keys(n.parts||{}).forEach(k=>{ if(n.parts[k]!=="body") n.parts[k]=mapC(n.parts[k]); }); closeAllSheets(); stOpen(n); toast(`نسخة على ${nc}: راجع الألوان الحمرا`); }; };
   const save=async st=>{ d.name=$("#se_n").value; d.customer=$("#se_cu").value; d.note=$("#se_no").value; if(!d.name.trim()) return toast("اكتب اسم للتصميم",true);
-    try{ const r=await rpc("fx_design_save",{p_data:{id:d.id||"",name:d.name,model:d.model,count:d.count,feeders:d.feeders,repeat:d.repeat,parts:d.parts,new_colors:d.new_colors,idea:d.idea||"",source:d.source||"manual",qty:d.qty,status:st,customer:d.customer,note:d.note}});
-      d.id=r.id; d.no=r.no; toast(st==="shared"?`اتحفظ ${r.no} واتبعت للمبيعات`:`اتحفظ ${r.no}`); closeAllSheets(); S.stTab="lib"; if(S.tab==="studio") viewStudio(); }catch(e){ toast(errText(e),true); } };
-  $("#se_sv").onclick=()=>save(d.status&&d.status!=="draft"?d.status:"draft"); $("#se_sh").onclick=()=>save("shared"); $("#se_var").onclick=()=>{ closeAllSheets(); stVariants(d); };
+    const bad=d.repeat.filter(x=>{ const c=String(x.c); return c.startsWith("Y:")&&(S.stPal.CH.get(c)||{}).cnt!==d.count; }); if(bad.length) return toast("فيه شانيه من نمرة تانية. التصميم لازم يبقى نمرة واحدة.",true);
+    try{ const r=await rpc("fx_design_save",{p_data:{id:d.id||"",name:d.name,model:d.model,count:d.count,feeders:d.feeders,repeat:d.repeat.map(x=>({c:String(x.c),n:+x.n,...(x.lock?{lock:true}:{})})),parts:d.parts,new_colors:d.new_colors,idea:d.idea||"",source:d.source||"manual",qty:d.qty,status:st,customer:d.customer,note:d.note,meta:d.meta}});
+      d.id=r.id; d.no=r.no; d.status=st; toast(st==="shared"?`اتحفظ ${r.no} واتبعت للمبيعات`:`اتحفظ ${r.no}`); stEditor(box); }catch(e){ toast(errText(e),true); } };
+  $("#se_sv").onclick=()=>save(d.status&&d.status!=="draft"?d.status:"draft"); $("#se_sh").onclick=()=>save("shared"); $("#se_var").onclick=()=>stVariants(d);
+  $("#se_cp2").onclick=()=>{ const n=JSON.parse(JSON.stringify(d)); delete n.id; delete n.no; n.name=(d.name||"")+" (نسخة)"; n.status="draft"; stOpen(n); };
 }
 async function stLib(box){ let L=[]; try{ L=await rpc("fx_designs"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const ST={draft:"مسودة",shared:"مع المبيعات",approved:"العميل وافق",archived:"مؤرشف"};
-  box.innerHTML=`<div class="row" style="gap:8px;margin:8px 0"><input id="sl_q" placeholder="ابحث بالاسم أو العميل أو الرقم" style="flex:1 1 220px;min-width:0"></div><div id="sl_g"></div>`;
+  box.innerHTML=`<div class="row" style="gap:8px;margin:8px 0"><input id="sl_q" placeholder="ابحث بالاسم أو العميل أو الرقم أو النمرة" style="flex:1 1 220px;min-width:0"></div><div id="sl_g"></div>`;
   const draw=()=>{ const q=norm($("#sl_q").value||""); const X=L.filter(d=>!q||norm([d.no,d.name,d.customer,d.count].join(" ")).includes(q));
-    $("#sl_g").innerHTML=X.length?`<div class="st-grid">${X.map((d,i)=>stCardHTML(d,i,`<span class="ex-chip">${ST[d.status]||d.status}</span>${d.customer?`<span class="ex-chip">${esc(d.customer)}</span>`:""}<button class="btn sm primary" data-lo="${d.id}">افتح</button><button class="btn sm" data-lv="${d.id}">بدائل ألوان</button>`)).join("")}</div>`:`<div class="state"><strong>مفيش تصميمات محفوظة</strong><span>ابتكر من تبويب «ابتكار» واحفظ اللي يعجبك.</span></div>`;
-    $("#sl_g").querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>stEditor(L.find(d=>d.id==b.dataset.lo)));
+    $("#sl_g").innerHTML=X.length?`<div class="st-grid">${X.map(d=>stCardHTML(d,`<span class="ex-chip">${ST[d.status]||d.status}</span>${d.customer?`<span class="ex-chip">${esc(d.customer)}</span>`:""}<button class="btn sm primary" data-lo="${d.id}">افتح</button><button class="btn sm" data-lv="${d.id}">بدائل ألوان</button>`)).join("")}</div>`:`<div class="state"><strong>مفيش تصميمات محفوظة</strong><span>ابتكر من «ابتكار» أو صمّم في «لوحة التصميم» واحفظ.</span></div>`;
+    $("#sl_g").querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>stOpen(L.find(d=>d.id==b.dataset.lo)));
     $("#sl_g").querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>stVariants(L.find(d=>d.id==b.dataset.lv))); };
   $("#sl_q").oninput=draw; draw(); }
-async function stColors(box){ const P=S.stPal, C=[...P.M.values()];
-  box.innerHTML=`<div class="sub">${C.length} لون. اللون التقريبي جاي من اسم اللون لحد ما يتحدد بالصورة أو بكود TCX.</div><div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><input id="sc_q" placeholder="ابحث باسم اللون أو كود المصبغة أو TCX" style="flex:1 1 220px;min-width:0"><select id="sc_f" style="width:auto"><option value="">كل الألوان</option><option value="est">لونها تقريبي</option><option value="ok">مربوطة بـ TCX</option></select></div><div class="st-pal" id="sc_l"></div>`;
+function stModels(box){ const M=(S.stPal.models||[]).slice().sort((a,b)=>a.sort-b.sort), can=["admin","planning"].includes(S.me.role)&&!S.me.preview;
+  const demo={repeat:[{c:"Y:x",n:6}],count:"",parts:{},meta:{cpc:6},new_colors:[]};
+  box.innerHTML=`<div class="sub">الموديلات اللي بتظهر في الاستوديو. تقدر تخفي أو تسمّي أو ترتّب، أو تعمل تنويعة بأجزاء مختلفة. لو عايز موديل شكله جديد خالص، ابعت اسمه أو صورة رسمته لـ Claude يضيفه.</div>
+   <div class="st-grid" style="margin-top:8px">${M.map(m=>{ const tpl=ST_TPL[m.base]||ST_TPL.tee; const dd={...demo,model:m.code,repeat:[{c:"353",n:8},{c:"391",n:4}],count:"24/1",meta:{cpc:6,parts_on:m.parts}};
+     return `<div class="st-card" style="${m.active?"":"opacity:.55"}">${stSVG(dd)}<b>${esc(m.name)}</b><div class="sub" style="font-size:12px">${(m.parts||[]).filter(k=>tpl.parts[k]).map(k=>tpl.parts[k][0]).join("، ")||"قماش بس"}</div>${can?`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-me="${esc(m.code)}">عدّل</button><button class="btn sm" data-mv="${esc(m.code)}">تنويعة</button><button class="btn sm" data-ma="${esc(m.code)}">${m.active?"اخفي":"اظهر"}</button></div>`:""}</div>`; }).join("")}</div>`;
+  const edit=(m,isNew)=>{ const tpl=ST_TPL[m.base]||ST_TPL.tee, on=new Set(m.parts||[]);
+    sheet(`<h2 style="margin:0 0 6px">${isNew?"تنويعة جديدة":"تعديل الموديل"}</h2><div class="st-frm"><label>الاسم<input id="mm_n" value="${esc(m.name)}"></label><label>الترتيب<input id="mm_s" type="number" value="${m.sort||50}"></label></div>
+     <h3 class="ex-sec">الأجزاء اللي تتلبّس</h3><div class="st-frm">${Object.entries(tpl.parts).map(([k,[l]])=>`<label style="flex-direction:row;gap:6px"><input type="checkbox" data-mp="${k}" ${on.has(k)?"checked":""}> ${l}</label>`).join("")||`<span class="sub">قطعة قماش من غير أجزاء</span>`}</div><div class="row" style="margin-top:8px"><button class="btn primary" id="mm_ok">احفظ</button></div>`);
+    $("#mm_ok").onclick=async()=>{ const parts=[...document.querySelectorAll("[data-mp]")].filter(c=>c.checked).map(c=>c.dataset.mp);
+      try{ await rpc("fx_design_model_save",{p_data:{code:isNew?"":m.code,name:$("#mm_n").value,base:m.base,parts,sort:+$("#mm_s").value||50,active:m.active!==false}}); toast("اتحفظ"); closeAllSheets(); S.stPal=null; S.stTab="mod"; viewStudio(); }catch(e){ toast(errText(e),true); } }; };
+  box.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>edit(M.find(m=>m.code===b.dataset.me),false));
+  box.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{ const m=M.find(x=>x.code===b.dataset.mv); edit({...m,name:m.name+" (تنويعة)",active:true},true); });
+  box.querySelectorAll("[data-ma]").forEach(b=>b.onclick=async()=>{ const m=M.find(x=>x.code===b.dataset.ma); try{ await rpc("fx_design_model_save",{p_data:{...m,active:!m.active}}); S.stPal=null; S.stTab="mod"; viewStudio(); }catch(e){ toast(errText(e),true); } }); }
+async function stColors(box){ const P=S.stPal, C=[...P.M.values()], CH=[...P.CH.values()];
+  box.innerHTML=`<h3 class="ex-sec">الشانيه</h3><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn" id="ch_ph">${ICONS.camera} قدّر نسبة الشانيه من صورة</button><span class="sub">الأسود: النسبة = نسبة الألياف السودا في الأبيض.</span></div>
+   <div class="st-pal">${CH.map(y=>`<div class="st-pc">${stSwatch(y.c,{count:y.cnt},28)}<span style="flex:1;min-width:0"><b>${esc(y.n)}</b> <span class="sub">${esc(y.cnt)}</span></span><span class="num sub">${fmt(y.kg)}</span></div>`).join("")}</div>
+   <h3 class="ex-sec">الألوان المصبوغة</h3><div class="sub">${C.length} لون. اللون التقريبي جاي من اسم اللون لحد ما يتحدد بالصورة أو بكود TCX.</div><div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><input id="sc_q" placeholder="ابحث باسم اللون أو كود المصبغة أو TCX" style="flex:1 1 220px;min-width:0"><select id="sc_f" style="width:auto"><option value="">كل الألوان</option><option value="est">لونها تقريبي</option><option value="ok">مربوطة بـ TCX</option></select></div><div class="st-pal" id="sc_l"></div>`;
   const draw=()=>{ const q=norm($("#sc_q").value||""), f=$("#sc_f").value; const X=C.filter(c=>(!q||norm([c.n,c.c,c.ref,c.tcx].join(" ")).includes(q))&&(!f||(f==="est"?!c.tcx:!!c.tcx)));
-    $("#sc_l").innerHTML=X.map(c=>{ const kg=Object.values(c.st||{}).reduce((a,b)=>a+ +b,0); return `<div class="st-pc" data-cc="${esc(c.c)}"><span class="st-dot" style="width:28px;height:28px;background:${c.hex}"></span><span style="flex:1;min-width:0"><b>${esc(c.n)}</b> <span class="sub">${esc(c.ref||"")} · ${esc(c.c)}</span><br><span class="sub">${c.tcx?`TCX ${esc(c.tcx)}`:"لون تقريبي"} · ${Object.keys(c.st||{}).length} نمرة</span></span><span class="num sub">${fmt(kg)}</span></div>`; }).join("")||`<div class="state">مفيش</div>`;
+    $("#sc_l").innerHTML=X.map(c=>{ const kg=Object.values(c.st||{}).reduce((a,b)=>a+ +b,0); return `<div class="st-pc" data-cc="${esc(c.c)}"><span class="st-sw" style="width:28px;height:28px;background:${c.hex}"></span><span style="flex:1;min-width:0"><b>${esc(c.n)}</b> <span class="sub">${esc(c.ref||"")} · ${esc(c.c)}</span><br><span class="sub">${c.tcx?`TCX ${esc(c.tcx)}`:"لون تقريبي"} · ${Object.keys(c.st||{}).map(stCnt).filter((v,i,a)=>a.indexOf(v)===i).join("، ")}</span></span><span class="num sub">${fmt(kg)}</span></div>`; }).join("")||`<div class="state">مفيش</div>`;
     $("#sc_l").querySelectorAll("[data-cc]").forEach(e=>e.onclick=()=>stColorCard(P.M.get(e.dataset.cc))); };
-  $("#sc_q").oninput=draw; $("#sc_f").onchange=draw; draw(); }
+  $("#sc_q").oninput=draw; $("#sc_f").onchange=draw; draw(); $("#ch_ph").onclick=stChanehPhoto; }
+function stChanehPhoto(){ sheet(`<h2 style="margin:0 0 6px">ده شانيه كام؟</h2><div class="sub">صوّر القماش أو البكرة في نور النهار، وحط جنبها ورقة بيضا. البرنامج بياخد متوسط لون نص الصورة ويقارنه بالنسب.</div><input type="file" id="cp_f" accept="image/*" capture="environment" style="margin:8px 0"><div id="cp_r"></div>`);
+  $("#cp_f").onchange=()=>{ const f=$("#cp_f").files[0]; if(!f) return; const img=new Image(); img.onload=()=>{ const cv=document.createElement("canvas"), W=160, H=Math.round(img.height*160/img.width); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.drawImage(img,0,0,W,H);
+      const dt=g.getImageData(Math.round(W*0.3),Math.round(H*0.3),Math.round(W*0.4),Math.round(H*0.4)).data; let r=0,gg=0,b=0,n=0; for(let i=0;i<dt.length;i+=4){ r+=CM.lin(dt[i]); gg+=CM.lin(dt[i+1]); b+=CM.lin(dt[i+2]); n++; }
+      const L=CM.labLin(r/n,gg/n,b/n)[0]; const cand=[2,4,5,8,25,40,50,65,75,90].map(p=>({p,L:CM.hexLab(stMix(ST_W,ST_BK,p/100))[0]})); cand.forEach(c=>c.d=Math.abs(c.L-L)); cand.sort((a,b)=>a.d-b.d);
+      const best=cand[0], two=cand.slice(0,2).map(c=>c.p).sort((a,b)=>a-b); URL.revokeObjectURL(img.src);
+      $("#cp_r").innerHTML=`<div class="msg ok"><b>أقرب لشانيه ${best.p}%</b> · بين ${two[0]}% و${two[1]}%.</div><div class="sub">ده تقدير من الصورة وبيتأثر بالإضاءة ولون الصبغة. للتأكيد قارن بعينة البكرة الأصلية.</div>`; };
+    img.src=URL.createObjectURL(f); }; }
 async function stColorCard(c){ const can=S.stPal.can_edit&&!S.me.preview;
-  sheet(`<h2 style="margin:0 0 6px"><span class="st-dot" style="width:24px;height:24px;background:${c.hex};vertical-align:-5px"></span> ${esc(c.n)}</h2><div class="ex-note">كود اللون <b class="num">${esc(c.c)}</b> · مرجع المصبغة ${esc(c.ref||"—")} · ${esc((c.dh||[]).join("، ")||"المصبغة مش مكتوبة")}</div>
+  sheet(`<h2 style="margin:0 0 6px"><span class="st-sw" style="width:24px;height:24px;background:${c.hex};vertical-align:-5px"></span> ${esc(c.n)}</h2><div class="ex-note">كود اللون <b class="num">${esc(c.c)}</b> · مرجع المصبغة ${esc(c.ref||"—")} · ${esc((c.dh||[]).join("، ")||"المصبغة مش مكتوبة")}</div>
    <div class="ex-note">${c.tcx?`مربوط بـ Pantone <b>${esc(c.tcx)}</b> (${c.src==="photo"?"من صورة":c.src==="code"?"بالكود":"تقريبي"})`:`لسه مش مربوط بـ Pantone. اللون اللي على الشاشة تقريبي من اسم اللون.`}</div><div id="cc_near"></div>
    <div class="ex-tb"><table><tr><th>النمرة</th><th>الرصيد كجم</th></tr>${Object.entries(c.st||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}</table></div>
    ${can?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="cc_ph">${ICONS.camera} حدد من صورة البكرة</button><button class="btn" id="cc_cd">اختار كود TCX</button></div>`:""}`);
   try{ const T=await tcxLabs(); const lab=CM.hexLab(c.hex); const near=T.map(y=>({x:y.x,d:Math.hypot(lab[0]-y.lab[0],lab[1]-y.lab[1],lab[2]-y.lab[2])})).sort((a,b)=>a.d-b.d).slice(0,3);
-    if($("#cc_near")&&!c.tcx) $("#cc_near").innerHTML=`<div class="sub">أقرب Pantone للون التقريبي: ${near.map(n=>`<span class="st-chip"><span class="st-dot" style="background:${n.x[2]}"></span>${esc(n.x[0])} ${esc(n.x[1])}</span>`).join(" ")}</div>`; }catch(e){}
+    if($("#cc_near")&&!c.tcx&&near.length) $("#cc_near").innerHTML=`<div class="sub">أقرب Pantone للون التقريبي: ${near.map(n=>`<span class="st-chip"><span class="st-sw" style="background:${n.x[2]}"></span>${esc(n.x[0])} ${esc(n.x[1])}</span>`).join(" ")}</div>`; }catch(e){}
   if(!can) return;
   const save=async(x,meta)=>{ try{ await rpc("fx_dyed_color_set",{p_code:c.c,p_hex:x[2],p_tcx:x[0],p_src:meta&&meta.src==="manual"?"code":"photo"}); c.hex=x[2]; c.tcx=x[0]; c.src=meta&&meta.src==="manual"?"code":"photo"; toast(`اتربط ${x[0]} ${x[1]}`); stColorCard(c); }catch(e){ toast(errText(e),true); } };
-  $("#cc_ph").onclick=()=>openPantonePhoto({sub:`<div class="kv"><span class="st-dot" style="background:${c.hex}"></span><b>${esc(c.n)}</b> ${esc(c.ref||"")}</div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:save});
-  $("#cc_cd").onclick=()=>openTCXChooser({title:"اختار لون Pantone",head:`<div class="kv"><b>${esc(c.n)}</b></div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:x=>save(x,{src:"manual"})});
-}
+  $("#cc_ph").onclick=()=>openPantonePhoto({sub:`<div class="kv"><span class="st-sw" style="background:${c.hex}"></span><b>${esc(c.n)}</b> ${esc(c.ref||"")}</div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:save});
+  $("#cc_cd").onclick=()=>openTCXChooser({title:"اختار لون Pantone",head:`<div class="kv"><b>${esc(c.n)}</b></div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:x=>save(x,{src:"manual"})}); }
 
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
