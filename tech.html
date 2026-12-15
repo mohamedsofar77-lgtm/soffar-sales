@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215200911";
+const APP_VERSION = "20261215201641";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5825,7 +5825,7 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .wz .card{padding:10px;min-width:0}.wz h4{margin:8px 0 4px;font-size:14px}.wz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.wz-chips button{border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:inherit;display:inline-flex;align-items:center;gap:5px}.wz-chips button.on{background:#13284f;color:#fff;border-color:#13284f}
 .wz-gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.wz-gm.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.wz-gm button{border:1px solid var(--line,#e3e1da);border-radius:10px;background:var(--card,#fff);padding:4px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}.wz-gm button.on{outline:2px solid #185FA5}.wz-gm svg{width:100%;height:auto}.wz-gm small{font-size:11px;text-align:center}
 .wz-frm{grid-template-columns:1fr 1fr!important}.wz-stage{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:center;margin:8px 0}.wz-pic{flex:1 1 260px;max-width:380px;background:var(--soft,#f6f5f1);border-radius:12px;padding:10px}.wz-pic svg{width:100%;height:auto;display:block}.wz-pic.model{max-width:300px}
-.wz-swc{display:flex;flex-direction:column;gap:4px;align-items:center;width:150px}.wz-sw svg{width:150px;height:150px;border-radius:6px;display:block}
+.wz-swc{display:flex;flex-direction:column;gap:4px;align-items:center;width:150px}.wz-sw svg,.wz-sw canvas{width:150px;height:150px;border-radius:6px;display:block}.fb-im{position:relative;display:block}.fb-im img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.fb-im small{position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(255,255,255,.85);color:#444;border-radius:6px;padding:1px 6px;font-size:10px}
 .wz-tools{display:flex;flex-direction:column;gap:6px}.wz-tools .btn{width:100%}.wz-bar{margin-top:10px;padding:10px}.wz-bl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:4px}.wz-bl>span{display:inline-flex;align-items:center;gap:5px}
 .fbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}.fb-c{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line,#e3e1da);border-radius:12px;padding:8px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;text-align:start}.fb-c img,.fb-ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.fb-ph{display:grid;place-items:center;background:var(--soft,#f1efe8);color:var(--muted);text-align:center}.fb-ph svg{width:28px;height:28px}
 .fw-ims{display:flex;gap:6px;flex-wrap:wrap}.fw-im{border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:64px;height:64px;overflow:hidden}.fw-im.on{border-color:#185FA5}.fw-im img{width:100%;height:100%;object-fit:cover}
@@ -6347,11 +6347,13 @@ async function cwPreview(s){ sheet(`<h2 style="margin:0 0 6px">ورقة العم
   catch(x){ const b=$("#cw_pv"); if(b) b.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }
 
 /* ---------- الخامات: صور حقيقية لكل خامة، تتلوّن بألوان المخزن أو بتصميم، وكتالوج PDF ---------- */
+const FAB_ST=c=>/^FT(0[1-9]|10)$/.test(c||"")?`fabrics/${c}.jpg`:null;
+const FAB_OF={sj:"FT01",sjl:"FT01",rib:"FT02",interlock:"FT03",pique:"FT04",dpique:"FT04",ft:"FT05",fleece:"FT06",smelton:"FT06",polar:"FT07",mesh:"FT08",ponte:"FT09",scuba:"FT10"};
 const FAB_MT=[["Single","سنجل"],["Double","دبل"],["Melton","فليس / ميلتون"],["Jacquard","جاكارد"],["Collar and Cuff","ياقات وأساور"]];
 async function stFabrics(box){ box.innerHTML=`<div class="state">بيحمّل…</div>`; let r; try{ r=await rpc("fx_fabric_types"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   S.fabCan=!!r.can&&!S.me.preview; const L=r.items||[];
   box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="sub">ارفع صور حقيقية لكل خامة من قماشكم، وبعدين «لوّن الخامة» عشان تطلّع كتالوج بألوان المخزن أو بتصميم من المكتبة.</div>${S.fabCan?`<button class="btn" id="fb_new">+ خامة جديدة</button>`:""}</div>
-    <div class="fbg">${L.map(f=>`<button type="button" class="fb-c" data-fb="${f.id}">${f.cover?`<img src="${f.cover.thumb}" alt="${esc(f.name)}">`:`<span class="fb-ph">${ICONS.camera||"📷"}<small>لسه مفيش صورة</small></span>`}
+    <div class="fbg">${L.map(f=>`<button type="button" class="fb-c" data-fb="${f.id}">${f.cover?`<img src="${f.cover.thumb}" alt="${esc(f.name)}">`:FAB_ST(f.code)?`<span class="fb-im"><img src="${FAB_ST(f.code)}" alt="${esc(f.name)}" loading="lazy"><small>صورة توضيحية</small></span>`:`<span class="fb-ph">${ICONS.camera||"📷"}<small>لسه مفيش صورة</small></span>`}
       <b>${esc(f.name)}</b><small class="sub">${esc(f.name_en||"")}${f.construction?` · ${esc(f.construction)}`:""}</small><small class="sub">${esc(f.composition||"")}</small><small class="sub">${esc(f.uses||"")}</small><small class="num sub">${f.n} صورة</small></button>`).join("")}</div>`;
   box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>stFabSheet(L.find(f=>f.id==b.dataset.fb),box));
   if($("#fb_new")) $("#fb_new").onclick=()=>stFabSheet({},box); }
@@ -6381,10 +6383,11 @@ const fabLinHex=h=>{ h=String(h||"#999999").replace("#",""); return [0,2,4].map(
 function fabDesignAt(d,cmTall){ const R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, T=R.reduce((a,x)=>a+x.n/cpc,0)||1, H=R.map(x=>[x.n/cpc,fabLinHex(stInfo(x.c,d).hex)]);
   return t=>{ let p=(t*cmTall)%T; for(const [h,c] of H){ if(p<h) return c; p-=h; } return H[H.length-1][1]; }; }
 async function stFabWork(box){ const W=S.stFab, f=W.f; let list=[]; try{ list=await rpc("fx_images",{p_kind:"fabric",p_ref:String(f.id)})||[]; }catch(e){}
+  if(FAB_ST(f.code)) list=[...list,{id:"st",thumb:FAB_ST(f.code),st:true}];
   if(!W.imgId&&list.length) W.imgId=list[0].id;
   let D=[]; if(W.mode==="design"){ try{ D=(await rpc("fx_designs"))||[]; D=Array.isArray(D)?D:(D.items||D.designs||[]); }catch(e){} }
   box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🎨 ${esc(f.name)} <small class="sub">${esc(f.composition||"")}</small></h3><button class="btn sm" id="fw_bk">‹ رجوع للخامات</button></div>
-    ${list.length?`<div class="sub" style="margin:6px 0">اختار الصورة:</div><div class="fw-ims">${list.map(x=>`<button type="button" class="fw-im ${x.id===W.imgId?"on":""}" data-im="${x.id}"><img src="${x.thumb}" alt=""></button>`).join("")}</div>`:`<div class="msg err">مفيش صور للخامة دي. ارفع صورة من كارت الخامة الأول.</div>`}
+    ${list.length?`<div class="sub" style="margin:6px 0">اختار الصورة${list.some(x=>x.st)?" (الصورة التوضيحية رسم كمبيوتر لحد ما ترفع صورة حقيقية)":""}:</div><div class="fw-ims">${list.map(x=>`<button type="button" class="fw-im ${x.id===W.imgId?"on":""}" data-im="${x.id}"><img src="${x.thumb}" alt=""></button>`).join("")}</div>`:`<div class="msg err">مفيش صور للخامة دي. ارفع صورة من كارت الخامة الأول.</div>`}
     <div class="st-frm" style="margin-top:8px"><label>التلوين<select id="fw_m"><option value="solid" ${W.mode==="solid"?"selected":""}>ألوان سادة من المخزن</option><option value="design" ${W.mode==="design"?"selected":""}>تصميم من المكتبة على الخامة</option></select></label>
       <label>النمرة<select id="fw_c">${S.stPal.counts.filter(c=>c.kg>0).map(c=>`<option value="${esc(c.c)}" ${c.c===W.count?"selected":""}>${esc(c.c)}</option>`).join("")}</select></label>
       <label>عرض الصورة بالسنتي<input id="fw_w" type="number" min="1" step="0.5" value="${W.cmw}"></label></div>
@@ -6392,13 +6395,13 @@ async function stFabWork(box){ const W=S.stFab, f=W.f; let list=[]; try{ list=aw
       :`<label style="display:block;margin-top:6px"><small>التصميم</small><select id="fw_d"><option value="">اختار تصميم…</option>${D.map(d=>`<option value="${d.id}" ${W.design&&W.design.id===d.id?"selected":""}>${esc(d.no||"")} ${esc(d.name||"")} · ${esc(stCnt(d.count))}</option>`).join("")}</select></label>`}
     <div id="fw_out" style="margin-top:10px"></div>`;
   $("#fw_bk").onclick=()=>{ S.stFab=null; viewStudio(); };
-  box.querySelectorAll("[data-im]").forEach(b=>b.onclick=()=>{ W.imgId=+b.dataset.im; W.img=null; stFabWork(box); });
+  box.querySelectorAll("[data-im]").forEach(b=>b.onclick=()=>{ W.imgId=b.dataset.im==="st"?"st":+b.dataset.im; W.img=null; stFabWork(box); });
   $("#fw_m").onchange=e=>{ W.mode=e.target.value; stFabWork(box); }; $("#fw_c").onchange=e=>{ W.count=e.target.value; W.colors=[]; stFabWork(box); }; $("#fw_w").onchange=e=>{ W.cmw=Math.max(1,+e.target.value||10); stFabWork(box); };
   if($("#fw_pk")) $("#fw_pk").onclick=()=>stPickColors(W.count,W.colors,L=>{ W.colors=L; stFabWork(box); });
   if($("#fw_all")) $("#fw_all").onclick=()=>{ W.colors=stAvail(W.count).map(x=>String(x.c)).slice(0,60); stFabWork(box); };
   if($("#fw_d")) $("#fw_d").onchange=e=>{ W.design=D.find(d=>String(d.id)===e.target.value)||null; stFabWork(box); };
   if(!W.imgId) return; const out=$("#fw_out");
-  if(!W.img||W.imgSrcId!==W.imgId){ out.innerHTML=`<div class="state">بيحمّل الصورة…</div>`; try{ const x=await rpc("fx_image",{p_id:W.imgId}); W.img=await new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=bad; im.src=x.data; }); W.imgSrcId=W.imgId; }catch(e){ out.innerHTML=`<div class="msg err">الصورة ماحمّلتش</div>`; return; } }
+  if(!W.img||W.imgSrcId!==W.imgId){ out.innerHTML=`<div class="state">بيحمّل الصورة…</div>`; try{ const src=W.imgId==="st"?FAB_ST(f.code):(await rpc("fx_image",{p_id:W.imgId})).data; W.img=await new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=bad; im.src=src; }); W.imgSrcId=W.imgId; }catch(e){ out.innerHTML=`<div class="msg err">الصورة ماحمّلتش</div>`; return; } }
   const tiles=fabTiles(W); if(!tiles.length){ out.innerHTML=`<div class="sub">${W.mode==="solid"?"اختار ألوان عشان تشوف الخامة بيها.":"اختار تصميم."}</div>`; return; }
   out.innerHTML=`<div class="row wrapbtns"><button class="btn primary" id="fw_pdf">نزّل كتالوج PDF</button><label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="fw_pp">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===(+W.per||12)?"selected":""}>${k}</option>`).join("")}</select></label></div><div class="fw-g" id="fw_g"></div>`;
   const g=$("#fw_g"); tiles.forEach(t=>{ const c=document.createElement("div"); c.className="fw-t"; const cv=fabPaint(W.img,300,300,t.at); cv.setAttribute("role","img"); cv.setAttribute("aria-label",t.title); c.appendChild(cv); c.insertAdjacentHTML("beforeend",`<b class="num">${esc(t.code)}</b><small>${esc(t.name)}</small>`); g.appendChild(c); });
@@ -6484,19 +6487,20 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; const G=WZ_G.filter(x=>x
    <section class="wz-main card"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(g.n)} · ${esc(F.n||"")} <small class="sub">${esc(WZ_SEG.find(s=>s[0]===W.seg)[1])}</small></b>
      <div class="wz-chips">${[["flat","فلات"],["hanger","على شماعة"],["model","على موديل"]].map(([k,l])=>`<button type="button" data-view="${k}" class="${W.view===k?"on":""}" aria-pressed="${W.view===k}">${l}</button>`).join("")}</div></div>
     <div class="wz-stage"><div class="wz-pic ${W.view}">${W.view==="model"?wzLook(d,W,W.bt):W.view==="hanger"?wzHanger(d):stSVG(d)}</div>
-     <div class="wz-swc"><div class="wz-sw">${stSVG(d,{fabric:true,zoom:10})}</div><small class="sub">قماشة ${esc(F.n||"")} · ${(240/10).toFixed(0)} سم</small></div></div>
+     <div class="wz-swc"><div class="wz-sw">${stSVG(d,{fabric:true,zoom:10})}</div><small class="sub">قماشة ${esc(F.n||"")} · ${(240/10).toFixed(0)} سم</small>${FAB_OF[W.fab]?`<div class="wz-sw" id="wz_ph"></div><small class="sub">شكل الخامة عن قرب</small>`:""}</div></div>
     ${W.view==="model"?`<div><small class="sub">${g.g==="bottom"?"القطعة اللي فوق":"القطعة اللي تحت"} (مرتبة من الأنسب للونك):</small><div class="wz-chips">${order.map(i=>`<button type="button" data-bt="${i}" class="${W.bt===i?"on":""}" aria-pressed="${W.bt===i}"><span class="st-sw" style="width:14px;height:14px;background:${bts[i][2]}"></span>${esc(bts[i][1])}</button>`).join("")}</div></div>`:""}</section>
    <section class="wz-tools card"><h4>الأدوات</h4>
     <button class="btn" id="wz_solid">سادة من المخزن</button><button class="btn" id="wz_trend">سترايب جاهز (اتجاهات)</button><button class="btn" id="wz_ai">اسأل Claude</button>
     <label class="btn" style="text-align:center;cursor:pointer">ارفع صورة وحللها<input type="file" id="wz_img" accept="image/*" hidden></label>
     <button class="btn" id="wz_ed">عدّل بإيدك</button>${S.stCur&&S.stCur.repeat?`<button class="btn sm" id="wz_from">خد من لوحة التصميم</button>`:""}
-    <button class="btn" id="wz_mr">مرياجات</button><button class="btn primary" id="wz_sv">احفظ في المكتبة</button><button class="btn" id="wz_lk">ضيف للـ Look-book</button>
+    <button class="btn" id="wz_mr">مرياجات</button><button class="btn" id="wz_cat">كتالوج الموديل</button><button class="btn primary" id="wz_sv">احفظ في المكتبة</button><button class="btn" id="wz_lk">ضيف للـ Look-book</button>
     ${W.looks.length?`<button class="btn" id="wz_lb">Look-book PDF (${W.looks.length})</button>`:""}<div id="wz_msg"></div></section>
   </div>
   <div class="wz-bar card"><div class="wz-bl">${d.repeat.map(x=>`<span>${stSwatch(x.c,d,14)}<b class="num">${esc(String(x.c).replace(/^Y:/,""))}</b> ${esc(stInfo(x.c,d).name)} · <span class="num">${Math.round(x.n/cpc*100)/100}</span> سم</span>`).join("")}</div>
    <div class="sub">الغزل للكمية: ${N.map(n=>`${esc(n.f.name)} <b class="num">${fmt(n.kg)}</b>${n.short>0?` <span class="badc">ناقص ${fmt(n.short)}</span>`:""}`).join(" · ")} · <span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span> · المكنة: ${esc((FAB_MT.find(m=>m[0]===F.mc)||[0,F.mc||"—"])[1])} · ${esc(stCnt(W.count))}</div></div>
   <div id="wz_res"></div>`;
   const re=()=>stWizard(box);
+  if(FAB_OF[W.fab]){ const im=new Image(); im.onload=()=>{ const ph=$("#wz_ph"); if(!ph) return; try{ const cv=fabPaint(im,300,300,fabDesignAt(d,6)); cv.setAttribute("role","img"); cv.setAttribute("aria-label","شكل الخامة بالألوان"); ph.appendChild(cv); }catch(e){ ph.remove(); } }; im.src=FAB_ST(FAB_OF[W.fab]); }
   box.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ W.seg=b.dataset.seg; re(); });
   box.querySelectorAll("[data-grp]").forEach(b=>b.onclick=()=>{ W.grp=b.dataset.grp; W.bt=null; re(); });
   box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ W.g=b.dataset.g; re(); });
@@ -6508,7 +6512,7 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; const G=WZ_G.filter(x=>x
   $("#wz_trend").onclick=()=>{ const R=$("#wz_res"); R.innerHTML=`<section class="card" style="padding:10px"><b>اختار اتجاه</b><div class="wz-chips">${ST_TRENDS.map(t=>`<button type="button" data-tr="${esc(t)}">${esc(t)}</button>`).join("")}</div></section>`;
     R.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ W.seed=(W.seed||1)+1; const x=stTrendDesign({count:W.count,model:W.g,feeders:W.feeders,cpc:W.cpc,qty:W.qty,bold:2,maxc:4,lock:"free",colors:[]},b.dataset.tr,W.seed); if(!x) return toast("مفيش ألوان كفاية للاتجاه ده",true); W.d={...x,parts:{}}; re(); }); };
   $("#wz_ed").onclick=()=>{ stOpen(d); }; if($("#wz_from")) $("#wz_from").onclick=()=>{ W.d={...S.stCur}; re(); };
-  $("#wz_mr").onclick=()=>stCwStart(d);
+  $("#wz_mr").onclick=()=>stCwStart(d); $("#wz_cat").onclick=()=>wzCatSheet(W,d);
   $("#wz_sv").onclick=async e=>{ busyBtn(e.target,true); try{ const r=await rpc("fx_design_save",{p_data:{...d,id:d.id||null,status:"draft",source:d.source||"wizard"}}); d.id=r.id; d.no=r.no; W.d=d; toast(`اتحفظ ${r.no}`); }catch(x){ toast(errText(x),true); } busyBtn(e.target,false); };
   $("#wz_lk").onclick=()=>{ W.looks.push({d:JSON.parse(JSON.stringify(d)),bt:W.bt,seg:W.seg}); wzSave(); toast(`اتضاف للـ Look-book (${W.looks.length})`); re(); };
   if($("#wz_lb")) $("#wz_lb").onclick=()=>wzLookbook();
@@ -6546,6 +6550,37 @@ async function wzLookbook(){ const W=S.wz, I=W.looks; if(!I.length) return; cons
     g.textAlign="right"; g.fillStyle="#333"; g.font=`500 36px ${Fn}`; g.fillText("الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",PW-M,PH-M-40);
     if(p) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.93),"JPEG",0,0,210,297,undefined,"NONE"); }
   await saveBlob(pdf.output("blob"),"Look-book.pdf"); }
+/* كتالوج الموديل: صفحة (أو أكتر) لموديل واحد بخامة واحدة، وفيها كل الألوان اللي تختارها بأكوادها */
+function wzCatSheet(W,d,pre){ const g=wzG(W.g), F=ST_FAB[W.fab]||{}, A=stAvail(W.count,Math.max(1,(+W.qty||0)*0.9)); let sel=pre||A.map(x=>String(x.c)).slice(0,24);
+  sheet(`<h2 style="margin:0 0 6px">كتالوج ${esc(g.n)} · ${esc(F.n||"")}</h2><div class="sub">كل لون في المخزن بنمرة ${esc(stCnt(W.count))} ويكفي الكمية (${fmt(W.qty)} كجم) بيطلع القطعة بيه سادة، والياقة والأساور بنفس اللون. ${A.length} لون متاح.</div>
+    <div class="row wrapbtns" style="margin:8px 0"><button class="btn" id="wc_pk">اختار الألوان</button><button class="btn sm" id="wc_all">كل الـ ${A.length} لون</button><span class="sub" id="wc_n"></span>
+     <label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="wc_pp">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${k==="12"?"selected":""}>${k}</option>`).join("")}</select></label>
+     <label class="row" style="gap:6px;align-items:center"><input type="checkbox" id="wc_dz" ${d.repeat.length>1?"checked":""}> أول صفحة: التصميم الحالي</label></div>
+    <div class="row"><button class="btn primary" id="wc_go">نزّل الكتالوج PDF</button></div><div id="wc_m"></div>`);
+  const cnt=()=>{ $("#wc_n").textContent=`${sel.length} لون`; }; cnt();
+  $("#wc_pk").onclick=()=>stPickColors(W.count,sel,L=>{ wzCatSheet(W,d,L.map(String)); });
+  $("#wc_all").onclick=()=>{ sel=A.map(x=>String(x.c)); cnt(); };
+  $("#wc_go").onclick=async e=>{ if(!sel.length) return; busyBtn(e.target,true); try{ await wzCatPdf(W,d,sel,+$("#wc_pp").value,$("#wc_dz").checked); }catch(x){ $("#wc_m").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } busyBtn(e.target,false); }; }
+async function wzCatPdf(W,d,cols0,per,withDesign){ const g=wzG(W.g), F=ST_FAB[W.fab]||{}, seg=(WZ_SEG.find(x=>x[0]===W.seg)||[])[1]||"";
+  const items=[...(withDesign?[{d,code:d.no||"التصميم",name:d.name||""}]:[]),...cols0.map(c=>{ const x={...d,repeat:[{c,n:6}],parts:{},meta:{...d.meta,base_solid:null}}; const fi=stInfo(c,d); return {d:x,code:String(c).replace(/^Y:/,""),name:fi.name||""}; })];
+  const [cols,rows]=CW_PP[per]||CW_PP[12], PW=2480, PH=3508, M=130, Fn="system-ui,'Segoe UI',Tahoma,Arial,sans-serif", N=Math.ceil(items.length/per);
+  const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4",compress:true}); const today=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
+  let fph=null; if(FAB_OF[W.fab]) fph=await new Promise(ok=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ok(null); im.src=FAB_ST(FAB_OF[W.fab]); });
+  for(let p=0;p<N;p++){ const cv=document.createElement("canvas"); cv.width=PW; cv.height=PH; const G=cv.getContext("2d"); G.fillStyle="#fff"; G.fillRect(0,0,PW,PH); G.direction="rtl";
+    G.fillStyle="#13284f"; G.fillRect(PW-M-144,M,144,144); G.fillStyle="#fff"; G.font=`bold 88px ${Fn}`; G.textAlign="center"; G.fillText("ص",PW-M-72,M+102);
+    G.textAlign="right"; G.fillStyle="#13284f"; G.font=`bold 70px ${Fn}`; G.fillText("صفار جروب",PW-M-180,M+66); G.font=`500 36px ${Fn}`; G.fillStyle="#6b7280"; G.fillText("SOFFAR GROUP · تريكو دائري",PW-M-180,M+124);
+    G.textAlign="left"; G.fillStyle="#111"; G.font=`bold 58px ${Fn}`; G.fillText(`${g.n} · ${seg}`,M,M+66); G.font=`500 34px ${Fn}`; G.fillStyle="#555"; G.fillText(`${F.n||""} · ${stCnt(W.count)} · ${today}`,M,M+124);
+    G.strokeStyle="#d9d6cc"; G.lineWidth=3; G.beginPath(); G.moveTo(M,M+184); G.lineTo(PW-M,M+184); G.stroke();
+    if(fph&&p===0){ try{ const sz=170; G.drawImage(fabPaint(fph,sz,sz,()=>[0.75,0.75,0.75]),M,M+200,sz,sz); }catch(e){ fph=null; } }
+    const top=M+(p===0&&fph?400:224), foot=140, gap=30, cw=(PW-2*M-(cols-1)*gap)/cols, L=items.slice(p*per,(p+1)*per), rw=N===1?Math.max(1,Math.ceil(L.length/cols)):rows, ch=Math.min((PH-top-M-foot-(rw-1)*gap)/rw,cw*1.45), lab=Math.max(34,Math.min(64,ch*0.1)), ih=ch-lab*2.4, iw=Math.min(cw,ih*240/276);
+    for(let i=0;i<L.length;i++){ const t=L[i], c=i%cols, r=Math.floor(i/cols), X=PW-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap);
+      G.fillStyle="#f6f5f1"; G.fillRect(X,Y,cw,ih); const im=await cwImg(stSVG(t.d),Math.round(iw),Math.round(iw*276/240)); G.drawImage(im,X+(cw-iw)/2,Y+(ih-iw*276/240)/2,iw,iw*276/240);
+      G.textAlign="center"; G.fillStyle="#13284f"; G.font=`bold ${Math.round(lab*0.8)}px ${Fn}`; G.direction="ltr"; G.fillText(t.code,X+cw/2,Y+ih+lab*1.0); G.direction="rtl";
+      G.fillStyle="#444"; G.font=`500 ${Math.round(lab*0.62)}px ${Fn}`; G.fillText(cwFit(G,t.name,cw-10),X+cw/2,Y+ih+lab*1.9); }
+    G.textAlign="right"; G.fillStyle="#333"; G.font=`500 36px ${Fn}`; G.fillText("اختار كود اللون وابعته لنا للتأكيد. الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",PW-M,PH-M-40);
+    G.textAlign="left"; G.fillStyle="#888"; G.font=`500 30px ${Fn}`; G.direction="ltr"; G.fillText(`${p+1} / ${N}`,M,PH-M-40); G.direction="rtl";
+    if(p) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.93),"JPEG",0,0,210,297,undefined,"NONE"); }
+  await saveBlob(pdf.output("blob"),`كتالوج_${g.n}_${F.n||""}.pdf`); }
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
