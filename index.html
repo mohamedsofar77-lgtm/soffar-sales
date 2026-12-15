@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261214230617";
+const APP_VERSION = "20261215063408";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2543,12 +2543,12 @@ async function techCardBox(el, spec, qty, opt={}){
     return; }
   const G=new Map(); (c.rows||[]).filter(x=>x.pct!=null).forEach(x=>{ const k=x.item||(String(x.cnt||"")+"|"+String(x.label||"")); const g=G.get(k); if(g){ g.pct=Math.round((g.pct+ +x.pct)*100)/100; g.n++; } else G.set(k,{...x,pct:+x.pct,n:1}); });
   const R=[...G.values()];
-  const rows=R.map(x=>{ const w=+(W[x.item]||0), need=q*x.pct/100*(1+w/100), av=x.item?((S.yarnAvail||[]).find(y=>y.code===x.item)||{}).av:null; return {...x,w,need,av}; });
+  const rows=R.map(x=>{ const w=+(W[x.item]||0), need=q*x.pct/100*(1+w/100), av=x.item?((S.yarnAvail||[]).find(y=>y.code===x.item)||{}).av:null, yi=x.item?((S.yarnAvail||[]).find(y=>y.code===x.item)||{}):{}; return {...x,w,need,av,tr:yi.tr||0,eta:yi.eta||null}; });
   el.innerHTML=`<div class="msg ${c.status==="approved"?"ok":"warn"}">كارت التشغيل <button class="linkbtn" data-tcopen><b class="num">${esc(c.wo_ref||c.no)}</b></button> · ${c.status==="approved"?`معتمد${c.version>1?` · نسخة ${c.version}`:""}`:"<b>مسودة لسه مش معتمدة</b>"} · ${esc(c.machine_name||"")}${c.gauge?` · ${c.inch}″ × ${c.gauge}G`:""}</div>
     ${q?`<div class="tbl"><table><thead><tr><th>الخيط</th><th>النسبة</th><th>المطلوب كجم</th><th>المتاح في المخزن</th></tr></thead><tbody>
       ${rows.map(x=>`<tr><td>${esc(x.cnt||"")} ${esc(x.label||"")}${x.item_name?`<small class="sub" style="display:block">${esc(x.item_name)}</small>`:`<small class="sub" style="display:block">صنف المخزن مش محدد في الكارت</small>`}</td><td class="num">${x.pct}%${x.n>1?`<small class="sub" style="display:block">${x.n} سطور في الكارت</small>`:""}</td>
         <td class="num"><b>${fmt2(x.need)}</b>${x.w?`<small class="sub" style="display:block">بالهالك ${x.w}%</small>`:""}</td>
-        <td class="num">${x.av==null?"—":`${fmt2(x.av)}${x.av+0.001<x.need?` <span class="chip dmiss">ناقص ${fmt2(x.need-x.av)}</span>`:" ✓"}`}</td></tr>`).join("")}</tbody></table></div>
+        <td class="num">${x.av==null?"—":`${fmt2(x.av)}${x.av+0.001<x.need?` <span class="chip dmiss">ناقص ${fmt2(x.need-x.av)}</span>${x.tr?` <span class="chip" title="استيراد في الطريق">في الطريق ${fmt(x.tr)}${x.eta?` · ${new Date(x.eta+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}`:""}</span>`:""}`:" ✓"}`}</td></tr>`).join("")}</tbody></table></div>
       <div class="sub">الصرف = الكمية ${fmt2(q)} كجم × نسبة السحب من الكارت${rows.some(x=>x.w)?" × (1 + هالك الخيط من المواصفة)":" (الهالك لسه مش متسجل في المواصفة)"}.</div>`:""}`;
   el.querySelector("[data-tcopen]").onclick=()=>openTechCard(c.id); }
 /* ---- jacquard design files (.wac from RAMBO Paint): header + run-length rows ---- */
@@ -5674,17 +5674,17 @@ function supImpDraw(box){
   $("#inew").onclick=()=>supOrderNew();
 }
 async function supOrderNew(){
-  sheet(`<div class="state">بيحمّل…</div>`); try{ await supNeed(); }catch(e){ sheet(`<div class="msg err">${esc(supErr(e))}</div>`); return; }
+  sheet(`<div class="state">بيحمّل…</div>`); try{ await supNeed(); if(!S.supYI) S.supYI=await rpc("fx_sup_yarn_items"); }catch(e){ sheet(`<div class="msg err">${esc(supErr(e))}</div>`); return; }
   const SP=(S.supD.suppliers||[]).filter(s=>s.kind==="foreign");
-  const row=()=>`<div class="ex-frm ol" style="margin-top:6px"><label style="grid-column:span 2">الصنف<input class="ol_i" placeholder="مثلاً قطن 30/1 كومبد"></label><label>الكمية كجم<input class="ol_q" type="number"></label><label>السعر للكيلو<input class="ol_p" type="number" step="0.001"></label></div>`;
+  const row=()=>`<div class="ex-frm ol" style="margin-top:6px"><label style="grid-column:span 2">الصنف (زي فاتورة المورد)<input class="ol_i" placeholder="مثلاً قطن 30/1 كومبد"></label><label style="grid-column:span 2">صنف الغزل عندنا<input class="ol_y" list="yil2" placeholder="عشان يظهر للتخطيط في الطريق"></label><label>الكمية كجم<input class="ol_q" type="number"></label><label>السعر للكيلو<input class="ol_p" type="number" step="0.001"></label></div>`;
   sheet(`<h2 style="margin:0 0 8px">بروفورما جديدة</h2><div class="ex-frm"><label style="grid-column:span 2">المورد<select id="o_s">${SP.map(s=>`<option value="${esc(s.code)}">${esc(s.name)}${s.country?` · ${esc(s.country)}`:""}</option>`).join("")}</select></label>
    <label>رقم البروفورما<input id="o_n"></label><label>التاريخ<input id="o_d" type="date"></label><label>العملة<select id="o_c"><option>USD</option><option>EUR</option><option>CNY</option></select></label><label>سعر العقد<input id="o_fx" type="number" step="0.01" placeholder="سعر الصرف المتوقع"></label>
    <label>شرط التسليم<select id="o_inc"><option>CIF</option><option>CFR</option><option>FOB</option><option>EXW</option></select></label><label>بلد المنشأ<input id="o_or"></label></div>
-   <h3 class="ex-sec">البنود</h3><div id="o_lines">${row()}${row()}</div><button class="btn" id="o_add">+ بند</button>
+   <datalist id="yil2">${(S.supYI||[]).map(y=>`<option value="${esc(y.c)}">${esc(y.n)}</option>`).join("")}</datalist><h3 class="ex-sec">البنود</h3><div id="o_lines">${row()}${row()}</div><button class="btn" id="o_add">+ بند</button>
    <h3 class="ex-sec">خطة الدفع</h3><div class="ex-frm"><label>مقدم %<input id="o_p1" type="number" value="30"></label><label>ميعاده<input id="o_d1" type="date"></label><label>الباقي %<input id="o_p2" type="number" value="70"></label><label>ميعاده<input id="o_d2" type="date"></label></div>
    <h3 class="ex-sec">البنك اللي هيدفع</h3><div id="o_src" class="ex-note">اختار المورد واكتب البنود عشان أقترح البنك.</div><label class="ex-note"><input type="checkbox" id="o_lk" checked> خلّي البنك ده المعتاد للمورد</label>
    <div class="ex-rec in" id="o_sum" style="margin-top:8px"></div><div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="o_no"></label><button class="btn primary" id="o_sv">احفظ البروفورما</button></div>`);
-  const lines=()=>[...document.querySelectorAll(".ol")].map(r=>({item:r.querySelector(".ol_i").value.trim(),qty:r.querySelector(".ol_q").value,price:r.querySelector(".ol_p").value})).filter(l=>l.item||l.qty);
+  const lines=()=>[...document.querySelectorAll(".ol")].map(r=>({item:r.querySelector(".ol_i").value.trim(),yarn_item:r.querySelector(".ol_y").value.trim(),qty:r.querySelector(".ol_q").value,price:r.querySelector(".ol_p").value})).filter(l=>l.item||l.qty);
   const sum=()=>{ if(!$("#o_sum")) return; const L=lines(), v=L.reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0), q=L.reduce((a,l)=>a+(+l.qty||0),0), fx=+$("#o_fx").value||0; $("#o_sum").innerHTML=`القيمة <b class="num">${fmt2(v)}</b> ${esc($("#o_c").value)} · <b class="num">${fmt(q)}</b> كجم${fx?` · حوالي <b class="num">${fmt(v*fx)}</b> ج`:""} · المقدم <b class="num">${fmt2(v*(+$("#o_p1").value||0)/100)}</b>`; };
   let OS=null, OT=0, OSel="";
   const osrc=async()=>{ if(!$("#o_s")||!$("#o_src")) return; const v=lines().reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0), my=++OT; if(!$("#o_s").value) return;
@@ -5702,7 +5702,7 @@ function supOrder(id){
    <div class="ex-kk">${extK("b",`${fmt2(o.val)}`,`${esc(o.cur)} القيمة`)}${extK("t",fmt(o.kg),"كجم")}${extK("g",fmt2(o.paid_fc),`${esc(o.cur)} اتدفع`,`${fmt(o.paid_egp)} ج`)}${extK(o.val-o.paid_fc>0?"y":"g",fmt2(o.val-o.paid_fc),`${esc(o.cur)} باقي`)}</div>
    <div class="ex-note">🏦 البنك اللي هيدفع: ${o.bank?`<b>${esc(o.bank)}</b> · ${o.funding==="facility"?`تسهيل ${esc(o.fac||"")}`:`حساب ${esc(o.acc||"جاري")}`}`:"<b>مش محدد</b>"} <button class="btn" id="od_bk" style="padding:2px 10px">${o.bank?"تغيير":"حدد البنك"}</button></div>
    <div class="ex-bar"><button class="btn primary" id="od_c">+ حاوية</button><button class="btn" id="od_p">+ دفعة على الأمر</button><label class="ex-note">الحالة <select id="od_s">${Object.entries(IMP_ST).map(([k,v])=>`<option value="${k}" ${o.st===k?"selected":""}>${v[0]}</option>`).join("")}</select></label></div>
-   <h3 class="ex-sec">البنود</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>الكمية</th><th>اتشحن</th><th>السعر</th><th>القيمة</th></tr>${(o.lines||[]).map(l=>`<tr><td>${esc(l.item)}</td><td class="num">${fmt(l.qty)}</td><td class="num ${+l.shipped>=+l.qty?"ok":""}">${fmt(l.shipped)}</td><td class="num">${fmt2(l.price)}</td><td class="num">${fmt2(l.qty*l.price)}</td></tr>`).join("")}</table></div>
+   <h3 class="ex-sec">البنود</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>صنف الغزل عندنا</th><th>الكمية</th><th>اتشحن</th><th>السعر</th><th>القيمة</th></tr>${(o.lines||[]).map(l=>`<tr><td>${esc(l.item)}</td><td>${l.yarn_item?esc(l.yarn_name||l.yarn_item):`<span class="ex-chip y">مش مربوط</span>`} <button class="btn" data-ly="${l.id}" style="padding:0 8px">${l.yarn_item?"تغيير":"اربط"}</button></td><td class="num">${fmt(l.qty)}</td><td class="num ${+l.shipped>=+l.qty?"ok":""}">${fmt(l.shipped)}</td><td class="num">${fmt2(l.price)}</td><td class="num">${fmt2(l.qty*l.price)}</td></tr>`).join("")}</table></div>
    ${(o.plan||[]).length?`<h3 class="ex-sec">خطة الدفع</h3><div class="ex-tb"><table>${o.plan.map(p=>`<tr><td>${{advance:"مقدم",interim:"دفعة",cad:"مستندات",final:"نهائي"}[p.kind]||esc(p.kind||"")}</td><td>${extD(p.due)}</td><td class="num">${fmt2(p.pct)}%</td><td class="num">${fmt2(p.amt)} ${esc(o.cur)}</td><td><button class="btn" data-pp="${p.id}">${p.st==="paid"?"✓ اتدفع":"علّم اتدفع"}</button></td></tr>`).join("")}</table></div>`:""}
    <h3 class="ex-sec">الحاويات</h3>${(o.cont||[]).map(c=>{ const k=c.cost||{}, done=(c.lines||[]).every(l=>l.lot_id); return `<div class="card" style="padding:10px;margin:6px 0">
      <b>${esc(c.no||"حاوية")}</b> <span class="ex-chip ${c.st==="received"?"g":c.st==="shipped"?"y":"b"}">${CT_ST[c.st]||esc(c.st)}</span> · شحن ${extD(c.shipped)} · وصول ${extD(c.arrived||c.eta)}${c.received?` · استلام ${extD(c.received)}`:""}${c.bl?` · B/L ${esc(c.bl)}`:""}
@@ -5713,6 +5713,9 @@ function supOrder(id){
   const R=()=>supOrder(id), C=cid=>(o.cont||[]).find(x=>x.id==cid);
   $("#od_c").onclick=()=>supContNew(o); $("#od_p").onclick=()=>{ supPay(o.supplier,null,o.id); }; $("#od_bk").onclick=()=>supLinkPick(o.supplier,o.id,()=>supOrder(id));
   $("#od_s").onchange=()=>supImpAct({act:"order_status",id,st:$("#od_s").value},"الحالة اتغيرت",R);
+  document.querySelectorAll("[data-ly]").forEach(b=>b.onclick=async()=>{ try{ if(!S.supYI) S.supYI=await rpc("fx_sup_yarn_items"); }catch(e){ return toast(supErr(e),true); } const ln=(o.lines||[]).find(x=>x.id==b.dataset.ly);
+    sheet(`<h2 style="margin:0 0 8px">${esc(ln.item)} = أنهي صنف غزل عندنا؟</h2><div class="ex-note">الربط ده بيخلّي الكمية تظهر للتخطيط والمبيعات «في الطريق» بميعاد وصول الحاوية.</div><datalist id="yil3">${S.supYI.map(y=>`<option value="${esc(y.c)}">${esc(y.n)}</option>`).join("")}</datalist><div class="ex-frm"><label style="grid-column:span 2">صنف الغزل<input id="ly_v" list="yil3" value="${esc(ln.yarn_item||"")}"></label><button class="btn primary" id="ly_s">احفظ</button></div>`);
+    $("#ly_s").onclick=()=>supImpAct({act:"line_yarn",id:ln.id,yarn_item:$("#ly_v").value.trim()},"اتربط",()=>{ S.yarnAvail=null; supOrder(id); }); });
   document.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>supImpAct({act:"plan_paid",id:+b.dataset.pp},"اتسجل",R));
   document.querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>supContEdit(o,C(b.dataset.ce)));
   document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>supCharge(o,C(b.dataset.ch)));
@@ -5751,7 +5754,7 @@ async function supReceive(o,c){
   const k=c.cost||{}, L=(c.lines||[]).filter(l=>!l.lot_id);
   sheet(`<h2 style="margin:0 0 4px">استلام ${esc(c.no||"الحاوية")} في مخزن الغزل</h2><div class="ex-note">كل بند بيدخل لوط في المخزن الرئيسي بتكلفة الكيلو الواصل بتاعته (البضاعة + نصيبه من الشحن والمصاريف حسب القيمة). متوسط الحاوية <b class="num">${fmt2(k.per_kg)}</b> ج/كجم.</div>
    <datalist id="yil">${YI.map(y=>`<option value="${esc(y.c)}">${esc(y.n)}</option>`).join("")}</datalist>
-   <div class="ex-tb"><table><tr><th>البند</th><th>الكمية</th><th>صنف الغزل عندنا</th><th>رقم اللوط</th></tr>${L.map(l=>`<tr><td>${esc(l.item)}</td><td class="num">${fmt(l.acc??l.net??l.inv)}</td><td><input class="rc_i" data-id="${l.id}" list="yil" value="${esc(guess(l.item))}" style="width:200px"></td><td><input class="rc_l" data-id="${l.id}" value="${esc(l.lot||"")}" placeholder="تلقائي" style="width:110px"></td></tr>`).join("")}</table></div>
+   <div class="ex-tb"><table><tr><th>البند</th><th>الكمية</th><th>صنف الغزل عندنا</th><th>رقم اللوط</th></tr>${L.map(l=>`<tr><td>${esc(l.item)}</td><td class="num">${fmt(l.acc??l.net??l.inv)}</td><td><input class="rc_i" data-id="${l.id}" list="yil" value="${esc(l.yarn_item||guess(l.item))}" style="width:200px"></td><td><input class="rc_l" data-id="${l.id}" value="${esc(l.lot||"")}" placeholder="تلقائي" style="width:110px"></td></tr>`).join("")}</table></div>
    <div class="ex-frm" style="margin-top:8px"><label>تاريخ الاستلام<input id="rc_d" type="date"></label><button class="btn primary" id="rc_sv">استلم في المخزن</button></div>`);
   $("#rc_sv").onclick=()=>supImpAct({act:"receive",id:c.id,date:$("#rc_d").value,lines:L.map(l=>({id:l.id,item_code:document.querySelector(`.rc_i[data-id="${l.id}"]`).value.trim(),lot:document.querySelector(`.rc_l[data-id="${l.id}"]`).value}))},"اتسلمت في مخزن الغزل",()=>supOrder(o.id));
 }
@@ -6819,7 +6822,7 @@ const SK={yarn:{l:"غزل",c:"k-y"},greige:{l:"قماش خام",c:"k-g"},finishe
 const SOS={pending:"تحت الاعتماد",costing:"عند التكاليف",pricing:"مستني تسعير الإدارة",approved:"معتمد · جاري التنفيذ",rejected:"مرفوض",cancelled:"ملغي",done:"اتسلّم بالكامل"};
 const money=v=>(+v||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const dday=d=>{ try{ return new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return d; } };
-async function ensureYarnAvail(force){ if(!S.yarnAvail||force) S.yarnAvail=(await rpc("fx_yarn_avail")||[]).map(([code,name,stock,req,av,lots])=>({code,name,stock:+stock,req:+req,av:+av,lots:+lots,key:norm(code+" "+name)})); return S.yarnAvail; }
+async function ensureYarnAvail(force){ if(!S.yarnAvail||force) S.yarnAvail=(await rpc("fx_yarn_avail")||[]).map(([code,name,stock,req,av,lots,tr,eta])=>({code,name,stock:+stock,req:+req,av:+av,lots:+lots,tr:+tr||0,eta:eta||null,key:norm(code+" "+name)})); return S.yarnAvail; }
 async function viewSorder(){
   navRecord(); const v=$("#view"); const edId=S.soEdit||null; S.soEdit=null;
   v.innerHTML=header(edId?"تعديل أمر بيع":"أمر بيع جديد")+`<div class="stack" id="sof"><div class="state">بيحمّل العملاء والأصناف…</div></div>`; bindHeader();
@@ -6865,7 +6868,7 @@ async function viewSorder(){
     $("#solines").appendChild(box); if(!init) box.scrollIntoView({block:"nearest"});
     if(init){ const sv=(k,v)=>{ const e=box.querySelector(k); if(e) e.value=v||""; }; sv("[data-q]",l.qty); sv("[data-pr]",l.price); sv("[data-mk]",l.maker); sv("[data-stx]",l.spec_text); sv("[data-col]",l.color); sv("[data-ds]",l.design); }
     const q=k=>box.querySelector(k), upd=()=>{ q("[data-h]").innerHTML=kind==="yarn"?yAv(l.item):fAv(l); const v=(parseFloat(l.qty)||0)*(parseFloat(l.price)||0); q("[data-lv]").innerHTML=v?`قيمة السطر <b class="num">${money(v)}</b> ج`:""; tot(); };
-    if(kind==="yarn") picker(q("[data-it]"), S.yarnAvail, x=>`${x.name} · متاح ${fmt(x.av)} كجم`, "اكتب نمرة أو اسم الغزل (30/1 قطن…)", p=>{ l.item=p; upd(); }, null, init&&init.item?((S.yarnAvail||[]).find(x=>x.code===init.item)||{code:init.item,name:init.item_name||init.item,av:0}):null);
+    if(kind==="yarn") picker(q("[data-it]"), S.yarnAvail, x=>`${x.name} · متاح ${fmt(x.av)} كجم${x.tr?` · في الطريق ${fmt(x.tr)}${x.eta?` (يوصل ${new Date(x.eta+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"short"})})`:""}`:""}`, "اكتب نمرة أو اسم الغزل (30/1 قطن…)", p=>{ l.item=p; upd(); }, null, init&&init.item?((S.yarnAvail||[]).find(x=>x.code===init.item)||{code:init.item,name:init.item_name||init.item,av:0}):null);
     else { const setSpec=p=>{ l.spec=p; l.choices=l._ch&&p?l._ch:{}; l._ch=null; soChoices(q("[data-ch]"),l);
         const dl=box.querySelector("datalist"); if(dl) dl.innerHTML=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60).map(c=>`<option value="${esc(c)}">`).join(""); upd(); };
       const showVers=(m,cur)=>{ const L=q("[data-verl]"), sel=q("[data-ver]"); if(!m){ L.hidden=true; return; } L.hidden=false;
