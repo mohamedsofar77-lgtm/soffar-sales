@@ -1143,7 +1143,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215123343";
+const APP_VERSION = "20261215131122";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1465,6 +1465,7 @@ function allSections(role){
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
   if(SIM){ if(role==="admin"||dp==="accounts_head") L.push(["acchq","مكتب رئيس الحسابات",ICONS.user,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)) L.push(["ctree","شجرة العملاء",ICONS.grid,"إدارة الحسابات"],["costing","التكاليف",ICONS.chart,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)||["import_desk","ybuy_head"].includes(dp)) L.push(["stree","شجرة الموردين",ICONS.grid,"إدارة الحسابات"]); L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role!=="viewer") L.push(["coding","تكويد جديد",ICONS.new,"المشتريات"]); if(role==="admin"||["import_desk","ybuy_head","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
   if(SIM&&IN_CLAUDE()&&role==="admin"&&(!dp||["management","followup","factory_manager"].includes(dp))) L.push(["sup","🔒 حسابات الموردين والبنوك",ICONS.chart,"الموردين"]);
+  if(SIM&&(sees("planning")||role==="sales"||dp==="tech_office")) L.push(["studio","استوديو تصميم الألوان",ICONS.grid,"التخطيط الخام"]);
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
@@ -1490,10 +1491,10 @@ function allSections(role){
 /* ===== نسخة المحاكاة: الأقسام بالترتيب، لكل قسم لون ومسار خطوات ===== */
 const DEPTS=[
  {id:"sales",n:"المبيعات",c:"#185FA5",t:"#E6F1FB",d:"#0C447C",lead:"من طلب العميل لحد الحجز والتحصيل",
-  steps:[["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["new","طلب تشغيل","لو المخزن مش مكفي: اطلب تشغيل من التخطيط"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"]],
+  steps:[["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["new","طلب تشغيل","لو المخزن مش مكفي: اطلب تشغيل من التخطيط"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"],["studio","استوديو تصميم الألوان","تصميمات سترايب للعرض على العميل"]],
   tip:"قبل أي طلب تشغيل جديد ابحث في المخزن والحجوزات: الأرخص إنك تبيع من الموجود."},
  {id:"rawp",n:"التخطيط الخام",c:"#534AB7",t:"#EEEDFE",d:"#3C3489",lead:"من الطلب لحد ما الأمر يتحط على ماكينة بلوط غزل",
-  steps:[["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["holds","الباقي المعلّق","شغّل الباقي أو أجّله بسبب","holds"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["plan","تقرير المتابعة","المتأخر والقريب"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"]],
+  steps:[["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["holds","الباقي المعلّق","شغّل الباقي أو أجّله بسبب","holds"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["plan","تقرير المتابعة","المتأخر والقريب"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"],["studio","استوديو تصميم الألوان","تصميمات سترايب من ألوان المخزن مع Claude"]],
   tip:"اختار الماكينة اللي عملت نفس الخامة قبل كده، والغزل اتحجز للأمر كله حتى الباقي المعلّق."},
  {id:"prod",n:"الإنتاج",c:"#3B6D11",t:"#EAF3DE",d:"#27500A",lead:"من الماكينة لحد ما التوب يتفصل ويروح الجودة",
   steps:[["prod","جدول الماكينات","الأوامر اللي على المكن دلوقتي واللي بعدها","onm"],["shift","توزيع الورديات","العمال على الماكينات في كل وردية"],["iot","عدادات الماكينات","اللفات الحيّة وحالة الإنفرتر"],["plate","المتأخر","أوامر عدّت ميعاد تسليم الخام","late"],["yarnm","غزل الماكينات","صرف ورصيد وجرد الغزل اللي على المكن"],["woret","المرتجعات","غزل أو خام راجع من الماكينة"],["wrep","كفاءة العمال","إنتاج كل عامل"],["tstudy","دراسة الوقت","زمن الوقفات وأسبابها"],["wo","أوامر التشغيل","كل الأوامر"]],
@@ -5724,6 +5725,183 @@ async function viewCTree(){
   $("#ct_q").oninput=draw; draw();
 }
 
+/* ============ استوديو تصميم الألوان (محاكاة) + Claude ============ */
+const ST_MODELS={tee:{n:"تيشيرت",parts:[["sleeve","الكُم"],["collar","الياقة"]]},polo:{n:"بولو",parts:[["sleeve","الكُم"],["collar","الياقة"],["placket","المرد"]]},fabric:{n:"قطعة قماش",parts:[]}};
+function stCss(){ if(document.getElementById("st-css")) return; const s=document.createElement("style"); s.id="st-css"; s.textContent=`
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.st-card{border:1px solid var(--line,#e3e1da);border-radius:14px;padding:10px;background:var(--card,#fff);display:flex;flex-direction:column;gap:6px}
+.st-card svg{width:100%;height:auto;background:#f6f5f1;border-radius:10px}
+.st-chips{display:flex;flex-wrap:wrap;gap:4px}.st-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 6px;border-radius:8px;background:#f1efe8}
+.st-dot{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2);display:inline-block;flex:none}
+.st-frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.st-frm label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.st-ed{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px}@media(max-width:640px){.st-ed{grid-template-columns:minmax(0,1fr)}}
+.st-row{display:flex;gap:6px;align-items:center;margin:4px 0}.st-row select{flex:1;min-width:0}.st-row input{width:64px}
+.st-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.st-pc{display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px 8px;cursor:pointer;background:var(--card,#fff);font-size:13px}
+.st-pc.on{outline:2px solid #185FA5}.st-ai{background:#FAECE7;color:#712B13;border-radius:12px;padding:10px 12px;font-size:14px}
+`; document.head.appendChild(s); }
+async function stLoad(force){ if(S.stPal&&!force) return S.stPal; const r=await rpc("fx_dyed_palette"); const M=new Map((r.colors||[]).map(c=>[c.c,c])); S.stPal={...r,M}; return S.stPal; }
+function stCol(code){ const P=S.stPal; if(!P) return null; if(String(code).startsWith("N")){ const n=(S.stCur&&S.stCur.new_colors||[]).find(x=>x.id===code); return n?{c:code,n:n.name,hex:n.hex,tcx:n.tcx,isNew:true,st:{}}:null; } return P.M.get(String(code))||null; }
+function stHex(code,d){ if(String(code).startsWith("N")){ const n=((d&&d.new_colors)||[]).find(x=>x.id===code); return n?n.hex:"#cccccc"; } const c=S.stPal&&S.stPal.M.get(String(code)); return c?c.hex:"#cccccc"; }
+function stName(code,d){ if(String(code).startsWith("N")){ const n=((d&&d.new_colors)||[]).find(x=>x.id===code); return n?`${n.name} (جديد${n.tcx?` · ${n.tcx}`:""})`:"لون جديد"; } const c=S.stPal&&S.stPal.M.get(String(code)); return c?c.n:String(code); }
+function stSVG(d,w){
+  const R=(d.repeat||[]).filter(x=>+x.n>0), T=R.reduce((a,x)=>a+ +x.n,0)||1, k=Math.max(1.2,Math.min(6,220/(T*2.4))), P=d.parts||{};
+  const bands=(h,ox)=>{ let y=0,s=""; while(y<h){ for(const x of R){ const hh=x.n*k; s+=`<rect x="0" y="${y.toFixed(1)}" width="240" height="${(hh+0.6).toFixed(1)}" fill="${stHex(x.c,d)}"/>`; y+=hh; if(y>=h) break; } } return s; };
+  const part=(p,path,id)=>{ const v=P[p]; if(!v||v==="body") return `<clipPath id="${id}"><path d="${path}"/></clipPath><g clip-path="url(#${id})">${bands(260)}</g>`; return `<path d="${path}" fill="${stHex(v,d)}"/>`; };
+  const u="s"+Math.random().toString(36).slice(2,7), ol=`fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"`;
+  if(d.model==="fabric") return `<svg viewBox="0 0 240 240" ${w?`width="${w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}"><clipPath id="${u}"><rect x="10" y="10" width="220" height="220" rx="6"/></clipPath><g clip-path="url(#${u})">${bands(260)}</g><rect x="10" y="10" width="220" height="220" rx="6" ${ol}/></svg>`;
+  const body="M70 22 L96 14 Q120 30 144 14 L170 22 L170 236 L70 236 Z", sl="M70 22 L96 14 L70 22 L24 52 L44 88 L70 72 Z M170 22 L216 52 L196 88 L170 72 Z", col=d.model==="polo"?"M96 14 Q120 30 144 14 L150 20 Q120 44 90 20 Z":"M96 14 Q120 30 144 14 L148 18 Q120 38 92 18 Z", pk="M114 26 L126 26 L126 70 L114 70 Z";
+  return `<svg viewBox="0 0 240 240" ${w?`width="${w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}"><clipPath id="${u}b"><path d="${body}"/></clipPath><g clip-path="url(#${u}b)">${bands(260)}</g>${part("sleeve","M70 22 L24 52 L44 88 L70 72 Z M170 22 L216 52 L196 88 L170 72 Z",u+"s")}
+   ${d.model==="polo"&&P.placket?`<path d="${pk}" fill="${stHex(P.placket==="body"?R[0]&&R[0].c:P.placket,d)}"/>`:""}<path d="${col}" fill="${stHex(P.collar&&P.collar!=="body"?P.collar:(R[0]||{}).c,d)}"/>
+   <path d="M70 22 L96 14 Q120 30 144 14 L170 22 L216 52 L196 88 L170 72 L170 236 L70 236 L70 72 L44 88 L24 52 Z" ${ol}/></svg>`;
+}
+function stNeed(d){ const P=S.stPal, q=+d.qty||0, R=(d.repeat||[]).filter(x=>+x.n>0), T=R.reduce((a,x)=>a+ +x.n,0)||1, pp=d.parts||{}, sh=new Map(); let body=0.8;
+  const add=(c,v)=>sh.set(c,(sh.get(c)||0)+v);
+  if(d.model!=="fabric"){ const sl=pp.sleeve, co=pp.collar, pk=pp.placket; if(sl&&sl!=="body"){ add(sl,0.14); } else body+=0.14; if(co&&co!=="body") add(co,0.04); else body+=0.04; if(d.model==="polo"&&pk&&pk!=="body") add(pk,0.02); else body+=0.02; } else body=1;
+  R.forEach(x=>add(x.c,body*x.n/T));
+  return [...sh.entries()].map(([c,s])=>{ const col=stCol(c)||{}, kg=Math.ceil(q*s*1.03), av=String(c).startsWith("N")?0:+((col.st||{})[d.count]||0); return {c,s,kg,av,newc:String(c).startsWith("N"),short:Math.max(0,kg-av)}; }); }
+function stStatus(d){ const N=stNeed(d); if(N.some(x=>x.newc)) return ["محتاج صباغة","#FAEEDA","#633806"]; const s=N.filter(x=>x.short>0).length; return s?[`ناقص ${s} لون`,"#FCEBEB","#791F1F"]:["متاح في المخزن","#EAF3DE","#27500A"]; }
+function stFit(d,F){ const R=d.repeat||[]; const T=R.reduce((a,x)=>a+ +x.n,0); if(!F||!T||F%T===0) return d;
+  const divs=[]; for(let i=2;i<=F;i++) if(F%i===0) divs.push(i); const D=divs.reduce((b,x)=>Math.abs(x-T)<Math.abs(b-T)?x:b,divs[0]||T);
+  let N=R.map(x=>Math.max(1,Math.round(x.n*D/T))); let diff=D-N.reduce((a,b)=>a+b,0), i=0; while(diff!==0&&i<500){ const j=N.indexOf(Math.max(...N)); if(diff>0){ N[j]++; diff--; } else if(N[j]>1){ N[j]--; diff++; } i++; }
+  return {...d,repeat:R.map((x,j)=>({...x,n:N[j]})),fitted:true}; }
+async function stSample(){ if(S._smp!==undefined) return S._smp; S._smp=null; try{ if(window.claude&&window.claude.use) S._smp=await window.claude.use("sample"); }catch(e){ S._smp=null; } return S._smp; }
+function stPalText(count,limit){ const L=[...S.stPal.M.values()].map(c=>({c,kg:+((c.st||{})[count]||0)})).filter(x=>x.kg>=(limit||15)).sort((a,b)=>b.kg-a.kg).slice(0,90);
+  return L.map(x=>`${x.c.c}|${x.c.n}|${x.c.hex}|${Math.round(x.kg)}kg${x.c.tcx?`|TCX ${x.c.tcx}`:""}`).join("\n"); }
+async function stAsk(o){ /* o:{count,model,feeders,lock,src,maxc,idea,n,base,img} */
+  const smp=await stSample(); if(!smp) throw new Error("no_claude");
+  const pal=stPalText(o.count, o.qty?Math.min(60,o.qty*0.05):15), allowNew=o.src==="new"||o.src==="img";
+  const parts=(ST_MODELS[o.model].parts||[]).map(p=>p[0]);
+  const base=o.base?JSON.stringify({repeat:o.base.repeat,parts:o.base.parts,new_colors:o.base.new_colors||[]}):"";
+  const prompt=`You are a senior knitwear colour designer for a circular-knitting fabric mill in Egypt (Soffar Group). Design yarn-dyed stripe colourways for a ${ST_MODELS[o.model].n} (${o.model}) knitted from ${o.count} dyed cotton yarn on a circular machine with ${o.feeders} feeders.
+A stripe repeat is a list of {c: colour code, n: number of feeders}. The total feeders in one repeat MUST divide ${o.feeders} exactly (use totals like ${[...Array(o.feeders).keys()].map(i=>i+1).filter(i=>o.feeders%i===0&&i>=4&&i<=o.feeders).slice(0,10).join(", ")}). Each stripe n is a whole number >= 1.
+Garment parts: ${parts.length?parts.join(", ")+" — each is either \"body\" (same stripes as the body) or one solid colour code.":"none (fabric only)."}
+Available dyed yarn in stock for ${o.count} (code|name in Arabic|approx hex|kg in stock):
+${pal}
+Rules: ${allowNew?"Prefer stock colours. You MAY add up to 2 new colours that must be dyed; give each an id N1, N2 with Arabic name, hex and the closest Pantone TCX code (format 00-0000).":"Use ONLY codes from the stock list above. No new colours."}${o.maxc?` Use at most ${o.maxc} colours per design.`:""}
+${o.lock==="model"&&base?`LOCKED MODEL: keep exactly this repeat structure (same number of stripes, same n values, same part assignments to body/solid); change only the colours. Base: ${base}`:""}
+${o.lock==="colors"&&o.colors&&o.colors.length?`LOCKED COLOURS: use only these codes: ${o.colors.join(", ")}. Invent new stripe structures and part treatments.`:""}
+${o.img?"A reference image is attached: build the colourways from its palette, mapping to the nearest stock colours.":""}
+Brief from the planner (Arabic): ${o.idea||"تصميمات متنوعة تجارية للسوق المصري"}
+Make ${o.n||6} clearly different designs (vary stripe widths, rhythm, contrast, accent stripes, part treatments). Everything a person reads must be in Egyptian Arabic.
+Reply with JSON only: {"designs":[{"name":"short Arabic name","idea":"one Arabic sentence why it sells","repeat":[{"c":"code","n":4}],"parts":{${parts.map(p=>`"${p}":"body or code"`).join(",")}},"new_colors":[{"id":"N1","name":"","hex":"#000000","tcx":"00-0000"}]}]}`;
+  const opts={modelTier:"default"}; if(o.img){ try{ const lim=await smp.limits(); if(lim&&lim.images) opts.images=[o.img]; }catch(e){} }
+  const r=await smp.json(prompt,opts);
+  const valid=new Set([...S.stPal.M.keys()]);
+  return ((r&&r.designs)||[]).map(x=>{ const nc=(Array.isArray(x.new_colors)?x.new_colors:[]).filter(n=>n&&/^N\d$/.test(n.id)&&/^#[0-9a-fA-F]{6}$/.test(n.hex||"")).slice(0,2); const ok=c=>valid.has(String(c))||nc.some(n=>n.id===c);
+    let rep=(Array.isArray(x.repeat)?x.repeat:[]).map(s=>({c:String(s.c),n:Math.max(1,Math.round(+s.n||1))})).filter(s=>ok(s.c));
+    if(o.lock==="model"&&o.base){ const B=o.base.repeat; rep=B.map((b,i)=>({c:rep[i]&&ok(rep[i].c)?rep[i].c:b.c,n:b.n})); }
+    const pr={}; parts.forEach(p=>{ const v=x.parts&&x.parts[p]; pr[p]=v&&v!=="body"&&ok(String(v))?String(v):"body"; });
+    return stFit({name:String(x.name||"تصميم").slice(0,60),idea:String(x.idea||"").slice(0,240),repeat:rep,parts:pr,new_colors:nc,model:o.model,count:o.count,feeders:o.feeders,qty:o.qty,source:"ai"},o.feeders); }).filter(d=>d.repeat.length);
+}
+function stAiErr(e){ const c=e&&(e.code||e.message)||""; return /no_claude/.test(c)?"الابتكار بـ Claude بيشتغل لما البرنامج يتفتح جوه Claude بس. تقدر تصمم بإيدك من «تصميم جديد».":/not_granted/.test(c)?"لازم توافق إن الصفحة تسأل Claude (من رسالة الموافقة).":/rate_limited/.test(c)?"Claude مشغول دلوقتي، جرّب كمان شوية.":"Claude مرجّعش تصميمات صالحة. جرّب تاني أو غيّر الفكرة."; }
+
+async function viewStudio(){
+  navRecord(); extCss(); stCss(); const v=$("#view"), t=S.stTab||"ai";
+  v.innerHTML=header("استوديو تصميم الألوان",refreshBtn())+`<div class="sub">تصميمات سترايب من ألوان الغزل الموجودة في المخزن، بإيدك أو بالابتكار مع Claude. التصميم المحفوظ يوصل للمبيعات ويتعرض على العميل.</div><div class="qd-tabs ex-tabs" id="st_t"></div><div id="st_b"><div class="state">بيحمّل الألوان…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>{ S.stPal=null; viewStudio(); };
+  $("#st_t").innerHTML=[["ai","ابتكار"],["lib","مكتبة التصميمات"],["col","كارتيلة ألوان الغزل"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
+  $("#st_t").querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{ S.stTab=b.dataset.tt; viewStudio(); });
+  try{ await stLoad(); }catch(e){ $("#st_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  if(t==="lib") return stLib($("#st_b")); if(t==="col") return stColors($("#st_b"));
+  stAiForm($("#st_b"));
+}
+function stAiForm(box){
+  const P=S.stPal, o=S.stOpt=S.stOpt||{count:(P.counts[0]||{}).c||"",model:"tee",feeders:96,lock:"free",src:"stock",maxc:4,idea:"",n:6,qty:1000,colors:[]};
+  box.innerHTML=`<section class="card" style="padding:12px"><div class="st-frm">
+    <label>النمرة<select id="so_c">${P.counts.map(c=>`<option value="${esc(c.c)}" ${c.c===o.count?"selected":""}>${esc(c.c)} · ${c.n} لون · ${fmt(c.kg)} كجم</option>`).join("")}</select></label>
+    <label>الموديل<select id="so_m">${Object.entries(ST_MODELS).map(([k,m])=>`<option value="${k}" ${k===o.model?"selected":""}>${m.n}</option>`).join("")}</select></label>
+    <label>عدد المغذيات في الماكينة<input id="so_f" type="number" min="12" step="1" value="${o.feeders}"></label>
+    <label>كمية القماش كجم<input id="so_q" type="number" step="100" value="${o.qty}"></label>
+    <label>الألوان<select id="so_s"><option value="stock" ${o.src==="stock"?"selected":""}>من المخزن بس</option><option value="new" ${o.src==="new"?"selected":""}>المخزن + ألوان جديدة تتصبغ</option><option value="img" ${o.src==="img"?"selected":""}>من صورة (عميل أو موضة)</option></select></label>
+    <label>القفل<select id="so_l"><option value="free" ${o.lock==="free"?"selected":""}>حر: موديل وألوان</option><option value="colors" ${o.lock==="colors"?"selected":""}>ثبّت الألوان اللي هختارها</option></select></label>
+    <label>أقصى عدد ألوان<input id="so_x" type="number" min="2" max="8" step="1" value="${o.maxc}"></label>
+    <label>عدد التصميمات<input id="so_n" type="number" min="2" max="8" step="1" value="${o.n}"></label></div>
+    <label style="display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13px">الفكرة (اكتب بكلامك)<textarea id="so_i" rows="2" placeholder="تيشيرت شبابي صيفي، سترايب عريض، طابع بحري">${esc(o.idea||"")}</textarea></label>
+    <div id="so_img" style="margin-top:8px;${o.src==="img"?"":"display:none"}"><input type="file" id="so_if" accept="image/*"> <span class="sub">الصورة بتتبعت لـ Claude يطلّع منها الألوان</span></div>
+    <div id="so_cols" style="margin-top:8px;${o.lock==="colors"?"":"display:none"}"><div class="sub">اختار الألوان اللي تتثبت:</div><div class="st-chips" id="so_cl"></div><button class="btn sm" id="so_pick">+ اختار ألوان</button></div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="so_go">ابتكر تصميمات مع Claude</button><button class="btn" id="so_man">تصميم جديد بإيدي</button></div><div id="so_m2"></div></section>
+   <div id="so_res" style="margin-top:12px">${S.stRes&&S.stRes.length?"":`<div class="state"><strong>اكتب الفكرة واضغط «ابتكر»</strong><span>Claude هيقترح تصميمات من ألوان المخزن، والبرنامج يتأكد من الأرصدة والمغذيات قبل ما يعرضها.</span></div>`}</div>`;
+  const sync=()=>{ Object.assign(o,{count:$("#so_c").value,model:$("#so_m").value,feeders:Math.max(12,Math.round(+$("#so_f").value||96)),qty:+$("#so_q").value||1000,src:$("#so_s").value,lock:$("#so_l").value,maxc:+$("#so_x").value||4,n:Math.min(8,Math.max(2,+$("#so_n").value||6)),idea:$("#so_i").value}); $("#so_img").style.display=o.src==="img"?"":"none"; $("#so_cols").style.display=o.lock==="colors"?"":"none"; };
+  box.querySelectorAll("select,input,textarea").forEach(e=>e.addEventListener("change",sync));
+  const drawCl=()=>{ $("#so_cl").innerHTML=o.colors.map(c=>`<span class="st-chip"><span class="st-dot" style="background:${stHex(c)}"></span>${esc(stName(c))}</span>`).join("")||`<span class="sub">لسه مفيش</span>`; }; drawCl();
+  $("#so_pick").onclick=()=>stPickColors(o.count,o.colors,L=>{ o.colors=L; drawCl(); });
+  $("#so_man").onclick=()=>{ sync(); const first=[...S.stPal.M.values()].filter(c=>+((c.st||{})[o.count]||0)>50).slice(0,3).map(c=>c.c); stEditor({model:o.model,count:o.count,feeders:o.feeders,qty:o.qty,name:"تصميم جديد",repeat:[{c:first[0]||"353",n:8},{c:first[1]||"391",n:4},{c:first[2]||"349",n:4}],parts:{sleeve:"body",collar:first[0]||"353",placket:"body"},new_colors:[],source:"manual"}); };
+  $("#so_go").onclick=async()=>{ sync(); if(o.lock==="colors"&&o.colors.length<2) return toast("اختار لونين على الأقل",true); const f=$("#so_if")&&$("#so_if").files[0]; if(o.src==="img"&&!f) return toast("ارفع صورة الأول",true);
+    $("#so_go").disabled=true; $("#so_res").innerHTML=`<div class="st-ai">Claude بيفكر في ${o.n} تصميمات… ممكن ياخد نص دقيقة.</div>`;
+    try{ S.stRes=await stAsk({...o,img:f||null}); stRes(); }catch(e){ $("#so_res").innerHTML=`<div class="msg err">${esc(stAiErr(e))}</div>`; } finally{ if($("#so_go")) $("#so_go").disabled=false; } };
+  if(S.stRes&&S.stRes.length) stRes();
+}
+function stCardHTML(d,i,act){ const st=stStatus(d), cs=[...new Set((d.repeat||[]).map(x=>x.c))];
+  return `<div class="st-card">${stSVG(d)}<div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${esc(d.name||d.no||"تصميم")}</b><span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span></div>
+   ${d.idea?`<div class="sub" style="font-size:12px">${esc(d.idea)}</div>`:""}<div class="st-chips">${cs.map(c=>`<span class="st-chip"><span class="st-dot" style="background:${stHex(c,d)}"></span>${esc(stName(c,d))}</span>`).join("")}</div>
+   <div class="sub" style="font-size:12px">${(d.repeat||[]).length} قلم · تكرار ${(d.repeat||[]).reduce((a,x)=>a+ +x.n,0)} مغذي${d.fitted?" · اتظبط على المغذيات":""}${d.no?` · ${esc(d.no)}`:""}</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${act}</div></div>`; }
+function stRes(){ const R=S.stRes||[], box=$("#so_res"); if(!box) return;
+  box.innerHTML=R.length?`<div class="st-grid">${R.map((d,i)=>stCardHTML(d,i,`<button class="btn sm primary" data-ro="${i}">افتح وعدّل</button><button class="btn sm" data-rv="${i}">بدائل ألوان</button>`)).join("")}</div>`:`<div class="msg err">مفيش تصميمات صالحة.</div>`;
+  box.querySelectorAll("[data-ro]").forEach(b=>b.onclick=()=>stEditor(R[+b.dataset.ro]));
+  box.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>stVariants(R[+b.dataset.rv])); }
+async function stVariants(d){ const o=S.stOpt||{}; toast("Claude بيطلّع بدائل ألوان للموديل ده…");
+  try{ const L=await stAsk({...o,model:d.model,count:d.count,feeders:d.feeders,qty:d.qty||o.qty,lock:"model",base:d,n:5,idea:`بدائل ألوان لنفس الموديل «${d.name||""}». ${o.idea||""}`}); S.stRes=[d,...L]; S.stTab="ai"; if(S.tab!=="studio"){ goTab("studio"); } else { closeAllSheets(); stAiForm($("#st_b")); } }catch(e){ toast(stAiErr(e),true); } }
+function stPickColors(count,cur,done){ const sel=new Set(cur); const L=[...S.stPal.M.values()].map(c=>({c,kg:+((c.st||{})[count]||0)})).filter(x=>x.kg>0).sort((a,b)=>b.kg-a.kg);
+  sheet(`<h2 style="margin:0 0 6px">اختار ألوان · ${esc(count)}</h2><input id="pk_q" placeholder="ابحث باسم اللون أو الكود" style="width:100%;margin-bottom:8px"><div class="st-pal" id="pk_l"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="pk_ok">تمام</button></div>`);
+  const draw=()=>{ const q=norm($("#pk_q").value||""); $("#pk_l").innerHTML=L.filter(x=>!q||norm(x.c.n+" "+x.c.c+" "+(x.c.ref||"")).includes(q)).map(x=>`<div class="st-pc ${sel.has(x.c.c)?"on":""}" data-pk="${esc(x.c.c)}"><span class="st-dot" style="width:22px;height:22px;background:${x.c.hex}"></span><span style="flex:1;min-width:0">${esc(x.c.n)} <span class="sub">${esc(x.c.ref||"")}</span></span><span class="num sub">${fmt(x.kg)}</span></div>`).join("");
+    $("#pk_l").querySelectorAll("[data-pk]").forEach(e=>e.onclick=()=>{ const k=e.dataset.pk; sel.has(k)?sel.delete(k):sel.add(k); e.classList.toggle("on"); }); };
+  $("#pk_q").oninput=draw; draw(); $("#pk_ok").onclick=()=>{ closeAllSheets(); done([...sel]); }; }
+function stEditor(d0){
+  const d=S.stCur=JSON.parse(JSON.stringify(d0)); d.parts=d.parts||{}; d.new_colors=d.new_colors||[];
+  const cnt=d.count, opts=sel=>{ const L=[...S.stPal.M.values()].map(c=>({c,kg:+((c.st||{})[cnt]||0)})).filter(x=>x.kg>0||x.c.c===sel).sort((a,b)=>b.kg-a.kg);
+    return d.new_colors.map(n=>`<option value="${n.id}" ${n.id===sel?"selected":""}>${esc(n.name)} · جديد</option>`).join("")+L.map(x=>`<option value="${esc(x.c.c)}" ${x.c.c===sel?"selected":""}>${esc(x.c.n)} · \u2068${esc(x.c.ref||"")}\u2069 · ${fmt(x.kg)} كجم</option>`).join(""); };
+  sheet(`<h2 style="margin:0 0 6px">${esc(d.no||"")} ${esc(d.name||"تصميم")}</h2><div class="st-ed"><div id="se_pv"></div><div>
+     <div class="st-frm"><label>الاسم<input id="se_n" value="${esc(d.name||"")}"></label><label>العميل (اختياري)<input id="se_cu" value="${esc(d.customer||"")}"></label><label>كمية القماش كجم<input id="se_q" type="number" step="100" value="${esc(d.qty||1000)}"></label><label>المغذيات<input id="se_f" type="number" value="${esc(d.feeders||96)}"></label></div>
+     <h3 class="ex-sec">التكرار (الأقلام)</h3><div id="se_r"></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" id="se_add">+ قلم</button><button class="btn sm" id="se_fit">ظبّط على المغذيات</button></div>
+     ${(ST_MODELS[d.model]||ST_MODELS.tee).parts.length?`<h3 class="ex-sec">التلبيس</h3><div class="st-frm">${ST_MODELS[d.model].parts.map(([p,l])=>`<label>${l}<select data-pp="${p}"><option value="body">نفس سترايب البدن</option>${opts(d.parts[p]&&d.parts[p]!=="body"?d.parts[p]:"")}</select></label>`).join("")}</div>`:""}
+     <h3 class="ex-sec">احتياج الغزل</h3><div id="se_need"></div>
+     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:8px">ملاحظة<input id="se_no" value="${esc(d.note||"")}"></label>
+     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="se_sv">احفظ</button><button class="btn" id="se_sh">احفظ وابعت للمبيعات</button><button class="btn" id="se_var">بدائل ألوان (Claude)</button></div></div></div>`);
+  document.querySelectorAll("[data-pp]").forEach(s=>{ if(d.parts[s.dataset.pp]&&d.parts[s.dataset.pp]!=="body") s.value=d.parts[s.dataset.pp]; s.onchange=()=>{ d.parts[s.dataset.pp]=s.value; draw(); }; });
+  const rows=()=>{ $("#se_r").innerHTML=d.repeat.map((x,i)=>`<div class="st-row"><span class="st-dot" style="width:22px;height:22px;background:${stHex(x.c,d)}"></span><select data-rc="${i}">${opts(x.c)}</select><input type="number" min="1" step="1" value="${x.n}" data-rn="${i}" aria-label="عدد المغذيات"><button class="btn sm" data-rx="${i}" aria-label="شيل القلم">×</button></div>`).join("");
+    document.querySelectorAll("[data-rc]").forEach(s=>s.onchange=()=>{ d.repeat[+s.dataset.rc].c=s.value; rows(); draw(); });
+    document.querySelectorAll("[data-rn]").forEach(s=>s.onchange=()=>{ d.repeat[+s.dataset.rn].n=Math.max(1,Math.round(+s.value||1)); d.fitted=false; draw(); });
+    document.querySelectorAll("[data-rx]").forEach(s=>s.onclick=()=>{ if(d.repeat.length>1){ d.repeat.splice(+s.dataset.rx,1); rows(); draw(); } }); };
+  const draw=()=>{ d.qty=+$("#se_q").value||0; d.feeders=Math.max(12,Math.round(+$("#se_f").value||96)); $("#se_pv").innerHTML=stSVG(d)+`<div class="sub" style="margin-top:4px">${esc(cnt||"")} · ${(ST_MODELS[d.model]||{}).n||""}</div>`;
+    const T=d.repeat.reduce((a,x)=>a+ +x.n,0), ok=d.feeders%T===0, N=stNeed(d);
+    $("#se_need").innerHTML=`${ok?"":`<div class="msg warn">التكرار ${T} مغذي مش بيقسم على ${d.feeders}. اضغط «ظبّط على المغذيات».</div>`}<div class="ex-tb"><table><tr><th>اللون</th><th>النسبة</th><th>محتاج كجم</th><th>المتاح</th></tr>${N.map(x=>`<tr><td><span class="st-dot" style="background:${stHex(x.c,d)}"></span> ${esc(stName(x.c,d))}</td><td class="num">${Math.round(x.s*100)}%</td><td class="num">${fmt(x.kg)}</td><td class="num" style="color:${x.newc||x.short?"#a32d2d":"#3b6d11"}">${x.newc?"محتاج صباغة":fmt(x.av)+(x.short?` · ناقص ${fmt(x.short)}`:"")}</td></tr>`).join("")}</table></div><div class="sub">النسب تقديرية (البدن والكُم والياقة) وبالهالك 3%.</div>`; };
+  rows(); draw(); ["#se_q","#se_f"].forEach(k=>$(k).onchange=draw);
+  $("#se_add").onclick=()=>{ d.repeat.push({c:d.repeat[0].c,n:2}); rows(); draw(); };
+  $("#se_fit").onclick=()=>{ const f=stFit(d,d.feeders); d.repeat=f.repeat; d.fitted=true; rows(); draw(); };
+  const save=async st=>{ d.name=$("#se_n").value; d.customer=$("#se_cu").value; d.note=$("#se_no").value; if(!d.name.trim()) return toast("اكتب اسم للتصميم",true);
+    try{ const r=await rpc("fx_design_save",{p_data:{id:d.id||"",name:d.name,model:d.model,count:d.count,feeders:d.feeders,repeat:d.repeat,parts:d.parts,new_colors:d.new_colors,idea:d.idea||"",source:d.source||"manual",qty:d.qty,status:st,customer:d.customer,note:d.note}});
+      d.id=r.id; d.no=r.no; toast(st==="shared"?`اتحفظ ${r.no} واتبعت للمبيعات`:`اتحفظ ${r.no}`); closeAllSheets(); S.stTab="lib"; if(S.tab==="studio") viewStudio(); }catch(e){ toast(errText(e),true); } };
+  $("#se_sv").onclick=()=>save(d.status&&d.status!=="draft"?d.status:"draft"); $("#se_sh").onclick=()=>save("shared"); $("#se_var").onclick=()=>{ closeAllSheets(); stVariants(d); };
+}
+async function stLib(box){ let L=[]; try{ L=await rpc("fx_designs"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const ST={draft:"مسودة",shared:"مع المبيعات",approved:"العميل وافق",archived:"مؤرشف"};
+  box.innerHTML=`<div class="row" style="gap:8px;margin:8px 0"><input id="sl_q" placeholder="ابحث بالاسم أو العميل أو الرقم" style="flex:1 1 220px;min-width:0"></div><div id="sl_g"></div>`;
+  const draw=()=>{ const q=norm($("#sl_q").value||""); const X=L.filter(d=>!q||norm([d.no,d.name,d.customer,d.count].join(" ")).includes(q));
+    $("#sl_g").innerHTML=X.length?`<div class="st-grid">${X.map((d,i)=>stCardHTML(d,i,`<span class="ex-chip">${ST[d.status]||d.status}</span>${d.customer?`<span class="ex-chip">${esc(d.customer)}</span>`:""}<button class="btn sm primary" data-lo="${d.id}">افتح</button><button class="btn sm" data-lv="${d.id}">بدائل ألوان</button>`)).join("")}</div>`:`<div class="state"><strong>مفيش تصميمات محفوظة</strong><span>ابتكر من تبويب «ابتكار» واحفظ اللي يعجبك.</span></div>`;
+    $("#sl_g").querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>stEditor(L.find(d=>d.id==b.dataset.lo)));
+    $("#sl_g").querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>stVariants(L.find(d=>d.id==b.dataset.lv))); };
+  $("#sl_q").oninput=draw; draw(); }
+async function stColors(box){ const P=S.stPal, C=[...P.M.values()];
+  box.innerHTML=`<div class="sub">${C.length} لون. اللون التقريبي جاي من اسم اللون لحد ما يتحدد بالصورة أو بكود TCX.</div><div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><input id="sc_q" placeholder="ابحث باسم اللون أو كود المصبغة أو TCX" style="flex:1 1 220px;min-width:0"><select id="sc_f" style="width:auto"><option value="">كل الألوان</option><option value="est">لونها تقريبي</option><option value="ok">مربوطة بـ TCX</option></select></div><div class="st-pal" id="sc_l"></div>`;
+  const draw=()=>{ const q=norm($("#sc_q").value||""), f=$("#sc_f").value; const X=C.filter(c=>(!q||norm([c.n,c.c,c.ref,c.tcx].join(" ")).includes(q))&&(!f||(f==="est"?!c.tcx:!!c.tcx)));
+    $("#sc_l").innerHTML=X.map(c=>{ const kg=Object.values(c.st||{}).reduce((a,b)=>a+ +b,0); return `<div class="st-pc" data-cc="${esc(c.c)}"><span class="st-dot" style="width:28px;height:28px;background:${c.hex}"></span><span style="flex:1;min-width:0"><b>${esc(c.n)}</b> <span class="sub">${esc(c.ref||"")} · ${esc(c.c)}</span><br><span class="sub">${c.tcx?`TCX ${esc(c.tcx)}`:"لون تقريبي"} · ${Object.keys(c.st||{}).length} نمرة</span></span><span class="num sub">${fmt(kg)}</span></div>`; }).join("")||`<div class="state">مفيش</div>`;
+    $("#sc_l").querySelectorAll("[data-cc]").forEach(e=>e.onclick=()=>stColorCard(P.M.get(e.dataset.cc))); };
+  $("#sc_q").oninput=draw; $("#sc_f").onchange=draw; draw(); }
+async function stColorCard(c){ const can=S.stPal.can_edit&&!S.me.preview;
+  sheet(`<h2 style="margin:0 0 6px"><span class="st-dot" style="width:24px;height:24px;background:${c.hex};vertical-align:-5px"></span> ${esc(c.n)}</h2><div class="ex-note">كود اللون <b class="num">${esc(c.c)}</b> · مرجع المصبغة ${esc(c.ref||"—")} · ${esc((c.dh||[]).join("، ")||"المصبغة مش مكتوبة")}</div>
+   <div class="ex-note">${c.tcx?`مربوط بـ Pantone <b>${esc(c.tcx)}</b> (${c.src==="photo"?"من صورة":c.src==="code"?"بالكود":"تقريبي"})`:`لسه مش مربوط بـ Pantone. اللون اللي على الشاشة تقريبي من اسم اللون.`}</div><div id="cc_near"></div>
+   <div class="ex-tb"><table><tr><th>النمرة</th><th>الرصيد كجم</th></tr>${Object.entries(c.st||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}</table></div>
+   ${can?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="cc_ph">${ICONS.camera} حدد من صورة البكرة</button><button class="btn" id="cc_cd">اختار كود TCX</button></div>`:""}`);
+  try{ const T=await tcxLabs(); const lab=CM.hexLab(c.hex); const near=T.map(y=>({x:y.x,d:Math.hypot(lab[0]-y.lab[0],lab[1]-y.lab[1],lab[2]-y.lab[2])})).sort((a,b)=>a.d-b.d).slice(0,3);
+    if($("#cc_near")&&!c.tcx) $("#cc_near").innerHTML=`<div class="sub">أقرب Pantone للون التقريبي: ${near.map(n=>`<span class="st-chip"><span class="st-dot" style="background:${n.x[2]}"></span>${esc(n.x[0])} ${esc(n.x[1])}</span>`).join(" ")}</div>`; }catch(e){}
+  if(!can) return;
+  const save=async(x,meta)=>{ try{ await rpc("fx_dyed_color_set",{p_code:c.c,p_hex:x[2],p_tcx:x[0],p_src:meta&&meta.src==="manual"?"code":"photo"}); c.hex=x[2]; c.tcx=x[0]; c.src=meta&&meta.src==="manual"?"code":"photo"; toast(`اتربط ${x[0]} ${x[1]}`); stColorCard(c); }catch(e){ toast(errText(e),true); } };
+  $("#cc_ph").onclick=()=>openPantonePhoto({sub:`<div class="kv"><span class="st-dot" style="background:${c.hex}"></span><b>${esc(c.n)}</b> ${esc(c.ref||"")}</div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:save});
+  $("#cc_cd").onclick=()=>openTCXChooser({title:"اختار لون Pantone",head:`<div class="kv"><b>${esc(c.n)}</b></div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:x=>save(x,{src:"manual"})});
+}
+
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
@@ -6252,7 +6430,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
@@ -10661,7 +10839,7 @@ async function ensureDepts(){ if(!S.depts) S.depts=await rpc("fx_departments")||
 function unreadCount(){ const ls=lastSeen(); const n=(S.inbox.notifications||[]).filter(x=>x.id>ls).length;
   const h=(S.inbox.handoffs||[]).filter(x=>x.to_dept===S.me.department&&x.status==="open").length; return n+h; }
 function paintBell(){ const n=unreadCount(); document.querySelectorAll(".bell-n").forEach(b=>{ b.textContent=n>99?"99+":n; b.hidden=!n; }); }
-function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn","newsup","newcust","codereview"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
+function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn","newsup","newcust","codereview","design"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
   L=L.filter(n=>n.id>seen).slice(0,3); if(!L.length) return; let box=document.getElementById("bign"); if(!box){ box=document.createElement("div"); box.id="bign"; document.body.appendChild(box); }
   const mark=id=>{ try{ localStorage.setItem("soffar_bign",String(Math.max(id,+localStorage.getItem("soffar_bign")||0))); }catch(e){} };
   box.innerHTML=L.map(n=>`<div class="bign ${n.level==="ok"?"ok":n.level==="warn"?"warn":""}" data-bn="${n.id}"><b>${esc(n.title)}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<small>${esc(n.dept_name||"")} · ${new Date(n.created_at).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}</small><div><button class="btn primary" data-bo="${esc(n.link_kind)}|${esc(n.link_id||"")}">افتح</button><button class="btn" data-bx>تمام</button></div></div>`).join("");
@@ -10744,6 +10922,7 @@ async function openLink(kind,id){
     if(kind==="pr"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="req"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="req"; goTab("pur"); } else goTab("preq"); return; }
     if(kind==="pay"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="pay"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="pay"; goTab("pur"); } else if(typeof supOK==="function"&&supOK()){ S.supTab="payreq"; goTab("sup"); } return; }
     if(kind==="yarn"){ goTab("yarn"); return; }
+    if(kind==="design"){ S.stTab="lib"; goTab("studio"); return; }
     if(kind==="codereview"){ if(S.me&&(S.me.department==="accounts_head"||S.me.role==="admin")){ S.aoTab="review"; goTab("acchq"); } else { S.cdTab="done"; goTab("coding"); } return; }
     if(kind==="newsup"){ S.cdTab=/^NEWS-/.test(String(id))?"sup":"done"; goTab("coding"); return; }
     if(kind==="matdiv"){ matDivEdit(String(id)); return; }
