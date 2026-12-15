@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215202230";
+const APP_VERSION = "20261215204125";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5821,7 +5821,7 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .st-pc.on{outline:2px solid #185FA5}.st-ai{background:#FAECE7;color:#712B13;border-radius:12px;padding:10px 12px;font-size:14px}
 .st-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.st-tools .btn{padding:6px 10px}
 .wz-steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.wz-st{padding:6px 12px;border-radius:999px;background:var(--soft,#f1efe8);font-size:13px}.wz-st.ok{background:#E6F1FB;color:#0C447C}.wz-st b{margin-inline-end:4px}
-.wz{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,190px);gap:10px;align-items:start}@media (max-width:980px){.wz{grid-template-columns:1fr}}
+
 .wz .card{padding:10px;min-width:0}.wz h4{margin:8px 0 4px;font-size:14px}.wz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.wz-chips button{border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:inherit;display:inline-flex;align-items:center;gap:5px}.wz-chips button.on{background:#13284f;color:#fff;border-color:#13284f}
 .wz-gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.wz-gm.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.wz-gm button{border:1px solid var(--line,#e3e1da);border-radius:10px;background:var(--card,#fff);padding:4px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}.wz-gm button.on{outline:2px solid #185FA5}.wz-gm svg{width:100%;height:auto}.wz-gm small{font-size:11px;text-align:center}
 .wz-frm{grid-template-columns:1fr 1fr!important}.wz-stage{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:center;margin:8px 0}.wz-pic{flex:1 1 260px;max-width:380px;background:var(--soft,#f6f5f1);border-radius:12px;padding:10px}.wz-pic svg{width:100%;height:auto;display:block}.wz-pic.model{max-width:300px}.wz-pic.photo{max-width:460px;padding:0;background:#fff}
@@ -5837,9 +5837,22 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.cw-c{border:1px solid var(--line,#e3e1da);border-radius:12px;padding:8px;background:var(--card,#fff);display:flex;flex-direction:column;gap:6px;min-width:0}.cw-c.on{outline:3px solid #27500A}
 .cw-im{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.cw-im svg{width:100%;height:auto;display:block}.cw-orig{width:220px;max-width:100%}.cw-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.cw-mini svg{width:100%;height:auto;display:block;border-radius:4px}
 .cw-page{width:100%;max-width:640px;border:1px solid var(--line,#e3e1da);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08)}.cw-pick{display:flex;flex-wrap:wrap;gap:6px}.cw-pk{display:flex;align-items:center;gap:6px;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:4px 8px}
+.wz{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+@media (min-width:1100px){.wz{grid-template-columns:minmax(0,272px) minmax(0,1fr);grid-template-areas:"side main" "tools main"}.wz-side{grid-area:side}.wz-main{grid-area:main}.wz-tools{grid-area:tools}}
+.vw{display:flex;flex-direction:column;gap:8px;margin-top:6px}.vw-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
+.vw-ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.vw-ctl button{border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:8px;min-width:34px;height:32px;padding:0 9px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.vw-ctl button.on{background:#13284f;color:#fff;border-color:#13284f}.vw-ctl .num{min-width:44px;text-align:center;font-size:13px}
+.vw-port{position:relative;overflow:hidden;height:clamp(360px,74vh,1500px);background:#f3f2ee;border-radius:12px;touch-action:none;cursor:zoom-in;user-select:none}.vw-port.zm{cursor:grab}.vw-port.zm:active{cursor:grabbing}
+.vw-in{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;display:flex;gap:12px;padding:14px;box-sizing:border-box}
+.vw-pn{flex:1 1 0;min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}.vw-pn>svg{width:100%;height:100%;display:block;background:none!important}
+.vw-cv{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}.vw-cv canvas{max-width:100%;max-height:100%;width:auto!important;height:auto!important;display:block;border-radius:6px}.vw-cv #mk_dl{position:absolute;bottom:6px;inset-inline-start:6px;margin:0!important}
+.vw-lb{position:absolute;top:0;inset-inline-start:0;background:rgba(255,255,255,.92);color:#222;border-radius:6px;padding:2px 9px;font-size:12px;z-index:1}
+.vw-lens{position:absolute;width:220px;height:220px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;background:#f3f2ee;z-index:3}.vw-lens>.vw-in{transform-origin:0 0}
+.vw-hint{position:absolute;top:6px;inset-inline-end:8px;background:rgba(255,255,255,.85);color:#555;border-radius:6px;padding:1px 8px;font-size:11px;pointer-events:none}
+.vw-foot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px}.vw-cols{display:flex;flex-wrap:wrap;gap:6px}.vw-cols button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:999px;padding:3px 10px 3px 6px;font:inherit;font-size:12px;cursor:pointer;color:inherit}.vw-cols button:hover{border-color:#185FA5}
+.vw.vw-max{position:fixed;inset:0;z-index:9000;background:var(--bg,#fff);padding:12px 16px;margin:0;overflow:auto}.vw.vw-max .vw-port{height:calc(100vh - 150px)}
 .st-chip.on{outline:2px solid #185FA5}button.st-chip{cursor:pointer;font:inherit}
 `; document.head.appendChild(s); }
-async function stLoad(force){ if(S.stPal&&!force) return S.stPal; const r=await rpc("fx_dyed_palette");
+async function stLoad(force){ await ftxLoad(); if(S.stPal&&!force) return S.stPal; const r=await rpc("fx_dyed_palette");
   const M=new Map((r.colors||[]).map(c=>[c.c,c])), CH=new Map((r.chaneh||[]).map(c=>[c.c,c])); S.stPal={...r,M,CH}; return S.stPal; }
 const stCntCode=c=>{ const m=String(c||"").match(/^(\d+)\/(\d+)/); return m?String(m[1]).padStart(3,"0")+"/"+String(m[2]).padStart(3,"0"):""; };
 const stCnt=c=>String(c||"").split(" ")[0];
@@ -5860,38 +5873,63 @@ function stCodesOf(d){ const P=d.parts||{}; return [...((d.meta||{}).base_solid?
 
 /* ---------- نسيج الخامة: كل خامة ليها ملمس في الرسم (غرزة السنجل، خلايا البيكيه، ضلوع الريب، زغب الميلتون…) ---------- */
 const ST_FAB={
- sj:{n:"سنجل جيرسيه",mc:"Single",tex:"sj"}, sjl:{n:"سنجل ليكرا",mc:"Single",tex:"sj",sheen:.06}, pique:{n:"بيكيه",mc:"Single",tex:"pique"}, dpique:{n:"بيكيه دبل",mc:"Single",tex:"dpique"},
- interlock:{n:"إنترلوك",mc:"Double",tex:"il"}, rib:{n:"ريب",mc:"Double",tex:"rib"}, waffle:{n:"وافل",mc:"Double",tex:"waffle"},
- ft:{n:"فرنش تيري",mc:"Melton",tex:"sj"}, fleece:{n:"ميلتون / فليس منفّش",mc:"Melton",tex:"fuzz",soft:.7}, smelton:{n:"سمر ميلتون",mc:"Melton",tex:"fuzzl",soft:.35},
- polar:{n:"بولار فليس",mc:"Melton",tex:"fuzzh",soft:1.1}, mesh:{n:"ميش",mc:"Single",tex:"mesh"}, ponte:{n:"بونتي روما",mc:"Double",tex:"il",sheen:.08}, scuba:{n:"سكوبا",mc:"Double",tex:"il",sheen:.12}};
-function stTex(fab,u,k){ const F=ST_FAB[fab]; if(!F) return {defs:"",fill:null,soft:0,sheen:0}; k=k||1; const T=`patternTransform="scale(${k})"`; let d="";
-  const noise=(f,a)=>`<filter id="${u}nz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${f/k}" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${a} 0"/><feComposite in2="SourceAlpha" operator="in"/></filter>`;
-  switch(F.tex){
-   case "sj": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="2" height="2.4" ${T}><path d="M0.25 0.2 L1 2.1 L1.75 0.2" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="0.28"/><path d="M0.5 0.2 L1 1.5" stroke="rgba(255,255,255,.12)" stroke-width="0.2"/></pattern>`; break;
-   case "pique": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="3" height="2.6" ${T}><circle cx="0.75" cy="0.65" r="0.62" fill="rgba(0,0,0,.2)"/><circle cx="2.25" cy="1.95" r="0.62" fill="rgba(0,0,0,.2)"/><circle cx="0.6" cy="0.5" r="0.22" fill="rgba(255,255,255,.18)"/></pattern>`; break;
-   case "dpique": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="4.4" height="3.8" ${T}><circle cx="1.1" cy="0.95" r="0.95" fill="rgba(0,0,0,.24)"/><circle cx="3.3" cy="2.85" r="0.95" fill="rgba(0,0,0,.24)"/><circle cx="0.9" cy="0.7" r="0.3" fill="rgba(255,255,255,.2)"/></pattern>`; break;
-   case "il": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="1.4" height="1.6" ${T}><path d="M0.2 0.2 L0.7 1.4 L1.2 0.2" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="0.2"/></pattern>`; break;
-   case "rib": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="2.6" height="6" ${T}><rect x="0" width="1" height="6" fill="rgba(0,0,0,.2)"/><rect x="1.4" width="0.6" height="6" fill="rgba(255,255,255,.12)"/></pattern>`; break;
-   case "waffle": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="4" height="4" ${T}><rect x="0.6" y="0.6" width="2.8" height="2.8" fill="rgba(0,0,0,.16)"/><path d="M0 0.3 H4 M0.3 0 V4" stroke="rgba(255,255,255,.14)" stroke-width="0.5"/></pattern>`; break;
-   case "mesh": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="3" height="3" ${T}><circle cx="1.5" cy="1.5" r="0.75" fill="rgba(255,255,255,.55)"/><circle cx="1.5" cy="1.5" r="0.95" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="0.3"/></pattern>`; break;
-   case "fuzz": d=noise(.9,.22); break; case "fuzzl": d=noise(1.2,.14); break; case "fuzzh": d=noise(.55,.32); break; }
-  const isN=F.tex.startsWith("fuzz");
-  return {defs:d,fill:isN?null:`url(#${u}tx)`,noise:isN?`url(#${u}nz)`:null,soft:F.soft||0,sheen:F.sheen||0}; }
+ sj:{n:"سنجل جيرسيه",mc:"Single"}, sjl:{n:"سنجل ليكرا",mc:"Single",sheen:.06}, pique:{n:"بيكيه",mc:"Single"}, dpique:{n:"بيكيه دبل",mc:"Single"},
+ interlock:{n:"إنترلوك",mc:"Double"}, rib:{n:"ريب",mc:"Double"}, waffle:{n:"وافل",mc:"Double"},
+ ft:{n:"فرنش تيري",mc:"Melton"}, fleece:{n:"ميلتون / فليس منفّش",mc:"Melton"}, smelton:{n:"سمر ميلتون",mc:"Melton"},
+ polar:{n:"بولار فليس",mc:"Melton",soft:.5}, mesh:{n:"ميش",mc:"Single"}, ponte:{n:"بونتي روما",mc:"Double",sheen:.08}, scuba:{n:"سكوبا",mc:"Double",sheen:.12}};
+/* شكل كل خامة: الوش [خريطة, شدة على القطعة, شدة على القماشة] والظهر [خريطة, شدة] + وصف */
+const ST_FX={
+ sj:{f:["sj",.07,.22],b:["sjb",.5],fd:"فلات رايق",bd:"لوبات باهتة"}, sjl:{f:["sj",.05,.18],b:["sjb",.45],fd:"فلات بلمعة",bd:"لوبات باهتة"},
+ interlock:{f:["il",.06,.2],b:["il",.2],fd:"فلات ناعم تقيل",bd:"زي الوش"}, pique:{f:["pique",.62,.75],b:["sjb",.45],fd:"حبوب بيكيه",bd:"فلات"},
+ dpique:{f:["dpique",.7,.8],b:["sjb",.45],fd:"حبوب بيكيه كبيرة",bd:"فلات"}, rib:{f:["rib",.6,.7],b:["rib",.6],fd:"قنوات طولية",bd:"زي الوش"},
+ waffle:{f:["waffle",.6,.7],b:["waffle",.5],fd:"مربعات بارزة",bd:"مربعات"}, ft:{f:["sj",.07,.22],b:["loop",.85],fd:"فلات",bd:"حلقات"},
+ smelton:{f:["sj",.07,.22],b:["loop",.7],fd:"فلات",bd:"حلقات خفيفة"}, fleece:{f:["sj",.07,.22],b:["fleece",1],fd:"فلات",bd:"وبر منفوش (كسترة)"},
+ polar:{f:["polar",.55,.7],b:["polar",.75],fd:"وبر",bd:"وبر"}, mesh:{f:["mesh",.7,.8],b:["mesh",.6],fd:"ثقوب منتظمة",bd:"ثقوب"},
+ ponte:{f:["il",.07,.22],b:["il",.25],fd:"ناعم سميك",bd:"ناعم"}, scuba:{f:["il",.04,.15],b:["il",.2],fd:"ناعم سميك بلمعة",bd:"ناعم"}};
+const FTX_MM={sj:8,sjb:8,il:8,pique:6,dpique:8,rib:9,waffle:9,mesh:8,loop:10,fleece:10,polar:16}, FTX={};
+async function ftxLoad(){ if(FTX._p) return FTX._p; FTX._p=Promise.all(Object.keys(FTX_MM).map(async k=>{ try{ const r=await fetch(`fabtex/${k}.png`); if(!r.ok) return; const b=await r.blob();
+  FTX[k]=await new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=()=>ok(null); f.readAsDataURL(b); }); }catch(e){} })); return FTX._p; }
+/* بيرجع تعريف نقشة لخريطة نسيج بمقاسها الحقيقي: upm = وحدة رسم لكل ملي */
+function ftxPat(id,k,upm){ const uri=FTX[k]; if(!uri) return ""; const t=(FTX_MM[k]*upm).toFixed(3); return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${t}" height="${t}"><image href="${uri}" width="${t}" height="${t}" preserveAspectRatio="none"/></pattern>`; }
+function stTex(fab,u,upm,fabric,boost){ const X=ST_FX[fab], F=ST_FAB[fab]||{}; if(!X) return {defs:"",face:null,back:null,soft:0,sheen:0};
+  const fd=ftxPat(u+"tf",X.f[0],upm), bd=ftxPat(u+"tb",X.b[0],upm), rd=ftxPat(u+"tr","rib",upm);
+  const fo=Math.min(1,(fabric?X.f[2]:X.f[1])*(boost||1));
+  return {defs:fd+bd+rd,face:fd?{fill:`url(#${u}tf)`,op:fo}:null,back:bd?{fill:`url(#${u}tb)`,op:X.b[1]}:null,rib:rd?{fill:`url(#${u}tr)`,op:.6}:null,soft:F.soft||0,sheen:F.sheen||0}; }
 function stShade(u,sheen){ return `<linearGradient id="${u}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="${(0.05+(sheen||0)).toFixed(2)}"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><filter id="${u}fb"><feGaussianBlur stdDeviation="2.2"/></filter>`; }
+/* ركن القماش المقلوب: C ركن القطعة، الطرف بيتقلب لفوق ويبين الظهر */
+const ST_FOLD={tee:[168,238],polo:[168,238],longsl:[168,238],vneck:[168,238],henley:[168,238],oversize:[183.8,240],sweat:[170,232],hoodie:[170,232],zipjk:[170,232],pyjama:[162,140],crop:[166,150],dress:[190,246],shorts:[191,170],jogger:[181,230],legging:[162,252],pontep:[178,252]};
+function stFoldSVG(x,y,s,dx,base,TX,u,hole){ /* dx=-1 الركن يمين، +1 الركن شمال: الطرف بيتقلب لفوق ويبين الظهر */
+  const ax=x+dx*s, A=`${ax} ${y}`, B=`${x} ${y-s}`, Cp=`${ax} ${y-s}`, C=`${x} ${y}`, tri=`M${C} L${A} L${B} Z`, flap=`M${A} L${B} L${Cp} Z`, mx=(ax+x)/2, my=y-s/2;
+  const ov=(p,t,o)=>t?`<path d="${p}" fill="${t.fill}" opacity="${(o==null?t.op:o).toFixed(2)}"/>`:"";
+  return `<linearGradient id="${u}fg" gradientUnits="userSpaceOnUse" x1="${mx}" y1="${my}" x2="${ax}" y2="${y-s}"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+   <linearGradient id="${u}hg" gradientUnits="userSpaceOnUse" x1="${mx}" y1="${my}" x2="${x}" y2="${y}"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".5" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+   <path d="${tri}" fill="${hole||base}"/>${hole?`<path d="${tri}" fill="url(#${u}hg)" opacity=".35"/>`:`${ov(tri,TX.back,(TX.back||{}).op*0.7)}<path d="${tri}" fill="url(#${u}hg)"/>`}
+   <g filter="url(#${u}fs)"><path d="${flap}" fill="#000" opacity=".5" transform="translate(${-dx*s*0.06} ${s*0.08})"/></g>
+   <path d="${flap}" fill="${base}"/>${ov(flap,TX.back)}<path d="${flap}" fill="url(#${u}fg)"/>
+   <path d="M${A} L${B}" stroke="rgba(255,255,255,.55)" stroke-width="${(s/30).toFixed(2)}"/><path d="M${A} L${Cp} L${B}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="${(s/50).toFixed(2)}"/>`; }
 function stSVG(d,o){ o=o||{}; const tpl=ST_TPL[(o.base||stBase(d))]||ST_TPL.tee, R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, u="s"+Math.random().toString(36).slice(2,8), codes=stCodesOf(d);
   const pxcm=o.fabric?(o.zoom||6):3.2, H=Math.max(1,R.reduce((a,x)=>a+x.n/cpc*pxcm,0)); let y=0, st="";
   R.forEach(x=>{ const h=x.n/cpc*pxcm; st+=`<rect x="0" y="${y.toFixed(2)}" width="240" height="${(h+0.3).toFixed(2)}" fill="${stFill(x.c,d,u,codes)}"/>`; y+=h; });
-  const fab=o.fab!==undefined?o.fab:((d.meta||{}).fab||""), TX=stTex(fab,u,o.fabric?(o.zoom||6)/3.2*0.8:1);
-  const soft=TX.soft?`<filter id="${u}sf"><feGaussianBlur stdDeviation="${(TX.soft*(o.fabric?1.6:1)).toFixed(2)}"/></filter>`:"";
-  const defs=`<defs>${stHeathDefs(codes,d,u,o.fabric?1:0.6)}<pattern id="${u}st" patternUnits="userSpaceOnUse" width="240" height="${H.toFixed(2)}">${st}</pattern>${TX.defs}${soft}${o.fabric?"":stShade(u,TX.sheen)}</defs>`;
-  const ov=sh=>(TX.fill?`<path d="${sh}" fill="${TX.fill}"/>`:"")+(TX.noise?`<path d="${sh}" fill="#808080" filter="${TX.noise}"/>`:"");
-  if(o.fabric) return `<svg class="g" viewBox="0 0 240 240" role="img" aria-label="قطعة القماش${fab&&ST_FAB[fab]?" "+ST_FAB[fab].n:""}">${defs}<g ${soft?`filter="url(#${u}sf)"`:""}><rect x="-4" y="-4" width="248" height="248" fill="url(#${u}st)"/></g>${ov("M0 0 H240 V240 H0 Z")}<rect width="240" height="240" fill="none" stroke="rgba(0,0,0,.25)"/></svg>`;
+  const fab=o.fab!==undefined?o.fab:((d.meta||{}).fab||""), TX=stTex(fab,u,o.fabric?(o.zoom||6)/10:0.6,!!o.fabric,o.boost);
+  const soft=TX.soft?`<filter id="${u}sf"><feGaussianBlur stdDeviation="${(TX.soft*(o.fabric?1.4:1)).toFixed(2)}"/></filter>`:"";
+  const defs=`<defs>${stHeathDefs(codes,d,u,o.fabric?1:0.6)}<pattern id="${u}st" patternUnits="userSpaceOnUse" width="240" height="${H.toFixed(2)}">${st}</pattern>${TX.defs}${soft}<filter id="${u}fs" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${o.fabric?3:1.4}"/></filter>${o.fabric?"":stShade(u,TX.sheen)}</defs>`;
+  const ov=(sh,t)=>t?`<path d="${sh}" fill="${t.fill}" opacity="${t.op.toFixed(2)}"/>`:"";
+  const bs=(d.meta||{}).base_solid, base=bs?stFill(bs,d,u,codes):`url(#${u}st)`;
+  if(o.fabric){ const s=o.fold?96:0, lab=o.fold&&o.lbl;
+    let ru=""; if(o.ruler){ const cm=240/(o.zoom||24); for(let i=0;i<=cm+0.001;i+=(cm>12?2:1)){ const p=(i*(o.zoom||24)).toFixed(2), L=i%(cm>12?10:5)===0?7:4; ru+=`<path d="M${p} 0 V${L} M240 ${p} H${240-L}" stroke="#111" stroke-width="1.1"/><path d="M${p} 0 V${L} M240 ${p} H${240-L}" stroke="#fff" stroke-width=".8" transform="translate(.7 .7)" opacity=".7"/>`; }
+      ru+=`<g font-family="system-ui,Tahoma,sans-serif" font-size="7"><rect x="4" y="226" width="44" height="11" rx="2" fill="rgba(255,255,255,.85)"/><text x="26" y="234" text-anchor="middle" fill="#111">${(240/(o.zoom||24)).toFixed(cm<4?1:0)} سم</text></g>`; }
+    return `<svg class="g" viewBox="0 0 240 240" role="img" aria-label="قماشة${fab&&ST_FAB[fab]?" "+ST_FAB[fab].n:""}">${defs}<g ${soft?`filter="url(#${u}sf)"`:""}><rect x="-4" y="-4" width="248" height="248" fill="${base}"/></g>${ov("M0 0 H240 V240 H0 Z",TX.face)}
+      ${s?stFoldSVG(0,240,s,1,base,TX,u,"#e9e6de"):""}${lab?`<g font-family="system-ui,Tahoma,sans-serif" font-size="7"><rect x="204" y="6" width="30" height="12" rx="3" fill="rgba(255,255,255,.88)"/><text x="219" y="15" text-anchor="middle" fill="#111">الوش</text><rect x="${s*0.667-15}" y="${240-s*0.667-6}" width="30" height="12" rx="3" fill="rgba(255,255,255,.88)"/><text x="${s*0.667}" y="${240-s*0.667+3}" text-anchor="middle" fill="#111">الظهر</text></g>`:""}${ru}
+      <rect width="240" height="240" fill="none" stroke="rgba(0,0,0,.25)"/></svg>`; }
   const en=new Set(stParts(d)), P=d.parts||{}, first=R[0]?R[0].c:"";
   const fillP=k=>{ const v=P[k]; if(v==="body"||(!v&&!ST_TRIM.has(k))) return `url(#${u}st)`; return stFill(v||first,d,u,codes); };
-  const bs=(d.meta||{}).base_solid; let g=`<path d="${tpl.body}" fill="${bs?stFill(bs,d,u,codes):`url(#${u}st)`}"/>`, all=tpl.body;
-  Object.entries(tpl.parts).forEach(([k,[l,p]])=>{ if(!en.has(k)) return; g+=`<path d="${p}" fill="${fillP(k)}" stroke="rgba(0,0,0,.28)" stroke-width="0.8"/>`; all+=" "+p; });
+  const RIBP=new Set(["collar","cuff","rib","waist"]);
+  let g=`<path d="${tpl.body}" fill="${base}"/>`, all=tpl.body, tex=ov(tpl.body,TX.face), top="";
+  Object.entries(tpl.parts).forEach(([k,[l,p]])=>{ if(!en.has(k)) return; g+=`<path d="${p}" fill="${fillP(k)}" stroke="rgba(0,0,0,.28)" stroke-width="0.8"/>`; all+=" "+p; tex+=RIBP.has(k)?ov(p,TX.rib):ov(p,TX.face); });
+  if(en.has("hood")&&tpl.parts.hood){ const hl="M101 24 Q100 -2 120 -4 Q140 -2 139 24 Q130 33 120 33 Q110 33 101 24 Z"; top+=`<path d="${hl}" fill="${fillP("hood")}"/><path d="${hl}" fill="#000" opacity=".3"/>${TX.back?ov(hl,TX.back):""}<path d="M101 24 Q100 -2 120 -4 Q140 -2 139 24" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/>`; }
+  const FP=o.fold===false?null:ST_FOLD[o.base||stBase(d)]; if(FP&&TX.back) top+=`<g clip-path="url(#${u}cp)">${stFoldSVG(FP[0],FP[1],32,-1,base,TX,u)}</g>`;
   const sh=`<path d="${all}" fill="url(#${u}sh)"/><g filter="url(#${u}fb)" opacity=".5"><path d="${all}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5"/></g>`;
-  return `<svg class="g" viewBox="0 -14 240 276" ${o.w?`width="${o.w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}${fab&&ST_FAB[fab]?" · "+ST_FAB[fab].n:""}">${defs}<g ${soft?`filter="url(#${u}sf)"`:""}>${g}</g>${ov(all)}<clipPath id="${u}cp"><path d="${all}"/></clipPath><g clip-path="url(#${u}cp)">${sh}</g><path d="${tpl.body}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`; }
+  return `<svg class="g" viewBox="0 -14 240 276" ${o.w?`width="${o.w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}${fab&&ST_FAB[fab]?" · "+ST_FAB[fab].n:""}">${defs}<clipPath id="${u}cp"><path d="${all}"/></clipPath><g ${soft?`filter="url(#${u}sf)"`:""}>${g}</g>${tex}<g clip-path="url(#${u}cp)">${sh}</g>${top}<path d="${tpl.body}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`; }
 function stModel(d){ return ((S.stPal&&S.stPal.models)||[]).find(m=>m.code===d.model)||{code:d.model,base:ST_TPL[d.model]?d.model:"tee",parts:["sleeve","collar","hem"]}; }
 const stBase=d=>stModel(d).base;
 const stParts=d=>{ const m=stModel(d), tpl=ST_TPL[m.base]||ST_TPL.tee; const L=(d.meta&&Array.isArray(d.meta.parts_on))?d.meta.parts_on:(m.parts||[]); return L.filter(k=>tpl.parts[k]); };
@@ -6485,9 +6523,7 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; await mkLoad(); const G=
     <div class="st-frm wz-frm"><label>النمرة<select id="wz_c">${P.counts.filter(c=>c.kg>0).map(c=>`<option value="${esc(c.c)}" ${c.c===W.count?"selected":""}>${esc(c.c)} · ${fmt(c.kg)} كجم</option>`).join("")}</select></label>
      <label>صفوف/سم<input id="wz_cp" type="number" min="1" step="0.5" value="${W.cpc}"></label><label>المغذيات<input id="wz_f" type="number" min="12" value="${W.feeders}"></label><label>الكمية كجم<input id="wz_q" type="number" step="100" value="${W.qty}"></label></div></section>
    <section class="wz-main card"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(g.n)} · ${esc(F.n||"")} <small class="sub">${esc(WZ_SEG.find(s=>s[0]===W.seg)[1])}</small></b>
-     <div class="wz-chips">${[["flat","فلات"],["hanger","على شماعة"],["model","على موديل"],...(MKS().length?[["photo","صورة حقيقية"]]:[])].map(([k,l])=>`<button type="button" data-view="${k}" class="${W.view===k?"on":""}" aria-pressed="${W.view===k}">${l}</button>`).join("")}</div></div>
-    ${W.view==="photo"?mkBar(W):""}<div class="wz-stage"><div class="wz-pic ${W.view}" id="wz_pic">${W.view==="photo"?`<div class="state">بيحمّل الصورة…</div>`:W.view==="model"?wzLook(d,W,W.bt):W.view==="hanger"?wzHanger(d):stSVG(d)}</div>
-     <div class="wz-swc"><div class="wz-sw">${stSVG(d,{fabric:true,zoom:10})}</div><small class="sub">قماشة ${esc(F.n||"")} · ${(240/10).toFixed(0)} سم</small>${FAB_OF[W.fab]?`<div class="wz-sw" id="wz_ph"></div><small class="sub">شكل الخامة عن قرب</small>`:""}</div></div>
+     </div>${wzViewer(W,d,g)}
     ${W.view==="model"?`<div><small class="sub">${g.g==="bottom"?"القطعة اللي فوق":"القطعة اللي تحت"} (مرتبة من الأنسب للونك):</small><div class="wz-chips">${order.map(i=>`<button type="button" data-bt="${i}" class="${W.bt===i?"on":""}" aria-pressed="${W.bt===i}"><span class="st-sw" style="width:14px;height:14px;background:${bts[i][2]}"></span>${esc(bts[i][1])}</button>`).join("")}</div></div>`:""}</section>
    <section class="wz-tools card"><h4>الأدوات</h4>
     <button class="btn" id="wz_solid">سادة من المخزن</button><button class="btn" id="wz_trend">سترايب جاهز (اتجاهات)</button><button class="btn" id="wz_ai">اسأل Claude</button>
@@ -6501,12 +6537,12 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; await mkLoad(); const G=
   <div id="wz_res"></div>`;
   const re=()=>stWizard(box);
   if(W.view==="photo") mkShow(W,d,re);
-  if(FAB_OF[W.fab]){ const im=new Image(); im.onload=()=>{ const ph=$("#wz_ph"); if(!ph) return; try{ const cv=fabPaint(im,300,300,fabDesignAt(d,6)); cv.setAttribute("role","img"); cv.setAttribute("aria-label","شكل الخامة بالألوان"); ph.appendChild(cv); }catch(e){ ph.remove(); } }; im.src=FAB_ST(FAB_OF[W.fab]); }
+  wzViewerInit(W,d,re);
   box.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ W.seg=b.dataset.seg; re(); });
   box.querySelectorAll("[data-grp]").forEach(b=>b.onclick=()=>{ W.grp=b.dataset.grp; W.bt=null; re(); });
   box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ W.g=b.dataset.g; re(); });
   box.querySelectorAll("[data-fab]").forEach(b=>b.onclick=()=>{ W.fab=b.dataset.fab; re(); });
-  box.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{ W.view=b.dataset.view; re(); });
+  box.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{ W.view=b.dataset.view; W.vz=null; re(); });
   box.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{ W.bt=+b.dataset.bt; re(); });
   $("#wz_c").onchange=e=>{ W.count=e.target.value; W.d=null; re(); }; $("#wz_cp").onchange=e=>{ W.cpc=Math.max(1,+e.target.value||6); re(); }; $("#wz_f").onchange=e=>{ W.feeders=Math.max(12,+e.target.value||96); re(); }; $("#wz_q").onchange=e=>{ W.qty=+e.target.value||1000; re(); };
   $("#wz_solid").onclick=()=>stPickColors(W.count,[],L=>{ if(!L.length) return; W.d={...d,repeat:L.slice(0,1).map(c=>({c:String(c),n:6})),parts:{},meta:{...d.meta,base_solid:null}}; if(L.length>1) W.d.parts={collar:String(L[1]),cuff:String(L[1]),rib:String(L[1]),waist:String(L[1])}; re(); });
@@ -6586,6 +6622,62 @@ async function wzCatPdf(W,d,cols0,per,withDesign){ const g=wzG(W.g), F=ST_FAB[W.
 async function mkLoad(){ if(S.mk!==undefined) return S.mk; S.mk=[]; try{ const r=await fetch("mockups/index.json",{cache:"no-cache"}); if(r.ok) S.mk=await r.json(); }catch(e){} return S.mk; }
 const MKS=()=>S.mk||[];
 function mkList(W){ const A=MKS(); const ok=A.filter(m=>m.g.includes(W.g)&&m.seg.includes(W.seg)); return ok.length?ok:A.filter(m=>m.g.includes(W.g)).length?A.filter(m=>m.g.includes(W.g)):A; }
+/* ---------- شاشة العرض الكبيرة: مستويات العرض، تكبير وسحب، عدسة، مقارنة، ملء الشاشة ---------- */
+const WZ_VIEWS=[["flat","فلات"],["hanger","على شماعة"],["model","على موديل"],["photo","صورة حقيقية"],["fold","قماشة مطوية"],["cm10","١٠×١٠ سم"],["macro","الغرزة عن قرب"],["fph","صورة الخامة"]];
+function wzPane(W,d,fab,lbl,i){ const dd={...d,meta:{...d.meta,fab}}, v=W.view; let c;
+  if(v==="photo") c=`<div class="vw-cv" id="wz_pic"><div class="state">بيحمّل الصورة…</div></div>`;
+  else if(v==="fph") c=`<div class="vw-cv" data-fph="${fab}"><div class="state">بيحمّل…</div></div>`;
+  else if(v==="model") c=wzLook(dd,W,W.bt); else if(v==="hanger") c=wzHanger(dd);
+  else if(v==="fold") c=stSVG(dd,{fabric:true,zoom:8,fold:true,lbl:true});
+  else if(v==="cm10") c=stSVG(dd,{fabric:true,zoom:24,ruler:true});
+  else if(v==="macro") c=stSVG(dd,{fabric:true,zoom:110,ruler:true,boost:1.7});
+  else c=stSVG(dd);
+  return `<div class="vw-pn">${lbl?`<small class="vw-lb">${esc(lbl)}</small>`:""}${c}</div>`; }
+function wzViewer(W,d,g){ const vs=WZ_VIEWS.filter(([k])=>k==="photo"?MKS().length:k==="fph"?!!FAB_OF[W.fab]:true); if(!vs.find(x=>x[0]===W.view)) W.view="flat";
+  const cmpOK=!["photo","fph"].includes(W.view), cmp=cmpOK&&W.cmp&&W.cmp!==W.fab?W.cmp:null, X=ST_FX[W.fab]||{}, F=ST_FAB[W.fab]||{};
+  const codes=[...new Set([...((d.meta||{}).base_solid?[String(d.meta.base_solid)]:[]),...(d.repeat||[]).map(x=>String(x.c))])];
+  return `<div class="vw ${W.max?"vw-max":""}" id="wz_vw">
+   <div class="vw-top"><div class="wz-chips">${vs.map(([k,l])=>`<button type="button" data-view="${k}" class="${W.view===k?"on":""}" aria-pressed="${W.view===k}">${l}</button>`).join("")}</div>
+    <div class="vw-ctl"><button type="button" data-z="-" aria-label="تصغير">−</button><span class="num" id="vw_zl">١٠٠٪</span><button type="button" data-z="+" aria-label="تكبير">+</button><button type="button" data-z="0" aria-label="رجّع للحجم الأصلي">⟲</button>
+     <button type="button" id="vw_lens" class="${W.lens?"on":""}" aria-pressed="${!!W.lens}">🔍 عدسة</button>${cmpOK?`<button type="button" id="vw_cmp" class="${cmp?"on":""}" aria-pressed="${!!cmp}">مقارنة</button>`:""}<button type="button" id="vw_max">${W.max?"✕ اقفل":"⛶ ملء الشاشة"}</button></div></div>
+   ${cmpOK&&W.cmpOpen?`<div class="wz-chips"><small class="sub">قارن ${esc(F.n||"")} مع:</small>${Object.keys(ST_FX).filter(k=>k!==W.fab).map(k=>`<button type="button" data-cmp="${k}" class="${cmp===k?"on":""}" aria-pressed="${cmp===k}">${esc(ST_FAB[k].n)}</button>`).join("")}${cmp?`<button type="button" data-cmp="">بلاش مقارنة</button>`:""}</div>`:""}
+   ${W.view==="photo"?mkBar(W):""}
+   <div class="vw-port" id="vw_port"><div class="vw-in" id="vw_in">${wzPane(W,d,W.fab,cmp?F.n:"",0)}${cmp?wzPane(W,d,cmp,ST_FAB[cmp].n,1):""}</div><div class="vw-lens" id="vw_ln" hidden></div>
+    <small class="vw-hint">اسحب للتحريك · عجلة الماوس أو صباعين للتكبير · دبل كليك يكبّر</small></div>
+   <div class="vw-foot"><span><b>${esc(F.n||"")}</b> · الوش: ${esc(X.fd||"")} · الظهر: ${esc(X.bd||"")}</span>
+    <span class="vw-cols">${codes.map(c=>`<button type="button" data-rc="${esc(c)}" title="غيّر اللون ده">${stSwatch(c,d,18)}<b class="num">${esc(c.replace(/^Y:/,""))}</b> <small>${esc(stInfo(c,d).name||"")}</small></button>`).join("")}</span><small class="sub">دوس على لون عشان تغيّره</small></div></div>`; }
+function wzViewerInit(W,d,re){ const port=$("#vw_port"), inn=$("#vw_in"), ln=$("#vw_ln"); if(!port) return; const V=W.vz||(W.vz={z:1,x:0,y:0});
+  const AR=n=>String(n).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[x]);
+  const clamp=()=>{ V.z=Math.max(1,Math.min(10,V.z)); const w=port.clientWidth, h=port.clientHeight; V.x=Math.min(0,Math.max(w-w*V.z,V.x)); V.y=Math.min(0,Math.max(h-h*V.z,V.y)); };
+  let LC=null; const lensBuild=()=>{ if(!W.lens) return; ln.innerHTML=""; LC=inn.cloneNode(true); LC.removeAttribute("id"); LC.querySelectorAll("[id]").forEach(e=>{ if(e.id&&!/^[sLw]/.test(e.id)) e.removeAttribute("id"); });
+    const A=inn.querySelectorAll("canvas"), B=LC.querySelectorAll("canvas"); B.forEach((c,i)=>{ const s=A[i]; if(!s) return; c.width=s.width; c.height=s.height; try{ c.getContext("2d").drawImage(s,0,0); }catch(e){} });
+    LC.querySelectorAll("button").forEach(b=>b.remove()); LC.style.width=port.clientWidth+"px"; LC.style.height=port.clientHeight+"px"; ln.appendChild(LC); };
+  let LP=null; const lensUpd=()=>{ if(!W.lens||!LP||!LC){ ln.hidden=true; return; } const R=110, cx=(LP[0]-V.x)/V.z, cy=(LP[1]-V.y)/V.z, Z=V.z*3;
+    ln.hidden=false; ln.style.left=(LP[0]-R)+"px"; ln.style.top=(LP[1]-R)+"px"; LC.style.transform=`translate(${R-cx*Z}px,${R-cy*Z}px) scale(${Z})`; };
+  const ap=()=>{ inn.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.z})`; const zl=$("#vw_zl"); if(zl) zl.textContent=AR(Math.round(V.z*100))+"٪"; port.classList.toggle("zm",V.z>1.01); lensUpd(); };
+  const zoomAt=(f,px,py)=>{ const z0=V.z; V.z=Math.max(1,Math.min(10,V.z*f)); const k=V.z/z0; V.x=px-(px-V.x)*k; V.y=py-(py-V.y)*k; clamp(); ap(); };
+  const pt=e=>{ const r=port.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  port.addEventListener("wheel",e=>{ e.preventDefault(); const p=pt(e); zoomAt(Math.exp(-e.deltaY*0.0018),p[0],p[1]); },{passive:false});
+  const P=new Map(); let last=null, pinch=null;
+  port.addEventListener("pointerdown",e=>{ if(e.target.closest("button,input,select")) return; port.setPointerCapture(e.pointerId); P.set(e.pointerId,pt(e)); last=pt(e); if(P.size===2){ const [a,b]=[...P.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}; } });
+  port.addEventListener("pointermove",e=>{ const p=pt(e); if(e.pointerType==="mouse"&&W.lens){ LP=p; if(!LC) lensBuild(); lensUpd(); }
+    if(!P.has(e.pointerId)) return; P.set(e.pointerId,p);
+    if(P.size===2&&pinch){ const [a,b]=[...P.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); zoomAt(dd/pinch.d,pinch.m[0],pinch.m[1]); pinch.d=dd; return; }
+    if(last){ V.x+=p[0]-last[0]; V.y+=p[1]-last[1]; last=p; clamp(); ap(); } });
+  const up=e=>{ P.delete(e.pointerId); if(P.size<2) pinch=null; last=P.size?[...P.values()][0]:null; };
+  port.addEventListener("pointerup",up); port.addEventListener("pointercancel",up); port.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse"){ LP=null; lensUpd(); } });
+  port.addEventListener("dblclick",e=>{ const p=pt(e); zoomAt(V.z>1.5?1/V.z:2.5,p[0],p[1]); });
+  document.querySelectorAll("#wz_vw [data-z]").forEach(b=>b.onclick=()=>{ const w=port.clientWidth/2, h=port.clientHeight/2; if(b.dataset.z==="0"){ V.z=1; V.x=0; V.y=0; ap(); } else zoomAt(b.dataset.z==="+"?1.5:1/1.5,w,h); });
+  $("#vw_lens").onclick=()=>{ W.lens=!W.lens; re(); };
+  if($("#vw_cmp")) $("#vw_cmp").onclick=()=>{ W.cmpOpen=!W.cmpOpen; if(!W.cmpOpen) W.cmp=null; re(); };
+  document.querySelectorAll("#wz_vw [data-cmp]").forEach(b=>b.onclick=()=>{ W.cmp=b.dataset.cmp||null; if(!W.cmp) W.cmpOpen=false; re(); });
+  $("#vw_max").onclick=()=>{ W.max=!W.max; W.vz=null; re(); };
+  if(!S._vwEsc){ S._vwEsc=1; document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.wz&&S.wz.max&&S.wz._re){ S.wz.max=false; S.wz.vz=null; S.wz._re(); } }); } W._re=re;
+  document.querySelectorAll("#wz_vw [data-rc]").forEach(b=>b.onclick=()=>{ const old=b.dataset.rc; stPickColors(W.count,[],L=>{ const nc=L&&L[0]; if(!nc||String(nc)===old) return; const sw=x=>String(x)===old?String(nc):x;
+    const D=W.d; W.d={...D,repeat:(D.repeat||[]).map(x=>({...x,c:sw(x.c)})),parts:Object.fromEntries(Object.entries(D.parts||{}).map(([k,v])=>[k,sw(v)])),meta:{...D.meta,base_solid:D.meta&&D.meta.base_solid?sw(D.meta.base_solid):D.meta&&D.meta.base_solid}}; re(); }); });
+  document.querySelectorAll("#wz_vw [data-fph]").forEach(el=>{ const fab=el.dataset.fph, src=FAB_ST(FAB_OF[fab]); if(!src){ el.innerHTML=`<div class="sub">مفيش صورة للخامة دي</div>`; return; }
+    const im=new Image(); im.onload=()=>{ try{ const cv=fabPaint(im,900,900,fabDesignAt({...d,meta:{...d.meta,fab}},10)); cv.setAttribute("role","img"); cv.setAttribute("aria-label","صورة الخامة بالألوان"); el.innerHTML=""; el.appendChild(cv); LC=null; }catch(e){ el.innerHTML=`<div class="sub">الصورة ماتلوّنتش</div>`; } }; im.src=src; });
+  clamp(); ap(); }
 function mkBar(W){ const L=mkList(W); if(!W.mk||!L.find(m=>m.id===W.mk)) W.mk=(L[0]||{}).id;
   return `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><div class="wz-chips">${L.map(m=>`<button type="button" data-mk="${m.id}" class="${W.mk===m.id?"on":""}" aria-pressed="${W.mk===m.id}">${esc(m.n)}</button>`).join("")}</div>
     <label class="row" style="gap:6px;align-items:center"><small>عرض الصدر قدام (سم)</small><input id="mk_ch" type="number" min="20" max="80" value="${W.mkCh||50}" style="width:70px"></label><span class="ex-chip">مرجع للتصميم</span></div>`; }
