@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215194908";
+const APP_VERSION = "20261215200911";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5792,7 +5792,16 @@ const ST_TPL={ /* front views, viewBox 0 -14 240 276 */
  zipjk:{body:"M70 30 L98 20 Q120 36 142 20 L170 30 L170 248 L70 248 Z",parts:{sleeve:["الكُم","M70 30 L32 58 L16 182 L40 186 L70 92 Z M170 30 L208 58 L224 182 L200 186 L170 92 Z"],collar:["الياقة الواقفة","M94 10 L146 10 L148 28 Q120 40 92 28 Z"],cuff:["الإسورة","M17 170 L41 175 L40 186 L16 182 Z M223 170 L199 175 L200 186 L224 182 Z"],rib:["الريب","M70 232 L170 232 L170 248 L70 248 Z"],zip:["السوستة","M118 28 L122 28 L122 248 L118 248 Z"],pocket:["الجيوب","M84 170 L104 170 L100 210 L80 210 Z M156 170 L136 170 L140 210 L160 210 Z"],yoke:["الصدر العلوي (بلوك)","M70 30 L98 20 Q120 36 142 20 L170 30 L170 96 L70 96 Z"],side:["الجنب","M70 96 L82 96 L82 232 L70 232 Z M158 96 L170 96 L170 232 L158 232 Z"]}},
  pyjama:{body:"M78 24 L100 16 Q120 30 140 16 L162 24 L162 140 L78 140 Z",parts:{sleeve:["الكُم","M78 24 L36 52 L30 132 L48 134 L78 74 Z M162 24 L204 52 L210 132 L192 134 L162 74 Z"],collar:["الياقة","M100 16 Q120 30 140 16 L144 20 Q120 38 96 20 Z"],pants:["البنطلون","M80 148 L160 148 L170 258 L128 258 L120 196 L112 258 L70 258 Z"],waist:["الوسط","M80 148 L160 148 L160 158 L80 158 Z"],side:["جنب البنطلون","M80 158 L88 158 L78 258 L70 258 Z M160 158 L152 158 L162 258 L170 258 Z"]}},
  shorts:{body:"M62 40 L178 40 L192 176 L126 176 L120 124 L114 176 L48 176 Z",parts:{waist:["الوسط","M62 40 L178 40 L179 56 L61 56 Z"],side:["الجنب","M61 56 L72 56 L58 176 L48 176 Z M179 56 L168 56 L182 176 L192 176 Z"],pocket:["الجيوب","M74 64 L96 64 L92 92 L70 92 Z"]}},
- fabric:{body:"M10 -4 L230 -4 L230 256 L10 256 Z",parts:{}}
+ fabric:{body:"M10 -4 L230 -4 L230 256 L10 256 Z",parts:{}},
+ oversize:{body:"M60 34 L98 20 Q120 34 142 20 L180 34 L184 250 L56 250 Z",parts:{sleeve:["الكُم","M60 34 L20 70 L36 118 L64 104 Z M180 34 L220 70 L204 118 L176 104 Z"],collar:["الياقة","M98 20 Q120 34 142 20 L147 26 Q120 46 93 26 Z"],hem:["الديل","M56 240 L184 240 L184 250 L56 250 Z"],chest:["قلم الصدر","M60 108 L180 108 L180 126 L60 126 Z"]}},
+ vneck:{body:"M72 30 L98 20 L120 58 L142 20 L168 30 L168 248 L72 248 Z",parts:{sleeve:["الكُم","M72 30 L28 58 L46 96 L72 80 Z M168 30 L212 58 L194 96 L168 80 Z"],collar:["الياقة","M98 20 L120 58 L142 20 L147 23 L120 68 L93 23 Z"],hem:["الديل","M72 238 L168 238 L168 248 L72 248 Z"],chest:["قلم الصدر","M72 108 L168 108 L168 126 L72 126 Z"]}},
+ henley:{body:"M72 30 L98 20 Q120 34 142 20 L168 30 L168 248 L72 248 Z",parts:{sleeve:["الكُم","M72 30 L28 58 L46 96 L72 80 Z M168 30 L212 58 L194 96 L168 80 Z"],collar:["الياقة","M98 20 Q120 34 142 20 L146 25 Q120 44 94 25 Z"],placket:["المرد","M114 32 L126 32 L126 96 L114 96 Z"],hem:["الديل","M72 238 L168 238 L168 248 L72 248 Z"]}},
+ crop:{body:"M76 30 L100 20 Q120 34 140 20 L164 30 L166 150 L74 150 Z",parts:{sleeve:["الكُم","M76 30 L36 56 L52 92 L76 78 Z M164 30 L204 56 L188 92 L164 78 Z"],collar:["الياقة","M100 20 Q120 34 140 20 L144 25 Q120 44 96 25 Z"]}},
+ dress:{body:"M76 30 L100 20 Q120 34 140 20 L164 30 L170 140 L192 256 L48 256 L70 140 Z",parts:{sleeve:["الكُم","M76 30 L38 56 L54 92 L76 78 Z M164 30 L202 56 L186 92 L164 78 Z"],collar:["الياقة","M100 20 Q120 34 140 20 L144 25 Q120 44 96 25 Z"],hem:["الديل","M50 246 L190 246 L192 256 L48 256 Z"]}},
+ jogger:{body:"M70 0 L170 0 L182 246 L132 246 L120 92 L108 246 L58 246 Z",parts:{waist:["الوسط","M70 0 L170 0 L171 18 L69 18 Z"],cuff:["الإسورة","M59 230 L109 230 L108 246 L58 246 Z M131 230 L181 230 L182 246 L132 246 Z"],pocket:["الجيوب","M76 24 L100 24 L94 60 L72 60 Z M164 24 L140 24 L146 60 L168 60 Z"]}},
+ legging:{body:"M82 0 L158 0 L162 252 L134 252 L120 84 L106 252 L78 252 Z",parts:{waist:["الوسط","M82 0 L158 0 L158 16 L82 16 Z"]}},
+ pontep:{body:"M74 0 L166 0 L178 252 L130 252 L120 92 L110 252 L62 252 Z",parts:{waist:["الوسط","M74 0 L166 0 L167 14 L73 14 Z"]}},
+ jeans:{body:"M74 0 L166 0 L178 252 L130 252 L120 92 L110 252 L62 252 Z",parts:{}}
 };
 const ST_TRIM=new Set(["collar","hem","cuff","rib","waist","placket","zip"]);
 const ST_TRENDS=["رياضي ريترو","ساحلي هادي","يوتيليتي","ألوان مشبّعة جريئة","شانيه ميني ماليست","تدرّج (أومبريه)","كولور بلوك","بريبي كلاسيك","Y2K"];
@@ -5811,6 +5820,13 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .st-pc{display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px 8px;cursor:pointer;background:var(--card,#fff);font-size:13px}
 .st-pc.on{outline:2px solid #185FA5}.st-ai{background:#FAECE7;color:#712B13;border-radius:12px;padding:10px 12px;font-size:14px}
 .st-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.st-tools .btn{padding:6px 10px}
+.wz-steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.wz-st{padding:6px 12px;border-radius:999px;background:var(--soft,#f1efe8);font-size:13px}.wz-st.ok{background:#E6F1FB;color:#0C447C}.wz-st b{margin-inline-end:4px}
+.wz{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,190px);gap:10px;align-items:start}@media (max-width:980px){.wz{grid-template-columns:1fr}}
+.wz .card{padding:10px;min-width:0}.wz h4{margin:8px 0 4px;font-size:14px}.wz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.wz-chips button{border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:inherit;display:inline-flex;align-items:center;gap:5px}.wz-chips button.on{background:#13284f;color:#fff;border-color:#13284f}
+.wz-gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.wz-gm.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.wz-gm button{border:1px solid var(--line,#e3e1da);border-radius:10px;background:var(--card,#fff);padding:4px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}.wz-gm button.on{outline:2px solid #185FA5}.wz-gm svg{width:100%;height:auto}.wz-gm small{font-size:11px;text-align:center}
+.wz-frm{grid-template-columns:1fr 1fr!important}.wz-stage{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:center;margin:8px 0}.wz-pic{flex:1 1 260px;max-width:380px;background:var(--soft,#f6f5f1);border-radius:12px;padding:10px}.wz-pic svg{width:100%;height:auto;display:block}.wz-pic.model{max-width:300px}
+.wz-swc{display:flex;flex-direction:column;gap:4px;align-items:center;width:150px}.wz-sw svg{width:150px;height:150px;border-radius:6px;display:block}
+.wz-tools{display:flex;flex-direction:column;gap:6px}.wz-tools .btn{width:100%}.wz-bar{margin-top:10px;padding:10px}.wz-bl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:4px}.wz-bl>span{display:inline-flex;align-items:center;gap:5px}
 .fbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}.fb-c{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line,#e3e1da);border-radius:12px;padding:8px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;text-align:start}.fb-c img,.fb-ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.fb-ph{display:grid;place-items:center;background:var(--soft,#f1efe8);color:var(--muted);text-align:center}.fb-ph svg{width:28px;height:28px}
 .fw-ims{display:flex;gap:6px;flex-wrap:wrap}.fw-im{border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:64px;height:64px;overflow:hidden}.fw-im.on{border-color:#185FA5}.fw-im img{width:100%;height:100%;object-fit:cover}
 .fw-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.fw-t{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px;background:var(--card,#fff)}.fw-t canvas{width:100%;height:auto;border-radius:6px;display:block}.fw-t small{color:var(--muted);font-size:11px;text-align:center}
@@ -5841,16 +5857,41 @@ function stHeathDefs(codes,d,u,scale){ let s=""; [...new Set(codes)].forEach((c,
 function stFill(code,d,u,codes){ const f=stInfo(code,d); if(f.kind==="chaneh"||f.kind==="heather"){ const i=[...new Set(codes)].indexOf(String(code)); return `url(#${u}h${i})`; } return f.hex; }
 function stSwatch(code,d,sz){ sz=sz||16; const u="w"+Math.random().toString(36).slice(2,7); return `<svg class="st-sw" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><defs>${stHeathDefs([code],d,u,0.5)}</defs><rect width="${sz}" height="${sz}" fill="${stFill(code,d,u,[code])}"/></svg>`; }
 function stCodesOf(d){ const P=d.parts||{}; return [...((d.meta||{}).base_solid?[String(d.meta.base_solid)]:[]),...(d.repeat||[]).map(x=>String(x.c)),...Object.values(P).filter(v=>v&&v!=="body").map(String)]; }
+
+/* ---------- نسيج الخامة: كل خامة ليها ملمس في الرسم (غرزة السنجل، خلايا البيكيه، ضلوع الريب، زغب الميلتون…) ---------- */
+const ST_FAB={
+ sj:{n:"سنجل جيرسيه",mc:"Single",tex:"sj"}, sjl:{n:"سنجل ليكرا",mc:"Single",tex:"sj",sheen:.06}, pique:{n:"بيكيه",mc:"Single",tex:"pique"}, dpique:{n:"بيكيه دبل",mc:"Single",tex:"dpique"},
+ interlock:{n:"إنترلوك",mc:"Double",tex:"il"}, rib:{n:"ريب",mc:"Double",tex:"rib"}, waffle:{n:"وافل",mc:"Double",tex:"waffle"},
+ ft:{n:"فرنش تيري",mc:"Melton",tex:"sj"}, fleece:{n:"ميلتون / فليس منفّش",mc:"Melton",tex:"fuzz",soft:.7}, smelton:{n:"سمر ميلتون",mc:"Melton",tex:"fuzzl",soft:.35},
+ polar:{n:"بولار فليس",mc:"Melton",tex:"fuzzh",soft:1.1}, mesh:{n:"ميش",mc:"Single",tex:"mesh"}, ponte:{n:"بونتي روما",mc:"Double",tex:"il",sheen:.08}, scuba:{n:"سكوبا",mc:"Double",tex:"il",sheen:.12}};
+function stTex(fab,u,k){ const F=ST_FAB[fab]; if(!F) return {defs:"",fill:null,soft:0,sheen:0}; k=k||1; const T=`patternTransform="scale(${k})"`; let d="";
+  const noise=(f,a)=>`<filter id="${u}nz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${f/k}" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${a} 0"/><feComposite in2="SourceAlpha" operator="in"/></filter>`;
+  switch(F.tex){
+   case "sj": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="2" height="2.4" ${T}><path d="M0.25 0.2 L1 2.1 L1.75 0.2" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="0.28"/><path d="M0.5 0.2 L1 1.5" stroke="rgba(255,255,255,.12)" stroke-width="0.2"/></pattern>`; break;
+   case "pique": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="3" height="2.6" ${T}><circle cx="0.75" cy="0.65" r="0.62" fill="rgba(0,0,0,.2)"/><circle cx="2.25" cy="1.95" r="0.62" fill="rgba(0,0,0,.2)"/><circle cx="0.6" cy="0.5" r="0.22" fill="rgba(255,255,255,.18)"/></pattern>`; break;
+   case "dpique": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="4.4" height="3.8" ${T}><circle cx="1.1" cy="0.95" r="0.95" fill="rgba(0,0,0,.24)"/><circle cx="3.3" cy="2.85" r="0.95" fill="rgba(0,0,0,.24)"/><circle cx="0.9" cy="0.7" r="0.3" fill="rgba(255,255,255,.2)"/></pattern>`; break;
+   case "il": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="1.4" height="1.6" ${T}><path d="M0.2 0.2 L0.7 1.4 L1.2 0.2" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="0.2"/></pattern>`; break;
+   case "rib": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="2.6" height="6" ${T}><rect x="0" width="1" height="6" fill="rgba(0,0,0,.2)"/><rect x="1.4" width="0.6" height="6" fill="rgba(255,255,255,.12)"/></pattern>`; break;
+   case "waffle": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="4" height="4" ${T}><rect x="0.6" y="0.6" width="2.8" height="2.8" fill="rgba(0,0,0,.16)"/><path d="M0 0.3 H4 M0.3 0 V4" stroke="rgba(255,255,255,.14)" stroke-width="0.5"/></pattern>`; break;
+   case "mesh": d=`<pattern id="${u}tx" patternUnits="userSpaceOnUse" width="3" height="3" ${T}><circle cx="1.5" cy="1.5" r="0.75" fill="rgba(255,255,255,.55)"/><circle cx="1.5" cy="1.5" r="0.95" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="0.3"/></pattern>`; break;
+   case "fuzz": d=noise(.9,.22); break; case "fuzzl": d=noise(1.2,.14); break; case "fuzzh": d=noise(.55,.32); break; }
+  const isN=F.tex.startsWith("fuzz");
+  return {defs:d,fill:isN?null:`url(#${u}tx)`,noise:isN?`url(#${u}nz)`:null,soft:F.soft||0,sheen:F.sheen||0}; }
+function stShade(u,sheen){ return `<linearGradient id="${u}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="${(0.05+(sheen||0)).toFixed(2)}"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><filter id="${u}fb"><feGaussianBlur stdDeviation="2.2"/></filter>`; }
 function stSVG(d,o){ o=o||{}; const tpl=ST_TPL[(o.base||stBase(d))]||ST_TPL.tee, R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, u="s"+Math.random().toString(36).slice(2,8), codes=stCodesOf(d);
   const pxcm=o.fabric?(o.zoom||6):3.2, H=Math.max(1,R.reduce((a,x)=>a+x.n/cpc*pxcm,0)); let y=0, st="";
   R.forEach(x=>{ const h=x.n/cpc*pxcm; st+=`<rect x="0" y="${y.toFixed(2)}" width="240" height="${(h+0.3).toFixed(2)}" fill="${stFill(x.c,d,u,codes)}"/>`; y+=h; });
-  const defs=`<defs>${stHeathDefs(codes,d,u,o.fabric?1:0.6)}<pattern id="${u}st" patternUnits="userSpaceOnUse" width="240" height="${H.toFixed(2)}">${st}</pattern></defs>`;
-  if(o.fabric) return `<svg class="g" viewBox="0 0 240 240" role="img" aria-label="قطعة القماش">${defs}<rect width="240" height="240" fill="url(#${u}st)"/><rect width="240" height="240" fill="none" stroke="rgba(0,0,0,.25)"/></svg>`;
+  const fab=o.fab!==undefined?o.fab:((d.meta||{}).fab||""), TX=stTex(fab,u,o.fabric?(o.zoom||6)/3.2*0.8:1);
+  const soft=TX.soft?`<filter id="${u}sf"><feGaussianBlur stdDeviation="${(TX.soft*(o.fabric?1.6:1)).toFixed(2)}"/></filter>`:"";
+  const defs=`<defs>${stHeathDefs(codes,d,u,o.fabric?1:0.6)}<pattern id="${u}st" patternUnits="userSpaceOnUse" width="240" height="${H.toFixed(2)}">${st}</pattern>${TX.defs}${soft}${o.fabric?"":stShade(u,TX.sheen)}</defs>`;
+  const ov=sh=>(TX.fill?`<path d="${sh}" fill="${TX.fill}"/>`:"")+(TX.noise?`<path d="${sh}" fill="#808080" filter="${TX.noise}"/>`:"");
+  if(o.fabric) return `<svg class="g" viewBox="0 0 240 240" role="img" aria-label="قطعة القماش${fab&&ST_FAB[fab]?" "+ST_FAB[fab].n:""}">${defs}<g ${soft?`filter="url(#${u}sf)"`:""}><rect x="-4" y="-4" width="248" height="248" fill="url(#${u}st)"/></g>${ov("M0 0 H240 V240 H0 Z")}<rect width="240" height="240" fill="none" stroke="rgba(0,0,0,.25)"/></svg>`;
   const en=new Set(stParts(d)), P=d.parts||{}, first=R[0]?R[0].c:"";
   const fillP=k=>{ const v=P[k]; if(v==="body"||(!v&&!ST_TRIM.has(k))) return `url(#${u}st)`; return stFill(v||first,d,u,codes); };
-  const bs=(d.meta||{}).base_solid; let g=`<path d="${tpl.body}" fill="${bs?stFill(bs,d,u,codes):`url(#${u}st)`}"/>`;
-  Object.entries(tpl.parts).forEach(([k,[l,p]])=>{ if(!en.has(k)) return; g+=`<path d="${p}" fill="${fillP(k)}" stroke="rgba(0,0,0,.28)" stroke-width="0.8"/>`; });
-  return `<svg class="g" viewBox="0 -14 240 276" ${o.w?`width="${o.w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}">${defs}${g}<path d="${tpl.body}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`; }
+  const bs=(d.meta||{}).base_solid; let g=`<path d="${tpl.body}" fill="${bs?stFill(bs,d,u,codes):`url(#${u}st)`}"/>`, all=tpl.body;
+  Object.entries(tpl.parts).forEach(([k,[l,p]])=>{ if(!en.has(k)) return; g+=`<path d="${p}" fill="${fillP(k)}" stroke="rgba(0,0,0,.28)" stroke-width="0.8"/>`; all+=" "+p; });
+  const sh=`<path d="${all}" fill="url(#${u}sh)"/><g filter="url(#${u}fb)" opacity=".5"><path d="${all}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5"/></g>`;
+  return `<svg class="g" viewBox="0 -14 240 276" ${o.w?`width="${o.w}"`:""} role="img" aria-label="${esc(d.name||"تصميم")}${fab&&ST_FAB[fab]?" · "+ST_FAB[fab].n:""}">${defs}<g ${soft?`filter="url(#${u}sf)"`:""}>${g}</g>${ov(all)}<clipPath id="${u}cp"><path d="${all}"/></clipPath><g clip-path="url(#${u}cp)">${sh}</g><path d="${tpl.body}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`; }
 function stModel(d){ return ((S.stPal&&S.stPal.models)||[]).find(m=>m.code===d.model)||{code:d.model,base:ST_TPL[d.model]?d.model:"tee",parts:["sleeve","collar","hem"]}; }
 const stBase=d=>stModel(d).base;
 const stParts=d=>{ const m=stModel(d), tpl=ST_TPL[m.base]||ST_TPL.tee; const L=(d.meta&&Array.isArray(d.meta.parts_on))?d.meta.parts_on:(m.parts||[]); return L.filter(k=>tpl.parts[k]); };
@@ -5904,13 +5945,13 @@ Reply with JSON only: {"designs":[{"name":"","idea":"one Arabic sentence","repea
 function stAiErr(e){ const c=e&&(e.code||e.message)||""; return /no_claude/.test(c)?"الابتكار بـ Claude بيشتغل لما البرنامج يتفتح جوه Claude بس. تقدر تصمم بإيدك من «تصميم جديد».":/not_granted/.test(c)?"لازم توافق إن الصفحة تسأل Claude (من رسالة الموافقة).":/rate_limited/.test(c)?"Claude مشغول دلوقتي، جرّب كمان شوية.":"Claude مرجّعش تصميمات صالحة. جرّب تاني أو غيّر الفكرة."; }
 
 async function viewStudio(){
-  navRecord(); extCss(); stCss(); const v=$("#view"), t=S.stTab||"ai";
+  navRecord(); extCss(); stCss(); const v=$("#view"), t=S.stTab||"wz";
   v.innerHTML=header("استوديو تصميم الألوان",refreshBtn())+`<div class="sub">تصميمات سترايب من ألوان الغزل والشانيه الموجودين في المخزن، بإيدك أو بالابتكار مع Claude. نمرة واحدة في كل تصميم.</div><div class="qd-tabs ex-tabs" id="st_t"></div><div id="st_b"><div class="state">بيحمّل الألوان…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.stPal=null; viewStudio(); };
-  $("#st_t").innerHTML=[["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mr","المرياجات"],["fab","الخامات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
+  $("#st_t").innerHTML=[["wz","الاستوديو"],["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mr","المرياجات"],["fab","الخامات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
   $("#st_t").querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{ S.stTab=b.dataset.tt; viewStudio(); });
   try{ await stLoad(); }catch(e){ $("#st_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="mr") return stCw(box); if(t==="fab") return S.stFab?stFabWork(box):stFabrics(box); if(t==="col") return stColors(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
+  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="mr") return stCw(box); if(t==="fab") return S.stFab?stFabWork(box):stFabrics(box); if(t==="col") return stColors(box); if(t==="wz") return stWizard(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
 const stModelOpts=sel=>((S.stPal.models||[]).filter(m=>m.active||m.code===sel)).map(m=>`<option value="${esc(m.code)}" ${m.code===sel?"selected":""}>${esc(m.name)}</option>`).join("");
 /* ---------- معاينة حية 4×6 سم: كل اتجاه له قاعدة بتطلّع رسمة من ألوان المخزن على طول، من غير Claude ---------- */
 const ST_REC={
@@ -6384,6 +6425,127 @@ async function fabPdf(W,tiles){ const f=W.f, per=+W.per||12, [cols,rows]=CW_PP[p
     g.textAlign="left"; g.fillStyle="#888"; g.font=`500 30px ${Fn}`; g.direction="ltr"; g.fillText(`${p+1} / ${N}`,M,PH-M-40); g.direction="rtl";
     if(p) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.93),"JPEG",0,0,210,297,undefined,"NONE"); }
   await saveBlob(pdf.output("blob"),`كتالوج_${f.name}.pdf`); }
+
+/* ================= الاستوديو بالخطوات: الفئة ← الموديل ← الخامة ← الألوان ← العرض ← الكتالوج ================= */
+const WZ_SEG=[["men","رجالي"],["women","حريمي"],["boys","ولادي"],["girls","بناتي"]];
+const WZ_GRP=[["top","فوق"],["bottom","تحت"],["set","طقم"]];
+const WZ_G=[
+ {k:"round",n:"تيشيرت رقبة دائرية",g:"top",seg:"men women boys girls",fab:"sj sjl interlock"},
+ {k:"oversize",n:"تيشيرت أوفر سايز",g:"top",seg:"men women boys girls",fab:"sj interlock waffle"},
+ {k:"vneck",n:"تيشيرت V",g:"top",seg:"men women",fab:"sj sjl"},
+ {k:"henley",n:"هنلي بزراير",g:"top",seg:"men",fab:"sj waffle"},
+ {k:"polo",n:"بولو",g:"top",seg:"men women boys girls",fab:"pique dpique interlock sj"},
+ {k:"longsl",n:"تيشيرت كم طويل",g:"top",seg:"men women boys girls",fab:"sj interlock waffle rib"},
+ {k:"crop",n:"كروب توب",g:"top",seg:"women girls",fab:"rib sjl sj"},
+ {k:"dress",n:"فستان تيشيرت",g:"top",seg:"women girls",fab:"sjl rib ponte interlock"},
+ {k:"sweat",n:"سويت شيرت",g:"top",seg:"men women boys girls",fab:"fleece smelton ft"},
+ {k:"hoodie",n:"هودي",g:"top",seg:"men women boys girls",fab:"fleece smelton ft polar"},
+ {k:"zipjk",n:"جاكت سوستة",g:"top",seg:"men women boys",fab:"fleece ft polar scuba interlock"},
+ {k:"jogger",n:"جوجر",g:"bottom",seg:"men women boys girls",fab:"ft fleece smelton"},
+ {k:"shorts",n:"شورت سويت",g:"bottom",seg:"men women boys girls",fab:"ft fleece smelton mesh interlock"},
+ {k:"legging",n:"ليجينز",g:"bottom",seg:"women girls",fab:"sjl interlock"},
+ {k:"pontep",n:"بنطلون بونتي",g:"bottom",seg:"women",fab:"ponte scuba"},
+ {k:"pyjama",n:"بيجامة",g:"set",seg:"men women boys girls",fab:"sj interlock rib fleece"}];
+const WZ_BT={bottom:[["jeans","جينز غامق","#26344f"],["jeans","جينز وسط","#4a6a96"],["jeans","جينز فاتح","#8ea9c9"],["jeans","أسود","#1d1d20"],["jeans","بيج شينو","#c8b48c"],["jogger","جوجر رمادي","#9c9c9c"]],
+  top:[["round","تيشيرت أبيض","#f2f0eb"],["round","تيشيرت أسود","#1d1d20"],["round","تيشيرت رمادي","#a4a4a4"],["round","تيشيرت كحلي","#25304a"]]};
+function wzS(){ if(!S.wz){ let looks=[]; try{ looks=JSON.parse(localStorage.getItem("soffar_looks")||"[]"); }catch(e){} S.wz={seg:"men",grp:"top",g:"round",fab:"sj",count:(S.stPal.counts[0]||{}).c,cpc:6,feeders:96,qty:1000,view:"flat",bt:0,d:null,looks}; } return S.wz; }
+const wzG=k=>WZ_G.find(x=>x.k===k)||WZ_G[0];
+function wzSave(){ try{ localStorage.setItem("soffar_looks",JSON.stringify(S.wz.looks.slice(-60))); }catch(e){} }
+function wzDesign(W){ let d=W.d; if(!d){ const A=stAvail(W.count,1); d={name:"تصميم جديد",repeat:[{c:String((A[0]||{c:""}).c),n:12},{c:String((A[1]||A[0]||{c:""}).c),n:6}],parts:{},new_colors:[]}; }
+  d={...d,model:W.g,count:stCnt(W.count),feeders:W.feeders,qty:W.qty,meta:{...(d.meta||{}),cpc:W.cpc,fab:W.fab}}; W.d=d; return d; }
+function wzPlain(tpl,hex,u,kind){ tpl=tpl==="round"?"tee":tpl; const T=ST_TPL[tpl]||ST_TPL.tee, PP=["sleeve","collar","waist","cuff"].map(k=>T.parts[k]).filter(Boolean).map(x=>x[1]).join(" "); const tw=kind==="jeans"?`<pattern id="${u}tw" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(35)"><rect width="3" height="1.1" fill="rgba(255,255,255,.12)"/></pattern>`:"";
+  const all=[T.body,...Object.values(T.parts).map(x=>x[1])].join(" ");
+  return `<defs>${tw}${stShade(u,0)}</defs><path d="${T.body} ${PP}" fill="${hex}"/>${PP?`<path d="${PP}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>`:""}${tw?`<path d="${T.body}" fill="url(#${u}tw)"/><path d="M120 92 L120 20 M78 6 Q90 40 74 60 M162 6 Q150 40 166 60" stroke="rgba(255,255,255,.25)" stroke-width="1" fill="none"/>`:""}<clipPath id="${u}cq"><path d="${T.body} ${PP}"/></clipPath><g clip-path="url(#${u}cq)"><path d="${T.body} ${PP}" fill="url(#${u}sh)"/></g><path d="${T.body}" fill="none" stroke="rgba(0,0,0,.35)"/>`; }
+const wzNest=(svg,x,y,w,h)=>svg.replace(/^<svg /,`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+function wzLook(d,W,bt){ const g=wzG(d.model), u="L"+Math.random().toString(36).slice(2,7), skin="#d8b199";
+  const B=(g.g==="bottom"?WZ_BT.top:WZ_BT.bottom)[bt||0]||[];
+  const plain=(tpl,hex,kind,x,y)=>`<svg x="${x}" y="${y}" width="240" height="276" viewBox="0 -14 240 276">${wzPlain(tpl,hex,u+tpl,kind)}</svg>`;
+  const top=g.g==="bottom"?plain(B[0]||"round",B[2]||"#f2f0eb","",0,60):wzNest(stSVG(d),0,60,240,276);
+  const botTpl=g.g==="bottom"?d.model:(B[0]||"jeans"), bot=g.g==="bottom"?wzNest(stSVG(d),0,d.model==="shorts"?246:286,240,276):(g.k==="dress"?"":plain(B[0]==="jogger"?"jogger":"jeans",B[2]||"#26344f",B[0]==="jogger"?"":"jeans",0,286));
+  const legs=(g.g==="bottom"&&d.model==="shorts")||g.k==="dress"?`<path d="M88 ${g.k==="dress"?310:420} L86 548 L110 548 L114 ${g.k==="dress"?310:420} Z M152 ${g.k==="dress"?310:420} L154 548 L130 548 L126 ${g.k==="dress"?310:420} Z" fill="${skin}"/>`:"";
+  return `<svg class="g" viewBox="0 0 240 580" role="img" aria-label="${esc(g.n)} على موديل"><circle cx="120" cy="52" r="24" fill="${skin}"/><path d="M98 44 Q120 18 142 44 Q140 28 120 26 Q100 28 98 44 Z" fill="#3a2a22"/><rect x="110" y="72" width="20" height="26" fill="${skin}"/>
+   <path d="M30 128 L52 148 L50 300 L34 302 Z M210 128 L188 148 L190 300 L206 302 Z" fill="${skin}"/>${legs}${g.g==="top"&&g.k!=="dress"?bot:""}${g.g==="bottom"?bot:""}${top}${g.k==="dress"?"":""}
+   <ellipse cx="96" cy="556" rx="20" ry="8" fill="#2b2b2e"/><ellipse cx="144" cy="556" rx="20" ry="8" fill="#2b2b2e"/></svg>`; }
+function wzHanger(d){ const g=wzG(d.model), svg=stSVG(d); return `<svg class="g" viewBox="0 -60 240 336" role="img" aria-label="${esc(g.n)} على شماعة"><path d="M120 -54 q12 0 12 11 q0 9 -12 13 v12" stroke="#8a7a66" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M120 -18 L56 ${g.g==="bottom"?-2:28} M120 -18 L184 ${g.g==="bottom"?-2:28}${g.g==="bottom"?" M56 -2 H184":""}" stroke="#8a7a66" stroke-width="4" fill="none" stroke-linecap="round"/>${wzNest(svg,0,g.g==="bottom"?-8:-14,240,276)}</svg>`; }
+async function stWizard(box){ const W=wzS(), P=S.stPal; const G=WZ_G.filter(x=>x.g===W.grp&&x.seg.includes(W.seg)); if(!G.find(x=>x.k===W.g)) W.g=(G[0]||WZ_G[0]).k;
+  const g=wzG(W.g), FB=g.fab.split(" "); if(!FB.includes(W.fab)) W.fab=FB[0]; const d=wzDesign(W);
+  const bts=g.g==="bottom"?WZ_BT.top:WZ_BT.bottom, mainHex=stInfo((d.meta.base_solid)||(d.repeat[0]||{}).c,d).hex, L0=(CM.hexLab(mainHex)||[50])[0];
+  const order=bts.map((b,i)=>[i,Math.abs((CM.hexLab(b[2])||[50])[0]-L0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); if(W.bt==null||!bts[W.bt]) W.bt=order[0];
+  const step=(n,l,done)=>`<span class="wz-st ${done?"ok":""}"><b class="num">${n}</b> ${l}</span>`;
+  const N=stNeed(d), st=stStatus(d), cpc=+d.meta.cpc||6, F=ST_FAB[W.fab]||{};
+  box.innerHTML=`<div class="wz-steps">${step(1,"العميل والفئة",1)}${step(2,"الموديل",1)}${step(3,"الخامة",1)}${step(4,"الألوان",!!W.d)}${step(5,"العرض",1)}${step(6,"الكتالوج",W.looks.length)}</div>
+  <div class="wz">
+   <section class="wz-side card"><h4>الفئة</h4><div class="wz-chips">${WZ_SEG.map(([k,l])=>`<button type="button" data-seg="${k}" class="${W.seg===k?"on":""}" aria-pressed="${W.seg===k}">${l}</button>`).join("")}</div>
+    <div class="wz-chips">${WZ_GRP.map(([k,l])=>`<button type="button" data-grp="${k}" class="${W.grp===k?"on":""}" aria-pressed="${W.grp===k}">${l}</button>`).join("")}</div>
+    <h4>الموديل</h4><div class="wz-gm">${G.map(x=>`<button type="button" data-g="${x.k}" class="${W.g===x.k?"on":""}" aria-pressed="${W.g===x.k}">${stSVG({...d,model:x.k,meta:{...d.meta,fab:(x.fab.split(" ").includes(W.fab)?W.fab:x.fab.split(" ")[0])}})}<small>${x.n}</small></button>`).join("")}</div>
+    <h4>الخامة</h4><div class="wz-chips">${FB.map(k=>`<button type="button" data-fab="${k}" class="${W.fab===k?"on":""}" aria-pressed="${W.fab===k}">${esc((ST_FAB[k]||{}).n||k)}</button>`).join("")}</div>
+    <div class="st-frm wz-frm"><label>النمرة<select id="wz_c">${P.counts.filter(c=>c.kg>0).map(c=>`<option value="${esc(c.c)}" ${c.c===W.count?"selected":""}>${esc(c.c)} · ${fmt(c.kg)} كجم</option>`).join("")}</select></label>
+     <label>صفوف/سم<input id="wz_cp" type="number" min="1" step="0.5" value="${W.cpc}"></label><label>المغذيات<input id="wz_f" type="number" min="12" value="${W.feeders}"></label><label>الكمية كجم<input id="wz_q" type="number" step="100" value="${W.qty}"></label></div></section>
+   <section class="wz-main card"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(g.n)} · ${esc(F.n||"")} <small class="sub">${esc(WZ_SEG.find(s=>s[0]===W.seg)[1])}</small></b>
+     <div class="wz-chips">${[["flat","فلات"],["hanger","على شماعة"],["model","على موديل"]].map(([k,l])=>`<button type="button" data-view="${k}" class="${W.view===k?"on":""}" aria-pressed="${W.view===k}">${l}</button>`).join("")}</div></div>
+    <div class="wz-stage"><div class="wz-pic ${W.view}">${W.view==="model"?wzLook(d,W,W.bt):W.view==="hanger"?wzHanger(d):stSVG(d)}</div>
+     <div class="wz-swc"><div class="wz-sw">${stSVG(d,{fabric:true,zoom:10})}</div><small class="sub">قماشة ${esc(F.n||"")} · ${(240/10).toFixed(0)} سم</small></div></div>
+    ${W.view==="model"?`<div><small class="sub">${g.g==="bottom"?"القطعة اللي فوق":"القطعة اللي تحت"} (مرتبة من الأنسب للونك):</small><div class="wz-chips">${order.map(i=>`<button type="button" data-bt="${i}" class="${W.bt===i?"on":""}" aria-pressed="${W.bt===i}"><span class="st-sw" style="width:14px;height:14px;background:${bts[i][2]}"></span>${esc(bts[i][1])}</button>`).join("")}</div></div>`:""}</section>
+   <section class="wz-tools card"><h4>الأدوات</h4>
+    <button class="btn" id="wz_solid">سادة من المخزن</button><button class="btn" id="wz_trend">سترايب جاهز (اتجاهات)</button><button class="btn" id="wz_ai">اسأل Claude</button>
+    <label class="btn" style="text-align:center;cursor:pointer">ارفع صورة وحللها<input type="file" id="wz_img" accept="image/*" hidden></label>
+    <button class="btn" id="wz_ed">عدّل بإيدك</button>${S.stCur&&S.stCur.repeat?`<button class="btn sm" id="wz_from">خد من لوحة التصميم</button>`:""}
+    <button class="btn" id="wz_mr">مرياجات</button><button class="btn primary" id="wz_sv">احفظ في المكتبة</button><button class="btn" id="wz_lk">ضيف للـ Look-book</button>
+    ${W.looks.length?`<button class="btn" id="wz_lb">Look-book PDF (${W.looks.length})</button>`:""}<div id="wz_msg"></div></section>
+  </div>
+  <div class="wz-bar card"><div class="wz-bl">${d.repeat.map(x=>`<span>${stSwatch(x.c,d,14)}<b class="num">${esc(String(x.c).replace(/^Y:/,""))}</b> ${esc(stInfo(x.c,d).name)} · <span class="num">${Math.round(x.n/cpc*100)/100}</span> سم</span>`).join("")}</div>
+   <div class="sub">الغزل للكمية: ${N.map(n=>`${esc(n.f.name)} <b class="num">${fmt(n.kg)}</b>${n.short>0?` <span class="badc">ناقص ${fmt(n.short)}</span>`:""}`).join(" · ")} · <span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span> · المكنة: ${esc((FAB_MT.find(m=>m[0]===F.mc)||[0,F.mc||"—"])[1])} · ${esc(stCnt(W.count))}</div></div>
+  <div id="wz_res"></div>`;
+  const re=()=>stWizard(box);
+  box.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ W.seg=b.dataset.seg; re(); });
+  box.querySelectorAll("[data-grp]").forEach(b=>b.onclick=()=>{ W.grp=b.dataset.grp; W.bt=null; re(); });
+  box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ W.g=b.dataset.g; re(); });
+  box.querySelectorAll("[data-fab]").forEach(b=>b.onclick=()=>{ W.fab=b.dataset.fab; re(); });
+  box.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{ W.view=b.dataset.view; re(); });
+  box.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{ W.bt=+b.dataset.bt; re(); });
+  $("#wz_c").onchange=e=>{ W.count=e.target.value; W.d=null; re(); }; $("#wz_cp").onchange=e=>{ W.cpc=Math.max(1,+e.target.value||6); re(); }; $("#wz_f").onchange=e=>{ W.feeders=Math.max(12,+e.target.value||96); re(); }; $("#wz_q").onchange=e=>{ W.qty=+e.target.value||1000; re(); };
+  $("#wz_solid").onclick=()=>stPickColors(W.count,[],L=>{ if(!L.length) return; W.d={...d,repeat:L.slice(0,1).map(c=>({c:String(c),n:6})),parts:{},meta:{...d.meta,base_solid:null}}; if(L.length>1) W.d.parts={collar:String(L[1]),cuff:String(L[1]),rib:String(L[1]),waist:String(L[1])}; re(); });
+  $("#wz_trend").onclick=()=>{ const R=$("#wz_res"); R.innerHTML=`<section class="card" style="padding:10px"><b>اختار اتجاه</b><div class="wz-chips">${ST_TRENDS.map(t=>`<button type="button" data-tr="${esc(t)}">${esc(t)}</button>`).join("")}</div></section>`;
+    R.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ W.seed=(W.seed||1)+1; const x=stTrendDesign({count:W.count,model:W.g,feeders:W.feeders,cpc:W.cpc,qty:W.qty,bold:2,maxc:4,lock:"free",colors:[]},b.dataset.tr,W.seed); if(!x) return toast("مفيش ألوان كفاية للاتجاه ده",true); W.d={...x,parts:{}}; re(); }); };
+  $("#wz_ed").onclick=()=>{ stOpen(d); }; if($("#wz_from")) $("#wz_from").onclick=()=>{ W.d={...S.stCur}; re(); };
+  $("#wz_mr").onclick=()=>stCwStart(d);
+  $("#wz_sv").onclick=async e=>{ busyBtn(e.target,true); try{ const r=await rpc("fx_design_save",{p_data:{...d,id:d.id||null,status:"draft",source:d.source||"wizard"}}); d.id=r.id; d.no=r.no; W.d=d; toast(`اتحفظ ${r.no}`); }catch(x){ toast(errText(x),true); } busyBtn(e.target,false); };
+  $("#wz_lk").onclick=()=>{ W.looks.push({d:JSON.parse(JSON.stringify(d)),bt:W.bt,seg:W.seg}); wzSave(); toast(`اتضاف للـ Look-book (${W.looks.length})`); re(); };
+  if($("#wz_lb")) $("#wz_lb").onclick=()=>wzLookbook();
+  $("#wz_ai").onclick=async e=>{ const R=$("#wz_res"); busyBtn(e.target,true); R.innerHTML=`<div class="st-ai">Claude بيفكر في 4 تصميمات لـ ${esc(g.n)} ${esc(F.n||"")}…</div>`;
+    try{ const L=await stAsk({count:W.count,model:W.g,feeders:W.feeders,cpc:W.cpc,qty:W.qty,src:"stock",lock:"free",bold:2,maxc:4,n:4,idea:`${g.n} ${WZ_SEG.find(s=>s[0]===W.seg)[1]} من خامة ${F.n||""}`,trends:[],colors:[]});
+      wzPickList(R,L,W,re); }catch(x){ R.innerHTML=`<div class="msg err">${esc(stAiErr(x))}</div>`; } busyBtn(e.target,false); };
+  $("#wz_img").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const R=$("#wz_res"); R.innerHTML=`<div class="st-ai">Claude بيحلل الصورة…</div>`;
+    try{ const x=await wzAnalyze(f,W); W.g=x.g; W.fab=x.fab; W.grp=wzG(x.g).g; W.d=x.d; re(); setTimeout(()=>{ const r=$("#wz_res"); if(r) r.innerHTML=`<div class="msg ok">${esc(x.note)}</div>`; },50); }
+    catch(x){ R.innerHTML=`<div class="msg err">${esc(stAiErr(x))}</div>`; } }; }
+function wzPickList(R,L,W,re){ if(!(L||[]).length){ R.innerHTML=`<div class="msg err">مفيش تصميمات طلعت، جرّب تاني.</div>`; return; }
+  R.innerHTML=`<section class="card" style="padding:10px"><b>اختار تصميم</b><div class="wz-gm big">${L.map((x,i)=>`<button type="button" data-pk="${i}">${stSVG({...x,model:W.g,meta:{...(x.meta||{}),cpc:W.cpc,fab:W.fab}})}<small>${esc(x.name||"")}</small></button>`).join("")}</div></section>`;
+  R.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ W.d={...L[+b.dataset.pk]}; re(); }); }
+async function wzAnalyze(file,W){ const smp=await stSample(); if(!smp) throw new Error("no_claude"); const lim=await smp.limits().catch(()=>({})); if(lim&&lim.images===false) throw new Error("no_images");
+  const A=stAvail(W.count,1).map(x=>({...x,hex:stInfo(x.c,{count:W.count}).hex}));
+  const r=await smp.json(`حلّل صورة ملبس أو قماش تريكو دائري. رجّع JSON بس:
+{"garment":"<واحد من: ${WZ_G.map(x=>x.k).join(", ")}>","fabric":"<واحد من: ${Object.keys(ST_FAB).join(", ")}>","stripes":[{"hex":"#rrggbb","cm":<عرض الشريط بالسنتي تقريبًا>}],"base":"#rrggbb أو null لو القطعة سادة","note":"وصف قصير بالعربي للقطعة والخامة والألوان"}
+الشرايط بالترتيب من فوق لتحت في تكرار واحد. لو القطعة سادة رجّع شريط واحد.`,{modelTier:"default",images:[file]});
+  const near=h=>{ const L=CM.hexLab(h)||[50,0,0]; let b=null,bd=1e9; A.forEach(x=>{ const dd=CM.de(L,CM.hexLab(x.hex)||[50,0,0]); if(dd<bd){ bd=dd; b=x; } }); return b; };
+  const gk=WZ_G.find(x=>x.k===r.garment)?r.garment:"round", fk=ST_FAB[r.fabric]?r.fabric:wzG(gk).fab.split(" ")[0];
+  const R=(r.stripes||[]).filter(x=>x&&x.hex).map(x=>{ const c=near(x.hex); return c?{c:String(c.c),n:Math.max(1,Math.round((+x.cm||1)*W.cpc))}:null; }).filter(Boolean);
+  if(!R.length) throw new Error("ماقدرتش أطلّع ألوان من الصورة");
+  const d=stFit({name:"من صورة",model:gk,count:stCnt(W.count),feeders:W.feeders,qty:W.qty,repeat:R,parts:{},new_colors:[],source:"image",meta:{cpc:W.cpc,fab:fk}},W.feeders);
+  return {g:gk,fab:fk,d,note:`${r.note||""} · الألوان اتحوّلت لأقرب ألوان في المخزن بنمرة ${stCnt(W.count)}.`}; }
+async function wzLookbook(){ const W=S.wz, I=W.looks; if(!I.length) return; const PW=2480, PH=3508, M=130, Fn="system-ui,'Segoe UI',Tahoma,Arial,sans-serif", cols=3, rows=2, per=6, N=Math.ceil(I.length/per);
+  toast("بيجهّز الـ Look-book…"); const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4",compress:true});
+  for(let p=0;p<N;p++){ const cv=document.createElement("canvas"); cv.width=PW; cv.height=PH; const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,PW,PH); g.direction="rtl";
+    g.fillStyle="#13284f"; g.fillRect(PW-M-144,M,144,144); g.fillStyle="#fff"; g.font=`bold 88px ${Fn}`; g.textAlign="center"; g.fillText("ص",PW-M-72,M+102);
+    g.textAlign="right"; g.fillStyle="#13284f"; g.font=`bold 70px ${Fn}`; g.fillText("صفار جروب · Look-book",PW-M-180,M+80);
+    const top=M+230, gap=40, cw=(PW-2*M-(cols-1)*gap)/cols, ch=(PH-top-M-160-(rows-1)*gap)/rows;
+    const L=I.slice(p*per,(p+1)*per);
+    for(let i=0;i<L.length;i++){ const x=L[i], c=i%cols, r=Math.floor(i/cols), X=PW-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap), ih=ch-170, iw=ih*240/580;
+      g.fillStyle="#f4f2ee"; g.fillRect(X,Y,cw,ih); const im=await cwImg(wzLook(x.d,W,x.bt),Math.round(iw),Math.round(ih)); g.drawImage(im,X+(cw-iw)/2,Y,iw,ih);
+      const gg=wzG(x.d.model), F=ST_FAB[(x.d.meta||{}).fab]||{}; g.textAlign="center"; g.fillStyle="#111"; g.font=`bold 44px ${Fn}`; g.fillText(cwFit(g,`${gg.n} · ${F.n||""}`,cw),X+cw/2,Y+ih+60);
+      g.font=`500 32px ${Fn}`; g.fillStyle="#555"; g.fillText(cwFit(g,(x.d.repeat||[]).map(z=>String(z.c).replace(/^Y:/,"")+" "+stInfo(z.c,x.d).name).join(" · "),cw),X+cw/2,Y+ih+110); }
+    g.textAlign="right"; g.fillStyle="#333"; g.font=`500 36px ${Fn}`; g.fillText("الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",PW-M,PH-M-40);
+    if(p) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.93),"JPEG",0,0,210,297,undefined,"NONE"); }
+  await saveBlob(pdf.output("blob"),"Look-book.pdf"); }
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
