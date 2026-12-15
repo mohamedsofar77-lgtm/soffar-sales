@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=El+Messiri:wght@600;700&family=IBM+Plex+Sans:wght@600&display=swap" media="print" onload="this.media='all'">
 <script src="supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <style>
+[hidden]{display:none!important}
+
 :root{
   --bg:#f3f4f7; --surface:#fff; --ink:#1b2033; --muted:#646b80; --mut:var(--muted); --line:#dfe2ea;
   --indigo:#2b3f8f; --indigo-soft:#e4e8f6; --greige:#9a8a6c; --greige-soft:#efe9dc;
@@ -320,7 +322,7 @@ tr.warnrow td{background:var(--warn-soft)}
 .edtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}
 .edstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .edstage canvas{max-width:100%;max-height:100%;touch-action:none;border-radius:6px;cursor:crosshair;background:#fff}
-.edbar{display:flex;gap:6px;align-items:center;padding:6px 0}.edbar[hidden]{display:none}.edbar input{flex:1;min-width:0}.edbar .grow{font-size:.85rem;color:#cfd6ff}
+.edbar{display:flex;gap:6px;align-items:center;padding:6px 0}.edbar[hidden]{display:none!important}.edbar input{flex:1;min-width:0}.edbar .grow{font-size:.85rem;color:#cfd6ff}
 .edtools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px 0}
 .imged .btn:not(.primary){background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
 .edtools button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:0;border-radius:10px;background:rgba(255,255,255,.09);color:#fff;font-size:.72rem}
@@ -1144,7 +1146,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215142354";
+const APP_VERSION = "20261215142945";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
