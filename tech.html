@@ -1132,7 +1132,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215063408";
+const APP_VERSION = "20261215065358";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1208,7 +1208,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1452,6 +1452,7 @@ function allSections(role){
   if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
+  if(SIM){ L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role==="admin"||["purchasing","management","training","import_desk"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
   if(SIM&&IN_CLAUDE()&&role==="admin"&&(!dp||["management","followup","factory_manager"].includes(dp))) L.push(["sup","🔒 حسابات الموردين والبنوك",ICONS.chart,"الموردين"]);
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
@@ -1501,6 +1502,9 @@ const DEPTS=[
  {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
   steps:[["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
   tip:"ابعت للمصبغة الكمية كلها من نفس اللوط عشان اللون يطلع واحد."},
+ {id:"purch",n:"المشتريات",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"طلبات الاحتياج وأوامر الشراء والكتالوج",
+  steps:[["preq","طلبات الاحتياج","أي قسم يطلب اللي محتاجه"],["pur","لوحة رئيس المشتريات","القرار وأوامر الشراء والاستلام والفاتورة"],["pcat","كتالوج مستلزمات التشغيل","زيوت ونظافة وتغليف ومطبوعات"]],
+  tip:"الطلب بيطلع من نقص حقيقي: عجز غزل أو قطعة غيار مش موجودة."},
  {id:"supp",n:"الموردين",c:"#854F0B",t:"#FAEEDA",d:"#633806",lead:"الغزل والمصابغ والتريكو الخارجي",
   steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"],["sup","🔒 حسابات الموردين والبنوك","ليك إنت بس: حساب الموردين، البنوك والتسهيلات، الشيكات والتحويلات والنقدية"]],
   tip:"قارن اللوط الجديد بالقديم قبل ما تحجزه لأمر شغّال."},
@@ -5828,11 +5832,134 @@ async function supCal(box){
    ${B.map(([l,f])=>{ const R=L.filter(f); return R.length?`<h3 class="ex-sec">${l}</h3><div class="ex-tb"><table>${R.map(x=>`<tr><td>${extD(x.d)}</td><td><span class="ex-chip n">${KN[x.k]||x.k}</span></td><td>${esc(x.t)}</td><td class="num"><b>${fmt(x.egp)}</b></td><td>${esc(x.src||"")}</td></tr>`).join("")}</table></div>`:""; }).join("")}`;
 }
 
+/* ============ المشتريات (نسخة المحاكاة الأول) ============ */
+const PUR_K={yarn:"غزل",spare:"قطع غيار",supply:"مستلزمات تشغيل",service:"خدمة",other:"أخرى"};
+const PUR_ST={new:["جديد","#534AB7","#EEEDFE","#3C3489"],review:["تحت الدراسة","#534AB7","#EEEDFE","#3C3489"],po:["اتعمل أمر شراء","#185FA5","#E6F1FB","#0C447C"],partial:["جزء منه اتنفذ","#BA7517","#FAEEDA","#633806"],import:["اتحول للاستيراد","#0F6E56","#E1F5EE","#085041"],received:["وصل","#3B6D11","#EAF3DE","#27500A"],rejected:["مرفوض","#A32D2D","#FCEBEB","#791F1F"],closed:["اتقفل","#888780","#F1EFE8","#444441"]};
+const PUR_LS={new:"مستني قرار",stock:"موجود في المخزن",po:"في أمر شراء",import:"عند الاستيراد",received:"وصل",rejected:"مرفوض"};
+const PO_ST={open:["مفتوح","#185FA5","#E6F1FB","#0C447C"],partial:["استلام جزئي","#BA7517","#FAEEDA","#633806"],received:["اتسلم","#3B6D11","#EAF3DE","#27500A"],closed:["اتقفل بالفاتورة","#888780","#F1EFE8","#444441"],cancelled:["اتلغى","#888780","#F1EFE8","#444441"]};
+function purErr(e){ const m=String((e&&e.message)||e||""); const M={no_lines:"مفيش بنود",bad_line:"كل بند محتاج اسم وكمية",not_allowed:"الصلاحية دي لرئيس قسم المشتريات",has_receipts:"اتسلم منه حاجة، مينفعش يتلغي",nothing_to_invoice:"مفيش كميات مستلمة من غير فاتورة",bad_item:"صنف الغزل مش موجود",not_found:"مش لاقيه",name_required:"اكتب الاسم والمجموعة"}; for(const k in M) if(m.includes(k)) return M[k]; try{ return errText(e); }catch(_){ return m; } }
+async function purItems(kind){ S.purI=S.purI||{}; if(!S.purI[kind]) S.purI[kind]=await rpc("fx_pur_items",{p_kind:kind})||[]; return S.purI[kind]; }
+function purHdr(t){ extCss(); return header(t,refreshBtn()); }
+function purReqTk(q,head){ const st=PUR_ST[q.status]||PUR_ST.new, L=q.lines||[];
+  return tkt({pal:[st[1],st[2],st[3]],no:esc(q.no||""),st:st[0],title:`${esc(q.dept_name||q.dept||"")} · <small>${esc(PUR_K[q.kind]||"")}</small>`,
+    chips:[...(q.auto?[["طلب تلقائي من الصيانة","#FCEBEB","#791F1F"]]:[]),...(q.need_by?[[`مطلوب قبل ${extD(q.need_by)}`,"#FAEEDA","#633806"]]:[]),[`${L.length} بند`,"#F1EFE8","#444441"]],
+    nums:L.slice(0,3).map(l=>[`${fmt(l.qty)} ${esc(l.unit||"")}`,esc(String(l.name).slice(0,26))]),attrs:`data-pq="${q.id}" role="button" tabindex="0"`}); }
+
+/* ---------- طلبات الاحتياج (كل الأقسام) ---------- */
+async function viewPreq(){
+  navRecord(); const v=$("#view"); v.innerHTML=purHdr("طلبات الاحتياج")+`<div class="sub">أي قسم يطلب اللي محتاجه، والطلب بيروح لرئيس قسم المشتريات.</div><div id="pq0"><div class="state">بيحمّل…</div></div>`; bindHeader(); $("#rf").onclick=()=>viewPreq();
+  let d; try{ d=await rpc("fx_pur_board"); }catch(e){ $("#pq0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
+  const box=$("#pq0"), R=d.requests||[], SH=d.short||[];
+  box.innerHTML=`<div class="ex-bar"><button class="btn primary" id="pqn">+ طلب احتياج</button></div>
+   ${SH.length?`<h3 class="ex-sec">عجز غزل بعد الحجوزات واللي في الطريق</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>الرصيد</th><th>محجوز</th><th>في الطريق</th><th>العجز</th><th>اتطلب</th><th></th></tr>${SH.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${fmt(x.stock)}</td><td class="num">${fmt(x.reserved)}</td><td class="num">${fmt(x.transit)}</td><td class="num no"><b>${fmt(x.short)}</b></td><td class="num">${fmt(x.requested)}</td><td>${+x.requested>=+x.short?"✓":`<button class="btn" data-sh="${esc(x.item_code)}">اطلب</button>`}</td></tr>`).join("")}</table></div>`:""}
+   <h3 class="ex-sec">${d.can&&d.can.head?"كل الطلبات":"طلبات قسمك"}</h3>${R.length?`<div class="tk-grid">${R.map(q=>purReqTk(q)).join("")}</div>`:`<div class="state">مفيش طلبات</div>`}`;
+  $("#pqn").onclick=()=>purReqNew({});
+  box.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{ const x=SH.find(y=>y.item_code===b.dataset.sh); purReqNew({kind:"yarn",reason:"عجز غزل لأوامر الشغل",lines:[{kind:"yarn",code:x.item_code,name:x.name,qty:Math.ceil(x.short-x.requested),unit:"كجم"}]}); });
+  box.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>purReqSheet(R.find(q=>q.id==b.dataset.pq),d.can));
+}
+async function purReqNew(pre){
+  const kind0=pre.kind||"supply";
+  sheet(`<h2 style="margin:0 0 8px">طلب احتياج جديد</h2><div class="ex-frm"><label>النوع<select id="rq_k">${Object.entries(PUR_K).map(([k,l])=>`<option value="${k}" ${k===kind0?"selected":""}>${l}</option>`).join("")}</select></label><label>مطلوب قبل<input id="rq_d" type="date"></label><label style="grid-column:span 2">السبب<input id="rq_r" value="${esc(pre.reason||"")}" placeholder="عجز لأمر شغل / صيانة / تشغيل…"></label></div>
+   <h3 class="ex-sec">البنود</h3><datalist id="rq_dl"></datalist><div id="rq_ls"></div><button class="btn" id="rq_add">+ بند</button>
+   <div class="ex-frm" style="margin-top:8px"><label style="grid-column:span 3">ملاحظة<input id="rq_n"></label><button class="btn primary" id="rq_sv">ابعت لرئيس المشتريات</button></div><div class="ex-note">لو الصنف مش في القايمة اكتبه بالاسم، ورئيس المشتريات يضيفه للكتالوج.</div>`);
+  let I=[];
+  const row=l=>`<div class="ex-frm rql" style="margin-top:6px"><label style="grid-column:span 2">الصنف<input class="rq_i" list="rq_dl" value="${esc(l&&l.name||"")}" data-code="${esc(l&&l.code||"")}" placeholder="اكتب الاسم أو الكود"></label><label>الكمية<input class="rq_q" type="number" value="${esc(l&&l.qty||"")}"></label><label>الوحدة<input class="rq_u" value="${esc(l&&l.unit||"")}"></label><small class="rq_b ex-note" style="grid-column:1/-1"></small></div>`;
+  const load=async()=>{ const k=$("#rq_k").value; try{ I=["yarn","spare","supply"].includes(k)?await purItems(k):[]; }catch(e){ I=[]; } $("#rq_dl").innerHTML=I.slice(0,1500).map(x=>`<option value="${esc(x.n)}">${esc(x.c)}${x.g?` · ${esc(x.g)}`:""} · رصيد ${fmt(x.b||0)}</option>`).join(""); };
+  const bind=()=>document.querySelectorAll(".rq_i").forEach(inp=>inp.onchange=()=>{ const x=I.find(y=>y.n===inp.value||y.c===inp.value); const w=inp.closest(".rql"); if(x){ inp.value=x.n; inp.dataset.code=x.c; w.querySelector(".rq_u").value=w.querySelector(".rq_u").value||x.u||""; w.querySelector(".rq_b").textContent=`الرصيد دلوقتي ${fmt(x.b||0)} ${x.u||""}${x.p?` · آخر سعر ${fmt(x.p)} ج`:""}`; } else { inp.dataset.code=""; w.querySelector(".rq_b").textContent="صنف جديد مش في القايمة"; } });
+  $("#rq_ls").innerHTML=(pre.lines&&pre.lines.length?pre.lines:[null]).map(row).join(""); await load(); bind();
+  $("#rq_k").onchange=async()=>{ await load(); };
+  $("#rq_add").onclick=()=>{ $("#rq_ls").insertAdjacentHTML("beforeend",row()); bind(); };
+  $("#rq_sv").onclick=async()=>{ const k=$("#rq_k").value, lines=[...document.querySelectorAll(".rql")].map(w=>({kind:k,code:w.querySelector(".rq_i").dataset.code,name:w.querySelector(".rq_i").value.trim(),qty:w.querySelector(".rq_q").value,unit:w.querySelector(".rq_u").value})).filter(l=>l.name||l.qty);
+    try{ const r=await rpc("fx_pur_request_new",{p_data:{kind:k,need_by:$("#rq_d").value,reason:$("#rq_r").value,note:$("#rq_n").value,lines}}); toast(`اتبعت ${r.no} لرئيس المشتريات`); closeAllSheets(); if(S.tab==="preq") viewPreq(); if(S.tab==="pur") viewPur(); }catch(e){ toast(purErr(e),true); } };
+}
+function purReqSheet(q,can){
+  const st=PUR_ST[q.status]||PUR_ST.new, head=can&&can.head, open=(q.lines||[]).filter(l=>!l.route&&l.status==="new");
+  sheet(`<h2 style="margin:0 0 4px">${esc(q.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span>${q.auto?` <span class="ex-chip r">تلقائي</span>`:""}</h2>
+   <div class="ex-note">${esc(q.dept_name||"")} · ${esc(PUR_K[q.kind]||"")}${q.need_by?` · مطلوب قبل <b>${extD(q.need_by)}</b>`:""} · ${new Date(q.created_at).toLocaleDateString("ar-EG")}</div>${q.reason?`<div class="ex-note">السبب: ${esc(q.reason)}</div>`:""}${q.decision_note?`<div class="ex-note">قرار المشتريات: ${esc(q.decision_note)}</div>`:""}
+   <div class="ex-tb"><table><tr>${head?"<th></th>":""}<th>الصنف</th><th>الكمية</th><th>الرصيد</th><th>الحالة</th></tr>${(q.lines||[]).map(l=>`<tr>${head?`<td>${!l.route&&l.status==="new"?`<input type="checkbox" class="pl_c" value="${l.id}" checked>`:""}</td>`:""}<td>${esc(l.name)}${l.code?` <small class="num">${esc(l.code)}</small>`:""}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${l.stock==null?"—":fmt(l.stock)}</td><td>${PUR_LS[l.status]||esc(l.status)}${l.po?` · ${esc(l.po)}`:""}</td></tr>`).join("")}</table></div>
+   ${head&&open.length?`<h3 class="ex-sec">قرار رئيس المشتريات على البنود المختارة</h3><div class="ex-frm"><label style="grid-column:1/-1">ملاحظة للقسم<input id="pd_n"></label></div>
+    <div class="ex-bar" style="margin-top:6px"><button class="btn primary" id="pd_po">أمر شراء محلي</button><button class="btn" id="pd_im">حوّل للاستيراد</button><button class="btn" id="pd_st">موجود في المخزن</button><button class="btn" id="pd_rj" style="color:#a32d2d">ارفض</button></div>`:""}`);
+  if(!(head&&open.length)) return;
+  const ids=()=>[...document.querySelectorAll(".pl_c:checked")].map(x=>+x.value);
+  const act=async(a,msg)=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); if(a==="reject"&&!$("#pd_n").value.trim()) return toast("اكتب سبب الرفض",true);
+    try{ await rpc("fx_pur_act",{p_data:{act:a,line_ids:L,note:$("#pd_n").value}}); toast(msg); closeAllSheets(); purRefresh(); }catch(e){ toast(purErr(e),true); } };
+  $("#pd_im").onclick=()=>act("import","اتحول لإدارة الاستيراد"); $("#pd_st").onclick=()=>act("stock","اترد على القسم: موجود في المخزن"); $("#pd_rj").onclick=()=>act("reject","الطلب اترفض");
+  $("#pd_po").onclick=()=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); purPoNew((q.lines||[]).filter(l=>L.includes(l.id)),q.kind); };
+}
+function purRefresh(){ if(S.tab==="pur") viewPur(); else if(S.tab==="preq") viewPreq(); else if(S.tab==="pcat") viewPcat(); }
+
+/* ---------- لوحة رئيس المشتريات ---------- */
+async function viewPur(){
+  navRecord(); const v=$("#view"), t=S.purTab||"req";
+  const T=[["req","الطلبات"],["po","أوامر الشراء"],["imp","محوّل للاستيراد"]];
+  v.innerHTML=purHdr("لوحة رئيس المشتريات")+`<div class="sub">كل طلبات الأقسام في مكان واحد. رئيس القسم بيقرر ويعتمد.</div><div id="pk0"></div><div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-pt="${k}">${l}</button>`).join("")}</div><div id="pb0"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>{ S.purI=null; viewPur(); }; v.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{ S.purTab=b.dataset.pt; viewPur(); });
+  let d; try{ d=await rpc("fx_pur_board"); S.purD=d; }catch(e){ $("#pb0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
+  if(!d.can||!d.can.head){ $("#pb0").innerHTML=`<div class="msg warn">اللوحة دي لرئيس قسم المشتريات. اعمل طلبك من «طلبات الاحتياج».</div>`; return; }
+  const k=d.kpi||{}; $("#pk0").innerHTML=`<div class="ex-k">${extK(+k.new?"y":"g",fmt(k.new),"طلب جديد",+k.auto?`${k.auto} تلقائي من الصيانة`:"")}${extK("b",fmt(k.po_open),"أمر شراء مفتوح",`${fmt(k.po_val)} ج باقي`)}${extK(+k.late?"r":"g",fmt(k.late),"أمر متأخر")}${extK("t",fmt(k.import),"طلب عند الاستيراد")}${extK(+k.uninv?"y":"g",fmt(k.uninv),"ج مستلم من غير فاتورة")}${extK(+k.yarn_short?"r":"g",fmt(k.yarn_short),"صنف غزل عليه عجز")}</div>`;
+  const box=$("#pb0");
+  if(t==="req"){ const R=(d.requests||[]).filter(q=>!["received","rejected","closed"].includes(q.status));
+    box.innerHTML=`<div class="ex-bar"><button class="btn" id="pqn">+ طلب احتياج</button><button class="btn" id="pon">+ أمر شراء مباشر</button></div>${R.length?`<div class="tk-grid">${R.map(q=>purReqTk(q,true)).join("")}</div>`:`<div class="state">مفيش طلبات مفتوحة</div>`}`;
+    $("#pqn").onclick=()=>purReqNew({}); $("#pon").onclick=()=>purPoNew([],"supply");
+    box.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>purReqSheet(R.find(q=>q.id==b.dataset.pq),d.can)); }
+  if(t==="po"){ const O=d.orders||[];
+    box.innerHTML=O.length?`<div class="tk-grid">${O.map(o=>{ const st=PO_ST[o.status]||PO_ST.open, L=o.lines||[], val=L.reduce((a,l)=>a+l.qty*l.price,0), rec=L.reduce((a,l)=>a+l.received*l.price,0), late=["open","partial"].includes(o.status)&&o.due&&o.due<new Date().toISOString().slice(0,10);
+      return tkt({pal:late?["#A32D2D","#FCEBEB","#791F1F"]:[st[1],st[2],st[3]],no:esc(o.no),st:st[0],title:esc(o.sname||o.supplier),chips:[...(late?[["متأخر","#F7C1C1","#791F1F"]]:[]),...(o.due?[[`التوريد ${extD(o.due)}`,"#FAEEDA","#633806"]]:[]),[`${L.length} بند`,"#F1EFE8","#444441"]],
+        nums:[[fmt(val),"قيمة الأمر ج"],[fmt(rec),"اتسلم ج"]],prog:{p:val?100*rec/val:0,l:"الاستلام"},attrs:`data-po="${o.id}" role="button" tabindex="0"`}); }).join("")}</div>`:`<div class="state">مفيش أوامر شراء</div>`;
+    box.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>purPoSheet(O.find(o=>o.id==b.dataset.po))); }
+  if(t==="imp"){ let Q=[]; try{ Q=await rpc("fx_pur_import_queue"); }catch(e){}
+    box.innerHTML=`<div class="ex-note">الطلبات دي اتحولت لإدارة الاستيراد وشراء الغزل. البروفورما بتتعمل من «حسابات الموردين والبنوك ← الاستيراد».</div>${Q.length?`<div class="ex-tb"><table><tr><th>الطلب</th><th>القسم</th><th>الصنف</th><th>الكمية</th><th>مطلوب قبل</th></tr>${Q.map(x=>`<tr><td>${esc(x.req)}</td><td>${esc(x.dept||"")}</td><td>${esc(x.name)}</td><td class="num">${fmt(x.qty)} ${esc(x.unit||"")}</td><td>${extD(x.need_by)}</td></tr>`).join("")}</table></div>`:`<div class="state">مفيش طلبات عند الاستيراد</div>`}`; }
+}
+async function purPoNew(lines,kind){
+  const d=S.purD||await rpc("fx_pur_board"); const SP=d.suppliers||[];
+  let I=[]; try{ I=await purItems(kind==="yarn"?"yarn":kind==="spare"?"spare":"supply"); }catch(e){}
+  const price=l=>{ const x=I.find(y=>y.c===l.code); return x&&x.p?x.p:""; };
+  const pref=kind==="yarn"?"yarn":kind==="spare"||kind==="supply"?"other":"";
+  sheet(`<h2 style="margin:0 0 8px">أمر شراء</h2><div class="ex-frm"><label style="grid-column:span 2">المورد<select id="po_s">${SP.slice().sort((a,b)=>(b.kind===pref)-(a.kind===pref)).map(s=>`<option value="${esc(s.code)}">${esc(s.name)}${s.type?` · ${esc(s.type)}`:""}</option>`).join("")}</select></label><label>ميعاد التوريد<input id="po_d" type="date"></label><label>النوع<select id="po_k"><option value="local">سلعة</option><option value="service">خدمة</option></select></label></div>
+   <h3 class="ex-sec">البنود</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>الكمية</th><th>السعر ج</th><th>القيمة</th></tr>${lines.map((l,i)=>`<tr><td>${esc(l.name)}</td><td><input class="pn_q" data-i="${i}" type="number" value="${l.qty}" style="width:90px"></td><td><input class="pn_p" data-i="${i}" type="number" step="0.01" value="${price(l)}" style="width:100px"></td><td class="num pn_v" data-i="${i}"></td></tr>`).join("")}
+   ${lines.length?"":`<tr><td colspan="4"><div class="ex-frm"><label>الصنف<input id="pn_name"></label><label>النوع<select id="pn_kind">${Object.entries(PUR_K).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label><label>الكمية<input id="pn_qty" type="number"></label><label>السعر<input id="pn_price" type="number"></label></div></td></tr>`}</table></div>
+   <div class="ex-rec in" id="po_t"></div><div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="po_n"></label><button class="btn primary" id="po_sv">اعتمد أمر الشراء</button></div>
+   <div class="ex-note">أول ما الأمر يتعمل، الغزل اللي فيه بيظهر «في الطريق» للتخطيط والمبيعات بميعاد التوريد.</div>`);
+  const tot=()=>{ let t=0; document.querySelectorAll(".pn_q").forEach(q=>{ const i=q.dataset.i, p=+document.querySelector(`.pn_p[data-i="${i}"]`).value||0, v=(+q.value||0)*p; t+=v; document.querySelector(`.pn_v[data-i="${i}"]`).textContent=fmt(v); }); if(!lines.length) t=(+($("#pn_qty")||{}).value||0)*(+($("#pn_price")||{}).value||0); $("#po_t").innerHTML=`إجمالي الأمر <b class="num">${fmt(t)}</b> ج`; };
+  document.querySelector(".sheet").addEventListener("input",tot); tot();
+  $("#po_sv").onclick=async()=>{ const L=lines.length?lines.map((l,i)=>({req_line_id:l.id,qty:document.querySelector(`.pn_q[data-i="${i}"]`).value,price:document.querySelector(`.pn_p[data-i="${i}"]`).value})):[{kind:$("#pn_kind").value,name:$("#pn_name").value,qty:$("#pn_qty").value,price:$("#pn_price").value}];
+    if(L.some(l=>!(+l.price>0))) return toast("اكتب السعر لكل بند",true);
+    try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:$("#po_s").value,due:$("#po_d").value,kind:$("#po_k").value,note:$("#po_n").value,lines:L}}); toast("أمر الشراء اتعمل"); S.yarnAvail=null; S.purTab="po"; closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } };
+}
+function purPoSheet(o){
+  const st=PO_ST[o.status]||PO_ST.open, L=o.lines||[], open=["open","partial"].includes(o.status), uninv=L.reduce((a,l)=>a+(l.received-l.invoiced)*l.price,0);
+  sheet(`<h2 style="margin:0 0 4px">${esc(o.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2><div class="ex-note"><b>${esc(o.sname||o.supplier)}</b> · ${extD(o.d)}${o.due?` · التوريد ${extD(o.due)}`:""}${o.note?` · ${esc(o.note)}`:""}</div>
+   <div class="ex-tb"><table><tr><th>الصنف</th><th>النوع</th><th>الكمية</th><th>السعر</th><th>اتسلم</th><th>اتفوتر</th>${open?"<th>استلام الآن</th><th>لوط</th>":""}</tr>${L.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(PUR_K[l.kind]||l.kind)}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${fmt2(l.price)}</td><td class="num ${l.received>=l.qty?"ok":""}">${fmt(l.received)}</td><td class="num">${fmt(l.invoiced)}</td>${open?`<td><input class="rv_q" data-id="${l.id}" type="number" value="${Math.max(l.qty-l.received,0)}" style="width:90px"></td><td>${l.kind==="yarn"?`<input class="rv_l" data-id="${l.id}" style="width:90px" placeholder="تلقائي">`:""}</td>`:""}</tr>`).join("")}</table></div>
+   ${open?`<div class="row" style="margin-top:8px;gap:8px"><button class="btn primary" id="rv_s">سجّل الاستلام</button>${L.every(l=>!l.received)?`<button class="btn" id="po_c" style="color:#a32d2d">ألغِ الأمر</button>`:""}</div><div class="ex-note">الغزل بيدخل مخزن الغزل لوط، وقطع الغيار بتزود رصيد مخزن قطع الغيار، والمستلزمات بتزود رصيد الكتالوج.</div>`:""}
+   ${uninv>0?`<h3 class="ex-sec">فاتورة المورد (مطابقة)</h3><div class="ex-note">المستلم من غير فاتورة = <b class="num">${fmt(uninv)}</b> ج. لو قيمة الفاتورة مختلفة، البرنامج هينبهك قبل التسجيل.</div><div class="ex-frm"><label>رقم الفاتورة<input id="iv_r"></label><label>قيمة الفاتورة ج<input id="iv_a" type="number" step="0.01" value="${uninv.toFixed(2)}"></label><label>التاريخ<input id="iv_d" type="date"></label><button class="btn primary" id="iv_s">سجّل الفاتورة على المورد</button></div><div id="iv_m"></div>`:""}`);
+  const rv=$("#rv_s"); if(rv) rv.onclick=async()=>{ try{ await rpc("fx_pur_act",{p_data:{act:"receive",po_id:o.id,lines:[...document.querySelectorAll(".rv_q")].map(q=>({id:+q.dataset.id,qty:q.value,lot:(document.querySelector(`.rv_l[data-id="${q.dataset.id}"]`)||{}).value||""}))}}); toast("الاستلام اتسجل والمخزن اتحدث"); S.yarnAvail=null; S.purI=null; closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } };
+  const pc=$("#po_c"); if(pc) pc.onclick=async()=>{ try{ await rpc("fx_pur_act",{p_data:{act:"po_cancel",id:o.id}}); toast("الأمر اتلغى والطلبات رجعت جديدة"); closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } };
+  const iv=$("#iv_s"); if(iv){ const go=async force=>{ try{ const r=await rpc("fx_pur_act",{p_data:{act:"invoice",po_id:o.id,ref:$("#iv_r").value,amount:$("#iv_a").value,date:$("#iv_d").value,force:force?"1":""}});
+      if(r&&r.mismatch){ $("#iv_m").innerHTML=`<div class="msg warn">قيمة الفاتورة <b class="num">${fmt2(r.given)}</b> ج مختلفة عن المستلم <b class="num">${fmt2(r.expected)}</b> ج. <button class="btn" id="iv_f">سجّلها بالفرق</button></div>`; $("#iv_f").onclick=()=>go(true); return; }
+      toast("الفاتورة اتسجلت في حساب المورد"); closeAllSheets(); viewPur(); }catch(e){ toast(purErr(e),true); } }; iv.onclick=()=>go(false); }
+}
+
+/* ---------- كتالوج المستلزمات ---------- */
+async function viewPcat(){
+  navRecord(); const v=$("#view"); v.innerHTML=purHdr("كتالوج مستلزمات التشغيل")+`<div class="sub">مستلزمات الماكينات والمصنع: زيوت، نظافة، تغليف، مطبوعات، أمن وسلامة، كهرباء.</div><div id="pc0"><div class="state">بيحمّل…</div></div>`; bindHeader(); $("#rf").onclick=()=>{ S.purI=null; viewPcat(); };
+  let I; try{ S.purI=null; I=await purItems("supply"); }catch(e){ $("#pc0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
+  const Q=norm(S.pcQ||""), G=[...new Set(I.map(x=>x.g))], LL=I.filter(x=>!Q||norm(x.n+" "+x.c+" "+x.g).includes(Q));
+  $("#pc0").innerHTML=`<div class="ex-k">${extK("b",fmt(I.length),"صنف")}${extK("t",fmt(G.length),"مجموعة")}${extK("g",fmt(I.reduce((a,x)=>a+(+x.b||0)*(+x.p||0),0)),"ج قيمة الرصيد تقريباً")}</div>
+   <div class="ex-bar" style="flex-wrap:wrap"><button class="btn primary" id="pcn">+ صنف</button><button class="btn" id="pcr">+ طلب مستلزمات</button><input id="pcq" placeholder="دوّر" value="${esc(S.pcQ||"")}" style="flex:1 1 200px;min-width:0;font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit"></div>
+   ${G.map(g=>{ const R=LL.filter(x=>x.g===g); return R.length?`<h3 class="ex-sec">${esc(g)} <small class="num">${R.length}</small></h3><div class="ex-tb"><table><tr><th>الكود</th><th>الصنف</th><th>الوحدة</th><th>الرصيد</th><th>آخر سعر</th><th></th></tr>${R.map(x=>`<tr><td class="num">${esc(x.c)}</td><td>${esc(x.n)}</td><td>${esc(x.u)}</td><td class="num">${fmt(x.b)}</td><td class="num">${x.p!=null?fmt(x.p):"—"}</td><td><button class="btn" data-ce="${esc(x.c)}" style="padding:0 8px">تعديل</button></td></tr>`).join("")}</table></div>`:""; }).join("")}`;
+  $("#pcq").onchange=()=>{ S.pcQ=$("#pcq").value; viewPcat(); };
+  $("#pcr").onclick=()=>purReqNew({kind:"supply",reason:"مستلزمات تشغيل"});
+  const ed=x=>{ sheet(`<h2 style="margin:0 0 8px">${x?"تعديل صنف":"صنف جديد"}</h2><div class="ex-frm"><label style="grid-column:span 2">الاسم<input id="ce_n" value="${esc(x&&x.n||"")}"></label><label>المجموعة<input id="ce_g" list="ce_gl" value="${esc(x&&x.g||"")}"></label><label>الوحدة<input id="ce_u" value="${esc(x&&x.u||"قطعة")}"></label><label>آخر سعر ج<input id="ce_p" type="number" value="${esc(x&&x.p||"")}"></label><button class="btn primary" id="ce_s">احفظ</button></div><datalist id="ce_gl">${G.map(g=>`<option value="${esc(g)}">`).join("")}</datalist>`);
+    $("#ce_s").onclick=async()=>{ try{ await rpc("fx_pur_cat_save",{p_data:{code:x?x.c:"",name:$("#ce_n").value,grp:$("#ce_g").value,unit:$("#ce_u").value,price:$("#ce_p").value}}); toast("اتحفظ"); closeAllSheets(); viewPcat(); }catch(e){ toast(purErr(e),true); } }; };
+  $("#pcn").onclick=()=>ed(null);
+  $("#pc0").querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>ed(I.find(x=>x.c===b.dataset.ce)));
+}
+
 function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, preq:viewPreq, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
