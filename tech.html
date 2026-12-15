@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215205447";
+const APP_VERSION = "20261215210524";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5835,7 +5835,7 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .st46i{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.st46{display:block;max-width:100%;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.15)}.st46m{width:4.6cm;max-width:45vw}.st46m svg{width:100%;height:auto}
 .st46l{display:flex;flex-direction:column;gap:3px;font-size:12px}.st46l>span{display:flex;align-items:center;gap:5px}
 .cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.cw-c{border:1px solid var(--line,#e3e1da);border-radius:12px;padding:8px;background:var(--card,#fff);display:flex;flex-direction:column;gap:6px;min-width:0}.cw-c.on{outline:3px solid #27500A}
-.cw-im{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.cw-im svg{width:100%;height:auto;display:block}.cw-orig{width:220px;max-width:100%}.cw-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.cw-mini svg{width:100%;height:auto;display:block;border-radius:4px}
+.cw-im{display:grid;grid-template-columns:1fr 1fr;}.cw-im.cw-fab{grid-template-columns:1fr;gap:6px;align-items:center}.cw-im svg{width:100%;height:auto;display:block}.cw-orig{width:220px;max-width:100%}.cw-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.cw-mini svg{width:100%;height:auto;display:block;border-radius:4px}
 .cw-page{width:100%;max-width:640px;border:1px solid var(--line,#e3e1da);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08)}.cw-pick{display:flex;flex-wrap:wrap;gap:6px}.cw-pk{display:flex;align-items:center;gap:6px;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:4px 8px}
 .wz{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
 @media (min-width:1100px){.wz{grid-template-columns:minmax(0,272px) minmax(0,1fr);grid-template-areas:"side main" "tools main"}.wz-side{grid-area:side}.wz-main{grid-area:main}.wz-tools{grid-area:tools}}
@@ -5864,9 +5864,20 @@ function stInfo(code,d){ code=String(code); const P=S.stPal||{M:new Map(),CH:new
   if(/^N\d/.test(code)){ const n=((d&&d.new_colors)||[]).find(x=>x.id===code)||{name:"لون جديد",hex:"#cccccc"}; return {kind:"new",name:`${n.name}${n.tcx?` · ${n.tcx}`:""}`,hex:n.hex,kg:0,newc:true}; }
   const c=P.M.get(code)||{n:code,hex:"#cccccc",st:{}}; const kg=Math.max(0,Object.entries(c.st||{}).filter(([k])=>stCnt(k)===cnt||k===((d||{}).count)).reduce((a,[,v])=>a+ +v,0)-(+((c.hd||{})[cnt])||0));
   return {kind:"dyed",name:c.n,hex:c.hex,kg,ref:c.ref}; }
-function stHeathDefs(codes,d,u,scale){ let s=""; [...new Set(codes)].forEach((c,i)=>{ const f=stInfo(c,d); if(f.kind!=="chaneh"&&f.kind!=="heather") return; const z=(scale||1)*6, lt=stMix(f.hex,ST_W,0.42), dk=stMix(f.hex,"#000000",0.42);
-  const D=[[0.6,1.1],[3.4,0.4],[1.8,3.2],[4.6,2.6],[0.2,4.8],[2.9,5.1],[5.2,4.3],[1.1,2.2],[3.9,3.8],[5.5,0.9]];
-  s+=`<pattern id="${u}h${i}" patternUnits="userSpaceOnUse" width="${z}" height="${z}"><rect width="${z}" height="${z}" fill="${f.hex}"/>${D.map((p,j)=>`<rect x="${(p[0]*z/6).toFixed(2)}" y="${(p[1]*z/6).toFixed(2)}" width="${(z/5).toFixed(2)}" height="${(z/9).toFixed(2)}" fill="${j%2?dk:lt}"/>`).join("")}</pattern>`; }); return s; }
+/* شانيه حقيقي: ألياف ملونة وبيضا متداخلة على طول الصف (تايل بيترسم مرة واحدة لكل لون ونسبة) */
+const ST_HT={};
+function stHeathTile(F,p,hex){ const key=F+"|"+p.toFixed(3); if(ST_HT[key]) return ST_HT[key]; if(typeof document==="undefined") return null;
+  const N=128, cv=document.createElement("canvas"); cv.width=N; cv.height=N; const g=cv.getContext("2d"), D=g.createImageData(N,N), a=D.data;
+  let sd=7; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }; const r=new Float32Array(N*N); for(let i=0;i<r.length;i++) r[i]=rnd();
+  const o=new Float32Array(N*N), R=6; for(let y=0;y<N;y++) for(let x=0;x<N;x++){ let s=0; for(let t=-R;t<=R;t++) s+=r[y*N+((x+t+N)%N)]; s=s/(2*R+1)+0.5*r[y*N+x]+0.25*r[((y+1)%N)*N+x]; o[y*N+x]=s; }
+  const idx=Array.from(o.keys()).sort((m,n)=>o[m]-o[n]); const u=new Float32Array(N*N); idx.forEach((k,i)=>u[k]=i/(N*N));
+  const L=fabLinHex(F), Wl=fabLinHex(ST_W), Av=fabLinHex(hex), enc=v=>{ v=Math.max(0,Math.min(1,v)); return Math.round(255*(v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055)); };
+  for(let j=0;j<N*N;j++){ const k=Math.max(0,Math.min(1,(p-u[j])/0.28+0.5)); for(let q=0;q<3;q++) a[j*4+q]=enc(0.35*Av[q]+0.65*(Wl[q]*(1-k)+L[q]*k)); a[j*4+3]=255; }
+  g.putImageData(D,0,0); try{ ST_HT[key]=cv.toDataURL("image/png"); }catch(e){ ST_HT[key]=null; } return ST_HT[key]; }
+function stHeathDefs(codes,d,u,scale){ let s=""; [...new Set(codes)].forEach((c,i)=>{ const f=stInfo(c,d); if(f.kind!=="chaneh"&&f.kind!=="heather") return; const z=(scale||1)*12, im=stHeathTile(f.F,f.p,f.hex);
+  if(im){ s+=`<pattern id="${u}h${i}" patternUnits="userSpaceOnUse" width="${z}" height="${z}"><image href="${im}" width="${z}" height="${z}" preserveAspectRatio="none"/></pattern>`; return; }
+  const lt=stMix(f.hex,ST_W,0.42), dk=stMix(f.hex,"#000000",0.42), D=[[0.6,1.1],[3.4,0.4],[1.8,3.2],[4.6,2.6],[0.2,4.8],[2.9,5.1],[5.2,4.3],[1.1,2.2],[3.9,3.8],[5.5,0.9]];
+  s+=`<pattern id="${u}h${i}" patternUnits="userSpaceOnUse" width="${z}" height="${z}"><rect width="${z}" height="${z}" fill="${f.hex}"/>${D.map((q,j)=>`<rect x="${(q[0]*z/6).toFixed(2)}" y="${(q[1]*z/6).toFixed(2)}" width="${(z/5).toFixed(2)}" height="${(z/9).toFixed(2)}" fill="${j%2?dk:lt}"/>`).join("")}</pattern>`; }); return s; }
 function stFill(code,d,u,codes){ const f=stInfo(code,d); if(f.kind==="chaneh"||f.kind==="heather"){ const i=[...new Set(codes)].indexOf(String(code)); return `url(#${u}h${i})`; } return f.hex; }
 function stSwatch(code,d,sz){ sz=sz||16; const u="w"+Math.random().toString(36).slice(2,7); return `<svg class="st-sw" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><defs>${stHeathDefs([code],d,u,0.5)}</defs><rect width="${sz}" height="${sz}" fill="${stFill(code,d,u,[code])}"/></svg>`; }
 function stCodesOf(d){ const P=d.parts||{}; return [...((d.meta||{}).base_solid?[String(d.meta.base_solid)]:[]),...(d.repeat||[]).map(x=>String(x.c)),...Object.values(P).filter(v=>v&&v!=="body").map(String)]; }
@@ -5907,12 +5918,13 @@ function stFoldSVG(x,y,s,dx,base,TX,u,hole){ /* dx=-1 الركن يمين، +1 �
    <g filter="url(#${u}fs)"><path d="${flap}" fill="#000" opacity=".5" transform="translate(${-dx*s*0.06} ${s*0.08})"/></g>
    <path d="${flap}" fill="${base}"/>${ov(flap,TX.back)}<path d="${flap}" fill="url(#${u}fg)"/>
    <path d="M${A} L${B}" stroke="rgba(255,255,255,.55)" stroke-width="${(s/30).toFixed(2)}"/><path d="M${A} L${Cp} L${B}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="${(s/50).toFixed(2)}"/>`; }
-function stSVG(d,o){ o=o||{}; const tpl=ST_TPL[(o.base||stBase(d))]||ST_TPL.tee, R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, u="s"+Math.random().toString(36).slice(2,8), codes=stCodesOf(d);
+const ST_NOGARM=true; /* صاحب المصنع طلب: القماشة بس، من غير رسم قطع */
+function stSVG(d,o){ o=o||{}; if(ST_NOGARM&&!o.fabric) o={...o,fabric:true,zoom:o.zoom||6,fold:o.fold!==false}; const tpl=ST_TPL[(o.base||stBase(d))]||ST_TPL.tee, R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, u="s"+Math.random().toString(36).slice(2,8), codes=stCodesOf(d);
   const pxcm=o.fabric?(o.zoom||6):3.2, H=Math.max(1,R.reduce((a,x)=>a+x.n/cpc*pxcm,0)); let y=0, st="";
   R.forEach(x=>{ const h=x.n/cpc*pxcm; st+=`<rect x="0" y="${y.toFixed(2)}" width="240" height="${(h+0.3).toFixed(2)}" fill="${stFill(x.c,d,u,codes)}"/>`; y+=h; });
   const fab=o.fab!==undefined?o.fab:((d.meta||{}).fab||""), TX=stTex(fab,u,o.fabric?(o.zoom||6)/10:0.6,!!o.fabric,o.boost);
   const soft=TX.soft?`<filter id="${u}sf"><feGaussianBlur stdDeviation="${(TX.soft*(o.fabric?1.4:1)).toFixed(2)}"/></filter>`:"";
-  const defs=`<defs>${stHeathDefs(codes,d,u,o.fabric?1:0.6)}<pattern id="${u}st" patternUnits="userSpaceOnUse" width="240" height="${H.toFixed(2)}">${st}</pattern>${TX.defs}${soft}<filter id="${u}fs" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${o.fabric?3:1.4}"/></filter>${o.fabric?"":stShade(u,TX.sheen)}</defs>`;
+  const defs=`<defs>${stHeathDefs(codes,d,u,o.fabric?Math.max(0.25,(o.zoom||6)/10):0.6)}<pattern id="${u}st" patternUnits="userSpaceOnUse" width="240" height="${H.toFixed(2)}">${st}</pattern>${TX.defs}${soft}<filter id="${u}fs" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${o.fabric?3:1.4}"/></filter>${o.fabric?"":stShade(u,TX.sheen)}</defs>`;
   const ov=(sh,t)=>t?`<path d="${sh}" fill="${t.fill}" opacity="${t.op.toFixed(2)}"/>`:"";
   const bs=(d.meta||{}).base_solid, base=bs?stFill(bs,d,u,codes):`url(#${u}st)`;
   if(o.fabric){ const s=o.fold?96:0, lab=o.fold&&o.lbl;
@@ -5983,13 +5995,13 @@ Reply with JSON only: {"designs":[{"name":"","idea":"one Arabic sentence","repea
 function stAiErr(e){ const c=e&&(e.code||e.message)||""; return /no_claude/.test(c)?"الابتكار بـ Claude بيشتغل لما البرنامج يتفتح جوه Claude بس. تقدر تصمم بإيدك من «تصميم جديد».":/not_granted/.test(c)?"لازم توافق إن الصفحة تسأل Claude (من رسالة الموافقة).":/rate_limited/.test(c)?"Claude مشغول دلوقتي، جرّب كمان شوية.":"Claude مرجّعش تصميمات صالحة. جرّب تاني أو غيّر الفكرة."; }
 
 async function viewStudio(){
-  navRecord(); extCss(); stCss(); const v=$("#view"), t=S.stTab||"wz";
+  navRecord(); extCss(); stCss(); if(S.stTab==="mod") S.stTab="wz"; const v=$("#view"), t=S.stTab||"wz";
   v.innerHTML=header("استوديو تصميم الألوان",refreshBtn())+`<div class="sub">تصميمات سترايب من ألوان الغزل والشانيه الموجودين في المخزن، بإيدك أو بالابتكار مع Claude. نمرة واحدة في كل تصميم.</div><div class="qd-tabs ex-tabs" id="st_t"></div><div id="st_b"><div class="state">بيحمّل الألوان…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.stPal=null; viewStudio(); };
-  $("#st_t").innerHTML=[["wz","الاستوديو"],["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mr","المرياجات"],["fab","الخامات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
+  $("#st_t").innerHTML=[["wz","الاستوديو"],["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mr","المرياجات"],["fab","الخامات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
   $("#st_t").querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{ S.stTab=b.dataset.tt; viewStudio(); });
   try{ await stLoad(); }catch(e){ $("#st_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="mr") return stCw(box); if(t==="fab") return S.stFab?stFabWork(box):stFabrics(box); if(t==="col") return stColors(box); if(t==="wz") return stWizard(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
+  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="mr") return stCw(box); if(t==="fab") return S.stFab?stFabWork(box):stFabrics(box); if(t==="col") return stColors(box); if(t==="wz") return stWizard(box); if(t==="ed") return stEditor(box); stAiForm(box); }
 const stModelOpts=sel=>((S.stPal.models||[]).filter(m=>m.active||m.code===sel)).map(m=>`<option value="${esc(m.code)}" ${m.code===sel?"selected":""}>${esc(m.name)}</option>`).join("");
 /* ---------- معاينة حية 4×6 سم: كل اتجاه له قاعدة بتطلّع رسمة من ألوان المخزن على طول، من غير Claude ---------- */
 const ST_REC={
@@ -6022,14 +6034,14 @@ function stTrendDesign(o,t,seed){ const q=+o.qty||1000, cnt=o.count, rec=ST_REC[
   d=stFit(d,o.feeders); return d; }
 function stSwatch46(d,z){ const R=(d.repeat||[]).filter(x=>+x.n>0), cpc=+((d.meta||{}).cpc)||6, u="p"+Math.random().toString(36).slice(2,7), codes=stCodesOf(d); let y=0, st=""; const T=R.reduce((a,x)=>a+x.n/cpc*10,0)||1;
   while(y<60){ for(const x of R){ const h=x.n/cpc*10; st+=`<rect x="0" y="${y.toFixed(2)}" width="40" height="${(h+0.05).toFixed(2)}" fill="${stFill(x.c,d,u,codes)}"/>`; y+=h; if(y>=60) break; } if(T<=0) break; }
-  return `<svg class="st46" style="width:${4*(z||1)}cm;height:${6*(z||1)}cm" viewBox="0 0 40 60" role="img" aria-label="قطعة قماش 4 في 6 سم"><defs>${stHeathDefs(codes,d,u,0.25)}</defs>${st}<rect width="40" height="60" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="0.3"/></svg>`; }
+  return `<svg class="st46" style="width:${4*(z||1)}cm;height:${6*(z||1)}cm" viewBox="0 0 40 60" role="img" aria-label="قطعة قماش 4 في 6 سم"><defs>${stHeathDefs(codes,d,u,1)}</defs>${st}<rect width="40" height="60" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="0.3"/></svg>`; }
 function stPrev(box,o){ const T=o.trends.length?o.trends:[""]; S.stPrevSeed=S.stPrevSeed||{}; S.stPrevD={}; const z=S.stZoom||1;
   box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h3 class="ex-sec" style="margin:0">معاينة حية · 4 × 6 سم</h3><div class="st-seg">${[1,2,3].map(k=>`<button class="btn sm ${z===k?"on":""}" data-zm="${k}">${k===1?"مقاس حقيقي":"كبّر ×"+k}</button>`).join("")}</div></div>
     <div class="sub">بتتغير مع أي خانة أو اتجاه. المقاس على الشاشة تقريبي حسب الشاشة.</div><div class="st46g">${T.map(t=>{ const d=stTrendDesign(o,t,S.stPrevSeed[t]||1); S.stPrevD[t]=d;
       if(!d) return `<div class="st46c"><b>${esc(t||"بدون اتجاه")}</b><div class="msg err">مفيش ألوان كفاية في النمرة دي للاتجاه ده.</div></div>`;
       const st=stStatus(d), cpc=+d.meta.cpc||6;
       return `<div class="st46c"><div class="row" style="justify-content:space-between;align-items:center;gap:6px"><b>${esc(t||"بدون اتجاه")}</b><span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span></div>
-        <div class="st46i">${stSwatch46(d,z)}${o.model!=="fabric"?`<div class="st46m">${stSVG(d)}</div>`:""}</div>
+        <div class="st46i">${stSwatch46(d,z)}</div>
         <div class="st46l">${d.repeat.map(x=>`<span>${stSwatch(x.c,d,14)}<b class="num">${esc(String(x.c).replace(/^Y:/,""))}</b> ${esc(stInfo(x.c,d).name)} · <span class="num">${Math.round(x.n/cpc*100)/100}</span> سم</span>`).join("")}</div>
         <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-pn="${esc(t)}">فكرة تانية</button><button class="btn sm primary" data-pe="${esc(t)}">ابدأ عدّل الرسمة</button><button class="btn sm" data-pm="${esc(t)}">حطها في المرياجات</button></div></div>`; }).join("")}</div>`;
   box.querySelectorAll("[data-zm]").forEach(b=>b.onclick=()=>{ S.stZoom=+b.dataset.zm; stPrev(box,o); });
@@ -6095,8 +6107,8 @@ function stEditor(box){
   const A=stAvail(d.count), dyed=A.filter(x=>x.kind==="dyed"), chn=A.filter(x=>x.kind==="chaneh");
   const opts=sel=>`<optgroup label="ألوان مصبوغة">${dyed.map(x=>`<option value="${esc(x.c)}" ${x.c===sel?"selected":""}>${esc(x.n)} · ⁨${esc(x.ref||"")}⁩ · ${fmt(x.kg)} كجم</option>`).join("")}</optgroup>${chn.length?`<optgroup label="شانيه">${chn.map(x=>`<option value="${esc(x.c)}" ${x.c===sel?"selected":""}>${esc(x.n)} · ${fmt(x.kg)} كجم</option>`).join("")}</optgroup>`:""}${d.new_colors.length?`<optgroup label="جديد (محتاج صباغة أو تصنيع)">${d.new_colors.map(n=>`<option value="${n.id}" ${n.id===sel?"selected":""}>${esc(stInfo(n.id,d).name)}</option>`).join("")}</optgroup>`:""}${sel&&!A.some(x=>x.c===sel)&&!d.new_colors.some(n=>n.id===sel)?`<option value="${esc(sel)}" selected>${esc(stInfo(sel,d).name)} · مش في النمرة دي</option>`:""}`;
   const tpl=ST_TPL[stBase(d)]||ST_TPL.tee;
-  box.innerHTML=`<div class="st-ed"><div><div id="se_pv"></div><div class="sub" style="margin:8px 0 4px">قطعة القماش · <span id="se_zl"></span></div><div id="se_fb"></div><input id="se_z" type="range" min="2" max="16" step="1" value="${m.zoom||6}" style="width:100%" aria-label="تكبير القماش"></div>
-   <div><div class="st-frm"><label>الاسم<input id="se_n" value="${esc(d.name||"")}"></label><label>العميل (اختياري)<input id="se_cu" value="${esc(d.customer||"")}"></label><label>الموديل<select id="se_m">${stModelOpts(d.model)}</select></label>
+  box.innerHTML=`<div class="st-ed"><div><div id="se_pv" hidden></div><div class="sub" style="margin:0 0 4px">قطعة القماش · <span id="se_zl"></span></div><div id="se_fb"></div><input id="se_z" type="range" min="2" max="16" step="1" value="${m.zoom||6}" style="width:100%" aria-label="تكبير القماش"></div>
+   <div><div class="st-frm"><label>الاسم<input id="se_n" value="${esc(d.name||"")}"></label><label>العميل (اختياري)<input id="se_cu" value="${esc(d.customer||"")}"></label>
      <label>النمرة (مقفولة)<div class="row" style="gap:4px"><b style="padding:6px 0">${esc(d.count)}</b><button class="btn sm" id="se_cc">غيّر (نسخة)</button></div></label>
      <label>المغذيات<input id="se_f" type="number" value="${d.feeders}"></label><label>صفوف في السم<input id="se_cp" type="number" step="0.5" value="${m.cpc}"></label><label>كمية القماش كجم<input id="se_q" type="number" step="100" value="${d.qty}"></label></div>
     <h3 class="ex-sec">الأقلام</h3>
@@ -6106,7 +6118,7 @@ function stEditor(box){
     <div class="st-tools"><button class="btn" id="se_add">+ قلم</button><button class="btn" id="se_h">+ شانيه مخصص</button><button class="btn" id="se_mir">مراية</button><button class="btn" id="se_rev">اعكس</button><button class="btn" id="se_dup">كرّر التكرار</button><button class="btn" id="se_omb">تدرّج شانيه</button><button class="btn" id="se_acc">قلم تأكيد</button><button class="btn" id="se_fit">ظبّط على المغذيات</button><button class="btn" id="se_un">↶ تراجع</button><button class="btn" id="se_re">↷ إعادة</button>
       <select id="se_pr" style="width:auto"><option value="">قالب جاهز…</option>${Object.entries(ST_PRESETS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div>
     <div id="se_chk"></div>
-    ${Object.keys(tpl.parts).length?`<h3 class="ex-sec">التلبيس والأجزاء</h3><div class="st-tools"><button class="btn sm" data-ps="solidsl">البدن سترايب والأكمام سادة</button><button class="btn sm" data-ps="block">كولور بلوك</button><button class="btn sm" data-ps="side">جنب كونتراست</button><button class="btn sm" data-ps="chest">قلم صدر بس</button><button class="btn sm" data-ps="all">كله سترايب</button></div>
+    ${(!ST_NOGARM&&Object.keys(tpl.parts).length)?`<h3 class="ex-sec">التلبيس والأجزاء</h3><div class="st-tools"><button class="btn sm" data-ps="solidsl">البدن سترايب والأكمام سادة</button><button class="btn sm" data-ps="block">كولور بلوك</button><button class="btn sm" data-ps="side">جنب كونتراست</button><button class="btn sm" data-ps="chest">قلم صدر بس</button><button class="btn sm" data-ps="all">كله سترايب</button></div>
       <div class="st-frm" id="se_pt"></div>`:""}
     <h3 class="ex-sec">احتياج الغزل</h3><div id="se_need"></div>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:8px">ملاحظة<input id="se_no" value="${esc(d.note||"")}"></label>
@@ -6131,7 +6143,7 @@ function stEditor(box){
     if(m.mode==="rnd") d.repeat.forEach(x=>{ if(!x.lock){ const cm=m.rmin+Math.random()*(Math.max(m.rmin,m.rmax)-m.rmin); x.n=Math.max(1,Math.round(cm*m.cpc)); } }); rows(); draw(); };
   rows(); parts(); draw();
   ["#se_q","#se_f","#se_cp","#se_z"].forEach(k=>$(k).addEventListener(k==="#se_z"?"input":"change",()=>{ draw(); if(k==="#se_cp") rows(); }));
-  $("#se_m").onchange=()=>{ push(); d.model=$("#se_m").value; m.parts_on=(stModel(d).parts||[]).slice(); stEditor(box); };
+  if($("#se_m")) $("#se_m").onchange=()=>{ push(); d.model=$("#se_m").value; m.parts_on=(stModel(d).parts||[]).slice(); stEditor(box); };
   box.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{ m.mode=b.dataset.md; stEditor(box); });
   box.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{ m.unit=b.dataset.un; stEditor(box); });
   if($("#se_ap")) $("#se_ap").onclick=()=>{ if($("#se_rw")) m.rw=Math.max(0.2,+$("#se_rw").value||2); if($("#se_mi")){ m.rmin=Math.max(0.2,+$("#se_mi").value||0.5); m.rmax=Math.max(m.rmin,+$("#se_ma").value||4); } regen(); };
@@ -6271,7 +6283,7 @@ function cwCodes(items){ return items.map((x,i)=>({...x,k:"M"+String(i+1).padSta
 function stCwStart(d){ if(!d||!(d.repeat||[]).length) return toast("التصميم فاضي",true);
   S.stCw={d:JSON.parse(JSON.stringify(d)),n:24,qty:+d.qty||1000,lock:[],method:"auto",items:[],per:24,cust:d.customer||"",name:d.name||"",id:null,seed:1};
   S.stTab="mr"; closeAllSheets(); if(S.tab!=="studio") goTab("studio"); else viewStudio(); }
-function cwCell(d,x,big){ const v=cwApply(d,x.map); return `<div class="cw-im">${stSVG(v,{fabric:true,zoom:big?6:4})}${stSVG(v)}</div>`; }
+function cwCell(d,x,big){ const v=cwApply(d,x.map); return `<div class="cw-im cw-fab">${stSVG(v,{fabric:true,zoom:big?6:4,fold:true})}</div>`; }
 async function stCw(box){
   box.innerHTML=`<div id="cw_p"></div><h3 class="ex-sec" style="margin-top:14px">مجموعات المرياجات</h3><div id="cw_l"><div class="state">بيحمّل…</div></div>`;
   if(S.stCw) cwPanel($("#cw_p")); else $("#cw_p").innerHTML=`<div class="sub">افتح تصميم من «مكتبة التصميمات» أو «لوحة التصميم» ودوس «مرياجات» عشان تطلّع مرياجات بنفس الرسمة بكل ألوان المخزن.</div>`;
@@ -6359,11 +6371,11 @@ async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||24,
     const pad=Math.max(12,cw*0.045), codeH=Math.max(40,Math.min(80,ch*0.13)), lineH=Math.max(26,Math.min(46,ch*0.075)), listH=nCol*lineH+pad*0.5, imH=Math.floor(ch-pad*3-codeH-listH);
     for(let i=0;i<L.length;i++){ const x=L[i], c=i%cols, r=Math.floor(i/cols), X=W-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap);
       g.strokeStyle="#e3e1da"; g.lineWidth=3; g.beginPath(); g.roundRect?g.roundRect(X,Y,cw,ch,20):g.rect(X,Y,cw,ch); g.stroke();
-      const v=cwApply(d,x.map), fw=Math.floor(Math.min(imH,(cw-pad*3)*0.6)), gwMax=cw-pad*3-fw, gh=Math.floor(Math.min(imH,gwMax*276/240)), gw=Math.floor(gh*240/276);
+      const v=cwApply(d,x.map), fw=Math.floor(Math.min(imH,cw-pad*2));
       const rcm=Math.max(0.5,(v.repeat||[]).reduce((a,q)=>a+ +q.n,0)/(+((v.meta||{}).cpc)||6)), fz=240/Math.max(6,Math.min(14,rcm*3));
-      const [fi,gi]=await Promise.all([cwImg(stSVG(v,{fabric:true,zoom:fz}),fw,fw),cwImg(stSVG(v),gw,gh)]);
-      const fx=Math.round(X+cw-pad-fw), fy=Math.round(Y+pad+(imH-fw)/2); g.drawImage(fi,fx,fy,fw,fw); g.strokeStyle="rgba(0,0,0,.18)"; g.lineWidth=2; g.strokeRect(fx,fy,fw,fw);
-      g.drawImage(gi,Math.round(X+pad+(gwMax-gw)/2),Math.round(Y+pad+(imH-gh)/2),gw,gh);
+      const fi=await cwImg(stSVG(v,{fabric:true,zoom:fz,fold:true}),fw,fw);
+      const fx=Math.round(X+(cw-fw)/2), fy=Math.round(Y+pad+(imH-fw)/2); g.drawImage(fi,fx,fy,fw,fw); g.strokeStyle="rgba(0,0,0,.18)"; g.lineWidth=2; g.strokeRect(fx,fy,fw,fw);
+      
       const cy=Y+pad+imH+pad*0.6+codeH*0.8; g.fillStyle="#13284f"; g.font=`bold ${Math.round(codeH*0.78)}px ${F}`; g.textAlign="center"; g.direction="ltr"; g.fillText(x.k,X+cw/2,cy); g.direction="rtl";
       let ly=cy+pad*0.5; const sw=Math.round(lineH*0.72);
       cwColors(d,x).forEach(cc=>{ const yy=ly+(lineH-sw)/2; g.fillStyle=cc.hex; g.fillRect(X+cw-pad-sw,yy,sw,sw);
@@ -6493,7 +6505,7 @@ function wzS(){ if(!S.wz){ let looks=[]; try{ looks=JSON.parse(localStorage.getI
 const wzG=k=>WZ_G.find(x=>x.k===k)||WZ_G[0];
 function wzSave(){ try{ localStorage.setItem("soffar_looks",JSON.stringify(S.wz.looks.slice(-60))); }catch(e){} }
 function wzDesign(W){ let d=W.d; if(!d){ const A=stAvail(W.count,1); d={name:"تصميم جديد",repeat:[{c:String((A[0]||{c:""}).c),n:12},{c:String((A[1]||A[0]||{c:""}).c),n:6}],parts:{},new_colors:[]}; }
-  d={...d,model:W.g,count:stCnt(W.count),feeders:W.feeders,qty:W.qty,meta:{...(d.meta||{}),cpc:W.cpc,fab:W.fab}}; W.d=d; return d; }
+  d={...d,model:"fabric",count:stCnt(W.count),feeders:W.feeders,qty:W.qty,meta:{...(d.meta||{}),cpc:W.cpc,fab:W.fab}}; W.d=d; return d; }
 function wzPlain(tpl,hex,u,kind){ tpl=tpl==="round"?"tee":tpl; const T=ST_TPL[tpl]||ST_TPL.tee, PP=["sleeve","collar","waist","cuff"].map(k=>T.parts[k]).filter(Boolean).map(x=>x[1]).join(" "); const tw=kind==="jeans"?`<pattern id="${u}tw" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(35)"><rect width="3" height="1.1" fill="rgba(255,255,255,.12)"/></pattern>`:"";
   const all=[T.body,...Object.values(T.parts).map(x=>x[1])].join(" ");
   return `<defs>${tw}${stShade(u,0)}</defs><path d="${T.body} ${PP}" fill="${hex}"/>${PP?`<path d="${PP}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>`:""}${tw?`<path d="${T.body}" fill="url(#${u}tw)"/><path d="M120 92 L120 20 M78 6 Q90 40 74 60 M162 6 Q150 40 166 60" stroke="rgba(255,255,255,.25)" stroke-width="1" fill="none"/>`:""}<clipPath id="${u}cq"><path d="${T.body} ${PP}"/></clipPath><g clip-path="url(#${u}cq)"><path d="${T.body} ${PP}" fill="url(#${u}sh)"/></g><path d="${T.body}" fill="none" stroke="rgba(0,0,0,.35)"/>`; }
@@ -6508,28 +6520,26 @@ function wzLook(d,W,bt){ const g=wzG(d.model), u="L"+Math.random().toString(36).
    <path d="M30 128 L52 148 L50 300 L34 302 Z M210 128 L188 148 L190 300 L206 302 Z" fill="${skin}"/>${legs}${g.g==="top"&&g.k!=="dress"?bot:""}${g.g==="bottom"?bot:""}${top}${g.k==="dress"?"":""}
    <ellipse cx="96" cy="556" rx="20" ry="8" fill="#2b2b2e"/><ellipse cx="144" cy="556" rx="20" ry="8" fill="#2b2b2e"/></svg>`; }
 function wzHanger(d){ const g=wzG(d.model), svg=stSVG(d); return `<svg class="g" viewBox="0 -60 240 336" role="img" aria-label="${esc(g.n)} على شماعة"><path d="M120 -54 q12 0 12 11 q0 9 -12 13 v12" stroke="#8a7a66" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M120 -18 L56 ${g.g==="bottom"?-2:28} M120 -18 L184 ${g.g==="bottom"?-2:28}${g.g==="bottom"?" M56 -2 H184":""}" stroke="#8a7a66" stroke-width="4" fill="none" stroke-linecap="round"/>${wzNest(svg,0,g.g==="bottom"?-8:-14,240,276)}</svg>`; }
-async function stWizard(box){ const W=wzS(), P=S.stPal; await mkLoad(); const G=WZ_G.filter(x=>x.g===W.grp&&x.seg.includes(W.seg)); if(!G.find(x=>x.k===W.g)) W.g=(G[0]||WZ_G[0]).k;
-  const g=wzG(W.g), FB=g.fab.split(" "); if(!FB.includes(W.fab)) W.fab=FB[0]; const d=wzDesign(W);
+async function stWizard(box){ const W=wzS(), P=S.stPal; W.g="round";
+  const g=wzG(W.g), FB=Object.keys(ST_FAB); if(!FB.includes(W.fab)) W.fab=FB[0]; const d=wzDesign(W);
   const bts=g.g==="bottom"?WZ_BT.top:WZ_BT.bottom, mainHex=stInfo((d.meta.base_solid)||(d.repeat[0]||{}).c,d).hex, L0=(CM.hexLab(mainHex)||[50])[0];
   const order=bts.map((b,i)=>[i,Math.abs((CM.hexLab(b[2])||[50])[0]-L0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); if(W.bt==null||!bts[W.bt]) W.bt=order[0];
   const step=(n,l,done)=>`<span class="wz-st ${done?"ok":""}"><b class="num">${n}</b> ${l}</span>`;
   const N=stNeed(d), st=stStatus(d), cpc=+d.meta.cpc||6, F=ST_FAB[W.fab]||{};
-  box.innerHTML=`<div class="wz-steps">${step(1,"العميل والفئة",1)}${step(2,"الموديل",1)}${step(3,"الخامة",1)}${step(4,"الألوان",!!W.d)}${step(5,"العرض",1)}${step(6,"الكتالوج",W.looks.length)}</div>
+  box.innerHTML=`<div class="wz-steps">${step(1,"العميل والفئة",1)}${step(2,"الخامة",1)}${step(3,"الألوان والتكرار",!!W.d)}${step(4,"العرض",1)}${step(5,"الكتالوج",W.looks.length)}</div>
   <div class="wz">
    <section class="wz-side card"><h4>الفئة</h4><div class="wz-chips">${WZ_SEG.map(([k,l])=>`<button type="button" data-seg="${k}" class="${W.seg===k?"on":""}" aria-pressed="${W.seg===k}">${l}</button>`).join("")}</div>
-    <div class="wz-chips">${WZ_GRP.map(([k,l])=>`<button type="button" data-grp="${k}" class="${W.grp===k?"on":""}" aria-pressed="${W.grp===k}">${l}</button>`).join("")}</div>
-    <h4>الموديل</h4><div class="wz-gm">${G.map(x=>`<button type="button" data-g="${x.k}" class="${W.g===x.k?"on":""}" aria-pressed="${W.g===x.k}">${stSVG({...d,model:x.k,meta:{...d.meta,fab:(x.fab.split(" ").includes(W.fab)?W.fab:x.fab.split(" ")[0])}})}<small>${x.n}</small></button>`).join("")}</div>
     <h4>الخامة</h4><div class="wz-chips">${FB.map(k=>`<button type="button" data-fab="${k}" class="${W.fab===k?"on":""}" aria-pressed="${W.fab===k}">${esc((ST_FAB[k]||{}).n||k)}</button>`).join("")}</div>
     <div class="st-frm wz-frm"><label>النمرة<select id="wz_c">${P.counts.filter(c=>c.kg>0).map(c=>`<option value="${esc(c.c)}" ${c.c===W.count?"selected":""}>${esc(c.c)} · ${fmt(c.kg)} كجم</option>`).join("")}</select></label>
      <label>صفوف/سم<input id="wz_cp" type="number" min="1" step="0.5" value="${W.cpc}"></label><label>المغذيات<input id="wz_f" type="number" min="12" value="${W.feeders}"></label><label>الكمية كجم<input id="wz_q" type="number" step="100" value="${W.qty}"></label></div></section>
-   <section class="wz-main card"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(g.n)} · ${esc(F.n||"")} <small class="sub">${esc(WZ_SEG.find(s=>s[0]===W.seg)[1])}</small></b>
+   <section class="wz-main card"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>قماشة ${esc(F.n||"")} <small class="sub">${esc(WZ_SEG.find(s=>s[0]===W.seg)[1])}</small></b>
      </div>${wzViewer(W,d,g)}
     ${W.view==="model"?`<div><small class="sub">${g.g==="bottom"?"القطعة اللي فوق":"القطعة اللي تحت"} (مرتبة من الأنسب للونك):</small><div class="wz-chips">${order.map(i=>`<button type="button" data-bt="${i}" class="${W.bt===i?"on":""}" aria-pressed="${W.bt===i}"><span class="st-sw" style="width:14px;height:14px;background:${bts[i][2]}"></span>${esc(bts[i][1])}</button>`).join("")}</div></div>`:""}</section>
    <section class="wz-tools card"><h4>الأدوات</h4>
     <button class="btn" id="wz_solid">سادة من المخزن</button><button class="btn" id="wz_trend">سترايب جاهز (اتجاهات)</button><button class="btn" id="wz_ai">اسأل Claude</button>
     <label class="btn" style="text-align:center;cursor:pointer">ارفع صورة وحللها<input type="file" id="wz_img" accept="image/*" hidden></label>
     <button class="btn" id="wz_ed">عدّل بإيدك</button>${S.stCur&&S.stCur.repeat?`<button class="btn sm" id="wz_from">خد من لوحة التصميم</button>`:""}
-    <button class="btn" id="wz_mr">مرياجات</button><button class="btn" id="wz_cat">كتالوج الموديل</button><button class="btn primary" id="wz_sv">احفظ في المكتبة</button><button class="btn" id="wz_lk">ضيف للـ Look-book</button>
+    <button class="btn" id="wz_mr">مرياجات</button><button class="btn primary" id="wz_sv">احفظ في المكتبة</button><button class="btn" id="wz_lk">ضيف للـ Look-book</button>
     ${W.looks.length?`<button class="btn" id="wz_lb">Look-book PDF (${W.looks.length})</button>`:""}<div id="wz_msg"></div></section>
   </div>
   <div class="wz-bar card"><div class="wz-bl">${d.repeat.map(x=>`<span>${stSwatch(x.c,d,14)}<b class="num">${esc(String(x.c).replace(/^Y:/,""))}</b> ${esc(stInfo(x.c,d).name)} · <span class="num">${Math.round(x.n/cpc*100)/100}</span> سم</span>`).join("")}</div>
@@ -6549,7 +6559,7 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; await mkLoad(); const G=
   $("#wz_trend").onclick=()=>{ const R=$("#wz_res"); R.innerHTML=`<section class="card" style="padding:10px"><b>اختار اتجاه</b><div class="wz-chips">${ST_TRENDS.map(t=>`<button type="button" data-tr="${esc(t)}">${esc(t)}</button>`).join("")}</div></section>`;
     R.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ W.seed=(W.seed||1)+1; const x=stTrendDesign({count:W.count,model:W.g,feeders:W.feeders,cpc:W.cpc,qty:W.qty,bold:2,maxc:4,lock:"free",colors:[]},b.dataset.tr,W.seed); if(!x) return toast("مفيش ألوان كفاية للاتجاه ده",true); W.d={...x,parts:{}}; re(); }); };
   $("#wz_ed").onclick=()=>{ stOpen(d); }; if($("#wz_from")) $("#wz_from").onclick=()=>{ W.d={...S.stCur}; re(); };
-  $("#wz_mr").onclick=()=>stCwStart(d); $("#wz_cat").onclick=()=>wzCatSheet(W,d);
+  $("#wz_mr").onclick=()=>stCwStart(d); 
   $("#wz_sv").onclick=async e=>{ busyBtn(e.target,true); try{ const r=await rpc("fx_design_save",{p_data:{...d,id:d.id||null,status:"draft",source:d.source||"wizard"}}); d.id=r.id; d.no=r.no; W.d=d; toast(`اتحفظ ${r.no}`); }catch(x){ toast(errText(x),true); } busyBtn(e.target,false); };
   $("#wz_lk").onclick=()=>{ W.looks.push({d:JSON.parse(JSON.stringify(d)),bt:W.bt,seg:W.seg}); wzSave(); toast(`اتضاف للـ Look-book (${W.looks.length})`); re(); };
   if($("#wz_lb")) $("#wz_lb").onclick=()=>wzLookbook();
@@ -6623,7 +6633,7 @@ async function mkLoad(){ if(S.mk!==undefined) return S.mk; S.mk=[]; try{ const r
 const MKS=()=>S.mk||[];
 function mkList(W){ const A=MKS(); const ok=A.filter(m=>m.g.includes(W.g)&&m.seg.includes(W.seg)); return ok.length?ok:A.filter(m=>m.g.includes(W.g)).length?A.filter(m=>m.g.includes(W.g)):A; }
 /* ---------- شاشة العرض الكبيرة: مستويات العرض، تكبير وسحب، عدسة، مقارنة، ملء الشاشة ---------- */
-const WZ_VIEWS=[["flat","فلات"],["photo","صورة حقيقية"],["fold","قماشة مطوية"],["cm10","١٠×١٠ سم"],["macro","الغرزة عن قرب"],["fph","صورة الخامة"]];
+const WZ_VIEWS=[["fold","قماشة مطوية"],["cm10","١٠×١٠ سم"],["macro","الغرزة عن قرب"],["fph","صورة الخامة"]];
 function wzPane(W,d,fab,lbl,i){ const dd={...d,meta:{...d.meta,fab}}, v=W.view; let c;
   if(v==="photo") c=`<div class="vw-cv" id="wz_pic"><div class="state">بيحمّل الصورة…</div></div>`;
   else if(v==="fph") c=`<div class="vw-cv" data-fph="${fab}"><div class="state">بيحمّل…</div></div>`;
@@ -6633,7 +6643,7 @@ function wzPane(W,d,fab,lbl,i){ const dd={...d,meta:{...d.meta,fab}}, v=W.view; 
   else if(v==="macro") c=stSVG(dd,{fabric:true,zoom:110,ruler:true,boost:1.7});
   else c=stSVG(dd);
   return `<div class="vw-pn">${lbl?`<small class="vw-lb">${esc(lbl)}</small>`:""}${c}</div>`; }
-function wzViewer(W,d,g){ const vs=WZ_VIEWS.filter(([k])=>k==="photo"?MKS().length:k==="fph"?!!FAB_OF[W.fab]:true); if(!vs.find(x=>x[0]===W.view)) W.view="flat";
+function wzViewer(W,d,g){ const vs=WZ_VIEWS.filter(([k])=>k==="photo"?MKS().length:k==="fph"?!!FAB_OF[W.fab]:true); if(!vs.find(x=>x[0]===W.view)) W.view=vs[0][0];
   const cmpOK=!["photo","fph"].includes(W.view), cmp=cmpOK&&W.cmp&&W.cmp!==W.fab?W.cmp:null, X=ST_FX[W.fab]||{}, F=ST_FAB[W.fab]||{};
   const codes=[...new Set([...((d.meta||{}).base_solid?[String(d.meta.base_solid)]:[]),...(d.repeat||[]).map(x=>String(x.c))])];
   return `<div class="vw ${W.max?"vw-max":""}" id="wz_vw">
@@ -6641,7 +6651,7 @@ function wzViewer(W,d,g){ const vs=WZ_VIEWS.filter(([k])=>k==="photo"?MKS().leng
     <div class="vw-ctl"><button type="button" data-z="-" aria-label="تصغير">−</button><span class="num" id="vw_zl">١٠٠٪</span><button type="button" data-z="+" aria-label="تكبير">+</button><button type="button" data-z="0" aria-label="رجّع للحجم الأصلي">⟲</button>
      <button type="button" id="vw_lens" class="${W.lens?"on":""}" aria-pressed="${!!W.lens}">🔍 عدسة</button>${cmpOK?`<button type="button" id="vw_cmp" class="${cmp?"on":""}" aria-pressed="${!!cmp}">مقارنة</button>`:""}<button type="button" id="vw_max">${W.max?"✕ اقفل":"⛶ ملء الشاشة"}</button></div></div>
    ${cmpOK&&W.cmpOpen?`<div class="wz-chips"><small class="sub">قارن ${esc(F.n||"")} مع:</small>${Object.keys(ST_FX).filter(k=>k!==W.fab).map(k=>`<button type="button" data-cmp="${k}" class="${cmp===k?"on":""}" aria-pressed="${cmp===k}">${esc(ST_FAB[k].n)}</button>`).join("")}${cmp?`<button type="button" data-cmp="">بلاش مقارنة</button>`:""}</div>`:""}
-   ${W.view==="photo"?mkBar(W):""}
+   
    <div class="vw-port" id="vw_port"><div class="vw-in" id="vw_in">${wzPane(W,d,W.fab,cmp?F.n:"",0)}${cmp?wzPane(W,d,cmp,ST_FAB[cmp].n,1):""}</div><div class="vw-lens" id="vw_ln" hidden></div>
     <small class="vw-hint">اسحب للتحريك · عجلة الماوس أو صباعين للتكبير · دبل كليك يكبّر</small></div>
    <div class="vw-foot"><span><b>${esc(F.n||"")}</b> · الوش: ${esc(X.fd||"")} · الظهر: ${esc(X.bd||"")}</span>
