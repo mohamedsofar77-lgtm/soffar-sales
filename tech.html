@@ -1146,7 +1146,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215144149";
+const APP_VERSION = "20261215145920";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1225,7 +1225,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -5782,6 +5782,10 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .st-pc{display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:6px 8px;cursor:pointer;background:var(--card,#fff);font-size:13px}
 .st-pc.on{outline:2px solid #185FA5}.st-ai{background:#FAECE7;color:#712B13;border-radius:12px;padding:10px 12px;font-size:14px}
 .st-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.st-tools .btn{padding:6px 10px}
+.cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.cw-c{border:1px solid var(--line,#e3e1da);border-radius:12px;padding:8px;background:var(--card,#fff);display:flex;flex-direction:column;gap:6px;min-width:0}.cw-c.on{outline:3px solid #27500A}
+.cw-im{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.cw-im svg{width:100%;height:auto;display:block}.cw-orig{width:220px;max-width:100%}.cw-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.cw-mini svg{width:100%;height:auto;display:block;border-radius:4px}
+.cw-page{width:100%;max-width:640px;border:1px solid var(--line,#e3e1da);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08)}.cw-pick{display:flex;flex-wrap:wrap;gap:6px}.cw-pk{display:flex;align-items:center;gap:6px;border:1px solid var(--line,#e3e1da);border-radius:10px;padding:4px 8px}
+.st-chip.on{outline:2px solid #185FA5}button.st-chip{cursor:pointer;font:inherit}
 `; document.head.appendChild(s); }
 async function stLoad(force){ if(S.stPal&&!force) return S.stPal; const r=await rpc("fx_dyed_palette");
   const M=new Map((r.colors||[]).map(c=>[c.c,c])), CH=new Map((r.chaneh||[]).map(c=>[c.c,c])); S.stPal={...r,M,CH}; return S.stPal; }
@@ -5793,7 +5797,7 @@ function stInfo(code,d){ code=String(code); const P=S.stPal||{M:new Map(),CH:new
     return {kind:"chaneh",name:y.n,F,p,hex:y.hex||stMix(ST_W,F,p),real:!!y.hex,kg:y.cnt===cnt?+y.kg||0:0,ref:y.pct!=null?`${y.pct}%`:"شانيه ألوان"}; }
   if(/^H\d/.test(code)){ const h=((d&&d.new_colors)||[]).find(x=>x.id===code)||{name:"شانيه مخصص",hex:"#888888",pct:30}; return {kind:"heather",name:`${h.name} ${h.pct}%`,F:h.hex,p:(+h.pct||30)/100,hex:stMix(ST_W,h.hex,(+h.pct||30)/100),kg:0,newc:true}; }
   if(/^N\d/.test(code)){ const n=((d&&d.new_colors)||[]).find(x=>x.id===code)||{name:"لون جديد",hex:"#cccccc"}; return {kind:"new",name:`${n.name}${n.tcx?` · ${n.tcx}`:""}`,hex:n.hex,kg:0,newc:true}; }
-  const c=P.M.get(code)||{n:code,hex:"#cccccc",st:{}}; const kg=Object.entries(c.st||{}).filter(([k])=>stCnt(k)===cnt||k===((d||{}).count)).reduce((a,[,v])=>a+ +v,0);
+  const c=P.M.get(code)||{n:code,hex:"#cccccc",st:{}}; const kg=Math.max(0,Object.entries(c.st||{}).filter(([k])=>stCnt(k)===cnt||k===((d||{}).count)).reduce((a,[,v])=>a+ +v,0)-(+((c.hd||{})[cnt])||0));
   return {kind:"dyed",name:c.n,hex:c.hex,kg,ref:c.ref}; }
 function stHeathDefs(codes,d,u,scale){ let s=""; [...new Set(codes)].forEach((c,i)=>{ const f=stInfo(c,d); if(f.kind!=="chaneh"&&f.kind!=="heather") return; const z=(scale||1)*6, lt=stMix(f.hex,ST_W,0.42), dk=stMix(f.hex,"#000000",0.42);
   const D=[[0.6,1.1],[3.4,0.4],[1.8,3.2],[4.6,2.6],[0.2,4.8],[2.9,5.1],[5.2,4.3],[1.1,2.2],[3.9,3.8],[5.5,0.9]];
@@ -5827,7 +5831,7 @@ function stFit(d,F){ const R=d.repeat||[]; const T=R.reduce((a,x)=>a+ +x.n,0); i
   let N=R.map(x=>Math.max(1,Math.round(x.n*D/T))); let diff=D-N.reduce((a,b)=>a+b,0), i=0; while(diff!==0&&i<500){ const j=N.indexOf(Math.max(...N)); if(diff>0){ N[j]++; diff--; } else if(N[j]>1){ N[j]--; diff++; } i++; }
   return {...d,repeat:R.map((x,j)=>({...x,n:N[j]})),fitted:true}; }
 function stAvail(count,min){ const P=S.stPal, cnt=stCnt(count), out=[];
-  P.M.forEach(c=>{ const kg=Object.entries(c.st||{}).filter(([k])=>stCnt(k)===cnt).reduce((a,[,v])=>a+ +v,0); if(kg>=(min||0.01)) out.push({c:c.c,n:c.n,ref:c.ref,hex:c.hex,kg,kind:"dyed"}); });
+  P.M.forEach(c=>{ const kg=Math.max(0,Object.entries(c.st||{}).filter(([k])=>stCnt(k)===cnt).reduce((a,[,v])=>a+ +v,0)-(+((c.hd||{})[cnt])||0)); if(kg>=(min||0.01)) out.push({c:c.c,n:c.n,ref:c.ref,hex:c.hex,kg,kind:"dyed"}); });
   P.CH.forEach(y=>{ if(y.cnt===cnt&&+y.kg>=(min||0.01)) out.push({c:y.c,n:y.n,ref:y.pct!=null?y.pct+"%":"",kg:+y.kg,kind:"chaneh",pct:y.pct}); });
   return out.sort((a,b)=>b.kg-a.kg); }
 async function stSample(){ if(S._smp!==undefined) return S._smp; S._smp=null; try{ if(window.claude&&window.claude.use) S._smp=await window.claude.use("sample"); }catch(e){ S._smp=null; } return S._smp; }
@@ -5867,10 +5871,10 @@ async function viewStudio(){
   navRecord(); extCss(); stCss(); const v=$("#view"), t=S.stTab||"ai";
   v.innerHTML=header("استوديو تصميم الألوان",refreshBtn())+`<div class="sub">تصميمات سترايب من ألوان الغزل والشانيه الموجودين في المخزن، بإيدك أو بالابتكار مع Claude. نمرة واحدة في كل تصميم.</div><div class="qd-tabs ex-tabs" id="st_t"></div><div id="st_b"><div class="state">بيحمّل الألوان…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.stPal=null; viewStudio(); };
-  $("#st_t").innerHTML=[["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
+  $("#st_t").innerHTML=[["ai","ابتكار"],["ed","لوحة التصميم"],["lib","مكتبة التصميمات"],["mr","المرياجات"],["mod","الموديلات"],["col","كارتيلة الألوان والشانيه"]].map(([k,l])=>`<button class="${t===k?"on":""}" data-tt="${k}">${l}</button>`).join("");
   $("#st_t").querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{ S.stTab=b.dataset.tt; viewStudio(); });
   try{ await stLoad(); }catch(e){ $("#st_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="col") return stColors(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
+  const box=$("#st_b"); if(t==="lib") return stLib(box); if(t==="mr") return stCw(box); if(t==="col") return stColors(box); if(t==="mod") return stModels(box); if(t==="ed") return stEditor(box); stAiForm(box); }
 const stModelOpts=sel=>((S.stPal.models||[]).filter(m=>m.active||m.code===sel)).map(m=>`<option value="${esc(m.code)}" ${m.code===sel?"selected":""}>${esc(m.name)}</option>`).join("");
 function stAiForm(box){
   const P=S.stPal, o=S.stOpt=S.stOpt||{count:(P.counts[0]||{}).c||"24/1",model:"round",feeders:96,cpc:6,lock:"free",src:"stock",maxc:4,idea:"",n:6,qty:1000,colors:[],bold:2,trends:[]};
@@ -5944,7 +5948,7 @@ function stEditor(box){
       <div class="st-frm" id="se_pt"></div>`:""}
     <h3 class="ex-sec">احتياج الغزل</h3><div id="se_need"></div>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:8px">ملاحظة<input id="se_no" value="${esc(d.note||"")}"></label>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="se_sv">احفظ</button><button class="btn" id="se_sh">احفظ وابعت للمبيعات</button><button class="btn" id="se_var">بدائل ألوان (Claude)</button><button class="btn" id="se_cp2">نسخة جديدة</button></div></div></div>`;
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="se_sv">احفظ</button><button class="btn" id="se_sh">احفظ وابعت للمبيعات</button><button class="btn" id="se_var">بدائل ألوان (Claude)</button><button class="btn" id="se_mr">مرياجات للعميل</button><button class="btn" id="se_cp2">نسخة جديدة</button></div></div></div>`;
   const fw=n=>m.unit==="cm"?Math.round(n/m.cpc*10)/10:n, tw=v=>m.unit==="cm"?Math.max(1,Math.round(v*m.cpc)):Math.max(1,Math.round(v));
   const rows=()=>{ $("#se_r").innerHTML=d.repeat.map((x,i)=>`<div class="st-row"><button class="btn sm" data-lk="${i}" aria-label="قفل القلم" title="قفل">${x.lock?"🔒":"🔓"}</button>${stSwatch(x.c,d,22)}<select data-rc="${i}">${opts(String(x.c))}</select><input type="number" min="0.1" step="${m.unit==="cm"?0.5:1}" value="${fw(x.n)}" data-rn="${i}" aria-label="العرض" ${m.mode!=="man"&&!x.lock?"":""}><span class="sub">${m.unit==="cm"?"سم":"مغذي"}</span><button class="btn sm" data-up="${i}" aria-label="لفوق">▲</button><button class="btn sm" data-rx="${i}" aria-label="شيل">×</button></div>`).join("");
     box.querySelectorAll("[data-rc]").forEach(s=>s.onchange=()=>{ push(); d.repeat[+s.dataset.rc].c=s.value; rows(); draw(); });
@@ -5995,16 +5999,17 @@ function stEditor(box){
     const bad=d.repeat.filter(x=>{ const c=String(x.c); return c.startsWith("Y:")&&(S.stPal.CH.get(c)||{}).cnt!==d.count; }); if(bad.length) return toast("فيه شانيه من نمرة تانية. التصميم لازم يبقى نمرة واحدة.",true);
     try{ const r=await rpc("fx_design_save",{p_data:{id:d.id||"",name:d.name,model:d.model,count:d.count,feeders:d.feeders,repeat:d.repeat.map(x=>({c:String(x.c),n:+x.n,...(x.lock?{lock:true}:{})})),parts:d.parts,new_colors:d.new_colors,idea:d.idea||"",source:d.source||"manual",qty:d.qty,status:st,customer:d.customer,note:d.note,meta:d.meta}});
       d.id=r.id; d.no=r.no; d.status=st; toast(st==="shared"?`اتحفظ ${r.no} واتبعت للمبيعات`:`اتحفظ ${r.no}`); stEditor(box); }catch(e){ toast(errText(e),true); } };
-  $("#se_sv").onclick=()=>save(d.status&&d.status!=="draft"?d.status:"draft"); $("#se_sh").onclick=()=>save("shared"); $("#se_var").onclick=()=>stVariants(d);
+  $("#se_sv").onclick=()=>save(d.status&&d.status!=="draft"?d.status:"draft"); $("#se_sh").onclick=()=>save("shared"); $("#se_var").onclick=()=>stVariants(d); $("#se_mr").onclick=()=>stCwStart(d);
   $("#se_cp2").onclick=()=>{ const n=JSON.parse(JSON.stringify(d)); delete n.id; delete n.no; n.name=(d.name||"")+" (نسخة)"; n.status="draft"; stOpen(n); };
 }
 async function stLib(box){ let L=[]; try{ L=await rpc("fx_designs"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const ST={draft:"مسودة",shared:"مع المبيعات",approved:"العميل وافق",archived:"مؤرشف"};
   box.innerHTML=`<div class="row" style="gap:8px;margin:8px 0"><input id="sl_q" placeholder="ابحث بالاسم أو العميل أو الرقم أو النمرة" style="flex:1 1 220px;min-width:0"></div><div id="sl_g"></div>`;
   const draw=()=>{ const q=norm($("#sl_q").value||""); const X=L.filter(d=>!q||norm([d.no,d.name,d.customer,d.count].join(" ")).includes(q));
-    $("#sl_g").innerHTML=X.length?`<div class="st-grid">${X.map(d=>stCardHTML(d,`<span class="ex-chip">${ST[d.status]||d.status}</span>${d.customer?`<span class="ex-chip">${esc(d.customer)}</span>`:""}<button class="btn sm primary" data-lo="${d.id}">افتح</button><button class="btn sm" data-lv="${d.id}">بدائل ألوان</button>`)).join("")}</div>`:`<div class="state"><strong>مفيش تصميمات محفوظة</strong><span>ابتكر من «ابتكار» أو صمّم في «لوحة التصميم» واحفظ.</span></div>`;
+    $("#sl_g").innerHTML=X.length?`<div class="st-grid">${X.map(d=>stCardHTML(d,`<span class="ex-chip">${ST[d.status]||d.status}</span>${d.customer?`<span class="ex-chip">${esc(d.customer)}</span>`:""}<button class="btn sm primary" data-lo="${d.id}">افتح</button><button class="btn sm" data-lv="${d.id}">بدائل ألوان</button><button class="btn sm" data-lm="${d.id}">مرياجات</button>`)).join("")}</div>`:`<div class="state"><strong>مفيش تصميمات محفوظة</strong><span>ابتكر من «ابتكار» أو صمّم في «لوحة التصميم» واحفظ.</span></div>`;
     $("#sl_g").querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>stOpen(L.find(d=>d.id==b.dataset.lo)));
-    $("#sl_g").querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>stVariants(L.find(d=>d.id==b.dataset.lv))); };
+    $("#sl_g").querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>stVariants(L.find(d=>d.id==b.dataset.lv)));
+    $("#sl_g").querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>stCwStart(L.find(d=>d.id==b.dataset.lm))); };
   $("#sl_q").oninput=draw; draw(); }
 function stModels(box){ const M=(S.stPal.models||[]).slice().sort((a,b)=>a.sort-b.sort), can=["admin","planning"].includes(S.me.role)&&!S.me.preview;
   const demo={repeat:[{c:"Y:x",n:6}],count:"",parts:{},meta:{cpc:6},new_colors:[]};
@@ -6046,6 +6051,154 @@ async function stColorCard(c){ const can=S.stPal.can_edit&&!S.me.preview;
   $("#cc_ph").onclick=()=>openPantonePhoto({sub:`<div class="kv"><span class="st-sw" style="background:${c.hex}"></span><b>${esc(c.n)}</b> ${esc(c.ref||"")}</div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:save});
   $("#cc_cd").onclick=()=>openTCXChooser({title:"اختار لون Pantone",head:`<div class="kv"><b>${esc(c.n)}</b></div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:x=>save(x,{src:"manual"})}); }
 
+/* ---------- المرياجات: نفس الرسمة والمقاسات بكل ألوان المخزن المتاحة، ورقة A4 للعميل بالأكواد ---------- */
+const CW_PP={12:[3,4],24:[4,6],35:[5,7],50:[5,10]};
+const CW_ST={draft:["مسودة","#F1EFE8","#444441"],sent:["اتجهزت للعميل","#E6F1FB","#0C447C"],confirmed:["العميل أكد · الغزل محجوز","#EAF3DE","#27500A"],cancelled:["ملغي","#FCEBEB","#791F1F"]};
+function cwApply(d,map){ const m=c=>map&&map[String(c)]!==undefined?map[String(c)]:c; const x=JSON.parse(JSON.stringify(d));
+  x.repeat=(x.repeat||[]).map(r=>({...r,c:m(r.c)})); if(x.parts) Object.keys(x.parts).forEach(k=>{ const v=x.parts[k]; if(v&&v!=="body") x.parts[k]=m(v); });
+  if(x.meta&&x.meta.base_solid) x.meta.base_solid=m(x.meta.base_solid); return x; }
+function cwRoles(d,qty){ return stNeed({...d,qty:qty||1000}).sort((a,b)=>b.s-a.s).map(x=>{ const f=stInfo(x.c,d), L=CM.hexLab(f.hex)||[50,0,0]; return {c:String(x.c),s:x.s,hex:f.hex,lab:L,C:Math.hypot(L[1],L[2]),name:f.name}; }); }
+function cwCands(d){ return stAvail(d.count).map(x=>{ const f=stInfo(x.c,d), L=CM.hexLab(f.hex)||[50,0,0]; return {...x,c:String(x.c),hex:f.hex,lab:L,C:Math.hypot(L[1],L[2])}; }); }
+const cwLbl=(c,d)=>String(c).startsWith("Y:")?String(stInfo(c,d).name||"شانيه").replace(/^شانيه\s*/,"شانيه "):String(c);
+const cwNeedKg=(r,q)=>Math.ceil((+q||0)*r.s*1.03);
+/* keep the design's character: every colour has a role (ground, main stripe, accent); each role gets a stock colour with about the same lightness step from the ground */
+function cwGen(d,o){ const R=cwRoles(d,o.qty), C=cwCands(d), q=+o.qty||0, lock=new Set(o.lock||[]);
+  const fits=(c,r)=>!q||c.kg>=cwNeedKg(r,q);
+  let seed=(o.seed||7)%2147483647||7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  const out=[], keys=new Set(), key=m=>R.map(r=>m[r.c]).join("|"); if(!R.length) return out;
+  const orig={}; R.forEach(r=>orig[r.c]=r.c);
+  if(R.every(r=>{ const c=C.find(x=>x.c===r.c); return c&&fits(c,r); })){ out.push({map:orig,src:"orig",cost:0}); keys.add(key(orig)); }
+  const r0=R.find(r=>!lock.has(r.c))||R[0], mains=lock.has(r0.c)?C.filter(c=>c.c===r0.c):C.filter(c=>fits(c,r0));
+  for(let t=0;t<Math.max(o.n*14,120)&&mains.length;t++){ const m0=mains[Math.floor(rnd()*mains.length)];
+    const map={[r0.c]:m0.c}, used=[m0]; let cost=0, ok=true;
+    for(const r of R.filter(r=>r!==r0)){
+      if(lock.has(r.c)){ map[r.c]=r.c; used.push(C.find(x=>x.c===r.c)||{c:r.c,lab:r.lab}); continue; }
+      const dLo=r.lab[0]-r0.lab[0];
+      const sc=C.filter(c=>fits(c,r)&&!used.some(u=>u.c===c.c)).map(c=>{ let v=Math.abs((c.lab[0]-m0.lab[0])-dLo)+Math.abs(c.C-r.C)*0.25; const near=Math.min(...used.map(u=>CM.de(u.lab,c.lab))); if(near<12) v+=(12-near)*4; return [c,v]; }).sort((a,b)=>a[1]-b[1]);
+      if(!sc.length){ ok=false; break; } const p=sc[Math.floor(rnd()*Math.min(4,sc.length))]; map[r.c]=p[0].c; used.push(p[0]); cost+=p[1]; }
+    if(!ok) continue; const k=key(map); if(keys.has(k)) continue; keys.add(k); out.push({map,src:"auto",cost:cost/Math.max(1,R.length-1)}); }
+  return cwPick(out,R,C,o.n); }
+function cwPick(all,R,C,n){ const lab=c=>(C.find(x=>x.c===c)||{lab:[50,0,0]}).lab;
+  const dist=(a,b)=>R.reduce((s,r)=>s+CM.de(lab(a.map[r.c]),lab(b.map[r.c]))*r.s,0);
+  const sel=all.filter(x=>x.src==="orig"||x.src==="ai"), pool=all.filter(x=>x.src==="auto").sort((a,b)=>a.cost-b.cost).slice(0,Math.max(n*6,40));
+  while(sel.length<n&&pool.length){ let bi=0,bv=-1e9; pool.forEach((p,i)=>{ const dm=sel.length?Math.min(...sel.map(s=>dist(p,s))):99; const v=Math.min(dm,40)-p.cost*0.5; if(v>bv){ bv=v; bi=i; } }); const p=pool.splice(bi,1)[0]; if(sel.length&&Math.min(...sel.map(s=>dist(p,s)))<1.5) continue; sel.push(p); }
+  return sel.slice(0,n); }
+async function cwAsk(d,o){ const smp=await stSample(); if(!smp) throw new Error("no_claude");
+  const R=cwRoles(d,o.qty), C=cwCands(d), q=+o.qty||0, lock=new Set(o.lock||[]);
+  const prompt=`انت مصمم ألوان لمصنع تريكو دائري. عندنا تصميم سترايب ثابت: نفس الرسمة ونفس عرض الشرايط. عايزين ${o.n} «مرياج» (توليفة ألوان) لنفس التصميم، من الألوان المتاحة في المخزن بس، عشان العميل يختار منها.
+أدوار الألوان في التصميم الأصلي (الكود · نسبته من القماش · hex · الإضاءة L):
+${R.map(r=>`- ${r.c} · ${Math.round(r.s*100)}% · ${r.hex} · L=${Math.round(r.lab[0])}${lock.has(r.c)?" · ثابت ماتغيروش":""}`).join("\n")}
+الألوان المتاحة (الكود · الاسم · hex · كجم متاح):
+${C.slice(0,180).map(c=>`${c.c} · ${c.n} · ${c.hex} · ${Math.round(c.kg)}`).join("\n")}
+القواعد: كل مرياج يدّي لكل دور كود من المتاحة بالظبط كما هو مكتوب. حافظ على روح التصميم: الفاتح مكان الفاتح والغامق مكان الغامق. ماتستعملش نفس اللون لدورين في نفس المرياج. نوّع بين المرياجات (بحري، ترابي، صيفي، جريء، شانيه هادي، مونوكروم…)${q?`. اللون لازم يكون متاح على الأقل نسبته × ${q} كجم`:""}.
+رجّع JSON بس بالشكل ده: {"items":[{"name":"اسم قصير بالعربي","map":{"<كود الدور>":"<كود اللون>"}}]}`;
+  const r=await smp.json(prompt,{modelTier:"default"}); const byC=new Map(C.map(c=>[c.c,c]));
+  return ((r&&r.items)||[]).map(x=>{ const map={}, used=new Set(); let good=true;
+    R.forEach(ro=>{ const v=lock.has(ro.c)?ro.c:String((x.map||{})[ro.c]||""); const c=byC.get(v); if(!lock.has(ro.c)&&(!c||(q&&c.kg<cwNeedKg(ro,q)))) good=false; if(used.has(v)) good=false; used.add(v); map[ro.c]=v; });
+    return good?{map,name:String(x.name||"").slice(0,30),src:"ai",cost:0}:null; }).filter(Boolean); }
+function cwCodes(items){ return items.map((x,i)=>({...x,k:"M"+String(i+1).padStart(2,"0")})); }
+function stCwStart(d){ if(!d||!(d.repeat||[]).length) return toast("التصميم فاضي",true);
+  S.stCw={d:JSON.parse(JSON.stringify(d)),n:24,qty:+d.qty||1000,lock:[],method:"auto",items:[],per:24,cust:d.customer||"",name:d.name||"",id:null,seed:1};
+  S.stTab="mr"; closeAllSheets(); if(S.tab!=="studio") goTab("studio"); else viewStudio(); }
+function cwCell(d,x,big){ const v=cwApply(d,x.map); return `<div class="cw-im">${stSVG(v,{fabric:true,zoom:big?6:4})}${stSVG(v)}</div>`; }
+async function stCw(box){
+  box.innerHTML=`<div id="cw_p"></div><h3 class="ex-sec" style="margin-top:14px">مجموعات المرياجات</h3><div id="cw_l"><div class="state">بيحمّل…</div></div>`;
+  if(S.stCw) cwPanel($("#cw_p")); else $("#cw_p").innerHTML=`<div class="sub">افتح تصميم من «مكتبة التصميمات» أو «لوحة التصميم» ودوس «مرياجات» عشان تطلّع مرياجات بنفس الرسمة بكل ألوان المخزن.</div>`;
+  let r; try{ r=await rpc("fx_colorway_sets",{p_design:null}); }catch(e){ $("#cw_l").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  S.cwCan=!!r.can&&!S.me.preview; const L=r.sets||[];
+  $("#cw_l").innerHTML=L.length?`<div class="st-grid">${L.map(s=>{ const st=CW_ST[s.status]||[s.status,"#eee","#333"], it=(s.items||[]).slice(0,6);
+      return `<div class="st-card"><div class="cw-mini">${it.map(x=>stSVG(cwApply(s.design,x.map),{fabric:true,zoom:3})).join("")}</div>
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${esc(s.name||s.design.name||"تصميم")}</b><span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span></div>
+        <div class="sub" style="font-size:12px"><span class="num">${esc(s.no||"")}</span> · ${(s.items||[]).length} مرياج${s.customer?` · ${esc(s.customer)}`:""} · ${dt(s.at)}${s.status==="confirmed"?` · اختار ${esc((s.chosen||[]).map(c=>c.k).join("، "))}`:""}</div>
+        <div class="row" style="gap:6px"><button class="btn sm primary" data-cs="${s.id}">افتح</button></div></div>`; }).join("")}</div>`:`<div class="sub">لسه مفيش مجموعات محفوظة.</div>`;
+  $("#cw_l").querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>cwSetView(L.find(s=>s.id==b.dataset.cs))); }
+function cwPanel(box){ const W=S.stCw, d=W.d, R=cwRoles(d,W.qty), C=cwCands(d), can=S.cwCan!==false&&!S.me.preview;
+  box.innerHTML=`<div class="card pad stack"><div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div class="cw-orig">${cwCell(d,{map:{}})}</div>
+      <div style="flex:1;min-width:200px"><b>${esc(d.name||d.no||"تصميم")}</b>${W.id?` <span class="num codev">${esc(W.no||"")}</span>`:""}<div class="sub">${esc(stModel(d).name||"")} · ${esc(stCnt(d.count))} · ${R.length} لون في التصميم · ${C.length} لون متاح في المخزن بنفس النمرة</div>
+      <div class="sub">نفس الرسمة ونفس عرض الشرايط، الألوان بس اللي بتتغير. كل لون بياخد لون من المخزن ليه نفس درجة الفتاحة/الغمقان تقريبًا.</div></div></div>
+    <div class="st-frm"><label>عدد المرياجات<input type="number" id="cw_n" min="1" max="60" value="${W.n}"></label><label>الكمية المتوقعة (كجم)<input type="number" id="cw_q" min="0" value="${W.qty||""}"></label>
+      <label>الطريقة<select id="cw_m"><option value="auto" ${W.method==="auto"?"selected":""}>أوتوماتيك من المخزن</option><option value="ai" ${W.method==="ai"?"selected":""}>أفكار Claude</option><option value="mix" ${W.method==="mix"?"selected":""}>Claude + أوتوماتيك</option></select></label></div>
+    <div><small class="sub">ثبّت لون (يفضل زي ما هو في كل المرياجات):</small><div class="st-chips" id="cw_lk">${R.map(r=>`<button type="button" class="st-chip ${W.lock.includes(r.c)?"on":""}" data-lk="${esc(r.c)}" aria-pressed="${W.lock.includes(r.c)}">${stSwatch(r.c,d)}${esc(r.name)} · ${Math.round(r.s*100)}%${W.lock.includes(r.c)?" 🔒":""}</button>`).join("")}</div></div>
+    <div class="row wrapbtns"><button class="btn primary" id="cw_go">${W.items.length?"طلّع تاني":"طلّع المرياجات"}</button>${W.items.length?`<span class="sub"><b class="num">${W.items.length}</b> مرياج · دوس ✕ على أي واحد مش عاجبك</span>`:""}</div>
+    <div id="cw_g"></div>
+    ${W.items.length?`<div class="st-frm"><label>اسم العميل<input id="cw_c" value="${esc(W.cust||"")}" placeholder="اختياري"></label><label>اسم المجموعة<input id="cw_nm" value="${esc(W.name||"")}"></label>
+      <label>في الصفحة<select id="cw_pp">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===+W.per?"selected":""}>${k} مرياج${k==="12"?" (كبير وواضح)":k==="50"?" (كتالوج)":""}</option>`).join("")}</select></label></div>
+      ${can?`<div class="row wrapbtns"><button class="btn" id="cw_sv">احفظ مسودة</button><button class="btn primary" id="cw_pdf">احفظ وجهّز PDF للعميل</button></div>`:`<div class="sub">الحفظ والإرسال للمبيعات والتخطيط الخام.</div>`}<div id="cw_msg"></div>`:""}</div>`;
+  const grid=()=>{ const g=$("#cw_g"); if(!g) return; const I=cwCodes(W.items);
+    g.innerHTML=I.length?`<div class="cw-grid">${I.map((x,i)=>`<div class="cw-c"><div class="row" style="justify-content:space-between;align-items:center"><b class="num">${x.k}</b><span>${x.src==="orig"?`<span class="ex-chip">الأصلي</span>`:x.src==="ai"?`<span class="ex-chip" title="${esc(x.name||"")}">Claude${x.name?` · ${esc(x.name)}`:""}</span>`:""}<button class="linkbtn" data-rm="${i}" aria-label="شيل ${x.k}">✕</button></span></div>${cwCell(d,x)}
+        <div class="st-chips">${[...new Set(Object.values(x.map))].map(c=>`<span class="st-chip" title="${esc(stInfo(c,d).name)}">${stSwatch(c,d,12)}<span class="num">${esc(cwLbl(c,d))}</span></span>`).join("")}</div></div>`).join("")}</div>`:"";
+    g.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ W.items.splice(+b.dataset.rm,1); cwPanel(box); }); };
+  grid();
+  const rd=()=>{ W.n=Math.max(1,Math.min(60,+$("#cw_n").value||24)); W.qty=+$("#cw_q").value||0; W.method=$("#cw_m").value; if($("#cw_c")) W.cust=$("#cw_c").value; if($("#cw_nm")) W.name=$("#cw_nm").value; if($("#cw_pp")) W.per=+$("#cw_pp").value; };
+  $("#cw_lk").onclick=e=>{ const b=e.target.closest("[data-lk]"); if(!b) return; rd(); const k=b.dataset.lk; W.lock=W.lock.includes(k)?W.lock.filter(x=>x!==k):[...W.lock,k]; cwPanel(box); };
+  $("#cw_go").onclick=async e=>{ rd(); if(W.lock.length>=R.length) return toast("كل الألوان متثبتة، فك تثبيت لون على الأقل",true); busyBtn(e.target,true); W.seed=(W.seed||1)+7919;
+    try{ let ai=[]; if(W.method!=="auto"){ try{ ai=await cwAsk(d,{...W,n:W.method==="ai"?W.n:Math.ceil(W.n/2)}); }catch(x){ if(W.method==="ai") throw x; toast(stAiErr(x),true); } }
+      const auto=cwGen(d,{...W,n:W.n}); const keys=new Set(), all=[];
+      const key=m=>R.map(r=>m[r.c]).join("|");
+      [...auto.filter(x=>x.src==="orig"),...ai,...auto.filter(x=>x.src!=="orig")].forEach(x=>{ const k=key(x.map); if(!keys.has(k)){ keys.add(k); all.push(x); } });
+      W.items=all.slice(0,W.n); if(!W.items.length) toast(W.qty?"مفيش ألوان مكفية للكمية دي. قلّل الكمية أو فك التثبيت":"مفيش ألوان متاحة بنفس النمرة",true);
+      else if(W.items.length<W.n) toast(`طلع ${W.items.length} مرياج بس من المتاح${W.qty?" للكمية دي":""}`); cwPanel(box); }
+    catch(x){ busyBtn(e.target,false); toast(stAiErr(x),true); } };
+  const save=async st=>{ rd(); const I=cwCodes(W.items);
+    const r=await rpc("fx_colorway_save",{p_data:{id:W.id,design_id:d.id||null,design:d,name:W.name||d.name||"",customer:W.cust||"",items:I.map(x=>({k:x.k,map:x.map,src:x.src,name:x.name||null})),per_page:W.per,view:"both",qty:W.qty||null,status:st}});
+    W.id=r.id; W.no=r.no; return {id:r.id,no:r.no,design:d,name:W.name||d.name||"",customer:W.cust||"",items:I,per_page:W.per,qty:W.qty,status:st,at:new Date().toISOString()}; };
+  if($("#cw_sv")) $("#cw_sv").onclick=async e=>{ busyBtn(e.target,true); try{ const s=await save("draft"); toast(`اتحفظت ${s.no}`); S.stCw=null; viewStudio(); }catch(x){ busyBtn(e.target,false); $("#cw_msg").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+  if($("#cw_pdf")) $("#cw_pdf").onclick=async e=>{ busyBtn(e.target,true); try{ const s=await save("sent"); S.stCw=null; viewStudio(); cwPreview(s); }catch(x){ busyBtn(e.target,false); $("#cw_msg").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
+function cwSetView(s){ const d=s.design, st=CW_ST[s.status]||[s.status,"#eee","#333"], can=S.cwCan&&!S.me.preview, I=s.items||[], chosen=new Set((s.chosen||[]).map(c=>c.k));
+  sheet(`<div class="stack"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${esc(s.name||d.name||"مرياجات")} <span class="num codev">${esc(s.no||"")}</span></h2><span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span></div>
+    <div class="sub">${esc(stModel(d).name||"")} · ${esc(stCnt(d.count))} · ${I.length} مرياج${s.customer?` · العميل ${esc(s.customer)}`:""}${s.qty?` · كمية متوقعة ${fmt(s.qty)} كجم`:""} · ${esc(s.by||"")} ${dt(s.at)}</div>
+    ${s.status==="confirmed"?`<div class="msg ok">العميل أكد ${esc((s.chosen||[]).map(c=>`${c.k} (${fmt(c.qty)} كجم)`).join("، "))}${s.confirmed_by?` · سجّلها ${esc(s.confirmed_by)}`:""}. الغزل المحجوز: ${(s.holds||[]).map(h=>`${esc(stInfo(h.c,d).name)} <b class="num">${fmt(h.kg)}</b>`).join(" · ")||"—"}</div>`:""}
+    <div class="row wrapbtns"><button class="btn primary" id="cv_pdf">معاينة ونزّل PDF</button>${can&&["draft","sent"].includes(s.status)?`<button class="btn" id="cv_ok">العميل أكد</button><button class="btn" id="cv_ed">عدّل</button>`:""}${can&&s.status==="confirmed"?`<button class="btn" id="cv_so">اعمل أمر بيع</button><button class="btn danger" id="cv_rl">فك الحجز وإلغاء</button>`:""}${can&&s.status==="draft"?`<button class="btn danger" id="cv_cx">إلغاء</button>`:""}</div>
+    <div id="cv_f"></div><div class="cw-grid">${I.map(x=>`<div class="cw-c ${chosen.has(x.k)?"on":""}"><b class="num">${x.k}</b>${cwCell(d,x)}<div class="st-chips">${[...new Set(Object.values(x.map))].map(c=>`<span class="st-chip" title="${esc(stInfo(c,d).name)}">${stSwatch(c,d,12)}<span class="num">${esc(cwLbl(c,d))}</span></span>`).join("")}</div></div>`).join("")}</div></div>`);
+  $("#cv_pdf").onclick=()=>cwPreview(s);
+  if($("#cv_ed")) $("#cv_ed").onclick=()=>{ S.stCw={d:JSON.parse(JSON.stringify(d)),n:I.length,qty:+s.qty||1000,lock:[],method:"auto",items:I.map(x=>({map:x.map,src:x.src,name:x.name})),per:s.per_page||24,cust:s.customer||"",name:s.name||"",id:s.id,no:s.no,seed:1}; S.stTab="mr"; closeAllSheets(); viewStudio(); };
+  if($("#cv_cx")) $("#cv_cx").onclick=async e=>{ if(!e.target.dataset.sure){ e.target.dataset.sure=1; e.target.textContent="متأكد؟"; return; } try{ await rpc("fx_colorway_release",{p_id:s.id}); closeAllSheets(); viewStudio(); }catch(x){ toast(errText(x),true); } };
+  if($("#cv_rl")) $("#cv_rl").onclick=async e=>{ if(!e.target.dataset.sure){ e.target.dataset.sure=1; e.target.textContent="متأكد؟ الغزل المحجوز هيرجع متاح"; return; } try{ const r=await rpc("fx_colorway_release",{p_id:s.id}); toast(`اتفك الحجز (${r.released})`); closeAllSheets(); viewStudio(); }catch(x){ toast(errText(x),true); } };
+  if($("#cv_so")) $("#cv_so").onclick=()=>{ const t=`${s.no} · ${(s.chosen||[]).map(c=>c.k).join("، ")} · ${d.name||""}`; try{ navigator.clipboard.writeText(t).catch(()=>{}); }catch(e){} closeAllSheets(); goTab("order"); toast(`اتنسخ «${t}». الصقه في ملاحظة أمر البيع`); };
+  if($("#cv_ok")) $("#cv_ok").onclick=()=>{ const f=$("#cv_f"); const q0=+s.qty||1000;
+    f.innerHTML=`<div class="card pad stack" style="border:2px solid #27500A"><b>العميل اختار أنهي مرياج؟ والكمية؟</b><div class="sub">أول ما تأكد، الغزل المطلوب للمرياجات دي يتحجز من المخزن ويتبعت تنبيه للمبيعات والتخطيط الخام.</div>
+      <div class="cw-pick">${I.map(x=>`<label class="cw-pk"><input type="checkbox" data-ck="${x.k}"> <b class="num">${x.k}</b> <input type="number" class="num" data-cq="${x.k}" value="${q0}" min="1" style="width:90px"> كجم</label>`).join("")}</div>
+      <label><small>اسم العميل</small><input id="cv_c" value="${esc(s.customer||"")}"></label><div id="cv_need" class="sub"></div><div class="row"><button class="btn primary" id="cv_go">أكّد واحجز الغزل</button></div><div id="cv_m"></div></div>`;
+    const pick=()=>I.filter(x=>f.querySelector(`[data-ck="${x.k}"]`).checked).map(x=>{ const q=+f.querySelector(`[data-cq="${x.k}"]`).value||0; const N=stNeed({...cwApply(d,x.map),qty:q}); return {k:x.k,qty:q,need:N.map(n=>({c:n.c,kg:n.kg})),N}; });
+    const show=()=>{ const P=pick(); $("#cv_need").innerHTML=P.length?P.map(p=>`<div><b class="num">${p.k}</b>: ${p.N.map(n=>`${esc(n.f.name)} <b class="num">${fmt(n.kg)}</b>${n.short>0?` <span class="badc">ناقص ${fmt(n.short)}</span>`:""}`).join(" · ")}</div>`).join(""):"علّم المرياجات اللي العميل اختارها."; };
+    f.oninput=show; f.onchange=show; show();
+    $("#cv_go").onclick=async e=>{ const P=pick(); if(!P.length) return $("#cv_m").innerHTML=`<div class="msg err">علّم مرياج واحد على الأقل.</div>`; if(P.some(p=>!(p.qty>0))) return $("#cv_m").innerHTML=`<div class="msg err">اكتب الكمية.</div>`; busyBtn(e.target,true);
+      try{ const r=await rpc("fx_colorway_confirm",{p_id:s.id,p_data:{customer:$("#cv_c").value.trim()||null,chosen:P.map(p=>({k:p.k,qty:p.qty,need:p.need}))}});
+        S.stPal=null; await stLoad(true).catch(()=>{}); toast(`اتحجز ${fmt(r.held)} كجم غزل${(r.short||[]).length?` · فيه ناقص ${(r.short||[]).length} لون`:""}`,!!(r.short||[]).length); closeAllSheets(); viewStudio(); }
+      catch(x){ busyBtn(e.target,false); $("#cv_m").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }; }
+/* A4 sheet for the customer: code and picture only (fabric next to the garment), drawn on canvas and saved as PDF */
+async function cwJsPDF(){ if(window.jspdf&&window.jspdf.jsPDF) return window.jspdf.jsPDF;
+  await new Promise((ok,bad)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; sc.onload=ok; sc.onerror=()=>bad(new Error("مكتبة الـ PDF ماحمّلتش، جرّب تاني")); document.head.appendChild(sc); });
+  return window.jspdf.jsPDF; }
+function cwImg(svg,w,h){ return new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>bad(new Error("svg"));
+  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace(/^<svg /,`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `).replace(/ width="[\d.]+"(?=[^>]* width=)/,"")); }); }
+async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||24, [cols,rows]=CW_PP[per]||CW_PP[24], W=1654, H=2339, M=86, F="system-ui,'Segoe UI',Tahoma,Arial,sans-serif";
+  const pages=[], N=Math.max(1,Math.ceil(I.length/per)), today=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
+  for(let p=0;p<N;p++){ const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.direction="rtl"; g.textBaseline="alphabetic";
+    g.fillStyle="#13284f"; g.beginPath(); g.roundRect?g.roundRect(W-M-96,M,96,96,18):g.rect(W-M-96,M,96,96); g.fill(); g.fillStyle="#fff"; g.font=`bold 58px ${F}`; g.textAlign="center"; g.fillText("ص",W-M-48,M+68);
+    g.textAlign="right"; g.fillStyle="#13284f"; g.font=`bold 46px ${F}`; g.fillText("صفار جروب",W-M-120,M+44); g.font=`500 24px ${F}`; g.fillStyle="#6b7280"; g.fillText("SOFFAR GROUP · تريكو دائري",W-M-120,M+82);
+    g.textAlign="left"; g.fillStyle="#111"; g.font=`bold 38px ${F}`; g.direction="rtl"; g.fillText(`مرياجات ${s.name||d.name||""}`,M,M+44); g.font=`500 24px ${F}`; g.fillStyle="#555";
+    g.fillText(`${s.no||""}${s.customer?" · "+s.customer:""} · ${today}`,M,M+82);
+    g.strokeStyle="#d9d6cc"; g.lineWidth=2; g.beginPath(); g.moveTo(M,M+122); g.lineTo(W-M,M+122); g.stroke();
+    const top=M+150, foot=110, gap=22, cw=(W-2*M-(cols-1)*gap)/cols, ch=(H-top-M-foot-(rows-1)*gap)/rows, lab=Math.max(30,Math.min(56,ch*0.16));
+    const L=I.slice(p*per,(p+1)*per);
+    for(let i=0;i<L.length;i++){ const x=L[i], c=i%cols, r=Math.floor(i/cols), X=W-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap);
+      g.strokeStyle="#e3e1da"; g.lineWidth=2; g.beginPath(); g.roundRect?g.roundRect(X,Y,cw,ch,14):g.rect(X,Y,cw,ch); g.stroke();
+      const v=cwApply(d,x.map), pad=Math.max(8,cw*0.05), ih=ch-lab-pad*2.2, gw=(cw-pad*3)/2, fs=Math.min(gw,ih), gh=Math.min(ih,gw*276/240), gww=gh*240/276;
+      const [fi,gi]=await Promise.all([cwImg(stSVG(v,{fabric:true,zoom:5}),480,480),cwImg(stSVG(v),480,552)]);
+      g.drawImage(fi,X+cw-pad-fs,Y+pad+(ih-fs)/2,fs,fs); g.drawImage(gi,X+pad+(gw-gww)/2,Y+pad+(ih-gh)/2,gww,gh);
+      g.fillStyle="#13284f"; g.font=`bold ${Math.round(lab*0.72)}px ${F}`; g.textAlign="center"; g.direction="ltr"; g.fillText(x.k,X+cw/2,Y+ch-pad*0.9); g.direction="rtl"; }
+    g.textAlign="right"; g.fillStyle="#333"; g.font=`500 26px ${F}`; g.fillText("اختار كود المرياج (مثلاً M07) وابعته لنا للتأكيد. الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",W-M,H-M-30);
+    g.textAlign="left"; g.fillStyle="#888"; g.font=`500 22px ${F}`; g.direction="ltr"; g.fillText(`${p+1} / ${N}`,M,H-M-30);
+    pages.push(cv); }
+  return pages; }
+async function cwPreview(s){ sheet(`<h2 style="margin:0 0 6px">ورقة العميل · <span class="num">${esc(s.no||"")}</span></h2><div class="sub">الكود والصورة بس، القماشة جنب الموديل. ${(s.items||[]).length} مرياج · ${s.per_page||24} في الصفحة.</div><div id="cw_pv" class="stack"><div class="state">بيجهّز الصفحات…</div></div>`);
+  try{ const P=await cwPages(s); const box=$("#cw_pv"); if(!box) return;
+    box.innerHTML=`<div class="row wrapbtns"><button class="btn primary" id="cw_dl">نزّل PDF</button><label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="cw_pp2">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===+(s.per_page||24)?"selected":""}>${k}</option>`).join("")}</select></label></div>`+P.map((c,i)=>`<img class="cw-page" alt="صفحة ${i+1}" src="${c.toDataURL("image/jpeg",0.82)}">`).join("");
+    $("#cw_pp2").onchange=e=>cwPreview({...s,per_page:+e.target.value});
+    $("#cw_dl").onclick=async e=>{ busyBtn(e.target,true); try{ const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4"}); P.forEach((c,i)=>{ if(i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,210,297); });
+      await saveBlob(pdf.output("blob"),`${s.no||"مرياجات"}${s.customer?"_"+s.customer:""}.pdf`); busyBtn(e.target,false); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; }
+  catch(x){ const b=$("#cw_pv"); if(b) b.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
