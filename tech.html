@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215214726";
+const APP_VERSION = "20261215215653";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -6240,7 +6240,7 @@ async function stColorCard(c){ const can=S.stPal.can_edit&&!S.me.preview;
   $("#cc_cd").onclick=()=>openTCXChooser({title:"اختار لون Pantone",head:`<div class="kv"><b>${esc(c.n)}</b></div>`,hint:c.n,current:c.tcx?[c.tcx,c.hex,""]:null,onBack:()=>stColorCard(c),onPick:x=>save(x,{src:"manual"})}); }
 
 /* ---------- المرياجات: نفس الرسمة والمقاسات بكل ألوان المخزن المتاحة، ورقة A4 للعميل بالأكواد ---------- */
-const CW_PP={12:[3,4],24:[4,6],35:[5,7],50:[5,10]};
+const CW_PP={6:[3,2],12:[3,4],24:[4,6],35:[5,7],50:[5,10]}; /* 6 في الصفحة = عينة 6×6 سم بالمقاس الحقيقي */
 const CW_ST={draft:["مسودة","#F1EFE8","#444441"],sent:["اتجهزت للعميل","#E6F1FB","#0C447C"],confirmed:["العميل أكد · الغزل محجوز","#EAF3DE","#27500A"],cancelled:["ملغي","#FCEBEB","#791F1F"]};
 function cwApply(d,map){ const m=c=>map&&map[String(c)]!==undefined?map[String(c)]:c; const x=JSON.parse(JSON.stringify(d));
   x.repeat=(x.repeat||[]).map(r=>({...r,c:m(r.c)})); if(x.parts) Object.keys(x.parts).forEach(k=>{ const v=x.parts[k]; if(v&&v!=="body") x.parts[k]=m(v); });
@@ -6286,7 +6286,7 @@ ${C.slice(0,180).map(c=>`${c.c} · ${c.n} · ${c.hex} · ${Math.round(c.kg)}`).j
     return good?{map,name:String(x.name||"").slice(0,30),src:"ai",cost:0}:null; }).filter(Boolean); }
 function cwCodes(items){ return items.map((x,i)=>({...x,k:"M"+String(i+1).padStart(2,"0")})); }
 function stCwStart(d){ if(!d||!(d.repeat||[]).length) return toast("التصميم فاضي",true);
-  S.stCw={d:JSON.parse(JSON.stringify(d)),n:24,qty:+d.qty||1000,lock:[],method:"auto",items:[],per:24,cust:d.customer||"",name:d.name||"",id:null,seed:1};
+  S.stCw={d:JSON.parse(JSON.stringify(d)),n:24,qty:+d.qty||1000,lock:[],method:"auto",items:[],per:6,cust:d.customer||"",name:d.name||"",id:null,seed:1};
   S.stTab="mr"; closeAllSheets(); if(S.tab!=="studio") goTab("studio"); else viewStudio(); }
 function cwCell(d,x,big){ const v=cwApply(d,x.map); return `<div class="cw-im cw-fab">${stSVG(v,{fabric:true,zoom:big?6:4,fold:true})}</div>`; }
 async function stCw(box){
@@ -6339,7 +6339,7 @@ function cwSetView(s){ const d=s.design, st=CW_ST[s.status]||[s.status,"#eee","#
     <div class="row wrapbtns"><button class="btn primary" id="cv_pdf">معاينة ونزّل PDF</button>${can&&["draft","sent"].includes(s.status)?`<button class="btn" id="cv_ok">العميل أكد</button><button class="btn" id="cv_ed">عدّل</button>`:""}${can&&s.status==="confirmed"?`<button class="btn" id="cv_so">اعمل أمر بيع</button><button class="btn danger" id="cv_rl">فك الحجز وإلغاء</button>`:""}${can&&s.status==="draft"?`<button class="btn danger" id="cv_cx">إلغاء</button>`:""}</div>
     <div id="cv_f"></div><div class="cw-grid">${I.map(x=>`<div class="cw-c ${chosen.has(x.k)?"on":""}"><b class="num">${x.k}</b>${cwCell(d,x)}<div class="st-chips">${[...new Set(Object.values(x.map))].map(c=>`<span class="st-chip" title="${esc(stInfo(c,d).name)}">${stSwatch(c,d,12)}<span class="num">${esc(cwLbl(c,d))}</span></span>`).join("")}</div></div>`).join("")}</div></div>`);
   $("#cv_pdf").onclick=()=>cwPreview(s);
-  if($("#cv_ed")) $("#cv_ed").onclick=()=>{ S.stCw={d:JSON.parse(JSON.stringify(d)),n:I.length,qty:+s.qty||1000,lock:[],method:"auto",items:I.map(x=>({map:x.map,src:x.src,name:x.name})),per:s.per_page||24,cust:s.customer||"",name:s.name||"",id:s.id,no:s.no,seed:1}; S.stTab="mr"; closeAllSheets(); viewStudio(); };
+  if($("#cv_ed")) $("#cv_ed").onclick=()=>{ S.stCw={d:JSON.parse(JSON.stringify(d)),n:I.length,qty:+s.qty||1000,lock:[],method:"auto",items:I.map(x=>({map:x.map,src:x.src,name:x.name})),per:s.per_page||6,cust:s.customer||"",name:s.name||"",id:s.id,no:s.no,seed:1}; S.stTab="mr"; closeAllSheets(); viewStudio(); };
   if($("#cv_cx")) $("#cv_cx").onclick=async e=>{ if(!e.target.dataset.sure){ e.target.dataset.sure=1; e.target.textContent="متأكد؟"; return; } try{ await rpc("fx_colorway_release",{p_id:s.id}); closeAllSheets(); viewStudio(); }catch(x){ toast(errText(x),true); } };
   if($("#cv_rl")) $("#cv_rl").onclick=async e=>{ if(!e.target.dataset.sure){ e.target.dataset.sure=1; e.target.textContent="متأكد؟ الغزل المحجوز هيرجع متاح"; return; } try{ const r=await rpc("fx_colorway_release",{p_id:s.id}); toast(`اتفك الحجز (${r.released})`); closeAllSheets(); viewStudio(); }catch(x){ toast(errText(x),true); } };
   if($("#cv_so")) $("#cv_so").onclick=()=>{ const t=`${s.no} · ${(s.chosen||[]).map(c=>c.k).join("، ")} · ${d.name||""}`; try{ navigator.clipboard.writeText(t).catch(()=>{}); }catch(e){} closeAllSheets(); goTab("order"); toast(`اتنسخ «${t}». الصقه في ملاحظة أمر البيع`); };
@@ -6363,7 +6363,7 @@ function cwImg(svg,w,h){ return new Promise((ok,bad)=>{ const im=new Image(); im
 /* print quality: 300 dpi A4; every picture is drawn at its exact size on the page (no resampling), so stripe edges stay sharp and colours stay pure */
 function cwColors(d,x){ const v=cwApply(d,x.map); return stNeed({...v,qty:1000}).sort((a,b)=>b.s-a.s).map(n=>{ const f=stInfo(n.c,d); return {c:String(n.c),code:String(n.c).replace(/^Y:/,""),name:f.name||"",hex:f.hex,heather:f.kind==="chaneh"||f.kind==="heather",s:n.s}; }); }
 function cwFit(g,t,w){ if(g.measureText(t).width<=w) return t; while(t.length>1&&g.measureText(t+"…").width>w) t=t.slice(0,-1); return t+"…"; }
-async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||24, [cols,rows]=CW_PP[per]||CW_PP[24], W=2480, H=3508, M=130, F="system-ui,'Segoe UI',Tahoma,Arial,sans-serif";
+async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||6, [cols,rows]=CW_PP[per]||CW_PP[6], W=2480, H=3508, M=130, F="system-ui,'Segoe UI',Tahoma,Arial,sans-serif";
   const pages=[], N=Math.max(1,Math.ceil(I.length/per)), today=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
   const nCol=Math.max(1,...I.map(x=>cwColors(d,x).length));
   for(let p=0;p<N;p++){ const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.imageSmoothingEnabled=false; g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.direction="rtl"; g.textBaseline="alphabetic";
@@ -6372,13 +6372,13 @@ async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||24,
     g.textAlign="left"; g.fillStyle="#111"; g.font=`bold 58px ${F}`; g.fillText(`مرياجات ${s.name||d.name||""}`,M,M+66); g.font=`500 36px ${F}`; g.fillStyle="#555";
     g.fillText(`${s.no||""}${s.customer?" · "+s.customer:""} · ${stCnt(d.count)} · ${today}`,M,M+124);
     g.strokeStyle="#d9d6cc"; g.lineWidth=3; g.beginPath(); g.moveTo(M,M+184); g.lineTo(W-M,M+184); g.stroke();
-    const L=I.slice(p*per,(p+1)*per), rws=N===1?Math.max(1,Math.ceil(L.length/cols)):rows, top=M+224, foot=160, gap=30, cw=(W-2*M-(cols-1)*gap)/cols, ch=Math.min((H-top-M-foot-(rws-1)*gap)/rws, cw*1.45);
+    const L=I.slice(p*per,(p+1)*per), rws=N===1?Math.max(1,Math.ceil(L.length/cols)):rows, top=M+224, foot=160, gap=30, cw=(W-2*M-(cols-1)*gap)/cols, ch=per===6?(H-top-M-foot-(rws-1)*gap)/rws:Math.min((H-top-M-foot-(rws-1)*gap)/rws, cw*1.45);
     const pad=Math.max(12,cw*0.045), codeH=Math.max(40,Math.min(80,ch*0.13)), lineH=Math.max(26,Math.min(46,ch*0.075)), listH=nCol*lineH+pad*0.5, imH=Math.floor(ch-pad*3-codeH-listH);
     for(let i=0;i<L.length;i++){ const x=L[i], c=i%cols, r=Math.floor(i/cols), X=W-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap);
       g.strokeStyle="#e3e1da"; g.lineWidth=3; g.beginPath(); g.roundRect?g.roundRect(X,Y,cw,ch,20):g.rect(X,Y,cw,ch); g.stroke();
-      const v=cwApply(d,x.map), fw=Math.floor(Math.min(imH,cw-pad*2));
+      const v=cwApply(d,x.map), CM6=Math.round(6*W/21), fw=per===6?CM6:Math.floor(Math.min(imH,cw-pad*2));
       const rcm=Math.max(0.5,(v.repeat||[]).reduce((a,q)=>a+ +q.n,0)/(+((v.meta||{}).cpc)||6)), fz=240/Math.max(6,Math.min(14,rcm*3));
-      const fi=await cwImg(stSVG(v,{fabric:true,zoom:fz,fold:true}),fw,fw);
+      const fi=await cwImg(stSVG(v,{fabric:true,zoom:per===6?40:fz,fold:true}),fw,fw);
       const fx=Math.round(X+(cw-fw)/2), fy=Math.round(Y+pad+(imH-fw)/2); g.drawImage(fi,fx,fy,fw,fw); g.strokeStyle="rgba(0,0,0,.18)"; g.lineWidth=2; g.strokeRect(fx,fy,fw,fw);
       
       const cy=Y+pad+imH+pad*0.6+codeH*0.8; g.fillStyle="#13284f"; g.font=`bold ${Math.round(codeH*0.78)}px ${F}`; g.textAlign="center"; g.direction="ltr"; g.fillText(x.k,X+cw/2,cy); g.direction="rtl";
@@ -6393,10 +6393,10 @@ async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||24,
     g.textAlign="left"; g.fillStyle="#888"; g.font=`500 32px ${F}`; g.direction="ltr"; g.fillText(`${p+1} / ${N}`,M,H-M-46); g.direction="rtl";
     pages.push(cv); }
   return pages; }
-async function cwPreview(s){ sheet(`<h2 style="margin:0 0 6px">ورقة العميل · <span class="num">${esc(s.no||"")}</span></h2><div class="sub">القماشة جنب الموديل، وتحت كل مرياج ألوانه بالكود والاسم. جودة طباعة 300 نقطة في البوصة. ${(s.items||[]).length} مرياج · ${s.per_page||24} في الصفحة.</div><div id="cw_pv" class="stack"><div class="state">بيجهّز الصفحات…</div></div>`);
+async function cwPreview(s){ if(!s._pp) s={...s,per_page:6,_pp:1}; sheet(`<h2 style="margin:0 0 6px">ورقة العميل · <span class="num">${esc(s.no||"")}</span></h2><div class="sub">${(+s.per_page||6)===6?"كل مرياج قماشة 6×6 سم بمقاسها الحقيقي":"كل مرياج قماشة"}، وتحت كل مرياج ألوانه بالكود والاسم. جودة طباعة 300 نقطة في البوصة. ${(s.items||[]).length} مرياج · ${s.per_page||6} في الصفحة.</div><div id="cw_pv" class="stack"><div class="state">بيجهّز الصفحات…</div></div>`);
   try{ const P=await cwPages(s); const box=$("#cw_pv"); if(!box) return;
-    box.innerHTML=`<div class="row wrapbtns"><button class="btn primary" id="cw_dl">نزّل PDF</button><label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="cw_pp2">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===+(s.per_page||24)?"selected":""}>${k}</option>`).join("")}</select></label></div>`+P.map((c,i)=>`<img class="cw-page" alt="صفحة ${i+1}" src="${c.toDataURL("image/jpeg",0.85)}">`).join("");
-    $("#cw_pp2").onchange=e=>cwPreview({...s,per_page:+e.target.value});
+    box.innerHTML=`<div class="row wrapbtns"><button class="btn primary" id="cw_dl">نزّل PDF</button><label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="cw_pp2">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===+(s.per_page||6)?"selected":""}>${+k===6?"6 (عينة 6×6 سم)":k}</option>`).join("")}</select></label></div>`+P.map((c,i)=>`<img class="cw-page" alt="صفحة ${i+1}" src="${c.toDataURL("image/jpeg",0.85)}">`).join("");
+    $("#cw_pp2").onchange=e=>cwPreview({...s,per_page:+e.target.value,_pp:1});
     $("#cw_dl").onclick=async e=>{ busyBtn(e.target,true); try{ const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4",compress:true}); P.forEach((c,i)=>{ if(i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",0.96),"JPEG",0,0,210,297,undefined,"NONE"); });
       await saveBlob(pdf.output("blob"),`${s.no||"مرياجات"}${s.customer?"_"+s.customer:""}.pdf`); busyBtn(e.target,false); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; }
   catch(x){ const b=$("#cw_pv"); if(b) b.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }
