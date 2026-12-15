@@ -772,7 +772,7 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 input.lk,select.lk{background:var(--soft,#f3f4f6);color:var(--muted);cursor:not-allowed}.lkv{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft,#f3f4f6)}
 .sdesc{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:8px;background:var(--soft,#f3f4f6);color:var(--muted);font-size:.82rem;font-weight:500}
 .sonet{grid-template-columns:auto auto;margin:6px 0}
-.pmach .pord{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}.pmach .pord .mid{flex:1;min-width:240px}.pmach .pord .m{color:var(--muted);font-size:.85rem;margin-top:3px}.pmach .pord.run{background:var(--indigo-soft,#eef2ff);border-radius:10px;padding:8px 10px;border-top:0;justify-content:flex-start;gap:6px}
+.pmach .pord{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}.pmach .pord .mid{flex:1;min-width:240px}.pmach .pord.phit{outline:2px solid #e0a800;outline-offset:2px;border-radius:10px;background:rgba(224,168,0,.12)}.pmach .pord .m{color:var(--muted);font-size:.85rem;margin-top:3px}.pmach .pord.run{background:var(--indigo-soft,#eef2ff);border-radius:10px;padding:8px 10px;border-top:0;justify-content:flex-start;gap:6px}
 #pkp{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .wdue{display:flex;flex-direction:column;gap:2px;flex:0 0 150px}.wdue small{color:var(--muted);font-size:.72rem}.chip.st-waiting{background:#fff4e0;color:#8a5a00}
 .pord[role=button]{cursor:pointer}.pdet{background:var(--soft,#f6f7f9);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.pkv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin-bottom:8px}.pkv span{color:var(--muted)}
@@ -1146,7 +1146,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215142945";
+const APP_VERSION = "20261215144149";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1186,6 +1186,9 @@ const fmt2 = n => (+n||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const cd = c => c ? `<span class="num codev">${esc(c)}</span>` : "";
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"").replace(/\s+/g," ").trim();
+/* search word match: a short number (1-3 digits) must stand alone, so «26» finds machine 26 and not order Y01526 or code 1026201 */
+const wDig=w=>String(w).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+const wHit=(h,w)=>{ h=wDig(h); w=wDig(w); return /^\d{1,3}$/.test(w)?new RegExp("(^|\\D)0*"+w+"(\\D|$)").test(h):h.includes(w); };
 const dt = s => s ? new Date(s).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
 /* the database error as a short sentence: no codes, no "Failed to run sql query", no CONTEXT lines */
 const errClean = raw => { let m=String(raw||""); try{ const j=JSON.parse(m); if(j&&j.error) m=j.error.message||m; }catch(_){}
@@ -2919,19 +2922,40 @@ async function viewProd(){
   $("#pkp").onclick=e=>{ const b=e.target.closest("[data-pk]"); if(!b) return; S.pk=S.pk===b.dataset.pk?"":b.dataset.pk; drawK(); draw(); if(S.pk&&innerWidth<700) $("#pkf").scrollIntoView({behavior:"smooth",block:"start"}); };
 const lotsLine=o=>o.lots_missing?`<div class="m"><span class="badc">محتاج لوط غزل من التخطيط الخام: ${esc(o.lots_missing)}</span></div>`:(o.lots||[]).length?`<div class="m">لوط الغزل: ${(o.lots||[]).map(l=>`${esc(l.yarn||"")} <b class="num">${esc(l.lot||"—")}</b>`).join(" · ")}</div>`:"";
   const days=x=>{ if(!x) return ""; const n=Math.round((new Date(x)-new Date(new Date().toDateString()))/864e5); return n<0?`<span class="badc">متأخر ${-n} يوم</span>`:n===0?`<b>النهارده</b>`:`باقي ${n} يوم`; };
+  /* search: machine number/code first, then order number, then customer/spec/lot/colour; every word must be found */
+  const mNum=m=>((String(m.name||"").match(/(\d+)\s*$/)||[])[1]||"").replace(/^0+/,"");
+  const oNoHit=(o,t)=>t.some(w=>{ const n=norm(o.no||""); return n===w||(w.length>=4&&/\d/.test(w)&&n.endsWith(w)); });
+  const mScore=(m,t)=>{ if(!t.length) return 1;
+    const hay=norm([m.code,m.name,m.type,...(m.orders||[]).flatMap(o=>[o.no,o.spec,o.spec_name,o.cust,o.color,o.so,...(o.lots||[]).flatMap(l=>[l.lot,l.yarn])])].join(" "));
+    if(!t.every(w=>wHit(hay,w))) return 0;
+    const nums=t.map(wDig).filter(w=>/^\d+$/.test(w)).map(w=>w.replace(/^0+/,""));
+    if(nums.length&&nums.some(w=>w===mNum(m)||w===String(m.code))) return 100;
+    if((m.orders||[]).some(o=>oNoHit(o,t))) return 60;
+    if(t.every(w=>wHit(norm([m.code,m.name,m.type].join(" ")),w))) return 40;
+    return 10; };
   const draw=()=>{ const t=norm(S.pq||"").split(" ").filter(Boolean), f=S.pf||"busy";
     const kf=(K.find(x=>x[0]===S.pk)||[])[2], keepO=o=>!kf||kf(o);
-    const L=MS.filter(m=>(S.pk==="idle"?idle(m):S.pk?(m.orders||[]).some(keepO):(f==="all"||(m.orders||[]).length))&&t.every(w=>norm([m.code,m.name,m.type,...(m.orders||[]).flatMap(o=>[o.no,o.spec,o.spec_name,o.cust])].join(" ")).includes(w)));
-    if($("#pkf")) $("#pkf").innerHTML=S.pk?`بيعرض: <b>${esc((K.find(x=>x[0]===S.pk)||[])[1])}</b> · ${L.length} ماكينة <button type="button" class="linkbtn" id="pkx">اعرض الكل</button>`:"";
+    const inF=m=>S.pk==="idle"?idle(m):S.pk?(m.orders||[]).some(keepO):(f==="all"||(m.orders||[]).length);
+    const sc=new Map(MS.map(m=>[m,mScore(m,t)]));
+    const byS=A=>t.length?A.slice().sort((x,y)=>sc.get(y)-sc.get(x)):A;
+    let L=byS(MS.filter(m=>inF(m)&&sc.get(m)>0)), outside=false;
+    if(t.length){ const top=Math.max(0,...L.map(m=>sc.get(m))); if(top>=100) L=L.filter(m=>sc.get(m)>=100); }
+    if(t.length&&!L.length){ const A2=byS(MS.filter(m=>sc.get(m)>0)); if(A2.length){ outside=true; const top=sc.get(A2[0]); L=top>=100?A2.filter(m=>sc.get(m)>=100):A2; } }
+    const hitO=o=>t.length&&oNoHit(o,t);
+    if($("#pkf")){ const chips=[]; if(S.pk) chips.push(`<button type="button" class="chip" data-clr="pk">جوه فلتر: ${esc((K.find(x=>x[0]===S.pk)||[])[1])} ✕</button>`);
+      if(!S.pk&&f==="busy"&&t.length) chips.push(`<button type="button" class="chip" data-clr="pf">الماكينات اللي عليها شغل بس ✕</button>`);
+      $("#pkf").innerHTML=t.length?(outside?`<span class="badc">مش موجودة في الفلتر ده</span> لقيتها في كل الماكينات: <b>${L.length}</b> ماكينة`:L.length?`لقيت <b>${L.length}</b> ماكينة${L.length===1?`: <b>${esc(L[0].name)}</b>`:""}`:"")+(chips.length&&!outside?" · "+chips.join(" "):"")
+        :S.pk?`بيعرض: <b>${esc((K.find(x=>x[0]===S.pk)||[])[1])}</b> · ${L.length} ماكينة <button type="button" class="linkbtn" id="pkx">اعرض الكل</button>`:"";
+      $("#pkf").querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>{ if(b.dataset.clr==="pk"){ S.pk=""; drawK(); } else { S.pf="all"; $("#pf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k==="all")); } draw(); }); }
     if($("#pkx")) $("#pkx").onclick=()=>{ S.pk=""; drawK(); draw(); };
-    $("#pb").innerHTML=L.length?L.map(m=>{ const O=(m.orders||[]).filter(keepO), run=O.filter(o=>o.status!=="waiting"), wait=O.filter(o=>o.status==="waiting");
+    $("#pb").innerHTML=L.length?L.map(m=>{ const O=(m.orders||[]).filter(o=>outside||keepO(o)), run=O.filter(o=>o.status!=="waiting"), wait=O.filter(o=>o.status==="waiting");
       return `<section class="card pad stack pmach"><div class="row pmh" data-mh="${esc(m.code)}" role="button" tabindex="0" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;cursor:pointer"><b>${esc(m.name)} <span class="num codev">${esc(m.code)}</span> <span class="chev">▾</span></b><span class="sub">${esc(m.type||"")}${m.inch?` · ${m.inch}″ × ${m.gauge}G`:""}${m.feeders?` · ${m.feeders} مغذي`:""}</span></div><div class="pdet" data-md="${esc(m.code)}" hidden></div>
         ${run.length?run.map(o=>{ const pc=+o.knit?Math.min(100,Math.round((+o.handed||0)/(+o.knit)*100)):0;
-          return `<div class="pord run" data-w="${o.id}" role="button" tabindex="0"><div class="mid"><span class="chip st-on_machine">على المكن</span> <span class="num codev">${esc(o.no)}</span> <b>${esc(o.spec_name||"")}</b> · ${esc(o.cust||"")} · ${days(o.due)}
+          return `<div class="pord run${hitO(o)?" phit":""}" data-w="${o.id}" role="button" tabindex="0"><div class="mid"><span class="chip st-on_machine">على المكن</span> <span class="num codev">${esc(o.no)}</span> <b>${esc(o.spec_name||"")}</b> · ${esc(o.cust||"")} · ${days(o.due)}
             <div class="m">اتوزن عند الجودة <b class="num">${fmt(o.handed||0)}</b> من <b class="num">${fmt(o.knit)}</b> كجم (${pc}%)${+o.handed_rolls?` · ${o.handed_rolls} توب`:""}${(o.batches||[]).length?` · آخر دفعة ${dt(o.batches[0].at)}`:""}</div>${rateLine(o,CH[o.id])}${lotsLine(o)}<div class="bar"><i style="width:${pc}%"></i></div><div class="pm"></div></div>
             ${can?`<div class="row wrapbtns"><button class="btn sm" data-fin>الأمر خلص على الماكينة</button><button class="btn sm" data-lotret>اللوط مش مكفي</button></div>`:""}</div><div class="pdet" data-d="${o.id}" data-w="${o.id}" hidden></div>`; }).join(""):`<div class="sub">الماكينة فاضية دلوقتي.</div>`}
         ${wait.map((o,i)=>{ const ok=o.card&&o.card.status==="approved";
-          return `<div class="pord" data-w="${o.id}" data-m="${esc(m.code)}" data-t="${esc(m.type||"")}" role="button" tabindex="0"><div class="mid"><span class="chip">${i+1}</span> <span class="num codev">${esc(o.no)}</span>${o.after?` <span class="chip" style="background:#e08a00;color:#fff">يبدأ بعد ${esc(o.after.no)} · لوط غزل جديد</span>`:""} <b>${esc(o.spec_name||"")}</b> <span class="num">${esc(o.spec||"")}</span> · ${esc(o.cust||"")}
+          return `<div class="pord${hitO(o)?" phit":""}" data-w="${o.id}" data-m="${esc(m.code)}" data-t="${esc(m.type||"")}" role="button" tabindex="0"><div class="mid"><span class="chip">${i+1}</span> <span class="num codev">${esc(o.no)}</span>${o.after?` <span class="chip" style="background:#e08a00;color:#fff">يبدأ بعد ${esc(o.after.no)} · لوط غزل جديد</span>`:""} <b>${esc(o.spec_name||"")}</b> <span class="num">${esc(o.spec||"")}</span> · ${esc(o.cust||"")}
             <div class="m">كمية التشغيل <b class="num">${fmt(o.knit)}</b> كجم · التسليم المتفق ${o.due?dday(o.due):"—"} · ${days(o.due)} · ${ok?`<span class="chip so-approved">كارت معتمد ${esc(o.card.no)}</span>`:o.card?`<span class="chip so-pending">الكارت مسودة</span>`:`<span class="badc">لسه مفيش كارت</span>`}</div>${rateLine(o,CH[o.id])}${lotsLine(o)}<div class="pm"></div></div>
             ${can?`<div class="row wrapbtns"><button class="btn sm ${ok&&!o.lots_missing&&!(o.after&&["requested","waiting","on_machine","partial_return"].includes(o.after.status))?"primary":""}" data-start ${ok?"":"title='محتاج كارت معتمد'"}>دخّل على الماكينة</button><button class="btn sm" data-move>انقل لماكينة تانية</button>${o.lots_missing?"":`<button class="btn sm" data-lotret>اللوط مش مكفي</button>`}</div>`:""}</div><div class="pdet" data-d="${o.id}" data-w="${o.id}" hidden></div>`; }).join("")}
       </section>`; }).join(""):`<div class="state"><strong>مفيش ماكينات بالبحث ده</strong></div>`; };
@@ -3227,7 +3251,7 @@ async function ymBal(box){
       ${(m.rows||[]).length?`<div style="overflow-x:auto"><table class="ymt"><thead><tr><th>الصنف · اللوط</th><th>اتصرف</th><th>اتستهلك</th><th>رجع</th><th>جرد</th><th>الرصيد</th><th></th></tr></thead><tbody>${m.rows.map(r=>`<tr data-m="${esc(m.code)}" data-item="${esc(r.item)}" data-lot="${esc(r.lot)}"><td>${esc(r.name||r.item)}<div class="sub">لوط <span class="num">${esc(r.lot||"—")}</span></div></td><td class="num">${fmt2(r.issued||0)}</td><td class="num">${fmt2(r.used||0)}</td><td class="num">${fmt2(r.ret||0)}</td><td class="num">${r.adj?fmt2(r.adj):"—"}</td>
         <td class="num"><b>${fmt2(r.bal)}</b>${+r.bal<0?` <span class="chip st-returned">سالب</span>`:""}</td>
         <td>${r.inuse?`<span class="chip so-approved">على الأمر الحالي</span>`:+r.bal>0.5?`<span class="chip st-returned">مش على الأمر الحالي</span>`:""}${can&&+r.bal>0.05&&r.lot?`<div class="row" style="gap:4px;margin-top:4px"><input type="number" class="ymrk" inputmode="decimal" placeholder="وزن الراجع" style="width:96px"><button class="btn sm" data-ret>رجّع للمخزن</button></div>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<div class="sub">مفيش غزل متسجل على الماكينة دي لسه.</div>`}<div class="ymm2"></div></section>`).join(""):`<div class="state"><strong>مفيش غزل على الماكينات لسه</strong></div>`}</div>`;
-  $("#ymq").oninput=e=>{ const t=norm(e.target.value).split(" ").filter(Boolean); box.querySelectorAll(".ymc").forEach(c=>c.hidden=!t.every(w=>c.dataset.key.includes(w))); };
+  $("#ymq").oninput=e=>{ const t=norm(e.target.value).split(" ").filter(Boolean); box.querySelectorAll(".ymc").forEach(c=>c.hidden=!t.every(w=>wHit(c.dataset.key,w))); };
   $("#yml").onclick=async e=>{ const b=e.target.closest("[data-ret]"); if(!b) return; const tr=b.closest("tr"), msg=tr.closest(".ymc").querySelector(".ymm2"), kg=+tr.querySelector(".ymrk").value;
     if(!(kg>0)) return msg.innerHTML=`<div class="msg err">اكتب وزن الغزل الراجع بعد ما يتوزن.</div>`; busyBtn(b,true);
     try{ const x=await rpc("fx_mwip_return",{p_machine:tr.dataset.m,p_item:tr.dataset.item,p_lot:tr.dataset.lot,p_kg:kg,p_note:null}); toast(`اتسجل المرتجع ${x.doc} واتخصم من الماكينة · مستني استلام المخزن`); ymBal(box); }
@@ -6985,7 +7009,7 @@ function cfColorSheet(g){ if(!g) return;
 }
 function cfColorsList(){ const m=new Map(); S.stock.rows.forEach(r=>{ if(r.av<0.5) return; let x=m.get(r.ck); if(!x){ x={ck:r.ck,cn:r.cn,kg:0}; m.set(r.ck,x); } x.kg+=r.av; }); return [...m.values()].sort((a,b)=>b.kg-a.kg); }
 function cfPrintPicker(){ const el=$("#cfprint"); const all=cfColorsList(); const done=all.filter(x=>S.prints[x.ck]).length;
-  const draw=()=>{ const t=norm($("#cfpq").value).split(" ").filter(Boolean); const rows=all.filter(x=>t.every(w=>norm(x.cn+" "+x.ck).includes(w))).filter(x=>!$("#cfpn").checked||!S.prints[x.ck]).slice(0,40);
+  const draw=()=>{ const t=norm($("#cfpq").value).split(" ").filter(Boolean); const rows=all.filter(x=>t.every(w=>wHit(norm(x.cn+" "+x.ck),w))).filter(x=>!$("#cfpn").checked||!S.prints[x.ck]).slice(0,40);
     $("#cfpl").innerHTML=rows.map(x=>{ const ref=colorRef(x.ck,x.cn); return `<button type="button" class="cf-r ${S.cf.pick&&S.cf.pick.ck===x.ck?"on":""}" data-ck="${esc(x.ck)}"><span class="cf-sw" style="background:${ref?CM.hex(ref.lab):"transparent"}"></span><span class="grow">${esc(x.cn||"بدون لون")} ${!x.ck.startsWith("N:")?`<span class="num sub">${esc(x.ck)}</span>`:""}</span>${S.prints[x.ck]?`<span class="chip f">✓ ليه بصمة</span>`:""}<b class="num">${fmt(x.kg)}</b></button>`; }).join("")||`<div class="state">مفيش لون كده</div>`;
     $("#cfpl").querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>{ S.cf.pick=all.find(x=>x.ck===b.dataset.ck); draw(); $("#cfpsel").innerHTML=`اللون المختار: <b>${esc(S.cf.pick.cn)}</b> — صوّره تحت`; if(S.cf.lab) cfPrintSave(); }); };
   el.innerHTML=`<section class="card pad stack"><div class="row" style="justify-content:space-between"><b>اختار اللون من المخزن</b><span class="sub"><span class="num">${done}</span> من <span class="num">${all.length}</span> لون ليهم بصمة</span></div>
@@ -7807,7 +7831,7 @@ async function soResSheet(x,o,rem,done){
    <div class="card top-list" id="rl"></div>
    <label><span>الكمية (كجم)</span><input type="number" inputmode="decimal" id="rqq" value="${rem||""}"></label><div id="rm"></div>
    <div class="row"><button class="btn primary grow" id="rgo" disabled>احجز</button></div>`);
-  const draw=()=>{ const t=norm(($("#rq")||{}).value||"").split(" ").filter(Boolean); const L=rows.filter(r=>t.every(w=>r.k.includes(w))).slice(0,60);
+  const draw=()=>{ const t=norm(($("#rq")||{}).value||"").split(" ").filter(Boolean); const L=rows.filter(r=>t.every(w=>wHit(r.k,w))).slice(0,60);
     $("#rl").innerHTML=L.length?L.map(r=>`<div class="row-i click ${pick===r?"sel":""}" data-k="${esc(r.ckey)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(r.color||"")}${r.m?` <span class="chip so-approved">قريب من المطلوب</span>`:""}</div><div class="m">كود <span class="num">${esc(r.ckey)}</span> · ${r.pieces} توب · الرصيد <span class="num">${fmt2(r.total)}</span></div></div><div class="a"><b class="num">${fmt2(r.free)}</b><small>متاح</small></div></div>`).join(""):`<div class="state"><strong>مفيش رصيد متاح من الصنف ده</strong><br>تقدر تطلب تشغيل بدل الحجز.</div>`;
     $("#rl").querySelectorAll("[data-k]").forEach(el=>el.onclick=()=>{ pick=rows.find(r=>r.ckey===el.dataset.k); const q=$("#rqq"); if(+q.value>pick.free) q.value=Math.floor(pick.free*10)/10; $("#rgo").disabled=false; $("#rgo").textContent="احجز "+(pick.color||pick.ckey); draw(); }); };
   draw(); if($("#rq")) $("#rq").oninput=draw;
@@ -8403,7 +8427,7 @@ function picker(container, items, label, placeholder, onPick, recent, initial){
       box.hidden=false; box.innerHTML=`<div class="sub" style="padding:6px 12px">آخر العملاء</div>`+rc.map(x=>`<button type="button" data-i="${items.indexOf(x)}">${esc(label(x))}</button>`).join(""); };
     inp.onfocus=()=>{ if(!inp.value.trim()) showRecent(); };
     inp.oninput=()=>{const t=norm(inp.value).split(" ").filter(Boolean); if(!t.length){showRecent();return}
-      const fq=norm(inp.value); const hits=items.filter(x=>t.every(w=>x.key.includes(w))).map((x,i)=>[x,norm(label(x)).includes(fq)?0:1,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(a=>a[0]).slice(0,30);
+      const fq=norm(inp.value); const hits=items.filter(x=>t.every(w=>wHit(x.key,w))).map((x,i)=>[x,norm(label(x)).includes(fq)?0:1,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(a=>a[0]).slice(0,30);
       box.hidden=false; box.innerHTML=hits.length?hits.map((x,i)=>`<button type="button" data-i="${items.indexOf(x)}">${esc(label(x))}</button>`).join(""):`<div class="sub" style="padding:8px 12px">مفيش نتيجة</div>`; };
     box.onclick=e=>{const b=e.target.closest("button");if(!b)return;picked=items[+b.dataset.i];onPick(picked);draw()};
   };
@@ -8913,7 +8937,7 @@ async function bCustomers(box){
   box.innerHTML = toolbar("ابحث باسم العميل أو الكود","عميل جديد", flagBtn(fixN)) + `<div class="card" id="blist"></div><div id="bmore"></div>`;
   const draw=()=>{
     const t=norm(S.bQ).split(" ").filter(Boolean);
-    const f=rows.filter(r=>t.every(w=>r.key.includes(w)) && (!S.bFlag || r.tmp||NEEDS_FIX(r.note)||r.name==="حذف"));
+    const f=rows.filter(r=>t.every(w=>wHit(r.key,w)) && (!S.bFlag || r.tmp||NEEDS_FIX(r.note)||r.name==="حذف"));
     $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} عميل`;
     $("#blist").innerHTML = f.length ? f.slice(0,S.bLimit).map(r=>`<div class="mrow click" data-code="${esc(r.code)}" role="button" tabindex="0">
       <div class="mid"><div class="t">${esc(r.name)} ${cd(r.code)}</div>
@@ -8956,7 +8980,7 @@ async function bSuppliers(box){
   const rows=list.map(([code,name,type,note])=>({code,name,type,note,key:norm(code+" "+name+" "+type)}));
   box.innerHTML = toolbar("ابحث باسم المورد أو النوع","مورد جديد") + `<div class="stack" id="blist"></div>`;
   const draw=()=>{
-    const t=norm(S.bQ).split(" ").filter(Boolean); const f=rows.filter(r=>t.every(w=>r.key.includes(w)));
+    const t=norm(S.bQ).split(" ").filter(Boolean); const f=rows.filter(r=>t.every(w=>wHit(r.key,w)));
     $("#bcnt").textContent=`${f.length} مورد`;
     const groups={}; f.forEach(r=>(groups[r.type]=groups[r.type]||[]).push(r));
     $("#blist").innerHTML = Object.keys(groups).length ? Object.entries(groups).map(([type,items])=>`<section class="card"><div class="ghead">${esc(type)} <span class="sub">${items.length}</span></div>
@@ -8991,7 +9015,7 @@ async function bMaterials(box){
   const rows=list.map(([code,name,n,fam])=>({code,name,n,fam:fam||"",key:norm(code+" "+name+" "+(fam||""))}));
   box.innerHTML = toolbar("ابحث باسم الخامة أو الكود","خامة جديدة") + `<div class="card" id="blist"></div><div id="bmore"></div>`;
   const draw=()=>{
-    const t=norm(S.bQ).split(" ").filter(Boolean); const f=rows.filter(r=>t.every(w=>r.key.includes(w)));
+    const t=norm(S.bQ).split(" ").filter(Boolean); const f=rows.filter(r=>t.every(w=>wHit(r.key,w)));
     $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} خامة`;
     $("#blist").innerHTML = f.length ? f.slice(0,S.bLimit).map(r=>`<div class="mrow click" data-code="${esc(r.code)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(r.name)} ${cd(r.code)}</div><div class="m">${r.fam?`<span class="chip f">${esc(r.fam)}</span> `:""}<span>${r.n} إصدار</span></div></div>
       <div class="actions"><button class="btn sm" data-specs>المواصفات</button>${isAdmin()?`<button class="btn sm" data-edit>تعديل</button>`:""}</div></div>`).join("") : `<div class="state"><strong>مفيش نتايج</strong></div>`;
@@ -9060,7 +9084,7 @@ async function bCoding(box){
     const mtc={}; base.forEach(m=>{ if(m.mtype) mtc[m.mtype]=(mtc[m.mtype]||0)+1; });
     $("#cmt").innerHTML=`<button data-k="" aria-pressed="${!S.cMt}">كل الماكينات</button>`+MTYPES.filter(x=>mtc[x]).concat(Object.keys(mtc).filter(x=>!MTYPES.includes(x))).map(x=>`<button data-k="${esc(x)}" aria-pressed="${S.cMt===x}">${esc(x)} <span class="num">${mtc[x]}</span></button>`).join("");
     const t=norm(S.bQ).split(" ").filter(Boolean);
-    const f=base.filter(m=>(!S.cMt||m.mtype===S.cMt)&&t.every(w=>m.key.includes(w)));
+    const f=base.filter(m=>(!S.cMt||m.mtype===S.cMt)&&t.every(w=>wHit(m.key,w)));
     $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} خامة`;
     $("#clist").innerHTML=f.length?f.slice(0,S.bLimit).map(m=>{ const open=S.cOpen===m.code; const sc={}; m.vers.forEach(v=>{ const k=seasonLbl(v.season)||"—"; sc[k]=(sc[k]||0)+1; });
       return `<div class="card pad mcard" data-m="${esc(m.code)}"><div class="mh" data-tog role="button" tabindex="0"><div class="grow"><div class="t">${esc(m.name)} ${cd(m.code)}</div>
@@ -9118,7 +9142,7 @@ async function bMachines(box){
     const base=all.filter(m=>!S.mDept||m.dept===S.mDept); const tc={}; base.forEach(m=>tc[m.type]=(tc[m.type]||0)+1);
     $("#mtype").innerHTML=`<button data-k="" aria-pressed="${!S.mType&&!S.mIss}">الكل</button>`+MTYPES.filter(t=>tc[t]).map(t=>`<button data-k="${esc(t)}" aria-pressed="${S.mType===t}">${esc(t)} <span class="num">${tc[t]}</span></button>`).join("")+(nIss?`<button data-iss aria-pressed="${S.mIss}">⚠️ بياناتها ناقصة <span class="num">${base.filter(m=>m.issues.length).length}</span></button>`:"");
     const t=norm(S.bQ).split(" ").filter(Boolean);
-    const f=base.filter(m=>(!S.mType||m.type===S.mType)&&(!S.mIss||m.issues.length)&&t.every(w=>m.key.includes(w)));
+    const f=base.filter(m=>(!S.mType||m.type===S.mType)&&(!S.mIss||m.issues.length)&&t.every(w=>wHit(m.key,w)));
     $("#bcnt").textContent=`${f.length} ماكينة`;
     $("#mlist").innerHTML=f.length?f.map(m=>{ const c=m.cur, nm=(M.matCounts||{})[m.type]||0;
       return `<div class="card pad mcard click" data-mc="${esc(m.code)}" role="button" tabindex="0"><div class="mh"><div class="grow"><div class="t">${esc(m.name)} ${cd(m.code)}</div>
@@ -9147,7 +9171,7 @@ async function openMachine(code){
    <div class="card top-list" id="mml"></div>
    <div id="mmsg"></div>
    <div class="row">${M.can?`<button class="btn primary grow" id="medit">تعديل البيانات</button>`:""}<button class="btn" onclick="closeSheet()">قفل</button></div>`);
-  const draw=()=>{ const t=norm(q).split(" ").filter(Boolean); const f=mats.filter(x=>t.every(w=>x.key.includes(w))).slice(0,80);
+  const draw=()=>{ const t=norm(q).split(" ").filter(Boolean); const f=mats.filter(x=>t.every(w=>wHit(x.key,w))).slice(0,80);
     $("#mml").innerHTML=f.length?f.map(x=>`<div class="row-i click" data-mat="${esc(x.code)}" role="button" tabindex="0"><div class="mid"><div class="t">${esc(x.name)} ${cd(x.code)}</div><div class="m">${x.vers.length} إصدار${x.fam?` · ${esc(x.fam)}`:""}</div></div><span class="chev">‹</span></div>`).join("")+(mats.length>80&&!t.length?`<div class="sub pad">… واكتب في البحث للباقي</div>`:""):`<div class="state"><strong>مفيش خامات من النوع ده</strong></div>`; };
   draw(); if($("#mmq")) $("#mmq").oninput=e=>{ q=e.target.value; draw(); };
   $("#mml").onclick=e=>{ const r=e.target.closest("[data-mat]"); if(!r) return; closeAllSheets(); S.bTab="coding"; S.bQ=r.dataset.mat; S.cOpen=r.dataset.mat; S.cDept=""; S.cMt=""; goTab("basics",true); };
@@ -9184,7 +9208,7 @@ async function bSpecs(box){
      (S.bMat?`<button class="pill" id="bmat" aria-pressed="true">خامة ${esc(S.bMat)} ✕</button>`:"")+flagBtn(fixN), cod.can) + `<div class="card" id="blist"></div><div id="bmore"></div>`;
   const draw=()=>{
     const t=norm(S.bQ).split(" ").filter(Boolean);
-    const f=rows.filter(r=>(!S.bMat||r.mat===S.bMat)&&(!S.bFlag||NEEDS_FIX(r.note))&&t.every(w=>r.key.includes(w)));
+    const f=rows.filter(r=>(!S.bMat||r.mat===S.bMat)&&(!S.bFlag||NEEDS_FIX(r.note))&&t.every(w=>wHit(r.key,w)));
     $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} مواصفة`;
     $("#blist").innerHTML = f.length ? f.slice(0,S.bLimit).map(r=>`<div class="mrow" data-code="${esc(r.code)}" role="button" tabindex="0">
       <div class="mid"><div class="t">${esc(r.name)} ${cd(r.code)}${r.season?` <span class="chip s">${esc(r.season)}</span>`:""}</div>
@@ -9649,7 +9673,7 @@ function yStock(box){
   if($("#yneed")) $("#yneed").onclick=()=>{ S.yNeed=!S.yNeed; yStock(box); };
   const draw=()=>{
     const t=norm(S.yQ).split(" ").filter(Boolean);
-    const list=all.filter(i=>(!S.yFam||String(i.f)===String(S.yFam))&&t.every(w=>i.key.includes(w))&&(i.main+i.out>0.0005||t.length)&&(!S.yNeed||i.lots.some(l=>l.need)));
+    const list=all.filter(i=>(!S.yFam||String(i.f)===String(S.yFam))&&t.every(w=>wHit(i.key,w))&&(i.main+i.out>0.0005||t.length)&&(!S.yNeed||i.lots.some(l=>l.need)));
     const fq=norm(S.yQ); if(fq){ const ex=list.filter(i=>norm(i.name).includes(fq)||norm(i.code).includes(fq)); if(ex.length) list.splice(0,list.length,...ex); }
     if(!S.yFam&&!t.length&&!S.yNeed){
       $("#ylist").innerHTML=`<div class="fgrid">${Object.entries(Y.fam).map(([f,n])=>{ const its=all.filter(i=>String(i.f)===f&&i.main+i.out>0.0005);
@@ -10034,7 +10058,7 @@ function dOrders(box){
   box.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>dForm(null,{ready:RD.find(w=>String(w.id)===b.dataset.shape)}));
   const draw=()=>{
     const t=norm(S.dQ).split(" ").filter(Boolean);
-    const list=all.filter(o=>(S.dF==="dsim"?isSim(o):S.dF==="miss"?dGaps(o).length>0:S.dF==="open"?dOpen(o):S.dF==="done"?o.stage==="received":S.dF==="all"?true:o.stage===S.dF)&&(!S.dDh||o.dh===S.dDh)&&t.every(w=>o.key.includes(w)));
+    const list=all.filter(o=>(S.dF==="dsim"?isSim(o):S.dF==="miss"?dGaps(o).length>0:S.dF==="open"?dOpen(o):S.dF==="done"?o.stage==="received":S.dF==="all"?true:o.stage===S.dF)&&(!S.dDh||o.dh===S.dDh)&&t.every(w=>wHit(o.key,w)));
     if(!list.length){ $("#dlist").innerHTML=`<div class="state"><strong>مفيش أوامر</strong>${S.dF!=="all"?`<div class="sub">جرّب «الكل»</div>`:""}</div>`; return; }
     $("#dlist").innerHTML=`<section class="tklist">${list.slice(0,200).map(o=>{ const s=dSent(o), r=dRecv(o), cust=[...new Set((o.parts||[]).map(p=>p.cust_name).filter(Boolean))];
       return `<div class="row-i click dtk" data-ds="${esc(o.stage)}" data-id="${o.id}" role="button" tabindex="0"><div class="mid">
@@ -10647,7 +10671,7 @@ async function bColors(box){
      `<button class="pill" id="bflag" aria-pressed="${S.bFlag}">بدون Pantone (${noImg})</button>`) + `<div class="cgrid" id="blist"></div><div id="bmore"></div>`;
   const draw=()=>{
     const t=norm(S.bQ).split(" ").filter(Boolean);
-    const f=rows.filter(r=>(!S.bFlag||!r.tcx)&&t.every(w=>r.key.includes(w))).sort((a,b)=>b.kg-a.kg);
+    const f=rows.filter(r=>(!S.bFlag||!r.tcx)&&t.every(w=>wHit(r.key,w))).sort((a,b)=>b.kg-a.kg);
     $("#bcnt").textContent=`${f.length.toLocaleString("en-US")} لون`;
     $("#blist").innerHTML=f.length?f.slice(0,S.bLimit).map(r=>`<button class="ccard" data-code="${esc(r.code)}">
       ${colorTile(r)}
