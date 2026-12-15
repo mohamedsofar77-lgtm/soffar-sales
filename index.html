@@ -908,6 +908,7 @@ nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:-4
 .tklist .row-i.dtk[data-ds="received"]::before{background:var(--ok)}
 .tklist .row-i.dtk[data-ds="requested"]::before,.tklist .row-i.dtk[data-ds="labdip"]::before{background:var(--gold)}
 .tklist .row-i.dtk .a{border-right:1px dashed var(--line);padding-right:12px}
+.dtk .t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.6}
 .dtk .m{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.7}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{background:#1d3a78}}
 :root[data-theme="dark"] .logo{background:#1d3a78}
@@ -1143,7 +1144,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215134509";
+const APP_VERSION = "20261215142253";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -10029,7 +10030,7 @@ function dOrders(box){
     if(!list.length){ $("#dlist").innerHTML=`<div class="state"><strong>مفيش أوامر</strong>${S.dF!=="all"?`<div class="sub">جرّب «الكل»</div>`:""}</div>`; return; }
     $("#dlist").innerHTML=`<section class="tklist">${list.slice(0,200).map(o=>{ const s=dSent(o), r=dRecv(o), cust=[...new Set((o.parts||[]).map(p=>p.cust_name).filter(Boolean))];
       return `<div class="row-i click dtk" data-ds="${esc(o.stage)}" data-id="${o.id}" role="button" tabindex="0"><div class="mid">
-        <div class="t"><span class="num codev">${esc(dTitle(o))}</span> ${o.batch?`<span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(o.batch)}</span> · `:""}<b>${esc(o.cname||(o.wash?"غسيل":"من غير لون"))}</b>${o.ccode?` <span class="sub num" style="direction:ltr;unicode-bidi:isolate">${esc(o.ccode)}</span>`:""}</div>
+        <div class="t"><span class="num codev">${esc(dTitle(o))}</span> ${o.batch?`<span class="num" style="direction:ltr;unicode-bidi:isolate">${esc(o.batch)}</span> · `:""}<b>${esc(o.cname||(o.wash?"غسيل":"من غير لون"))}</b>${o.ccode?` <span class="sub num" style="direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow-wrap:anywhere">${esc(o.ccode)}</span>`:""}</div>
         <div class="m">${dStChip(o.stage)} ${esc(o.dh_name||"لسه من غير مصبغة")} · ${cust.length?esc(cust.join("، ")):"—"} · ${(o.parts||[]).length} صنف${o.overdue?` · <span class="badc">متأخر</span>`:""}${o.opening?` <span class="chip s">رصيد أول</span>`:""}${isSim(o)?` <span class="chip dsimc">محاكاة</span>`:""}${dGaps(o).length?` <span class="chip dmiss">ناقص ${dGaps(o).length}: ${esc(dGaps(o).slice(0,3).join("، "))}${dGaps(o).length>3?"…":""}</span>`:""}</div></div>
         <div class="a"><b class="num">${kg2(s)}</b><small> كجم</small>${r>0?`<div class="sub num">اتستلم ${kg2(r)}</div>`:""}</div><span class="chev">‹</span></div>`; }).join("")}</section>${list.length>200?`<div class="sub">بيعرض أول 200 من ${list.length}. استخدم البحث.</div>`:""}`;
     $("#dlist").querySelectorAll("[data-id]").forEach(r=>r.onclick=()=>openDye(+r.dataset.id));
