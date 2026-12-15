@@ -1143,7 +1143,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215121107";
+const APP_VERSION = "20261215123343";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1463,7 +1463,7 @@ function allSections(role){
   if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
-  if(SIM){ L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role!=="viewer") L.push(["coding","تكويد جديد",ICONS.new,"المشتريات"]); if(role==="admin"||["import_desk","ybuy_head","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
+  if(SIM){ if(role==="admin"||dp==="accounts_head") L.push(["acchq","مكتب رئيس الحسابات",ICONS.user,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)) L.push(["ctree","شجرة العملاء",ICONS.grid,"إدارة الحسابات"],["costing","التكاليف",ICONS.chart,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)||["import_desk","ybuy_head"].includes(dp)) L.push(["stree","شجرة الموردين",ICONS.grid,"إدارة الحسابات"]); L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role!=="viewer") L.push(["coding","تكويد جديد",ICONS.new,"المشتريات"]); if(role==="admin"||["import_desk","ybuy_head","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
   if(SIM&&IN_CLAUDE()&&role==="admin"&&(!dp||["management","followup","factory_manager"].includes(dp))) L.push(["sup","🔒 حسابات الموردين والبنوك",ICONS.chart,"الموردين"]);
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
@@ -1513,11 +1513,11 @@ const DEPTS=[
  {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
   steps:[["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
   tip:"ابعت للمصبغة الكمية كلها من نفس اللوط عشان اللون يطلع واحد."},
- {id:"purch",n:"المشتريات",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"طلبات الاحتياج وأوامر الشراء والكتالوج",
-  steps:[["preq","طلبات الاحتياج","أي قسم يطلب اللي محتاجه"],["pur","لوحة رئيس المشتريات","القرار وأوامر الشراء والاستلام والفاتورة"],["pcat","كتالوج مستلزمات التشغيل","زيوت ونظافة وتغليف ومطبوعات"],["coding","تكويد جديد","موردين وعملاء جدد بكود مؤقت لحد التكويد"]],
-  tip:"الطلب بيطلع من نقص حقيقي: عجز غزل أو قطعة غيار مش موجودة."},
+ {id:"acc",n:"إدارة الحسابات",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"التكويد وشجرة العملاء والموردين والحسابات والتكاليف والمشتريات",
+  steps:[["acchq","مكتب رئيس الحسابات","التكويد ومراجعته وصلاحيات الأقسام وسلاسل الأكواد"],["ctree","شجرة العملاء","العملاء بالمستويات والأكواد والأرصدة"],["stree","شجرة الموردين","محلي حسب النوع واستيراد حسب البلد"],["ar","حسابات العملاء","المديونيات والتحصيل والشيكات"],["costing","التكاليف","أوامر البيع اللي مستنية تكاليف"],["preq","طلبات الاحتياج","أي قسم يطلب اللي محتاجه"],["pur","لوحة رئيس المشتريات","القرار وأوامر الشراء والاستلام والفاتورة"],["ybuy","شراء الغزل","طلبات التخطيط وأوامر الغزل والاستيراد"],["pcat","كتالوج مستلزمات التشغيل","زيوت ونظافة وتغليف ومطبوعات"],["coding","تكويد جديد","موردين وعملاء جدد بكود مؤقت لحد التكويد"]],
+  tip:"أي عميل أو مورد جديد بياخد كود مؤقت لحد ما يتكوّد، وأي كود من غير رئيس الحسابات بيتراجع عنده."},
  {id:"supp",n:"الموردين",c:"#854F0B",t:"#FAEEDA",d:"#633806",lead:"الغزل والمصابغ والتريكو الخارجي",
-  steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"],["ybuy","شراء الغزل","طلبات التخطيط وأوامر الغزل والاستيراد"],["sup","🔒 حسابات الموردين والبنوك","ليك إنت بس: حساب الموردين، البنوك والتسهيلات، الشيكات والتحويلات والنقدية"]],
+  steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"],["sup","🔒 حسابات الموردين والبنوك","ليك إنت بس: حساب الموردين، البنوك والتسهيلات، الشيكات والتحويلات والنقدية"]],
   tip:"قارن اللوط الجديد بالقديم قبل ما تحجزه لأمر شغّال."},
  {id:"gen",n:"صفحات عامة",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"التقارير والتنبيهات والأساسيات ودليل التشغيل",
   steps:[["home","لوحة المتابعة","الصورة العامة للمصنع"],["reports","التقارير","تقارير كل الأقسام"],["inbox","التنبيهات والتحويلات","الرسايل بين الأقسام"],["basics","الأساسيات والتكويد","الخامات والمواصفات والماكينات"],["guide","دليل التشغيل","شرح كل شاشة"],["fix","تصحيح البيانات","مفتوح مؤقتًا"],["simx","ملاحظات المحاكاة","مؤشرات وملاحظات التجويد"]],
@@ -5618,6 +5618,112 @@ function custCodeSheet(c,next){
   $("#cc_s").onclick=async()=>{ try{ const r=await rpc("fx_customer_code_new",{p_old:c.code,p_code:$("#cc_c").value,p_limit:+$("#cc_l").value||0,p_days:+$("#cc_d").value||0}); toast(`اتكوّد ${r.code}`); closeAllSheets(); viewCoding(); }catch(e){ toast(codErr(e),true); } };
 }
 
+/* ============ إدارة الحسابات: مكتب رئيس الحسابات + شجرة العملاء + شجرة الموردين (محاكاة) ============ */
+const CODE_K={customer:"عملاء",local:"موردين محليين",import:"موردين استيراد"};
+function accCss(){ if(document.getElementById("acc-css")) return; const st=document.createElement("style"); st.id="acc-css"; st.textContent=`
+.tr-node{border:1px solid var(--line,#e3e1da);border-radius:12px;margin:8px 0;background:var(--card,#fff)}
+.tr-node>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700}
+.tr-node>summary::-webkit-details-marker{display:none}
+.tr-node>summary .tr-c{margin-inline-start:auto;display:flex;gap:10px;align-items:center;font-weight:600;font-size:13px;color:var(--muted,#666)}
+.tr-node>summary .tr-a{transition:transform .2s}.tr-node[open]>summary .tr-a{transform:rotate(-90deg)}
+.tr-in{padding:0 10px 10px}.tr-node .tr-node{margin:6px 0;background:transparent}
+.tr-leaf{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 10px;border-top:1px dashed var(--line,#e3e1da);cursor:pointer}
+.tr-leaf:hover{background:rgba(0,0,0,.03)}.tr-leaf .n{min-width:0;overflow:hidden;text-overflow:ellipsis}.tr-leaf .m{font-size:12px;color:var(--muted,#666)}
+.tr-code{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted,#666)}
+.pm-tb td,.pm-tb th{text-align:center}.pm-tb td:first-child,.pm-tb th:first-child{text-align:right}
+.pm-tb input{width:22px;height:22px}
+`; document.head.appendChild(st); }
+function accErr(e){ const m=String(e&&e.message||e||""); return /already_done/.test(m)?"الكود ده اتراجع خلاص":/not_allowed/.test(m)?"الصفحة دي لرئيس قسم الحسابات":codErr(e); }
+
+/* ---------- مكتب رئيس الحسابات ---------- */
+async function viewAccOffice(){
+  navRecord(); extCss(); accCss(); const v=$("#view"), t=S.aoTab||"review";
+  v.innerHTML=header("مكتب رئيس الحسابات",refreshBtn())+`<div class="sub">التكويد في البرنامج كله من هنا: بتكوّد، وبتراجع الأكواد اللي اتدّت من غيرك، وبتدّي صلاحيات التكويد للأقسام، وبتحدد سلاسل الأكواد.</div><div id="ao_k"></div><div class="qd-tabs ex-tabs" id="ao_t"></div><div id="ao_b"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewAccOffice();
+  let d; try{ d=await rpc("fx_acc_office"); }catch(e){ $("#ao_b").innerHTML=`<div class="msg err">${esc(accErr(e))}</div>`; return; } S.aoD=d;
+  const R=d.review||[];
+  $("#ao_k").innerHTML=`<div class="tk-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${extK("",R.length,"كود مستني مراجعتك")}${extK("",d.pending_sup,"مورد مستني تكويد")}${extK("",d.pending_cust,"عميل مستني تكويد")}${extK("",(d.perms||[]).length,"صلاحية مدّية لأقسام")}</div>`;
+  const T=[["review",`مراجعة التكويد${R.length?` (${R.length})`:""}`],["code",`التكويد${(+d.pending_sup+ +d.pending_cust)?` (${+d.pending_sup+ +d.pending_cust})`:""}`],["perms","الصلاحيات"],["series","سلاسل الأكواد"],["log","السجل"]];
+  $("#ao_t").innerHTML=T.map(([k,l])=>`<button class="${t===k?"on":""}" data-at="${k}">${l}</button>`).join("");
+  $("#ao_t").querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{ if(b.dataset.at==="code"){ S.cdTab="sup"; goTab("coding"); return; } S.aoTab=b.dataset.at; viewAccOffice(); });
+  const box=$("#ao_b");
+  if(t==="review"){
+    box.innerHTML=`<div class="ex-note">الأكواد دي اتدّت من حد عنده صلاحية، وبقت شغالة على طول. إنت بتقبلها أو تعدّلها أو ترفضها، واللي كوّد بيتبلّغ.</div>`+(R.length?`<div class="tk-grid">${R.map(x=>tkt({pal:x.k==="cust"?["#A32D2D","#FCEBEB","#791F1F"]:x.origin==="import"?["#185FA5","#E6F1FB","#0C447C"]:["#BA7517","#FAEEDA","#633806"],no:esc(x.name),st:`<span class="num">${esc(x.code)}</span>`,
+      chips:[[x.k==="cust"?"عميل":x.origin==="import"?"مورد استيراد":"مورد محلي","#F1EFE8","#444441"],...(x.kind?[[esc(SUPK_AR[x.kind]||x.kind),"#F1EFE8","#444441"]]:[])],
+      nums:[[`<span class="num">${esc(x.old||"")}</span>`,"الكود المؤقت"],[esc(x.by||""),"كوّده"]],next:`${dt(x.at)} · <b>مستني مراجعتك</b>`,attrs:`data-rv="${esc(x.k)}|${esc(x.code)}" role="button" tabindex="0"`})).join("")}</div>`:`<div class="state"><strong>مفيش أكواد مستنية مراجعتك</strong></div>`);
+    box.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{ const [k,c]=b.dataset.rv.split("|"); accReviewSheet(R.find(x=>x.k===k&&x.code===c)); }); return; }
+  if(t==="perms"){ const P=new Set((d.perms||[]).map(p=>p.dept+"|"+p.kind));
+    box.innerHTML=`<div class="ex-note">علّم على القسم اللي يقدر يكوّد. رئيس الحسابات بيكوّد كل الأنواع دايماً. أي كود بيدّيه قسم تاني بيجيلك في «مراجعة التكويد». الإدارة والمتابعة بيكوّدوا بصلاحية الإدارة.</div>
+     <div class="ex-tb pm-tb"><table><tr><th>القسم</th>${Object.values(CODE_K).map(l=>`<th>${l}</th>`).join("")}</tr>
+     <tr><td><b>رئيس قسم الحسابات</b></td>${Object.keys(CODE_K).map(()=>`<td>✓</td>`).join("")}</tr>
+     ${(d.depts||[]).map(x=>`<tr><td>${esc(x.name)}</td>${Object.keys(CODE_K).map(k=>["management","followup"].includes(x.code)?`<td>✓</td>`:`<td><input type="checkbox" data-pm="${esc(x.code)}|${k}" ${P.has(x.code+"|"+k)?"checked":""}></td>`).join("")}</tr>`).join("")}</table></div>`;
+    box.querySelectorAll("[data-pm]").forEach(i=>i.onchange=async()=>{ const [dp,k]=i.dataset.pm.split("|"); try{ await rpc("fx_code_perm_set",{p_dept:dp,p_kind:k,p_on:i.checked}); toast(i.checked?"الصلاحية اتدّت والقسم اتبلّغ":"الصلاحية اتشالت والقسم اتبلّغ"); }catch(e){ i.checked=!i.checked; toast(accErr(e),true); } }); return; }
+  if(t==="series"){
+    box.innerHTML=`<div class="ex-note">كل نوع ليه بداية كود وعدد خانات بعدها. البرنامج بيقترح الرقم اللي عليه الدور من السلسلة. السلاسل دي مؤقتة لحد ما شجرة الحسابات تترفع.</div>
+     <div class="ex-tb"><table><tr><th>النوع</th><th>بداية الكود</th><th>خانات الرقم</th><th>عدد المكوّد</th><th>اللي عليه الدور</th><th></th></tr>${(d.series||[]).map(s=>`<tr><td><b>${esc(s.label)}</b></td><td><input class="sr_p" data-k="${esc(s.kind)}" value="${esc(s.prefix)}" inputmode="numeric" style="width:130px"></td><td><input class="sr_g" data-k="${esc(s.kind)}" type="number" value="${s.digits}" style="width:60px"></td><td class="num">${fmt(s.n)}</td><td class="num">${esc(s.next||"")}</td><td><button class="btn sm" data-ss="${esc(s.kind)}">احفظ</button></td></tr>`).join("")}</table></div>`;
+    box.querySelectorAll("[data-ss]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.ss; try{ await rpc("fx_code_series_save",{p_kind:k,p_prefix:box.querySelector(`.sr_p[data-k="${k}"]`).value.trim(),p_digits:+box.querySelector(`.sr_g[data-k="${k}"]`).value}); toast("اتحفظ"); viewAccOffice(); }catch(e){ toast(accErr(e),true); } }); return; }
+  const RV=d.reviewed||[], PL=d.plog||[], ST={accepted:"اتقبل",rejected:"اترفض",pending:"مستني"};
+  box.innerHTML=`<h3 class="ex-sec">مراجعات آخر 60 يوم</h3>${RV.length?`<div class="ex-tb"><table><tr><th>الاسم</th><th>الكود</th><th>كوّده</th><th>القرار</th><th>ملاحظة</th><th>إمتى</th></tr>${RV.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${esc(x.code)}</td><td>${esc(x.by||"")}</td><td>${ST[x.st]||esc(x.st||"")}</td><td>${esc(x.note||"")}</td><td>${dt(x.at)}</td></tr>`).join("")}</table></div>`:`<div class="state">مفيش</div>`}
+   <h3 class="ex-sec">تغييرات الصلاحيات</h3>${PL.length?`<div class="ex-tb"><table><tr><th>القسم</th><th>النوع</th><th>التغيير</th><th>مين</th><th>إمتى</th></tr>${PL.map(x=>`<tr><td>${esc(x.dept||"")}</td><td>${CODE_K[x.kind]||esc(x.kind)}</td><td>${x.act==="grant"?"اتدّت":"اتشالت"}</td><td>${esc(x.by||"")}</td><td>${dt(x.at)}</td></tr>`).join("")}</table></div>`:`<div class="state">مفيش</div>`}`;
+}
+function accReviewSheet(x){
+  const sup=x.k==="sup";
+  sheet(`<h2 style="margin:0 0 4px">مراجعة كود ${esc(x.name)}</h2><div class="ex-note">${sup?(x.origin==="import"?"مورد استيراد":"مورد محلي"):"عميل"} · الكود <b class="num">${esc(x.code)}</b> بدل <span class="num">${esc(x.old||"")}</span> · كوّده ${esc(x.by||"")} · ${dt(x.at)}</div>
+   <div class="row" style="margin-top:8px;gap:8px"><button class="btn primary" id="rv_ok">اقبل الكود</button></div>
+   <h3 class="ex-sec">عدّل واقبل</h3><div class="ex-frm"><label>الكود<input id="rv_c" inputmode="numeric" value="${esc(x.code)}"></label><label style="grid-column:span 2">الاسم<input id="rv_n" value="${esc(x.name)}"></label>
+   ${sup?`<label>العملة<select id="rv_cu">${["EGP","USD","EUR"].map(c=>`<option ${x.currency===c?"selected":""}>${c}</option>`).join("")}</select></label>`:`<label>حد الائتمان ج<input id="rv_cr" type="number" value="${esc(x.credit??"")}"></label>`}<label>أيام السداد<input id="rv_d" type="number" value="${esc(x.pay_days??"")}"></label><button class="btn" id="rv_ed">عدّل واقبل</button></div>
+   <h3 class="ex-sec">ارفض</h3><div class="ex-frm"><label style="grid-column:span 2">السبب<input id="rv_r" placeholder="مكرر / بيانات ناقصة…"></label><label>دمج في كود موجود (اختياري)<input id="rv_t" inputmode="numeric"></label><button class="btn" id="rv_no" style="color:#a32d2d">ارفض</button></div>
+   <div class="ex-note">لو رفضت من غير دمج، ${sup?"المورد":"العميل"} بيرجع لكود مؤقت ويظهر تاني في التكويد. ولو كتبت كود موجود، كل حركاته بتتنقل عليه.</div>`);
+  const go=async(act,data)=>{ try{ await rpc("fx_code_review",{p_kind:x.k,p_code:x.code,p_act:act,p_data:data}); toast(act==="accept"?"اتقبل":act==="edit"?"اتعدّل واتقبل":"اترفض"); closeAllSheets(); viewAccOffice(); }catch(e){ toast(accErr(e),true); } };
+  $("#rv_ok").onclick=()=>go("accept",{});
+  $("#rv_ed").onclick=()=>go("edit",{code:$("#rv_c").value,name:$("#rv_n").value,pay_days:$("#rv_d").value,...(sup?{currency:$("#rv_cu").value}:{credit:$("#rv_cr").value})});
+  $("#rv_no").onclick=()=>{ if(!$("#rv_r").value.trim()) return toast("اكتب سبب الرفض",true); go("reject",{note:$("#rv_r").value,target:$("#rv_t").value.trim()}); };
+}
+
+/* ---------- الشجرتين ---------- */
+function trNode(title,items,extra,open,inner){ return `<details class="tr-node" ${open?"open":""}><summary><span class="tr-a">◂</span><span>${title}</span><span class="tr-c">${extra||""}<span>${fmt(items)}</span></span></summary><div class="tr-in">${inner}</div></details>`; }
+async function viewSTree(){
+  navRecord(); extCss(); accCss(); const v=$("#view");
+  v.innerHTML=header("شجرة الموردين",refreshBtn())+`<div class="sub">مؤقتاً: محلي حسب النوع واستيراد حسب البلد. هتتعدّل على شجرة الحسابات أول ما تترفع.</div><div class="row" style="gap:8px;margin:8px 0"><input id="st_q" placeholder="ابحث بالاسم أو الكود" style="flex:1 1 220px;min-width:0"></div><div id="st_b"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewSTree();
+  let d; try{ d=await rpc("fx_sup_tree"); }catch(e){ $("#st_b").innerHTML=`<div class="msg err">${esc(accErr(e))}</div>`; return; } S.stD=d;
+  const draw=()=>{ const q=norm($("#st_q").value||""); const L=(d.list||[]).filter(s=>!q||norm(s.name+" "+s.code).includes(q));
+    const bal=s=>{ const b=s.b||{}; return b.cur&&b.cur!=="EGP"?+b.bal_fc||0:+b.bal_egp||0; };
+    const sum=A=>d.bal?`<span class="num">${fmt(A.reduce((a,s)=>a+(+(s.b||{}).bal_egp||0),0))} ج</span>`:"";
+    const leaf=s=>`<div class="tr-leaf" data-sc="${esc(s.code)}"><div class="n"><b>${esc(s.name)}</b> <span class="tr-code">${esc(s.code)}</span>${s.review==="pending"?` <span class="ex-chip" style="background:#FAEEDA;color:#633806">مستني مراجعة</span>`:""}<div class="m">${esc(s.type||SUPK_AR[s.kind]||"")}${s.country?` · ${esc(s.country)}`:""} · ${esc(s.currency||"")}${s.pay_days?` · ${s.pay_days} يوم`:""}</div></div>${d.bal?`<span class="num">${fmt(bal(s))} ${esc((s.b||{}).cur||"")}</span>`:""}</div>`;
+    const grp=(A,key,lab)=>{ const M=new Map(); A.forEach(s=>{ const k=key(s)||"—"; if(!M.has(k)) M.set(k,[]); M.get(k).push(s); }); return [...M.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,X])=>trNode(esc(lab(k)),X.length,sum(X),!!q,X.map(leaf).join(""))).join(""); };
+    const coded=L.filter(s=>!s.is_new), nw=L.filter(s=>s.is_new), loc=coded.filter(s=>s.origin!=="import"), imp=coded.filter(s=>s.origin==="import");
+    $("#st_b").innerHTML=(L.length?"":`<div class="state">مفيش نتايج</div>`)
+      +(loc.length?trNode("موردين محليين",loc.length,sum(loc),true,grp(loc,s=>s.kind,k=>SUPK_AR[k]||k)):"")
+      +(imp.length?trNode("موردين استيراد",imp.length,sum(imp),true,grp(imp,s=>s.country,k=>k)):"")
+      +(nw.length?trNode("بكود مؤقت (مستني تكويد)",nw.length,"",!!q,nw.map(leaf).join("")):"");
+    $("#st_b").querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>supTreeCard((d.list||[]).find(s=>s.code===b.dataset.sc),d.bal)); };
+  $("#st_q").oninput=draw; draw();
+}
+async function supTreeCard(s,bal){
+  sheet(`<h2 style="margin:0 0 4px">${esc(s.name)}</h2><div class="ex-note"><span class="num">${esc(s.code)}</span> · ${s.origin==="import"?"استيراد":"محلي"} · ${esc(s.type||SUPK_AR[s.kind]||"")}${s.country?` · ${esc(s.country)}`:""} · ${esc(s.currency||"")}${s.pay_days?` · سداد ${s.pay_days} يوم`:""}${s.phone?` · <span class="num">${esc(s.phone)}</span>`:""}</div><div id="stc_b">${bal?`<div class="state">بيحمّل كشف الحساب…</div>`:""}</div>`);
+  if(!bal||s.is_new) { if($("#stc_b")) $("#stc_b").innerHTML=s.is_new?`<div class="msg">لسه بكود مؤقت.</div>`:""; return; }
+  try{ const r=await rpc("fx_sup_statement",{p_code:s.code}); const b=r.b||{}, A=r.aging||{}, L=r.lines||[]; if(!$("#stc_b")) return;
+    $("#stc_b").innerHTML=`<div class="tk-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${extK("",b.cur&&b.cur!=="EGP"?`${fmt(b.bal_fc)} ${esc(b.cur)}`:fmt(b.bal_egp),"الرصيد")}${extK("",fmt(b.overdue),"عدّى ميعاده")}${extK("",fmt(A.b30||0),"30–60 يوم")}${extK("",fmt((+A.b60||0)+(+A.b90||0)),"أكتر من 60 يوم")}</div>
+      <h3 class="ex-sec">كشف الحساب</h3>${L.length?`<div class="ex-tb"><table><tr><th>التاريخ</th><th>البيان</th><th>مدين / دائن ج</th><th>الرصيد ج</th></tr>${L.map(l=>`<tr><td>${esc(l.d||"")}</td><td>${esc(l.descr||"")}</td><td class="num">${fmt(l.egp)}</td><td class="num">${fmt(l.run)}</td></tr>`).join("")}</table></div>`:`<div class="state">مفيش حركات</div>`}`;
+  }catch(e){ if($("#stc_b")) $("#stc_b").innerHTML=`<div class="msg err">${esc(accErr(e))}</div>`; }
+}
+async function viewCTree(){
+  navRecord(); extCss(); accCss(); const v=$("#view");
+  v.innerHTML=header("شجرة العملاء",refreshBtn())+`<div class="sub">مؤقتاً: العملاء حسب المندوب. هتتعدّل على شجرة الحسابات أول ما تترفع.</div><div class="row" style="gap:8px;margin:8px 0"><input id="ct_q" placeholder="ابحث بالاسم أو الكود أو التليفون" style="flex:1 1 220px;min-width:0"></div><div id="ct_b"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewCTree();
+  let d, ar=null; try{ [d,ar]=await Promise.all([rpc("fx_cust_tree"),rpc("fx_ar_summary").catch(()=>null)]); }catch(e){ $("#ct_b").innerHTML=`<div class="msg err">${esc(accErr(e))}</div>`; return; }
+  const B=new Map(((ar&&ar.customers)||[]).map(c=>[c.code,+c.bal||0])), hasB=B.size>0;
+  const draw=()=>{ const q=norm($("#ct_q").value||""); const L=(d.list||[]).filter(c=>!q||norm(c.name+" "+c.code+" "+(c.phone||"")).includes(q));
+    const sum=A=>hasB?`<span class="num">${fmt(A.reduce((a,c)=>a+(B.get(c.code)||0),0))} ج</span>`:"";
+    const leaf=c=>`<div class="tr-leaf" data-cc="${esc(c.code)}"><div class="n"><b>${esc(c.name)}</b> <span class="tr-code">${esc(c.code)}</span>${c.review==="pending"?` <span class="ex-chip" style="background:#FAEEDA;color:#633806">مستني مراجعة</span>`:""}<div class="m">${c.area?esc(c.area)+" · ":""}حد ائتمان ${fmt(c.credit||0)} · ${c.days||0} يوم</div></div>${hasB?`<span class="num">${fmt(B.get(c.code)||0)}</span>`:""}</div>`;
+    const coded=L.filter(c=>!c.is_new), nw=L.filter(c=>c.is_new), M=new Map(); coded.forEach(c=>{ const k=c.sales||"من غير مندوب"; if(!M.has(k)) M.set(k,[]); M.get(k).push(c); });
+    $("#ct_b").innerHTML=(L.length?"":`<div class="state">مفيش نتايج</div>`)+(coded.length?trNode(`العملاء <span class="tr-code">${esc(d.series||"")}</span>`,coded.length,sum(coded),true,[...M.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,X])=>trNode(esc(k),X.length,sum(X),!!q,X.slice(0,400).map(leaf).join("")+(X.length>400?`<div class="sub">ابحث عشان توصل للباقي (${X.length-400})</div>`:""))).join("")):"")
+      +(nw.length?trNode("بكود مؤقت (مستني تكويد)",nw.length,"",!!q,nw.map(leaf).join("")):"");
+    $("#ct_b").querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>{ if(typeof isAcc==="function"&&isAcc()){ S.arCust=b.dataset.cc; goTab("ar"); } }); };
+  $("#ct_q").oninput=draw; draw();
+}
+
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
@@ -6146,7 +6252,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
@@ -10555,7 +10661,7 @@ async function ensureDepts(){ if(!S.depts) S.depts=await rpc("fx_departments")||
 function unreadCount(){ const ls=lastSeen(); const n=(S.inbox.notifications||[]).filter(x=>x.id>ls).length;
   const h=(S.inbox.handoffs||[]).filter(x=>x.to_dept===S.me.department&&x.status==="open").length; return n+h; }
 function paintBell(){ const n=unreadCount(); document.querySelectorAll(".bell-n").forEach(b=>{ b.textContent=n>99?"99+":n; b.hidden=!n; }); }
-function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn","newsup","newcust"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
+function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn","newsup","newcust","codereview"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
   L=L.filter(n=>n.id>seen).slice(0,3); if(!L.length) return; let box=document.getElementById("bign"); if(!box){ box=document.createElement("div"); box.id="bign"; document.body.appendChild(box); }
   const mark=id=>{ try{ localStorage.setItem("soffar_bign",String(Math.max(id,+localStorage.getItem("soffar_bign")||0))); }catch(e){} };
   box.innerHTML=L.map(n=>`<div class="bign ${n.level==="ok"?"ok":n.level==="warn"?"warn":""}" data-bn="${n.id}"><b>${esc(n.title)}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<small>${esc(n.dept_name||"")} · ${new Date(n.created_at).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}</small><div><button class="btn primary" data-bo="${esc(n.link_kind)}|${esc(n.link_id||"")}">افتح</button><button class="btn" data-bx>تمام</button></div></div>`).join("");
@@ -10638,6 +10744,7 @@ async function openLink(kind,id){
     if(kind==="pr"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="req"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="req"; goTab("pur"); } else goTab("preq"); return; }
     if(kind==="pay"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="pay"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="pay"; goTab("pur"); } else if(typeof supOK==="function"&&supOK()){ S.supTab="payreq"; goTab("sup"); } return; }
     if(kind==="yarn"){ goTab("yarn"); return; }
+    if(kind==="codereview"){ if(S.me&&(S.me.department==="accounts_head"||S.me.role==="admin")){ S.aoTab="review"; goTab("acchq"); } else { S.cdTab="done"; goTab("coding"); } return; }
     if(kind==="newsup"){ S.cdTab=/^NEWS-/.test(String(id))?"sup":"done"; goTab("coding"); return; }
     if(kind==="matdiv"){ matDivEdit(String(id)); return; }
     if(kind==="qc"&&(!id||S.me.department==="warehouse")){ S.qw=S.qw||{grade:"1",def:{}}; S.qw.tab=S.me.department==="warehouse"?"hand":"insp"; goTab("qcw"); return; }
