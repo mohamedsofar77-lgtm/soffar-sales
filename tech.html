@@ -220,6 +220,10 @@ button.kpi:hover{transform:translateY(-1px)}
 .swatch.f{background:var(--indigo-soft);color:var(--indigo)}
 .row-i .mid{flex:1;min-width:0}
 .row-i .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsbar{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 12px;padding:12px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#13284f,#1d3f7a);color:#fff;font:inherit;cursor:pointer;text-align:start;box-shadow:0 4px 14px rgba(19,40,79,.28)}
+.gsbar:hover{filter:brightness(1.08)}.gsbar:focus-visible{outline:3px solid #e0a800;outline-offset:2px}.gsbar .gsic{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);flex:none}.gsbar .gsic svg{width:20px;height:20px}
+.gsbar b{font-size:1.15rem;white-space:nowrap}.gsbar .gst{flex:1;min-width:0;opacity:.82;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsbar kbd{background:rgba(255,255,255,.18);border-radius:6px;padding:2px 8px;font-size:.78rem;font-family:inherit;white-space:nowrap}
+@media (max-width:640px){.gsbar kbd{display:none}.gsbar .gst{font-size:.8rem}}
 .gsh{font-size:.95rem;margin:10px 0 4px}.gsi{width:100%;text-align:inherit;display:flex;align-items:center;gap:10px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;cursor:pointer;font:inherit;color:inherit}.gsi:hover{border-color:#185FA5}.gsi.gstop{outline:2px solid #e0a800;outline-offset:-2px;border-radius:10px}.gsi .m{color:var(--muted);font-size:.85rem;white-space:normal}
 .row-i .m{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-i .a{font-family:var(--f-display);font-weight:700;color:var(--ok);white-space:nowrap;text-align:left}
@@ -1147,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215150311";
+const APP_VERSION = "20261215150727";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5256,10 +5260,11 @@ function header(title, extra=""){
   const today = new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `${SIM?simBar():""}<header class="hero">
     <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
-    <div class="row">${gsOK()?`<button type="button" class="icon-btn gsb" data-gs aria-label="بحث عام" title="بحث عام في كل حاجة (Ctrl+K)">${ICONS.search}</button>`:""}${extra}${updChipHTML()}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
+    <div class="row">${extra}${updChipHTML()}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
+  ${gsOK()?`<button type="button" class="gsbar" data-gs aria-label="بحث عام"><span class="gsic">${ICONS.search}</span><b>بحث عام</b><span class="gst">رقم أمر بيع أو أمر شغل · ماكينة · عميل · صنف · لون · لوط غزل · صباغة</span><kbd>Ctrl K</kbd></button>`:""}
   ${SIM&&!TECH_APP&&!String(S.tab).startsWith("sec_")?stepStrip():""}
   ${(S.me.openTraining||isTraining())&&!S.me.preview?`<div class="dev">فترة التدريب: أي حاجة بتدخلها <b>بتتحفظ فعلًا</b> في بيانات المصنع وبتظهر عند الكل. ${S.fix&&S.fix.open?`فترة <b>تصحيح البيانات مفتوحة لكل الأقسام</b> لحد ${esc(fixUntil())}: التكويد والمواصفات والعملاء ولوطات الغزل. <button class="linkbtn" data-go-fix>قائمة التصحيح</button>`:isTrainHead()?"معاك صلاحيات التدريب الكاملة، ومنها الأساسيات والتكويد والتكاليف والتسعير.":"الأساسيات والتكويد قراءة بس."} عندك ملاحظة؟ دوس زرار الملاحظة فوق. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.openTraining?`<div class="dev">نسخة التدريب: بتشوف بيانات المصنع الحقيقية وتقدر تجرب كل الشاشات، لكن مفيش حاجة بتتحفظ. عندك ملاحظة؟ دوس زرار الملاحظة فوق. ولو معاك حساب، دوس زرار الخروج وادخل بالإيميل. <button class="linkbtn" data-go-guide>افتح دليل التشغيل</button></div>`:S.me.preview?`<div class="dev">نسخة مراجعة وتدريب: تقدر تشوف كل الشاشات والبيانات الحقيقية وتجرب، لكن مفيش حاجة بتتحفظ. لو لقيت حاجة ناقصة دوس على زرار الملاحظة فوق.</div>`:S.me.owner&&S.tab==="home"?`<div class="dev">دخول برابط الإدارة الكامل. متبعتوش لحد، وابعت للموظفين روابط أقسامهم من الأساسيات ← الأقسام والروابط.</div>`:""}`;
 }
@@ -6127,7 +6132,7 @@ function cwPanel(box){ const W=S.stCw, d=W.d, R=cwRoles(d,W.qty), C=cwCands(d), 
       ${can?`<div class="row wrapbtns"><button class="btn" id="cw_sv">احفظ مسودة</button><button class="btn primary" id="cw_pdf">احفظ وجهّز PDF للعميل</button></div>`:`<div class="sub">الحفظ والإرسال للمبيعات والتخطيط الخام.</div>`}<div id="cw_msg"></div>`:""}</div>`;
   const grid=()=>{ const g=$("#cw_g"); if(!g) return; const I=cwCodes(W.items);
     g.innerHTML=I.length?`<div class="cw-grid">${I.map((x,i)=>`<div class="cw-c"><div class="row" style="justify-content:space-between;align-items:center"><b class="num">${x.k}</b><span>${x.src==="orig"?`<span class="ex-chip">الأصلي</span>`:x.src==="ai"?`<span class="ex-chip" title="${esc(x.name||"")}">Claude${x.name?` · ${esc(x.name)}`:""}</span>`:""}<button class="linkbtn" data-rm="${i}" aria-label="شيل ${x.k}">✕</button></span></div>${cwCell(d,x)}
-        <div class="st-chips">${[...new Set(Object.values(x.map))].map(c=>`<span class="st-chip" title="${esc(stInfo(c,d).name)}">${stSwatch(c,d,12)}<span class="num">${esc(cwLbl(c,d))}</span></span>`).join("")}</div></div>`).join("")}</div>`:"";
+        <div class="st-chips">${[...new Set(Object.values(x.map))].map(c=>`<span class="st-chip" title="${esc(stInfo(c,d).name)}">${stSwatch(c,d,12)}<span class="num">${esc(cwLbl(c,d))}</span>${String(c).startsWith("Y:")?"":` <small>${esc(stInfo(c,d).name)}</small>`}</span>`).join("")}</div></div>`).join("")}</div>`:"";
     g.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ W.items.splice(+b.dataset.rm,1); cwPanel(box); }); };
   grid();
   const rd=()=>{ W.n=Math.max(1,Math.min(60,+$("#cw_n").value||24)); W.qty=+$("#cw_q").value||0; W.method=$("#cw_m").value; if($("#cw_c")) W.cust=$("#cw_c").value; if($("#cw_nm")) W.name=$("#cw_nm").value; if($("#cw_pp")) W.per=+$("#cw_pp").value; };
@@ -6173,31 +6178,44 @@ async function cwJsPDF(){ if(window.jspdf&&window.jspdf.jsPDF) return window.jsp
   return window.jspdf.jsPDF; }
 function cwImg(svg,w,h){ return new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>bad(new Error("svg"));
   im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace(/^<svg /,`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `).replace(/ width="[\d.]+"(?=[^>]* width=)/,"")); }); }
-async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||24, [cols,rows]=CW_PP[per]||CW_PP[24], W=1654, H=2339, M=86, F="system-ui,'Segoe UI',Tahoma,Arial,sans-serif";
+/* print quality: 300 dpi A4; every picture is drawn at its exact size on the page (no resampling), so stripe edges stay sharp and colours stay pure */
+function cwColors(d,x){ const v=cwApply(d,x.map); return stNeed({...v,qty:1000}).sort((a,b)=>b.s-a.s).map(n=>{ const f=stInfo(n.c,d); return {c:String(n.c),code:String(n.c).replace(/^Y:/,""),name:f.name||"",hex:f.hex,heather:f.kind==="chaneh"||f.kind==="heather",s:n.s}; }); }
+function cwFit(g,t,w){ if(g.measureText(t).width<=w) return t; while(t.length>1&&g.measureText(t+"…").width>w) t=t.slice(0,-1); return t+"…"; }
+async function cwPages(s){ const d=s.design, I=s.items||[], per=+s.per_page||24, [cols,rows]=CW_PP[per]||CW_PP[24], W=2480, H=3508, M=130, F="system-ui,'Segoe UI',Tahoma,Arial,sans-serif";
   const pages=[], N=Math.max(1,Math.ceil(I.length/per)), today=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
-  for(let p=0;p<N;p++){ const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.direction="rtl"; g.textBaseline="alphabetic";
-    g.fillStyle="#13284f"; g.beginPath(); g.roundRect?g.roundRect(W-M-96,M,96,96,18):g.rect(W-M-96,M,96,96); g.fill(); g.fillStyle="#fff"; g.font=`bold 58px ${F}`; g.textAlign="center"; g.fillText("ص",W-M-48,M+68);
-    g.textAlign="right"; g.fillStyle="#13284f"; g.font=`bold 46px ${F}`; g.fillText("صفار جروب",W-M-120,M+44); g.font=`500 24px ${F}`; g.fillStyle="#6b7280"; g.fillText("SOFFAR GROUP · تريكو دائري",W-M-120,M+82);
-    g.textAlign="left"; g.fillStyle="#111"; g.font=`bold 38px ${F}`; g.direction="rtl"; g.fillText(`مرياجات ${s.name||d.name||""}`,M,M+44); g.font=`500 24px ${F}`; g.fillStyle="#555";
-    g.fillText(`${s.no||""}${s.customer?" · "+s.customer:""} · ${today}`,M,M+82);
-    g.strokeStyle="#d9d6cc"; g.lineWidth=2; g.beginPath(); g.moveTo(M,M+122); g.lineTo(W-M,M+122); g.stroke();
-    const top=M+150, foot=110, gap=22, cw=(W-2*M-(cols-1)*gap)/cols, ch=(H-top-M-foot-(rows-1)*gap)/rows, lab=Math.max(30,Math.min(56,ch*0.16));
-    const L=I.slice(p*per,(p+1)*per);
+  const nCol=Math.max(1,...I.map(x=>cwColors(d,x).length));
+  for(let p=0;p<N;p++){ const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.imageSmoothingEnabled=false; g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.direction="rtl"; g.textBaseline="alphabetic";
+    g.fillStyle="#13284f"; g.beginPath(); g.roundRect?g.roundRect(W-M-144,M,144,144,26):g.rect(W-M-144,M,144,144); g.fill(); g.fillStyle="#fff"; g.font=`bold 88px ${F}`; g.textAlign="center"; g.fillText("ص",W-M-72,M+102);
+    g.textAlign="right"; g.fillStyle="#13284f"; g.font=`bold 70px ${F}`; g.fillText("صفار جروب",W-M-180,M+66); g.font=`500 36px ${F}`; g.fillStyle="#6b7280"; g.fillText("SOFFAR GROUP · تريكو دائري",W-M-180,M+124);
+    g.textAlign="left"; g.fillStyle="#111"; g.font=`bold 58px ${F}`; g.fillText(`مرياجات ${s.name||d.name||""}`,M,M+66); g.font=`500 36px ${F}`; g.fillStyle="#555";
+    g.fillText(`${s.no||""}${s.customer?" · "+s.customer:""} · ${stCnt(d.count)} · ${today}`,M,M+124);
+    g.strokeStyle="#d9d6cc"; g.lineWidth=3; g.beginPath(); g.moveTo(M,M+184); g.lineTo(W-M,M+184); g.stroke();
+    const L=I.slice(p*per,(p+1)*per), rws=N===1?Math.max(1,Math.ceil(L.length/cols)):rows, top=M+224, foot=160, gap=30, cw=(W-2*M-(cols-1)*gap)/cols, ch=Math.min((H-top-M-foot-(rws-1)*gap)/rws, cw*1.45);
+    const pad=Math.max(12,cw*0.045), codeH=Math.max(40,Math.min(80,ch*0.13)), lineH=Math.max(26,Math.min(46,ch*0.075)), listH=nCol*lineH+pad*0.5, imH=Math.floor(ch-pad*3-codeH-listH);
     for(let i=0;i<L.length;i++){ const x=L[i], c=i%cols, r=Math.floor(i/cols), X=W-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap);
-      g.strokeStyle="#e3e1da"; g.lineWidth=2; g.beginPath(); g.roundRect?g.roundRect(X,Y,cw,ch,14):g.rect(X,Y,cw,ch); g.stroke();
-      const v=cwApply(d,x.map), pad=Math.max(8,cw*0.05), ih=ch-lab-pad*2.2, gw=(cw-pad*3)/2, fs=Math.min(gw,ih), gh=Math.min(ih,gw*276/240), gww=gh*240/276;
-      const [fi,gi]=await Promise.all([cwImg(stSVG(v,{fabric:true,zoom:5}),480,480),cwImg(stSVG(v),480,552)]);
-      g.drawImage(fi,X+cw-pad-fs,Y+pad+(ih-fs)/2,fs,fs); g.drawImage(gi,X+pad+(gw-gww)/2,Y+pad+(ih-gh)/2,gww,gh);
-      g.fillStyle="#13284f"; g.font=`bold ${Math.round(lab*0.72)}px ${F}`; g.textAlign="center"; g.direction="ltr"; g.fillText(x.k,X+cw/2,Y+ch-pad*0.9); g.direction="rtl"; }
-    g.textAlign="right"; g.fillStyle="#333"; g.font=`500 26px ${F}`; g.fillText("اختار كود المرياج (مثلاً M07) وابعته لنا للتأكيد. الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",W-M,H-M-30);
-    g.textAlign="left"; g.fillStyle="#888"; g.font=`500 22px ${F}`; g.direction="ltr"; g.fillText(`${p+1} / ${N}`,M,H-M-30);
+      g.strokeStyle="#e3e1da"; g.lineWidth=3; g.beginPath(); g.roundRect?g.roundRect(X,Y,cw,ch,20):g.rect(X,Y,cw,ch); g.stroke();
+      const v=cwApply(d,x.map), fw=Math.floor(Math.min(imH,(cw-pad*3)*0.6)), gwMax=cw-pad*3-fw, gh=Math.floor(Math.min(imH,gwMax*276/240)), gw=Math.floor(gh*240/276);
+      const rcm=Math.max(0.5,(v.repeat||[]).reduce((a,q)=>a+ +q.n,0)/(+((v.meta||{}).cpc)||6)), fz=240/Math.max(6,Math.min(14,rcm*3));
+      const [fi,gi]=await Promise.all([cwImg(stSVG(v,{fabric:true,zoom:fz}),fw,fw),cwImg(stSVG(v),gw,gh)]);
+      const fx=Math.round(X+cw-pad-fw), fy=Math.round(Y+pad+(imH-fw)/2); g.drawImage(fi,fx,fy,fw,fw); g.strokeStyle="rgba(0,0,0,.18)"; g.lineWidth=2; g.strokeRect(fx,fy,fw,fw);
+      g.drawImage(gi,Math.round(X+pad+(gwMax-gw)/2),Math.round(Y+pad+(imH-gh)/2),gw,gh);
+      const cy=Y+pad+imH+pad*0.6+codeH*0.8; g.fillStyle="#13284f"; g.font=`bold ${Math.round(codeH*0.78)}px ${F}`; g.textAlign="center"; g.direction="ltr"; g.fillText(x.k,X+cw/2,cy); g.direction="rtl";
+      let ly=cy+pad*0.5; const sw=Math.round(lineH*0.72);
+      cwColors(d,x).forEach(cc=>{ const yy=ly+(lineH-sw)/2; g.fillStyle=cc.hex; g.fillRect(X+cw-pad-sw,yy,sw,sw);
+        if(cc.heather){ g.fillStyle="rgba(255,255,255,.45)"; for(let k=0;k<5;k++) g.fillRect(X+cw-pad-sw+((k*7)%sw),yy+((k*11)%sw),Math.max(2,sw/6),Math.max(2,sw/10)); }
+        g.strokeStyle="rgba(0,0,0,.3)"; g.lineWidth=1.5; g.strokeRect(X+cw-pad-sw,yy,sw,sw);
+        g.textAlign="right"; const tx=X+cw-pad-sw-12, tw=cw-pad*2-sw-12; g.font=`bold ${Math.round(lineH*0.6)}px ${F}`; g.fillStyle="#111";
+        const code=cc.code; g.direction="ltr"; let fsz=Math.round(lineH*0.6); while(fsz>lineH*0.36&&g.measureText(code).width>tw*0.62){ fsz--; g.font=`bold ${fsz}px ${F}`; } const cwid=Math.min(g.measureText(code).width,tw*0.62); g.textAlign="right"; g.fillText(cwFit(g,code,tw*0.62),tx,ly+lineH*0.72); g.direction="rtl";
+        g.font=`500 ${Math.round(lineH*0.56)}px ${F}`; g.fillStyle="#444"; g.fillText(cwFit(g,cc.name,tw-cwid-16),tx-cwid-16,ly+lineH*0.72); ly+=lineH; }); }
+    g.textAlign="right"; g.fillStyle="#333"; g.font=`500 38px ${F}`; g.fillText("اختار كود المرياج (مثلاً M07) وابعته لنا للتأكيد. الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",W-M,H-M-46);
+    g.textAlign="left"; g.fillStyle="#888"; g.font=`500 32px ${F}`; g.direction="ltr"; g.fillText(`${p+1} / ${N}`,M,H-M-46); g.direction="rtl";
     pages.push(cv); }
   return pages; }
-async function cwPreview(s){ sheet(`<h2 style="margin:0 0 6px">ورقة العميل · <span class="num">${esc(s.no||"")}</span></h2><div class="sub">الكود والصورة بس، القماشة جنب الموديل. ${(s.items||[]).length} مرياج · ${s.per_page||24} في الصفحة.</div><div id="cw_pv" class="stack"><div class="state">بيجهّز الصفحات…</div></div>`);
+async function cwPreview(s){ sheet(`<h2 style="margin:0 0 6px">ورقة العميل · <span class="num">${esc(s.no||"")}</span></h2><div class="sub">القماشة جنب الموديل، وتحت كل مرياج ألوانه بالكود والاسم. جودة طباعة 300 نقطة في البوصة. ${(s.items||[]).length} مرياج · ${s.per_page||24} في الصفحة.</div><div id="cw_pv" class="stack"><div class="state">بيجهّز الصفحات…</div></div>`);
   try{ const P=await cwPages(s); const box=$("#cw_pv"); if(!box) return;
-    box.innerHTML=`<div class="row wrapbtns"><button class="btn primary" id="cw_dl">نزّل PDF</button><label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="cw_pp2">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===+(s.per_page||24)?"selected":""}>${k}</option>`).join("")}</select></label></div>`+P.map((c,i)=>`<img class="cw-page" alt="صفحة ${i+1}" src="${c.toDataURL("image/jpeg",0.82)}">`).join("");
+    box.innerHTML=`<div class="row wrapbtns"><button class="btn primary" id="cw_dl">نزّل PDF</button><label class="row" style="gap:6px;align-items:center"><small>في الصفحة</small><select id="cw_pp2">${Object.keys(CW_PP).map(k=>`<option value="${k}" ${+k===+(s.per_page||24)?"selected":""}>${k}</option>`).join("")}</select></label></div>`+P.map((c,i)=>`<img class="cw-page" alt="صفحة ${i+1}" src="${c.toDataURL("image/jpeg",0.85)}">`).join("");
     $("#cw_pp2").onchange=e=>cwPreview({...s,per_page:+e.target.value});
-    $("#cw_dl").onclick=async e=>{ busyBtn(e.target,true); try{ const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4"}); P.forEach((c,i)=>{ if(i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,210,297); });
+    $("#cw_dl").onclick=async e=>{ busyBtn(e.target,true); try{ const J=await cwJsPDF(); const pdf=new J({orientation:"p",unit:"mm",format:"a4",compress:true}); P.forEach((c,i)=>{ if(i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",0.96),"JPEG",0,0,210,297,undefined,"NONE"); });
       await saveBlob(pdf.output("blob"),`${s.no||"مرياجات"}${s.customer?"_"+s.customer:""}.pdf`); busyBtn(e.target,false); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; }
   catch(x){ const b=$("#cw_pv"); if(b) b.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
@@ -11225,9 +11243,9 @@ function drawInbox(){
 const GS_K={machine:["الماكينات","🧵"],wo:["أوامر الشغل","🛠"],sorder:["أوامر البيع","🧾"],customer:["العملاء","👤"],spec:["الأصناف والمواصفات","📐"],lot:["لوطات الغزل","🧶"],yarn:["أصناف الغزل","🧶"],dye:["أوامر الصباغة","🎨"],card:["كروت التشغيل","📋"],sample:["العينات","🧪"]};
 const GS_AR={...WO_ST,pending:"تحت الاعتماد",approved:"معتمد",costing:"عند التكاليف",pricing:"عند التسعير",in_progress:"جاري التنفيذ",done:"اتسلّم",rejected:"مرفوض",draft:"مسودة",received:"اتستلم",requested:"طلب جديد",labdip_ok:"اللاب ديب اتوافق",ready:"جاهز",dyeing:"بيتصبغ",partial:"جزئي",finishing:"في التجهيز",new:"جديدة",customer:"عند العميل",trial:"تجربة",converted:"اتحولت لأمر",analysis:"تحليل"};
 const gsAr=t=>String(t||"").split(" · ").map(w=>GS_AR[w]||w).join(" · ");
-function gsOK(){ return !!(S.me&&S.me.role&&!["viewer","sales"].includes(S.me.role)); }
+function gsOK(){ return !!(S.me&&S.me.role&&S.me.role!=="viewer"); }
 function gsOpen(){ if(!gsOK()) return; let rec=[]; try{ rec=JSON.parse(localStorage.getItem("soffar_gs")||"[]"); }catch(e){}
-  sheet(`<h2 style="margin:0 0 6px">بحث عام</h2><div class="sub">اكتب أي حاجة: رقم أمر بيع أو أمر شغل، رقم ماكينة، اسم عميل، صنف، لون، لوط غزل، أمر صباغة، كارت تشغيل.</div>
+  sheet(`<h2 style="margin:0 0 6px">بحث عام</h2><div class="sub">اكتب أي حاجة: رقم أمر بيع أو أمر شغل، رقم ماكينة، اسم عميل، صنف، لون، لوط غزل، أمر صباغة، كارت تشغيل.${S.me.role==="sales"?" بيظهرلك عملاءك وأوامرهم بس.":""}</div>
     <input type="search" id="gsq" placeholder="ابحث في كل حاجة… مثلاً 26 أو SO-2494 أو الشرق الأوسط أو كحلي" autocomplete="off" style="width:100%;margin:8px 0">
     <div id="gsr" class="stack">${rec.length?`<div class="sub">آخر بحث: ${rec.map(x=>`<button type="button" class="chip" data-gr="${esc(x)}">${esc(x)}</button>`).join(" ")}</div>`:""}</div>`);
   const inp=$("#gsq"), box=$("#gsr"); let tq, seq=0, last=[];
