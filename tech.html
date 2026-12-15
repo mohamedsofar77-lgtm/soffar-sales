@@ -1143,7 +1143,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215093613";
+const APP_VERSION = "20261215121107";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1463,7 +1463,7 @@ function allSections(role){
   if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
   if(sees("planning")) L.push(["pdash","لوحة التخطيط الخام",ICONS.chart,"التخطيط الخام"],["pgroups","الطلبات الجديدة والمجاميع",ICONS.res,"التخطيط الخام"],["pmq","أوامر محتاجة ماكينة ولوط",ICONS.wo,"التخطيط الخام"],["holds","أوامر شغل لم تُستكمل",ICONS.wo,"التخطيط الخام"],["pload","تحميل الماكينات",ICONS.grid,"التخطيط الخام"],["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"],["plan","تقرير المتابعة",ICONS.wo,"التخطيط الخام"]);
-  if(SIM){ L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role==="admin"||["import_desk","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
+  if(SIM){ L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role!=="viewer") L.push(["coding","تكويد جديد",ICONS.new,"المشتريات"]); if(role==="admin"||["import_desk","ybuy_head","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
   if(SIM&&IN_CLAUDE()&&role==="admin"&&(!dp||["management","followup","factory_manager"].includes(dp))) L.push(["sup","🔒 حسابات الموردين والبنوك",ICONS.chart,"الموردين"]);
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
@@ -1514,7 +1514,7 @@ const DEPTS=[
   steps:[["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
   tip:"ابعت للمصبغة الكمية كلها من نفس اللوط عشان اللون يطلع واحد."},
  {id:"purch",n:"المشتريات",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"طلبات الاحتياج وأوامر الشراء والكتالوج",
-  steps:[["preq","طلبات الاحتياج","أي قسم يطلب اللي محتاجه"],["pur","لوحة رئيس المشتريات","القرار وأوامر الشراء والاستلام والفاتورة"],["pcat","كتالوج مستلزمات التشغيل","زيوت ونظافة وتغليف ومطبوعات"]],
+  steps:[["preq","طلبات الاحتياج","أي قسم يطلب اللي محتاجه"],["pur","لوحة رئيس المشتريات","القرار وأوامر الشراء والاستلام والفاتورة"],["pcat","كتالوج مستلزمات التشغيل","زيوت ونظافة وتغليف ومطبوعات"],["coding","تكويد جديد","موردين وعملاء جدد بكود مؤقت لحد التكويد"]],
   tip:"الطلب بيطلع من نقص حقيقي: عجز غزل أو قطعة غيار مش موجودة."},
  {id:"supp",n:"الموردين",c:"#854F0B",t:"#FAEEDA",d:"#633806",lead:"الغزل والمصابغ والتريكو الخارجي",
   steps:[["yarn","الغزل · مخزن كفر الدوار","اللوطات والأرصدة والحجوزات"],["dye","المصابغ","الأوامر عند كل مصبغة","dye"],["wo","التريكو الخارجي","أوامر التشغيل اللي بتتعمل بره"],["ybuy","شراء الغزل","طلبات التخطيط وأوامر الغزل والاستيراد"],["sup","🔒 حسابات الموردين والبنوك","ليك إنت بس: حساب الموردين، البنوك والتسهيلات، الشيكات والتحويلات والنقدية"]],
@@ -5553,6 +5553,71 @@ async function extReport(box){
    <h3 class="ex-sec">ليه طلع بره (أوامر الشهر)</h3><div class="ex-kk">${Object.entries(d.reasons||{}).map(([k,v])=>extK("b",fmt(v),"كجم",esc(EXT_RS[k]||k))).join("")||`<div class="state">مفيش أوامر الشهر ده</div>`}</div>`;
 }
 
+/* ============ تكويد العملاء والموردين الجدد (محاكاة) ============ */
+const SUPK_AR={yarn:"غزل",dye:"صباغة",knit:"تريكو خارجي",spare:"قطع غيار",supply:"مستلزمات",service:"خدمات",foreign:"استيراد",other:"أخرى"};
+function codErr(e){ const m=String(e&&e.message||e||""); return /supplier_not_coded/.test(m)?"المورد ده لسه بكود مؤقت. لازم يتكوّد الأول قبل أي دفع.":/code_taken/.test(m)?"الكود ده مستخدم لمورد أو عميل تاني":/bad_code/.test(m)?"الكود لازم يكون أرقام بس":/already_coded/.test(m)?"اتكوّد خلاص":/not_allowed/.test(m)?"مش من صلاحيتك":/bad_name/.test(m)?"اكتب الاسم":/bad_phone/.test(m)?"اكتب رقم تليفون صحيح":errText(e); }
+async function viewCoding(){
+  navRecord(); extCss(); const v=$("#view"), t=S.cdTab||"sup";
+  v.innerHTML=header("تكويد جديد",`<button class="icon-btn" id="cd_new" aria-label="طلب مورد جديد" title="طلب مورد جديد">${ICONS.new}</button>`+refreshBtn())+`<div class="sub" id="cd_sub"></div><div id="cd_k"></div><div class="qd-tabs ex-tabs" id="cd_t"></div><div id="cd_b"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewCoding(); $("#cd_new").onclick=()=>supReqNew({},()=>viewCoding());
+  let d, nc=null; try{ d=await rpc("fx_new_suppliers"); if(d.can_cust) nc=await rpc("fx_new_customers").catch(()=>null); }catch(e){ $("#cd_b").innerHTML=`<div class="msg err">${esc(codErr(e))}</div>`; return; }
+  S.cdD=d; S.cdC=nc; const L=d.list||[], mine=L.filter(x=>x.mine), wait=L.filter(x=>!x.mine||d.can_local||d.can_import), C=(nc&&nc.list)||[];
+  const who=[d.can_cust?"العملاء":"",d.can_local?"الموردين المحليين":"",d.can_import?"موردين الاستيراد":""].filter(Boolean);
+  $("#cd_sub").textContent=who.length?`إنت بتكوّد: ${who.join(" و")}. أي قسم بيضيف عميل أو مورد بكود مؤقت، والكود النهائي من صلاحيتك.`:"لو محتاج مورد مش موجود اطلبه من هنا بكود مؤقت. هتقدر تعمله أمر شراء على طول، لكن الدفع مش هيتم غير بعد ما ياخد كود نهائي.";
+  $("#cd_k").innerHTML=`<div class="tk-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[[L.filter(x=>x.origin!=="import").length,"مورد محلي مستني","#BA7517"],[L.filter(x=>x.origin==="import").length,"مورد استيراد مستني","#185FA5"],...(d.can_cust?[[C.length,"عميل مستني","#A32D2D"]]:[]),[(d.done||[]).length,"اتكوّد آخر 60 يوم","#3B6D11"]].map(([n,l,c])=>extK("",n,l)).join("")}</div>`;
+  const T=[["sup",`موردين جدد${L.length?` (${L.length})`:""}`],...(d.can_cust?[["cust",`عملاء جدد${C.length?` (${C.length})`:""}`]]:[]),["done","اتكوّد مؤخراً"]];
+  $("#cd_t").innerHTML=T.map(([k,l])=>`<button class="${t===k?"on":""}" data-ct="${k}">${l}</button>`).join("");
+  $("#cd_t").querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{ S.cdTab=b.dataset.ct; viewCoding(); });
+  const box=$("#cd_b");
+  if(t==="cust"){
+    box.innerHTML=C.length?`<div class="tk-grid">${C.map(c=>tkt({pal:["#A32D2D","#FCEBEB","#791F1F"],no:esc(c.name),st:`<span class="num">${esc(c.code)}</span>`,chips:[...(c.sales?[[`المندوب ${esc(c.sales)}`,"#E6F1FB","#0C447C"]]:[]),...(c.info&&c.info.area?[[esc(c.info.area),"#F1EFE8","#444441"]]:[])],nums:[[c.orders,"أمر بيع"],[fmt(c.kg),"كجم"]],next:`<span class="num">${esc(c.phone||"")}</span> · اتسجل ${dt(c.at)}`,attrs:`data-cc="${esc(c.code)}" role="button" tabindex="0"`})).join("")}</div>`:`<div class="state"><strong>مفيش عملاء مستنيين تكويد</strong></div>`;
+    box.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>custCodeSheet(C.find(x=>x.code===b.dataset.cc),nc.next)); return; }
+  if(t==="done"){ const D=d.done||[];
+    box.innerHTML=D.length?`<div class="ex-tb"><table><tr><th>المورد</th><th>الكود المؤقت</th><th>الكود النهائي</th><th>النوع</th><th>كوّده</th><th>إمتى</th></tr>${D.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${esc(x.old||"")}</td><td class="num"><b>${esc(x.code)}</b></td><td>${x.origin==="import"?"استيراد":"محلي"}</td><td>${esc(x.by||"")}</td><td>${dt(x.at)}</td></tr>`).join("")}</table></div>`:`<div class="state"><strong>مفيش تكويد في آخر 60 يوم</strong></div>`; return; }
+  box.innerHTML=(L.length?`<div class="tk-grid">${L.map(s=>{ const imp=s.origin==="import", can=imp?d.can_import:d.can_local;
+    return tkt({pal:imp?["#185FA5","#E6F1FB","#0C447C"]:["#BA7517","#FAEEDA","#633806"],no:esc(s.name),st:`<span class="num">${esc(s.code)}</span>`,
+      chips:[[imp?"استيراد":"محلي",imp?"#E6F1FB":"#FAEEDA",imp?"#0C447C":"#633806"],[esc(SUPK_AR[s.kind]||s.kind||""),"#F1EFE8","#444441"],...(s.dups?[[`ممكن يكون متكرر (${s.dups.length})`,"#FCEBEB","#791F1F"]]:[]),...(s.mine?[["طلبك","#EAF3DE","#27500A"]]:[])],
+      nums:[[s.po,"أمر شراء عليه"],[esc(s.currency||""),"العملة"]],next:`طلب ${esc(s.by||"")} · ${dt(s.at)}${can?" · <b>مستني تكويدك</b>":" · مستني التكويد"}`,attrs:`data-cs="${esc(s.code)}" role="button" tabindex="0"`}); }).join("")}</div>`:`<div class="state"><strong>مفيش موردين مستنيين تكويد</strong><span>لو محتاج مورد جديد اضغط «+» فوق.</span></div>`)
+    +`<div class="row" style="margin-top:10px"><button class="btn" id="cd_new2">+ طلب مورد جديد</button></div>`;
+  $("#cd_new2").onclick=()=>supReqNew({},()=>viewCoding());
+  box.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>supCodeSheet(L.find(x=>x.code===b.dataset.cs),d));
+}
+function supReqNew(pre,done){
+  const d=S.cdD||{}; const canImp=d.can_req_import!==false;
+  sheet(`<h2 style="margin:0 0 4px">طلب مورد جديد</h2><div class="ex-note">المورد بياخد كود مؤقت وتقدر تعمله أمر شراء على طول. الكود النهائي بيدّيه صاحب الصلاحية، ومفيش دفع قبله.</div>
+   <div class="ex-frm"><label style="grid-column:span 2">اسم المورد<input id="sr_n" value="${esc(pre.name||"")}"></label><label>محلي ولا استيراد<select id="sr_o"><option value="local">محلي</option>${canImp?`<option value="import" ${pre.origin==="import"?"selected":""}>استيراد / خارجي</option>`:""}</select></label>
+   <label>النوع<select id="sr_k">${Object.entries(SUPK_AR).filter(([k])=>k!=="foreign").map(([k,l])=>`<option value="${k}" ${pre.kind===k?"selected":""}>${l}</option>`).join("")}</select></label><label>التليفون<input id="sr_p" inputmode="tel"></label><label>المسؤول<input id="sr_c"></label>
+   <label id="sr_cw">البلد<input id="sr_ct" placeholder="الصين / الهند / تركيا…"></label><label>العملة<select id="sr_cu"><option>EGP</option><option>USD</option><option>EUR</option></select></label><label>أيام السداد<input id="sr_d" type="number"></label>
+   <label style="grid-column:span 3">ملاحظة<input id="sr_m" placeholder="بيورّد إيه، مين رشّحه…"></label></div><div id="sr_dup"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="sr_s">ابعت للتكويد</button></div>`);
+  const sync=()=>{ const imp=$("#sr_o").value==="import"; $("#sr_cw").style.display=imp?"":"none"; $("#sr_cu").value=imp?"USD":"EGP"; }; $("#sr_o").onchange=sync; sync();
+  let force=false;
+  $("#sr_s").onclick=async()=>{ try{ const r=await rpc("fx_supplier_request",{p_data:{name:$("#sr_n").value,origin:$("#sr_o").value,kind:$("#sr_k").value,phone:$("#sr_p").value,contact:$("#sr_c").value,country:$("#sr_o").value==="import"?$("#sr_ct").value:"",currency:$("#sr_cu").value,pay_days:$("#sr_d").value,note:$("#sr_m").value,force}});
+      if(r&&r.ok===false&&r.dups){ force=true; $("#sr_dup").innerHTML=`<div class="msg warn"><b>فيه موردين شبهه:</b> ${r.dups.map(x=>`${esc(x.name)} <span class="num">${esc(x.code)}</span>${x.new?" (مؤقت)":""}`).join(" · ")}<br>لو هو واحد منهم استخدمه. لو مورد تاني فعلاً اضغط «ابعت للتكويد» تاني.</div>`; return; }
+      toast(`اتسجل بكود مؤقت ${r.code}، والتكويد وصله إشعار`); closeAllSheets(); if(done) done(r); }catch(e){ toast(codErr(e),true); } };
+}
+function supCodeSheet(s,d){
+  const imp=s.origin==="import", can=imp?d.can_import:d.can_local;
+  sheet(`<h2 style="margin:0 0 4px">${esc(s.name)} <span class="ex-chip" style="background:${imp?"#E6F1FB":"#FAEEDA"};color:${imp?"#0C447C":"#633806"}">${imp?"استيراد":"محلي"}</span></h2>
+   <div class="ex-note">الكود المؤقت <b class="num">${esc(s.code)}</b> · طلب ${esc(s.by||"")} · ${dt(s.at)}${s.phone?` · <span class="num">${esc(s.phone)}</span>`:""}${s.contact?` · ${esc(s.contact)}`:""}${s.country?` · ${esc(s.country)}`:""}${s.note?`<br>${esc(s.note)}`:""}</div>
+   ${s.dups?`<div class="msg warn"><b>ممكن يكون متكرر مع:</b> ${s.dups.map(x=>`${esc(x.name)} <span class="num">${esc(x.code)}</span>`).join(" · ")}</div>`:""}
+   ${+s.po?`<div class="ex-note">عليه ${s.po} أمر شراء. كلهم هيتنقلوا للكود النهائي لوحدهم.</div>`:""}
+   ${can?`<h3 class="ex-sec">التكويد</h3><div class="ex-frm"><label>الكود النهائي<input id="sc_c" inputmode="numeric" value="${esc(imp?d.next_import:d.next_local)}"></label><label style="grid-column:span 2">الاسم<input id="sc_n" value="${esc(s.name)}"></label>
+     <label>النوع<select id="sc_k">${Object.entries(SUPK_AR).map(([k,l])=>`<option value="${k}" ${s.kind===k?"selected":""}>${l}</option>`).join("")}</select></label><label>العملة<select id="sc_cu">${["EGP","USD","EUR"].map(c=>`<option ${s.currency===c?"selected":""}>${c}</option>`).join("")}</select></label><label>أيام السداد<input id="sc_d" type="number" value="${esc(s.pay_days??"")}"></label></div>
+     <div class="ex-note">المقترح هو الرقم اللي عليه الدور في سلسلة ${imp?"الاستيراد":"الموردين المحليين"}، وتقدر تغيّره.</div>
+     <div class="row" style="margin-top:8px;gap:8px"><button class="btn primary" id="sc_s">اعتمد واديله كود</button></div>
+     <h3 class="ex-sec">أو دمج مع مورد موجود</h3><div class="ex-frm"><label style="grid-column:span 2">كود المورد الموجود<input id="sc_m" inputmode="numeric" value="${esc(s.dups&&s.dups[0]?s.dups[0].code:"")}"></label><button class="btn" id="sc_ms">ادمج</button></div>`
+   :`<div class="msg">مستني التكويد من ${imp?"رئيس شراء الغزل أو رئيس الحسابات أو الإدارة أو المتابعة":"رئيس الحسابات أو رئيس شراء الغزل"}. هيوصلك إشعار أول ما يتكوّد.</div>`}`);
+  if(!can) return;
+  $("#sc_s").onclick=async()=>{ try{ const r=await rpc("fx_supplier_code_new",{p_old:s.code,p_code:$("#sc_c").value,p_data:{name:$("#sc_n").value,kind:$("#sc_k").value,currency:$("#sc_cu").value,pay_days:$("#sc_d").value}}); toast(`اتكوّد ${r.code}`); closeAllSheets(); viewCoding(); }catch(e){ toast(codErr(e),true); } };
+  $("#sc_ms").onclick=async()=>{ const tg=$("#sc_m").value.trim(); if(!tg) return toast("اكتب كود المورد الموجود",true); try{ await rpc("fx_supplier_merge",{p_old:s.code,p_target:tg}); toast("اتدمج"); closeAllSheets(); viewCoding(); }catch(e){ toast(/bad_merge/.test(String(e&&e.message))?"لازم الدمج يكون في مورد متكوّد":codErr(e),true); } };
+}
+function custCodeSheet(c,next){
+  sheet(`<h2 style="margin:0 0 4px">تكويد العميل ${esc(c.name)}</h2><div class="ex-note">الكود المؤقت <b class="num">${esc(c.code)}</b> · <span class="num">${esc(c.phone||"")}</span>${c.sales?` · المندوب ${esc(c.sales)}`:""} · ${c.orders} أمر بيع</div>
+   <div class="ex-frm"><label>الكود المحاسبي<input id="cc_c" inputmode="numeric" value="${esc(next||"")}"></label><label>حد الائتمان ج<input id="cc_l" type="number" value="0"></label><label>أيام السداد<input id="cc_d" type="number" value="0"></label></div>
+   <div class="ex-note">كل أوامره وحجوزاته ودفعاته هتتنقل للكود الجديد، والمبيعات هيوصلها إشعار.</div><div class="row" style="margin-top:8px"><button class="btn primary" id="cc_s">اعتمد واديله كود</button></div>`);
+  $("#cc_s").onclick=async()=>{ try{ const r=await rpc("fx_customer_code_new",{p_old:c.code,p_code:$("#cc_c").value,p_limit:+$("#cc_l").value||0,p_days:+$("#cc_d").value||0}); toast(`اتكوّد ${r.code}`); closeAllSheets(); viewCoding(); }catch(e){ toast(codErr(e),true); } };
+}
+
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
@@ -5933,13 +5998,14 @@ async function purPoNew(lines,kind){
   let I=[]; try{ I=await purItems(kind==="yarn"?"yarn":kind==="spare"?"spare":"supply"); }catch(e){}
   const price=l=>{ const x=I.find(y=>y.c===l.code); return x&&x.p?x.p:""; };
   const pref=kind==="yarn"?"yarn":kind==="spare"||kind==="supply"?"other":"";
-  sheet(`<h2 style="margin:0 0 8px">أمر شراء</h2><div class="ex-frm"><label style="grid-column:span 2">المورد<select id="po_s">${SP.slice().sort((a,b)=>(b.kind===pref)-(a.kind===pref)).map(s=>`<option value="${esc(s.code)}">${esc(s.name)}${s.type?` · ${esc(s.type)}`:""}</option>`).join("")}</select></label><label>ميعاد التوريد<input id="po_d" type="date"></label><label>النوع<select id="po_k"><option value="local">سلعة</option><option value="service">خدمة</option></select></label></div>
+  sheet(`<h2 style="margin:0 0 8px">أمر شراء</h2><div class="ex-frm"><label style="grid-column:span 2">المورد <button type="button" class="linkbtn" id="po_ns">+ مورد جديد</button><select id="po_s">${SP.slice().sort((a,b)=>(b.kind===pref)-(a.kind===pref)).map(s=>`<option value="${esc(s.code)}">${esc(s.name)}${s.type?` · ${esc(s.type)}`:""}</option>`).join("")}</select></label><label>ميعاد التوريد<input id="po_d" type="date"></label><label>النوع<select id="po_k"><option value="local">سلعة</option><option value="service">خدمة</option></select></label></div>
    <h3 class="ex-sec">البنود</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>الكمية</th><th>السعر ج</th><th>القيمة</th></tr>${lines.map((l,i)=>`<tr><td>${esc(l.name)}</td><td><input class="pn_q" data-i="${i}" type="number" value="${l.qty}" style="width:90px"></td><td><input class="pn_p" data-i="${i}" type="number" step="0.01" value="${price(l)}" style="width:100px"></td><td class="num pn_v" data-i="${i}"></td></tr>`).join("")}
    ${lines.length?"":`<tr><td colspan="4"><div class="ex-frm"><label>الصنف<input id="pn_name"></label><label>النوع<select id="pn_kind">${Object.entries(PUR_K).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label><label>الكمية<input id="pn_qty" type="number"></label><label>السعر<input id="pn_price" type="number"></label></div></td></tr>`}</table></div>
    <div class="ex-rec in" id="po_t"></div><div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="po_n"></label><button class="btn primary" id="po_sv">اعتمد أمر الشراء</button></div>
    <div class="ex-note">أول ما الأمر يتعمل، الغزل اللي فيه بيظهر «في الطريق» للتخطيط والمبيعات بميعاد التوريد.</div>`);
   const tot=()=>{ let t=0; document.querySelectorAll(".pn_q").forEach(q=>{ const i=q.dataset.i, p=+document.querySelector(`.pn_p[data-i="${i}"]`).value||0, v=(+q.value||0)*p; t+=v; document.querySelector(`.pn_v[data-i="${i}"]`).textContent=fmt(v); }); if(!lines.length) t=(+($("#pn_qty")||{}).value||0)*(+($("#pn_price")||{}).value||0); $("#po_t").innerHTML=`إجمالي الأمر <b class="num">${fmt(t)}</b> ج`; };
   document.querySelector(".sheet").addEventListener("input",tot); tot();
+  const ns=$("#po_ns"); if(ns){ if(!SIM) ns.remove(); else ns.onclick=()=>{ const keep={lines,kind}; closeAllSheets(); supReqNew({kind:kind==="yarn"?"yarn":kind==="spare"?"spare":"supply"},async r=>{ S.purD=await rpc("fx_pur_board").catch(()=>S.purD); await purPoNew(keep.lines,keep.kind); const o=$("#po_s"); if(o&&r&&r.code) o.value=r.code; }); }; }
   $("#po_sv").onclick=async()=>{ const L=lines.length?lines.map((l,i)=>({req_line_id:l.id,qty:document.querySelector(`.pn_q[data-i="${i}"]`).value,price:document.querySelector(`.pn_p[data-i="${i}"]`).value})):[{kind:$("#pn_kind").value,name:$("#pn_name").value,qty:$("#pn_qty").value,price:$("#pn_price").value}];
     if(L.some(l=>!(+l.price>0))) return toast("اكتب السعر لكل بند",true);
     try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:$("#po_s").value,due:$("#po_d").value,kind:$("#po_k").value,note:$("#po_n").value,lines:L}}); toast("أمر الشراء اتعمل"); S.yarnAvail=null; closeAllSheets(); if(S.tab==="ybuy"){ S.ybTab="po"; viewYbuy(); } else { S.purTab="po"; viewPur(); } }catch(e){ toast(purErr(e),true); } };
@@ -5978,7 +6044,7 @@ async function viewPcat(){
 /* ============ طلبات الدفع: طلب ← اعتماد الإدارة ← تنفيذ بمستند ← مراجعة ============ */
 const PAY_M={transfer:"تحويل بنكي",cheque:"شيك",cash:"نقدي من الخزنة",instapay:"إنستاباي",wallet:"محفظة إلكترونية",lc:"اعتماد مستندي",offset:"مقاصة / خصم من رصيده",petty:"من عهدة المشتريات"};
 const PAY_ST={pending:["مستني اعتماد الإدارة","#534AB7","#EEEDFE","#3C3489"],postponed:["مؤجل","#888780","#F1EFE8","#444441"],approved:["معتمد · جاهز للتنفيذ","#185FA5","#E6F1FB","#0C447C"],partial:["معتمد جزئي · جاهز للتنفيذ","#185FA5","#E6F1FB","#0C447C"],executed:["اتنفذ · مستني المراجعة","#BA7517","#FAEEDA","#633806"],reviewed:["اتراجع واتقفل","#3B6D11","#EAF3DE","#27500A"],issue:["فيه ملاحظة من الإدارة","#A32D2D","#FCEBEB","#791F1F"],rejected:["مرفوض","#A32D2D","#FCEBEB","#791F1F"]};
-function payErr(e){ const m=String((e&&e.message)||e||""); const M={proof_required:"لازم ترفق صورة أو PDF مستند السداد الأول",ref_required:"اكتب رقم العملية",cheque_required:"اكتب رقم الشيك وتاريخ استحقاقه",wallet_required:"اكتب رقم المحفظة اللي اتحول لها",bad_amount:"المبلغ أكبر من المعتمد",bad_source:"المصدر مش مناسب للطريقة دي",bad_method:"اختار الطريقة",bad_state:"الطلب مش في الحالة دي",note_required:"اكتب السبب",not_allowed:"الصلاحية دي مش ليك",qty_required:"اكتب المبلغ"}; for(const k in M) if(m.includes(k)) return M[k]; return purErr(e); }
+function payErr(e){ const m=String((e&&e.message)||e||""); const M={supplier_not_coded:"المورد ده لسه بكود مؤقت. لازم يتكوّد من صفحة «تكويد جديد» قبل أي دفع",proof_required:"لازم ترفق صورة أو PDF مستند السداد الأول",ref_required:"اكتب رقم العملية",cheque_required:"اكتب رقم الشيك وتاريخ استحقاقه",wallet_required:"اكتب رقم المحفظة اللي اتحول لها",bad_amount:"المبلغ أكبر من المعتمد",bad_source:"المصدر مش مناسب للطريقة دي",bad_method:"اختار الطريقة",bad_state:"الطلب مش في الحالة دي",note_required:"اكتب السبب",not_allowed:"الصلاحية دي مش ليك",qty_required:"اكتب المبلغ"}; for(const k in M) if(m.includes(k)) return M[k]; return purErr(e); }
 function payTk(r){ const st=PAY_ST[r.status]||PAY_ST.pending, late=r.due&&["pending","approved","partial"].includes(r.status)&&r.due<new Date().toISOString().slice(0,10);
   return tkt({pal:late?["#A32D2D","#FCEBEB","#791F1F"]:[st[1],st[2],st[3]],no:esc(r.no||""),st:st[0],title:esc(r.sname||r.supplier),
     chips:[[esc(PAY_M[r.ap_method||r.method]||""),"#F1EFE8","#444441"],...(r.ap_src?[[esc(r.ap_src),"#E6F1FB","#0C447C"]]:[]),...(r.po||r.pi||r.inv?[[esc(r.po||r.pi||r.inv),"#EEEDFE","#3C3489"]]:[]),...(late?[["عدّى ميعاده","#F7C1C1","#791F1F"]]:[])],
@@ -6080,7 +6146,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
@@ -10489,7 +10555,7 @@ async function ensureDepts(){ if(!S.depts) S.depts=await rpc("fx_departments")||
 function unreadCount(){ const ls=lastSeen(); const n=(S.inbox.notifications||[]).filter(x=>x.id>ls).length;
   const h=(S.inbox.handoffs||[]).filter(x=>x.to_dept===S.me.department&&x.status==="open").length; return n+h; }
 function paintBell(){ const n=unreadCount(); document.querySelectorAll(".bell-n").forEach(b=>{ b.textContent=n>99?"99+":n; b.hidden=!n; }); }
-function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
+function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn","newsup","newcust"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
   L=L.filter(n=>n.id>seen).slice(0,3); if(!L.length) return; let box=document.getElementById("bign"); if(!box){ box=document.createElement("div"); box.id="bign"; document.body.appendChild(box); }
   const mark=id=>{ try{ localStorage.setItem("soffar_bign",String(Math.max(id,+localStorage.getItem("soffar_bign")||0))); }catch(e){} };
   box.innerHTML=L.map(n=>`<div class="bign ${n.level==="ok"?"ok":n.level==="warn"?"warn":""}" data-bn="${n.id}"><b>${esc(n.title)}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<small>${esc(n.dept_name||"")} · ${new Date(n.created_at).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}</small><div><button class="btn primary" data-bo="${esc(n.link_kind)}|${esc(n.link_id||"")}">افتح</button><button class="btn" data-bx>تمام</button></div></div>`).join("");
@@ -10569,9 +10635,10 @@ function drawInbox(){
 }
 async function openLink(kind,id){
   try{
-    if(kind==="pr"){ const d=S.me&&S.me.department; if(d==="import_desk"){ S.ybTab="req"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="req"; goTab("pur"); } else goTab("preq"); return; }
-    if(kind==="pay"){ const d=S.me&&S.me.department; if(d==="import_desk"){ S.ybTab="pay"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="pay"; goTab("pur"); } else if(typeof supOK==="function"&&supOK()){ S.supTab="payreq"; goTab("sup"); } return; }
+    if(kind==="pr"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="req"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="req"; goTab("pur"); } else goTab("preq"); return; }
+    if(kind==="pay"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="pay"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="pay"; goTab("pur"); } else if(typeof supOK==="function"&&supOK()){ S.supTab="payreq"; goTab("sup"); } return; }
     if(kind==="yarn"){ goTab("yarn"); return; }
+    if(kind==="newsup"){ S.cdTab=/^NEWS-/.test(String(id))?"sup":"done"; goTab("coding"); return; }
     if(kind==="matdiv"){ matDivEdit(String(id)); return; }
     if(kind==="qc"&&(!id||S.me.department==="warehouse")){ S.qw=S.qw||{grade:"1",def:{}}; S.qw.tab=S.me.department==="warehouse"?"hand":"insp"; goTab("qcw"); return; }
     if(kind==="qc"){ goTab("qc"); return; }
