@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215201641";
+const APP_VERSION = "20261215202230";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -5824,7 +5824,7 @@ function stCss(){ if(document.getElementById("st-css")) return; const s=document
 .wz{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,190px);gap:10px;align-items:start}@media (max-width:980px){.wz{grid-template-columns:1fr}}
 .wz .card{padding:10px;min-width:0}.wz h4{margin:8px 0 4px;font-size:14px}.wz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.wz-chips button{border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:inherit;display:inline-flex;align-items:center;gap:5px}.wz-chips button.on{background:#13284f;color:#fff;border-color:#13284f}
 .wz-gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.wz-gm.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.wz-gm button{border:1px solid var(--line,#e3e1da);border-radius:10px;background:var(--card,#fff);padding:4px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}.wz-gm button.on{outline:2px solid #185FA5}.wz-gm svg{width:100%;height:auto}.wz-gm small{font-size:11px;text-align:center}
-.wz-frm{grid-template-columns:1fr 1fr!important}.wz-stage{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:center;margin:8px 0}.wz-pic{flex:1 1 260px;max-width:380px;background:var(--soft,#f6f5f1);border-radius:12px;padding:10px}.wz-pic svg{width:100%;height:auto;display:block}.wz-pic.model{max-width:300px}
+.wz-frm{grid-template-columns:1fr 1fr!important}.wz-stage{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:center;margin:8px 0}.wz-pic{flex:1 1 260px;max-width:380px;background:var(--soft,#f6f5f1);border-radius:12px;padding:10px}.wz-pic svg{width:100%;height:auto;display:block}.wz-pic.model{max-width:300px}.wz-pic.photo{max-width:460px;padding:0;background:#fff}
 .wz-swc{display:flex;flex-direction:column;gap:4px;align-items:center;width:150px}.wz-sw svg,.wz-sw canvas{width:150px;height:150px;border-radius:6px;display:block}.fb-im{position:relative;display:block}.fb-im img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.fb-im small{position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(255,255,255,.85);color:#444;border-radius:6px;padding:1px 6px;font-size:10px}
 .wz-tools{display:flex;flex-direction:column;gap:6px}.wz-tools .btn{width:100%}.wz-bar{margin-top:10px;padding:10px}.wz-bl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:4px}.wz-bl>span{display:inline-flex;align-items:center;gap:5px}
 .fbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}.fb-c{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line,#e3e1da);border-radius:12px;padding:8px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;text-align:start}.fb-c img,.fb-ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.fb-ph{display:grid;place-items:center;background:var(--soft,#f1efe8);color:var(--muted);text-align:center}.fb-ph svg{width:28px;height:28px}
@@ -6470,7 +6470,7 @@ function wzLook(d,W,bt){ const g=wzG(d.model), u="L"+Math.random().toString(36).
    <path d="M30 128 L52 148 L50 300 L34 302 Z M210 128 L188 148 L190 300 L206 302 Z" fill="${skin}"/>${legs}${g.g==="top"&&g.k!=="dress"?bot:""}${g.g==="bottom"?bot:""}${top}${g.k==="dress"?"":""}
    <ellipse cx="96" cy="556" rx="20" ry="8" fill="#2b2b2e"/><ellipse cx="144" cy="556" rx="20" ry="8" fill="#2b2b2e"/></svg>`; }
 function wzHanger(d){ const g=wzG(d.model), svg=stSVG(d); return `<svg class="g" viewBox="0 -60 240 336" role="img" aria-label="${esc(g.n)} على شماعة"><path d="M120 -54 q12 0 12 11 q0 9 -12 13 v12" stroke="#8a7a66" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M120 -18 L56 ${g.g==="bottom"?-2:28} M120 -18 L184 ${g.g==="bottom"?-2:28}${g.g==="bottom"?" M56 -2 H184":""}" stroke="#8a7a66" stroke-width="4" fill="none" stroke-linecap="round"/>${wzNest(svg,0,g.g==="bottom"?-8:-14,240,276)}</svg>`; }
-async function stWizard(box){ const W=wzS(), P=S.stPal; const G=WZ_G.filter(x=>x.g===W.grp&&x.seg.includes(W.seg)); if(!G.find(x=>x.k===W.g)) W.g=(G[0]||WZ_G[0]).k;
+async function stWizard(box){ const W=wzS(), P=S.stPal; await mkLoad(); const G=WZ_G.filter(x=>x.g===W.grp&&x.seg.includes(W.seg)); if(!G.find(x=>x.k===W.g)) W.g=(G[0]||WZ_G[0]).k;
   const g=wzG(W.g), FB=g.fab.split(" "); if(!FB.includes(W.fab)) W.fab=FB[0]; const d=wzDesign(W);
   const bts=g.g==="bottom"?WZ_BT.top:WZ_BT.bottom, mainHex=stInfo((d.meta.base_solid)||(d.repeat[0]||{}).c,d).hex, L0=(CM.hexLab(mainHex)||[50])[0];
   const order=bts.map((b,i)=>[i,Math.abs((CM.hexLab(b[2])||[50])[0]-L0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); if(W.bt==null||!bts[W.bt]) W.bt=order[0];
@@ -6485,8 +6485,8 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; const G=WZ_G.filter(x=>x
     <div class="st-frm wz-frm"><label>النمرة<select id="wz_c">${P.counts.filter(c=>c.kg>0).map(c=>`<option value="${esc(c.c)}" ${c.c===W.count?"selected":""}>${esc(c.c)} · ${fmt(c.kg)} كجم</option>`).join("")}</select></label>
      <label>صفوف/سم<input id="wz_cp" type="number" min="1" step="0.5" value="${W.cpc}"></label><label>المغذيات<input id="wz_f" type="number" min="12" value="${W.feeders}"></label><label>الكمية كجم<input id="wz_q" type="number" step="100" value="${W.qty}"></label></div></section>
    <section class="wz-main card"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(g.n)} · ${esc(F.n||"")} <small class="sub">${esc(WZ_SEG.find(s=>s[0]===W.seg)[1])}</small></b>
-     <div class="wz-chips">${[["flat","فلات"],["hanger","على شماعة"],["model","على موديل"]].map(([k,l])=>`<button type="button" data-view="${k}" class="${W.view===k?"on":""}" aria-pressed="${W.view===k}">${l}</button>`).join("")}</div></div>
-    <div class="wz-stage"><div class="wz-pic ${W.view}">${W.view==="model"?wzLook(d,W,W.bt):W.view==="hanger"?wzHanger(d):stSVG(d)}</div>
+     <div class="wz-chips">${[["flat","فلات"],["hanger","على شماعة"],["model","على موديل"],...(MKS().length?[["photo","صورة حقيقية"]]:[])].map(([k,l])=>`<button type="button" data-view="${k}" class="${W.view===k?"on":""}" aria-pressed="${W.view===k}">${l}</button>`).join("")}</div></div>
+    ${W.view==="photo"?mkBar(W):""}<div class="wz-stage"><div class="wz-pic ${W.view}" id="wz_pic">${W.view==="photo"?`<div class="state">بيحمّل الصورة…</div>`:W.view==="model"?wzLook(d,W,W.bt):W.view==="hanger"?wzHanger(d):stSVG(d)}</div>
      <div class="wz-swc"><div class="wz-sw">${stSVG(d,{fabric:true,zoom:10})}</div><small class="sub">قماشة ${esc(F.n||"")} · ${(240/10).toFixed(0)} سم</small>${FAB_OF[W.fab]?`<div class="wz-sw" id="wz_ph"></div><small class="sub">شكل الخامة عن قرب</small>`:""}</div></div>
     ${W.view==="model"?`<div><small class="sub">${g.g==="bottom"?"القطعة اللي فوق":"القطعة اللي تحت"} (مرتبة من الأنسب للونك):</small><div class="wz-chips">${order.map(i=>`<button type="button" data-bt="${i}" class="${W.bt===i?"on":""}" aria-pressed="${W.bt===i}"><span class="st-sw" style="width:14px;height:14px;background:${bts[i][2]}"></span>${esc(bts[i][1])}</button>`).join("")}</div></div>`:""}</section>
    <section class="wz-tools card"><h4>الأدوات</h4>
@@ -6500,6 +6500,7 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; const G=WZ_G.filter(x=>x
    <div class="sub">الغزل للكمية: ${N.map(n=>`${esc(n.f.name)} <b class="num">${fmt(n.kg)}</b>${n.short>0?` <span class="badc">ناقص ${fmt(n.short)}</span>`:""}`).join(" · ")} · <span class="ex-chip" style="background:${st[1]};color:${st[2]}">${st[0]}</span> · المكنة: ${esc((FAB_MT.find(m=>m[0]===F.mc)||[0,F.mc||"—"])[1])} · ${esc(stCnt(W.count))}</div></div>
   <div id="wz_res"></div>`;
   const re=()=>stWizard(box);
+  if(W.view==="photo") mkShow(W,d,re);
   if(FAB_OF[W.fab]){ const im=new Image(); im.onload=()=>{ const ph=$("#wz_ph"); if(!ph) return; try{ const cv=fabPaint(im,300,300,fabDesignAt(d,6)); cv.setAttribute("role","img"); cv.setAttribute("aria-label","شكل الخامة بالألوان"); ph.appendChild(cv); }catch(e){ ph.remove(); } }; im.src=FAB_ST(FAB_OF[W.fab]); }
   box.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ W.seg=b.dataset.seg; re(); });
   box.querySelectorAll("[data-grp]").forEach(b=>b.onclick=()=>{ W.grp=b.dataset.grp; W.bt=null; re(); });
@@ -6581,6 +6582,37 @@ async function wzCatPdf(W,d,cols0,per,withDesign){ const g=wzG(W.g), F=ST_FAB[W.
     G.textAlign="left"; G.fillStyle="#888"; G.font=`500 30px ${Fn}`; G.direction="ltr"; G.fillText(`${p+1} / ${N}`,M,PH-M-40); G.direction="rtl";
     if(p) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.93),"JPEG",0,0,210,297,undefined,"NONE"); }
   await saveBlob(pdf.output("blob"),`كتالوج_${g.n}_${F.n||""}.pdf`); }
+/* ---------- صور حقيقية للتصميم: القطعة في الصورة بتتلبس التصميم، والإضاءة والطيّات والنسيج يفضلوا من الصورة ---------- */
+async function mkLoad(){ if(S.mk!==undefined) return S.mk; S.mk=[]; try{ const r=await fetch("mockups/index.json",{cache:"no-cache"}); if(r.ok) S.mk=await r.json(); }catch(e){} return S.mk; }
+const MKS=()=>S.mk||[];
+function mkList(W){ const A=MKS(); const ok=A.filter(m=>m.g.includes(W.g)&&m.seg.includes(W.seg)); return ok.length?ok:A.filter(m=>m.g.includes(W.g)).length?A.filter(m=>m.g.includes(W.g)):A; }
+function mkBar(W){ const L=mkList(W); if(!W.mk||!L.find(m=>m.id===W.mk)) W.mk=(L[0]||{}).id;
+  return `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><div class="wz-chips">${L.map(m=>`<button type="button" data-mk="${m.id}" class="${W.mk===m.id?"on":""}" aria-pressed="${W.mk===m.id}">${esc(m.n)}</button>`).join("")}</div>
+    <label class="row" style="gap:6px;align-items:center"><small>عرض الصدر قدام (سم)</small><input id="mk_ch" type="number" min="20" max="80" value="${W.mkCh||50}" style="width:70px"></label><span class="ex-chip">مرجع للتصميم</span></div>`; }
+const MKC={};
+async function mkPrep(m){ if(MKC[m.id]) return MKC[m.id];
+  const ld=src=>new Promise((ok,bad)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>bad(new Error("الصورة ماحمّلتش")); i.src=src; });
+  const [im,mk]=await Promise.all([ld(m.img),ld(m.mask)]); const w=im.naturalWidth, h=im.naturalHeight, cv=document.createElement("canvas"); cv.width=w; cv.height=h; const g=cv.getContext("2d");
+  g.drawImage(mk,0,0,w,h); const M=g.getImageData(0,0,w,h).data; g.drawImage(im,0,0,w,h); const D=g.getImageData(0,0,w,h);
+  const LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i); const n=w*h, A=new Float32Array(n), Y=new Float32Array(n), a=D.data;
+  for(let j=0,i=0;j<n;j++,i+=4){ A[j]=M[i]/255; Y[j]=0.2126*LT[a[i]]+0.7152*LT[a[i+1]]+0.0722*LT[a[i+2]]; }
+  /* the original stripes are removed from the light: every pixel is divided by the mean of its colour group (3 groups by lightness) */
+  let c=[0.03,0.2,0.6]; for(let it=0;it<12;it++){ const s=[0,0,0], k=[0,0,0]; for(let j=0;j<n;j++){ if(A[j]<0.5) continue; const v=Math.log(Y[j]+1e-3); let b=0,bd=1e9; for(let q=0;q<3;q++){ const dd=Math.abs(v-Math.log(c[q]+1e-3)); if(dd<bd){ bd=dd; b=q; } } s[b]+=Y[j]; k[b]++; } c=c.map((x,q)=>k[q]?s[q]/k[q]:x); }
+  let Sh=new Float32Array(n); for(let j=0;j<n;j++){ if(A[j]<0.05){ Sh[j]=1; continue; } const v=Math.log(Y[j]+1e-3); let b=0,bd=1e9; for(let q=0;q<3;q++){ const dd=Math.abs(v-Math.log(c[q]+1e-3)); if(dd<bd){ bd=dd; b=q; } } Sh[j]=Math.max(0.3,Math.min(1.8,Y[j]/(c[b]||1))); }
+  const blur=(src,r,hz)=>{ const o=new Float32Array(n); for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let s=0,k=0; for(let t=-r;t<=r;t++){ const xx=hz?x+t:x, yy=hz?y:y+t; if(xx<0||yy<0||xx>=w||yy>=h) continue; s+=src[yy*w+xx]; k++; } o[y*w+x]=s/k; } return o; };
+  Sh=blur(blur(Sh,2,1),2,0);
+  const P={w,h,A,Sh,base:D,m}; MKC[m.id]=P; return P; }
+async function mkShow(W,d,re){ const box=$("#wz_pic"); if(!box) return; const m=MKS().find(x=>x.id===W.mk); if(!m){ box.innerHTML=`<div class="sub">مفيش صور.</div>`; return; }
+  document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ W.mk=b.dataset.mk; re(); }); const ch=$("#mk_ch"); if(ch) ch.onchange=e=>{ W.mkCh=Math.max(20,+e.target.value||50); re(); };
+  try{ const P=await mkPrep(m); const cv=document.createElement("canvas"); cv.width=P.w; cv.height=P.h; const g=cv.getContext("2d"); const O=new ImageData(new Uint8ClampedArray(P.base.data),P.w,P.h), o=O.data;
+    const cpc=+((d.meta||{}).cpc)||6, bs=(d.meta||{}).base_solid, R=bs?[[1,fabLinHex(stInfo(bs,d).hex)]]:(d.repeat||[]).filter(x=>+x.n>0).map(x=>[x.n/cpc,fabLinHex(stInfo(x.c,d).hex)]), T=R.reduce((s,x)=>s+x[0],0)||1, ppc=m.bw/(W.mkCh||50);
+    const enc=v=>{ v=Math.max(0,Math.min(1,v)); return Math.round(255*(v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055)); }, LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i);
+    for(let y=0;y<P.h;y++){ let p=(((y-m.y0)/ppc)%T+T)%T, C=R[R.length-1][1]; for(const [hh,cc] of R){ if(p<hh){ C=cc; break; } p-=hh; }
+      for(let x=0;x<P.w;x++){ const j=y*P.w+x, al=P.A[j]; if(al<0.02) continue; const i=j*4, sh=P.Sh[j];
+        for(let q=0;q<3;q++){ const nv=C[q]*sh, ov=LT[o[i+q]]; o[i+q]=enc(nv*al+ov*(1-al)); } } }
+    g.putImageData(O,0,0); cv.setAttribute("role","img"); cv.setAttribute("aria-label",`${m.n} بالتصميم`); cv.style.width="100%"; cv.style.height="auto"; box.innerHTML=""; box.appendChild(cv);
+    box.insertAdjacentHTML("beforeend",`<button class="btn sm" id="mk_dl" style="margin-top:6px">نزّل الصورة</button>`); $("#mk_dl").onclick=()=>cv.toBlob(b=>saveBlob(b,`${m.n}.png`),"image/png"); }
+  catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
 /* ============ التوريد والبنوك · نسخة الإدارة (محاكاة + نسخة المالك في Claude فقط) ============ */
 const SUP_K={yarn:"غزل محلي",dye:"مصابغ",knit:"تريكو خارجي",foreign:"موردين استيراد",service:"شحن وتخليص وخدمات",other:"أخرى"};
 const SUP_CHQ={issued:["في البنك","b"],cleared:["اتصرف","g"],returned:["مرتجع","r"],cancelled:["اتلغى","n"]};
