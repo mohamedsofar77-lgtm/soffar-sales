@@ -1144,7 +1144,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215142253";
+const APP_VERSION = "20261215142354";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -7517,7 +7517,7 @@ function planExport(){
   if(IN_CLAUDE()) return toast("التصدير بيشتغل من نسخة الموبايل. هنا استخدم زرار المشاركة.",true);
   const head=["المستوى","المسار","الكود","اللون","على المكن","في الجودة","في المصبغة","طلبيات في مخزن الخام","طلبيات في مخزن المجهز","مخزن خام حر","مخزن مجهز حر","بضاعة عملاء","محجوز","طلبيات مفتوحة","لم يبدأ","حر للبيع","الصافي","التوصية","الكمية المقترحة","السبب","الحد الأدنى","ملاحظة المدير"];
   const csv=[head,...planRows()].map(r=>r.map(x=>{ const s=typeof x==="number"?String(Math.round(x*10)/10):String(x??""); return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; }).join(",")).join("\r\n");
-  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"})); a.download=`تقرير_المتابعة_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); }
+  saveBlob(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}),`تقرير_المتابعة_${new Date().toISOString().slice(0,10)}.csv`); }
 function planShare(){ const P=S.plan; if(!P) return; const L=P.leaves;
   const act=L.filter(l=>["produce","dye","cover","raise"].includes(l.rec)).sort((a,b)=>b.need-a.need).slice(0,10);
   const sell=sellList("").slice(0,10);
@@ -9327,6 +9327,11 @@ function toast(text, bad){
 
 /* ============ images ============ */
 const IN_CLAUDE = () => !!MCP;
+async function saveBlob(blob,name){
+  if(IN_CLAUDE()){ try{ const d=window.claude&&await window.claude.use("downloads"); if(d){ await d.save({filename:name,data:blob}); return; } }catch(e){ if(e&&/declin|cancel|dismiss/i.test(e.code||e.message||"")) return; }
+    toast("التنزيل مش متاح هنا. افتح نسخة الموبايل ونزّل منها."); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
 function loadImg(file){ return new Promise((ok,bad)=>{ const fr=new FileReader(); fr.onerror=()=>bad(new Error("الصورة مش بتتقري")); fr.onload=()=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>bad(new Error("الملف ده مش صورة")); im.src=fr.result; }; fr.readAsDataURL(file); }); }
 function shrink(im, max, q){ const sc=Math.min(1, max/Math.max(im.width,im.height)); const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(im.width*sc)); c.height=Math.max(1,Math.round(im.height*sc));
   const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); return c.toDataURL("image/jpeg",q); }
@@ -9496,8 +9501,9 @@ async function viewPdf(id, after){
     for(let i=0;;i++){ const x=await rpc("fx_file_part",{p_id:id,p_n:i}); meta=x; parts.push(x.data||""); const p=lb.querySelector("#pdfp"); if(p) p.textContent=`بيحمّل الملف… ${i+1}/${x.of}`; if(i+1>=x.of) break; }
     const bin=atob(parts.join("")); const u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
     url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));
-    lb.innerHTML=`<iframe class="pdfv" src="${url}" title="${esc(meta.name)}"></iframe><div class="lbbar"><span>${esc(meta.name)}</span><div class="row">${IN_CLAUDE()?"":`<a class="btn sm center" href="${url}" target="_blank" rel="noopener" download="${esc(meta.name)}">افتح / نزّل</a>`}<button class="btn sm danger" id="lbdel">مسح</button><button class="btn sm" id="lbx">قفل</button></div></div>`;
+    lb.innerHTML=`<iframe class="pdfv" src="${url}" title="${esc(meta.name)}"></iframe><div class="lbbar"><span>${esc(meta.name)}</span><div class="row">${IN_CLAUDE()?`<button class="btn sm" id="lbdl">نزّل</button>`:`<a class="btn sm center" href="${url}" target="_blank" rel="noopener" download="${esc(meta.name)}">افتح / نزّل</a>`}<button class="btn sm danger" id="lbdel">مسح</button><button class="btn sm" id="lbx">قفل</button></div></div>`;
     lb.querySelector("#lbx").onclick=close;
+    const dl=lb.querySelector("#lbdl"); if(dl) dl.onclick=()=>saveBlob(new Blob([u8],{type:"application/pdf"}),meta.name||"file.pdf");
     lb.querySelector("#lbdel").onclick=async ev=>{ const b=ev.target; if(!b.dataset.sure){ b.dataset.sure="1"; b.textContent="متأكد؟"; return; }
       try{ await rpc("fx_file_delete",{p_id:id}); close(); toast("الملف اتمسح"); after&&after(); }catch(err){ toast(errText(err),true); } };
   }catch(e){ lb.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; setTimeout(close,2200); }
