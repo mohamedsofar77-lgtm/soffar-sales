@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215204125";
+const APP_VERSION = "20261215204405";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -6581,7 +6581,7 @@ async function wzLookbook(){ const W=S.wz, I=W.looks; if(!I.length) return; cons
     const top=M+230, gap=40, cw=(PW-2*M-(cols-1)*gap)/cols, ch=(PH-top-M-160-(rows-1)*gap)/rows;
     const L=I.slice(p*per,(p+1)*per);
     for(let i=0;i<L.length;i++){ const x=L[i], c=i%cols, r=Math.floor(i/cols), X=PW-M-(c+1)*cw-c*gap, Y=top+r*(ch+gap), ih=ch-170, iw=ih*240/580;
-      g.fillStyle="#f4f2ee"; g.fillRect(X,Y,cw,ih); const im=await cwImg(wzLook(x.d,W,x.bt),Math.round(iw),Math.round(ih)); g.drawImage(im,X+(cw-iw)/2,Y,iw,ih);
+      g.fillStyle="#f4f2ee"; g.fillRect(X,Y,cw,ih); const im=await cwImg(stSVG(x.d),Math.round(iw),Math.round(ih)); g.drawImage(im,X+(cw-iw)/2,Y,iw,ih);
       const gg=wzG(x.d.model), F=ST_FAB[(x.d.meta||{}).fab]||{}; g.textAlign="center"; g.fillStyle="#111"; g.font=`bold 44px ${Fn}`; g.fillText(cwFit(g,`${gg.n} · ${F.n||""}`,cw),X+cw/2,Y+ih+60);
       g.font=`500 32px ${Fn}`; g.fillStyle="#555"; g.fillText(cwFit(g,(x.d.repeat||[]).map(z=>String(z.c).replace(/^Y:/,"")+" "+stInfo(z.c,x.d).name).join(" · "),cw),X+cw/2,Y+ih+110); }
     g.textAlign="right"; g.fillStyle="#333"; g.font=`500 36px ${Fn}`; g.fillText("الألوان على الشاشة والورق تقريبية، العينة الفعلية هي المرجع.",PW-M,PH-M-40);
@@ -6623,7 +6623,7 @@ async function mkLoad(){ if(S.mk!==undefined) return S.mk; S.mk=[]; try{ const r
 const MKS=()=>S.mk||[];
 function mkList(W){ const A=MKS(); const ok=A.filter(m=>m.g.includes(W.g)&&m.seg.includes(W.seg)); return ok.length?ok:A.filter(m=>m.g.includes(W.g)).length?A.filter(m=>m.g.includes(W.g)):A; }
 /* ---------- شاشة العرض الكبيرة: مستويات العرض، تكبير وسحب، عدسة، مقارنة، ملء الشاشة ---------- */
-const WZ_VIEWS=[["flat","فلات"],["hanger","على شماعة"],["model","على موديل"],["photo","صورة حقيقية"],["fold","قماشة مطوية"],["cm10","١٠×١٠ سم"],["macro","الغرزة عن قرب"],["fph","صورة الخامة"]];
+const WZ_VIEWS=[["flat","فلات"],["photo","صورة حقيقية"],["fold","قماشة مطوية"],["cm10","١٠×١٠ سم"],["macro","الغرزة عن قرب"],["fph","صورة الخامة"]];
 function wzPane(W,d,fab,lbl,i){ const dd={...d,meta:{...d.meta,fab}}, v=W.view; let c;
   if(v==="photo") c=`<div class="vw-cv" id="wz_pic"><div class="state">بيحمّل الصورة…</div></div>`;
   else if(v==="fph") c=`<div class="vw-cv" data-fph="${fab}"><div class="state">بيحمّل…</div></div>`;
