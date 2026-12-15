@@ -220,6 +220,7 @@ button.kpi:hover{transform:translateY(-1px)}
 .swatch.f{background:var(--indigo-soft);color:var(--indigo)}
 .row-i .mid{flex:1;min-width:0}
 .row-i .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsh{font-size:.95rem;margin:10px 0 4px}.gsi{width:100%;text-align:inherit;display:flex;align-items:center;gap:10px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;cursor:pointer;font:inherit;color:inherit}.gsi:hover{border-color:#185FA5}.gsi.gstop{outline:2px solid #e0a800;outline-offset:-2px;border-radius:10px}.gsi .m{color:var(--muted);font-size:.85rem;white-space:normal}
 .row-i .m{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-i .a{font-family:var(--f-display);font-weight:700;color:var(--ok);white-space:nowrap;text-align:left}
 .row-i .a small{display:block;font-size:.68rem;color:var(--muted);font-weight:500}
@@ -1146,7 +1147,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215145920";
+const APP_VERSION = "20261215150311";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1225,7 +1226,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -5255,7 +5256,7 @@ function header(title, extra=""){
   const today = new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `${SIM?simBar():""}<header class="hero">
     <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
-    <div class="row">${extra}${updChipHTML()}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
+    <div class="row">${gsOK()?`<button type="button" class="icon-btn gsb" data-gs aria-label="بحث عام" title="بحث عام في كل حاجة (Ctrl+K)">${ICONS.search}</button>`:""}${extra}${updChipHTML()}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
@@ -11220,6 +11221,40 @@ function drawInbox(){
       try{ await rpc("fx_handoff_status",{p_id:+it.dataset.h,p_status:hs.dataset.hs,p_reply:reply}); toast("اتسجل"); await pollInbox(true); drawInbox(); }catch(err){ m.innerHTML=`<div class="msg err">${esc(errText(err))}</div>`; } }
   };
 }
+/* one search box for everything planning needs: sales orders, work orders, machines, customers, specs, yarn lots, dye orders, cards, samples */
+const GS_K={machine:["الماكينات","🧵"],wo:["أوامر الشغل","🛠"],sorder:["أوامر البيع","🧾"],customer:["العملاء","👤"],spec:["الأصناف والمواصفات","📐"],lot:["لوطات الغزل","🧶"],yarn:["أصناف الغزل","🧶"],dye:["أوامر الصباغة","🎨"],card:["كروت التشغيل","📋"],sample:["العينات","🧪"]};
+const GS_AR={...WO_ST,pending:"تحت الاعتماد",approved:"معتمد",costing:"عند التكاليف",pricing:"عند التسعير",in_progress:"جاري التنفيذ",done:"اتسلّم",rejected:"مرفوض",draft:"مسودة",received:"اتستلم",requested:"طلب جديد",labdip_ok:"اللاب ديب اتوافق",ready:"جاهز",dyeing:"بيتصبغ",partial:"جزئي",finishing:"في التجهيز",new:"جديدة",customer:"عند العميل",trial:"تجربة",converted:"اتحولت لأمر",analysis:"تحليل"};
+const gsAr=t=>String(t||"").split(" · ").map(w=>GS_AR[w]||w).join(" · ");
+function gsOK(){ return !!(S.me&&S.me.role&&!["viewer","sales"].includes(S.me.role)); }
+function gsOpen(){ if(!gsOK()) return; let rec=[]; try{ rec=JSON.parse(localStorage.getItem("soffar_gs")||"[]"); }catch(e){}
+  sheet(`<h2 style="margin:0 0 6px">بحث عام</h2><div class="sub">اكتب أي حاجة: رقم أمر بيع أو أمر شغل، رقم ماكينة، اسم عميل، صنف، لون، لوط غزل، أمر صباغة، كارت تشغيل.</div>
+    <input type="search" id="gsq" placeholder="ابحث في كل حاجة… مثلاً 26 أو SO-2494 أو الشرق الأوسط أو كحلي" autocomplete="off" style="width:100%;margin:8px 0">
+    <div id="gsr" class="stack">${rec.length?`<div class="sub">آخر بحث: ${rec.map(x=>`<button type="button" class="chip" data-gr="${esc(x)}">${esc(x)}</button>`).join(" ")}</div>`:""}</div>`);
+  const inp=$("#gsq"), box=$("#gsr"); let tq, seq=0, last=[];
+  const run=async()=>{ const q=inp.value.trim(); if(q.length<2){ return; } const my=++seq; box.innerHTML=`<div class="state">بيدوّر…</div>`;
+    let L; try{ L=await rpc("fx_gsearch",{p_q:q}); }catch(e){ if(my===seq) box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } if(my!==seq) return; last=L||[];
+    try{ rec=[q,...rec.filter(x=>x!==q)].slice(0,6); localStorage.setItem("soffar_gs",JSON.stringify(rec)); }catch(e){}
+    if(!last.length){ box.innerHTML=`<div class="state"><strong>مفيش نتايج لـ «${esc(q)}»</strong><span>جرّب كلمة أقل أو الرقم كامل.</span></div>`; return; }
+    const G={}; last.forEach((x,i)=>{ (G[x.k]=G[x.k]||[]).push([x,i]); });
+    const order=Object.keys(G).sort((a,b)=>Math.max(...G[b].map(y=>+y[0].sc))-Math.max(...G[a].map(y=>+y[0].sc)));
+    box.innerHTML=`<div class="sub">لقيت <b class="num">${last.length}</b> نتيجة</div>`+order.map(k=>`<div><h3 class="gsh">${(GS_K[k]||[k,""])[1]} ${(GS_K[k]||[k])[0]} <span class="sub num">${G[k].length}</span></h3>
+      <div class="list">${G[k].map(([x,i])=>`<button type="button" class="row-i gsi ${+x.sc>=100?"gstop":""}" data-gi="${i}"><div class="mid"><div class="t"><span class="num">${esc(x.t||"")}</span></div><div class="m">${esc(gsAr(x.s))}</div></div><span class="chev">‹</span></button>`).join("")}</div></div>`).join(""); };
+  inp.oninput=()=>{ clearTimeout(tq); tq=setTimeout(run,350); };
+  box.onclick=e=>{ const r=e.target.closest("[data-gr]"); if(r){ inp.value=r.dataset.gr; run(); return; } const b=e.target.closest("[data-gi]"); if(!b) return; gsGo(last[+b.dataset.gi]); };
+  setTimeout(()=>inp.focus(),60); }
+async function gsGo(x){ if(!x) return; closeAllSheets();
+  try{ switch(x.k){
+    case "machine": S.pq=x.t; S.pk=""; S.pf="all"; goTab("prod"); break;
+    case "wo": await openLink("wo",x.id); break;
+    case "sorder": await openLink("sorder",x.id); break;
+    case "customer": await openCustomerDetail(x.id); break;
+    case "spec": await showSpec(x.id); break;
+    case "lot": case "yarn": await openYarnItemAny(x.id); break;
+    case "dye": await openLink("dye",x.id); break;
+    case "card": await openTechCard(+x.id); break;
+    case "sample": await openLink("sample",x.id); break; } }catch(e){ toast(errText(e),true); } }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-gs]")){ e.preventDefault(); gsOpen(); } });
+document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==="k"||e.key==="K")){ if(gsOK()){ e.preventDefault(); gsOpen(); } } });
 async function openLink(kind,id){
   try{
     if(kind==="pr"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="req"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="req"; goTab("pur"); } else goTab("preq"); return; }
