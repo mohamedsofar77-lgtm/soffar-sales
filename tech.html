@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261215210524";
+const APP_VERSION = "20261215211054";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -6520,7 +6520,7 @@ function wzLook(d,W,bt){ const g=wzG(d.model), u="L"+Math.random().toString(36).
    <path d="M30 128 L52 148 L50 300 L34 302 Z M210 128 L188 148 L190 300 L206 302 Z" fill="${skin}"/>${legs}${g.g==="top"&&g.k!=="dress"?bot:""}${g.g==="bottom"?bot:""}${top}${g.k==="dress"?"":""}
    <ellipse cx="96" cy="556" rx="20" ry="8" fill="#2b2b2e"/><ellipse cx="144" cy="556" rx="20" ry="8" fill="#2b2b2e"/></svg>`; }
 function wzHanger(d){ const g=wzG(d.model), svg=stSVG(d); return `<svg class="g" viewBox="0 -60 240 336" role="img" aria-label="${esc(g.n)} على شماعة"><path d="M120 -54 q12 0 12 11 q0 9 -12 13 v12" stroke="#8a7a66" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M120 -18 L56 ${g.g==="bottom"?-2:28} M120 -18 L184 ${g.g==="bottom"?-2:28}${g.g==="bottom"?" M56 -2 H184":""}" stroke="#8a7a66" stroke-width="4" fill="none" stroke-linecap="round"/>${wzNest(svg,0,g.g==="bottom"?-8:-14,240,276)}</svg>`; }
-async function stWizard(box){ const W=wzS(), P=S.stPal; W.g="round";
+async function stWizard(box){ const W=wzS(), P=S.stPal; W.g="round"; await mkLoad();
   const g=wzG(W.g), FB=Object.keys(ST_FAB); if(!FB.includes(W.fab)) W.fab=FB[0]; const d=wzDesign(W);
   const bts=g.g==="bottom"?WZ_BT.top:WZ_BT.bottom, mainHex=stInfo((d.meta.base_solid)||(d.repeat[0]||{}).c,d).hex, L0=(CM.hexLab(mainHex)||[50])[0];
   const order=bts.map((b,i)=>[i,Math.abs((CM.hexLab(b[2])||[50])[0]-L0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); if(W.bt==null||!bts[W.bt]) W.bt=order[0];
@@ -6631,9 +6631,13 @@ async function wzCatPdf(W,d,cols0,per,withDesign){ const g=wzG(W.g), F=ST_FAB[W.
 /* ---------- صور حقيقية للتصميم: القطعة في الصورة بتتلبس التصميم، والإضاءة والطيّات والنسيج يفضلوا من الصورة ---------- */
 async function mkLoad(){ if(S.mk!==undefined) return S.mk; S.mk=[]; try{ const r=await fetch("mockups/index.json",{cache:"no-cache"}); if(r.ok) S.mk=await r.json(); }catch(e){} return S.mk; }
 const MKS=()=>S.mk||[];
-function mkList(W){ const A=MKS(); const ok=A.filter(m=>m.g.includes(W.g)&&m.seg.includes(W.seg)); return ok.length?ok:A.filter(m=>m.g.includes(W.g)).length?A.filter(m=>m.g.includes(W.g)):A; }
+function mkList(W){ return MKS(); }
+/* نقشة الخامة كأرقام (للصور الحقيقية) */
+async function ftxPix(k){ MKC._fx=MKC._fx||{}; if(MKC._fx[k]!==undefined) return MKC._fx[k]; MKC._fx[k]=null; const uri=FTX[k]; if(!uri) return null;
+  const im=await new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=uri; }); if(!im) return null; const N=im.naturalWidth, c=document.createElement("canvas"); c.width=N; c.height=N; const g=c.getContext("2d"); g.drawImage(im,0,0); const D=g.getImageData(0,0,N,N).data, T=new Float32Array(N*N);
+  for(let j=0;j<N*N;j++){ const a=D[j*4+3]/255; T[j]=D[j*4]>127?a:-a; } return MKC._fx[k]={N,T}; }
 /* ---------- شاشة العرض الكبيرة: مستويات العرض، تكبير وسحب، عدسة، مقارنة، ملء الشاشة ---------- */
-const WZ_VIEWS=[["fold","قماشة مطوية"],["cm10","١٠×١٠ سم"],["macro","الغرزة عن قرب"],["fph","صورة الخامة"]];
+const WZ_VIEWS=[["fold","قماشة مطوية"],["photo","صورة حقيقية"],["cm10","١٠×١٠ سم"],["macro","الغرزة عن قرب"],["fph","صورة الخامة"]];
 function wzPane(W,d,fab,lbl,i){ const dd={...d,meta:{...d.meta,fab}}, v=W.view; let c;
   if(v==="photo") c=`<div class="vw-cv" id="wz_pic"><div class="state">بيحمّل الصورة…</div></div>`;
   else if(v==="fph") c=`<div class="vw-cv" data-fph="${fab}"><div class="state">بيحمّل…</div></div>`;
@@ -6652,6 +6656,7 @@ function wzViewer(W,d,g){ const vs=WZ_VIEWS.filter(([k])=>k==="photo"?MKS().leng
      <button type="button" id="vw_lens" class="${W.lens?"on":""}" aria-pressed="${!!W.lens}">🔍 عدسة</button>${cmpOK?`<button type="button" id="vw_cmp" class="${cmp?"on":""}" aria-pressed="${!!cmp}">مقارنة</button>`:""}<button type="button" id="vw_max">${W.max?"✕ اقفل":"⛶ ملء الشاشة"}</button></div></div>
    ${cmpOK&&W.cmpOpen?`<div class="wz-chips"><small class="sub">قارن ${esc(F.n||"")} مع:</small>${Object.keys(ST_FX).filter(k=>k!==W.fab).map(k=>`<button type="button" data-cmp="${k}" class="${cmp===k?"on":""}" aria-pressed="${cmp===k}">${esc(ST_FAB[k].n)}</button>`).join("")}${cmp?`<button type="button" data-cmp="">بلاش مقارنة</button>`:""}</div>`:""}
    
+   ${W.view==="photo"?mkBar(W):""}
    <div class="vw-port" id="vw_port"><div class="vw-in" id="vw_in">${wzPane(W,d,W.fab,cmp?F.n:"",0)}${cmp?wzPane(W,d,cmp,ST_FAB[cmp].n,1):""}</div><div class="vw-lens" id="vw_ln" hidden></div>
     <small class="vw-hint">اسحب للتحريك · عجلة الماوس أو صباعين للتكبير · دبل كليك يكبّر</small></div>
    <div class="vw-foot"><span><b>${esc(F.n||"")}</b> · الوش: ${esc(X.fd||"")} · الظهر: ${esc(X.bd||"")}</span>
@@ -6706,7 +6711,7 @@ async function mkPrep(m){ if(MKC[m.id]) return MKC[m.id];
 function mkNoise(){ if(MKC._nz) return MKC._nz; const N=512, r=new Float32Array(N*N); for(let i=0;i<r.length;i++) r[i]=Math.random();
   const o=new Float32Array(N*N), R=5; for(let y=0;y<N;y++) for(let x=0;x<N;x++){ let s=0; for(let t=-R;t<=R;t++) s+=r[y*N+((x+t+N)%N)]; o[y*N+x]=s/(2*R+1)+0.35*r[y*N+x]; }
   const idx=Array.from(o.keys()).sort((a,b)=>o[a]-o[b]), u=new Float32Array(N*N); idx.forEach((k,i)=>u[k]=i/(N*N)); MKC._nz={N,u}; return MKC._nz; }
-function mkPaint(P,d,ppc,y0){ const {w,h,A,Sh,V}=P, cpc=+((d.meta||{}).cpc)||6, bs=(d.meta||{}).base_solid, Wh=fabLinHex(ST_W), NZ=mkNoise();
+function mkPaint(P,d,ppc,y0,TXP){ const {w,h,A,Sh,V}=P, cpc=+((d.meta||{}).cpc)||6, bs=(d.meta||{}).base_solid, Wh=fabLinHex(ST_W), NZ=mkNoise();
   const seg=c=>{ const f=stInfo(c,d); return (f.kind==="chaneh"||f.kind==="heather")?{F:fabLinHex(f.F),p:f.p,mel:1,c:fabLinHex(f.hex)}:{c:fabLinHex(f.hex)}; };
   const R=bs?[[1,seg(bs)]]:(d.repeat||[]).filter(x=>+x.n>0).map(x=>[x.n/cpc,seg(x.c)]), T=R.reduce((s,x)=>s+x[0],0)||1;
   const O=new ImageData(new Uint8ClampedArray(P.base.data),w,h), o=O.data, LT=new Float32Array(256); for(let i=0;i<256;i++) LT[i]=CM.lin(i);
@@ -6715,11 +6720,12 @@ function mkPaint(P,d,ppc,y0){ const {w,h,A,Sh,V}=P, cpc=+((d.meta||{}).cpc)||6, 
   const dt=1/ppc, SS=[-1/3,0,1/3], c=[0,0,0];
   for(let y=0;y<h;y++){ for(let x=0;x<w;x++){ const j=y*w+x, al=A[j]; if(al<0.02) continue; const i=j*4, t0=(V[j]-y0)/ppc, sh=Sh[j], nz=NZ.u[(y%NZ.N)*NZ.N+(x%NZ.N)];
       c[0]=c[1]=c[2]=0; for(const s of SS){ const S=at(t0+s*dt); if(S.mel){ const k=Math.max(0,Math.min(1,(S.p-nz)/0.4+0.5)); for(let q=0;q<3;q++) c[q]+=0.55*S.c[q]+0.45*(Wh[q]*(1-k)+S.F[q]*k); } else for(let q=0;q<3;q++) c[q]+=S.c[q]; }
-      for(let q=0;q<3;q++){ const nv=c[q]/3*sh, ov=LT[o[i+q]]; o[i+q]=enc(nv*al+ov*(1-al)); } } }
+      let tv=0; if(TXP){ const tx=Math.floor(x*TXP.k)%TXP.N, ty=Math.floor(y*TXP.k)%TXP.N; tv=TXP.T[ty*TXP.N+tx]*TXP.op; }
+      for(let q=0;q<3;q++){ let nv=c[q]/3*sh; if(tv>0) nv=nv*(1-tv*0.75)+tv*0.75; else if(tv<0) nv=nv*(1+tv); const ov=LT[o[i+q]]; o[i+q]=enc(nv*al+ov*(1-al)); } } }
   return O; }
 async function mkShow(W,d,re){ const box=$("#wz_pic"); if(!box) return; const m=MKS().find(x=>x.id===W.mk); if(!m){ box.innerHTML=`<div class="sub">مفيش صور.</div>`; return; }
   document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ W.mk=b.dataset.mk; re(); }); const ch=$("#mk_ch"); if(ch) ch.onchange=e=>{ W.mkCh=Math.max(20,+e.target.value||50); re(); };
-  try{ const P=await mkPrep(m); const cv=document.createElement("canvas"); cv.width=P.w; cv.height=P.h; const g=cv.getContext("2d"); const O=mkPaint(P,d,m.bw/(W.mkCh||50),m.y0);
+  try{ const P=await mkPrep(m); const cv=document.createElement("canvas"); cv.width=P.w; cv.height=P.h; const g=cv.getContext("2d"); const ppc=m.bw/(W.mkCh||50), X=ST_FX[W.fab]; let TXP=null; if(X){ const t=await ftxPix(X.f[0]); if(t) TXP={N:t.N,T:t.T,op:Math.min(1,X.f[2]*1.1),k:t.N/(FTX_MM[X.f[0]]*ppc/10*2)}; } const O=mkPaint(P,d,ppc,m.y0,TXP);
     g.putImageData(O,0,0); cv.setAttribute("role","img"); cv.setAttribute("aria-label",`${m.n} بالتصميم`); cv.style.width="100%"; cv.style.height="auto"; box.innerHTML=""; box.appendChild(cv);
     box.insertAdjacentHTML("beforeend",`<button class="btn sm" id="mk_dl" style="margin-top:6px">نزّل الصورة</button>`); $("#mk_dl").onclick=()=>cv.toBlob(b=>saveBlob(b,`${m.n}.png`),"image/png"); }
   catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
