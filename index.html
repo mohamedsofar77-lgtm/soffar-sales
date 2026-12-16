@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216103016";
+const APP_VERSION = "20261216103500";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -3014,7 +3014,7 @@ async function viewPDash(){
   let d; try{ d=await rpc("fx_plan_dash"); }catch(e){ $("#pdk").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } d=d||{};
   const K=[["requested","طلب تشغيل جديد",()=>goTab("pgroups")],["groups","مجموعة ممكن تتجمع",()=>goTab("pgroups")],["need_machine","أمر محتاج ماكينة",()=>goTab("pmq")],
     ["waiting_nocard","في الانتظار من غير كارت معتمد",()=>{ S.pk="nocard"; goTab("prod"); }],["on_machine","على المكن",()=>{ S.pk="run"; goTab("prod"); }],["late","متأخر عن التاريخ المتفق",()=>goTab("plate")],
-    ["ready_dye","خام جاهز للصباغة (للتخطيط المجهز)",()=>goTab("fready")]];
+    ["at_quality","في الجودة",()=>{ S.woLoc="at_quality"; S.woOpen=true; goTab("wo"); }],["greige_7d","دخل مخزن الخام آخر ٧ أيام",()=>{ S.woLoc="greige_done"; S.woOpen=false; goTab("wo"); }]];
   $("#pdk").innerHTML=K.map(([k,l],i)=>`<button type="button" class="pk ${k==="late"?"late":""}" data-i="${i}"><b class="num">${fmt(d[k]||0)}</b><small>${l}</small></button>`).join("");
   $("#pdk").onclick=e=>{ const b=e.target.closest("[data-i]"); if(b) K[+b.dataset.i][2](); }; }
 async function viewPGroups(){
