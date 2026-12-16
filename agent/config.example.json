@@ -1,0 +1,10 @@
+{
+  "agent_key": "att_الصق_هنا_مفتاح_الربط_من_تطبيق_صفار",
+  "sim": true,
+  "interval_sec": 60,
+  "backfill_days": 3,
+  "devices": [
+    { "id": "gate-in",  "name": "جهاز الحضور",  "dir": "in",  "ip": "192.168.1.9",  "user": "admin", "pass": "باسورد الجهاز" },
+    { "id": "gate-out", "name": "جهاز الانصراف", "dir": "out", "ip": "192.168.1.10", "user": "admin", "pass": "باسورد الجهاز" }
+  ]
+}
