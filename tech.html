@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216213105";
+const APP_VERSION = "20261216213546";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1516,9 +1516,15 @@ function renderStaffLogin(msg,step){
       <label><span>كلمة السر</span><input type="password" id="slp" autocomplete="current-password" required></label>
       <button class="btn primary" id="slb">دخول</button>
       <div class="sub">نسيت كلمة السر؟ كلّم الموارد البشرية.</div></form>
+    <details class="card pad"><summary class="sub">دخول الملاك بالإيميل</summary><form class="stack" id="oef" style="margin-top:10px">
+      <label><span>الإيميل</span><input type="email" id="oee" autocomplete="username" required dir="ltr"></label>
+      <label><span>كلمة السر</span><input type="password" id="oep" autocomplete="current-password" required></label><button class="btn">دخول</button></form></details>
 `}</div></div>`;
   if($("#kf")) $("#kf").addEventListener("submit", e=>{ e.preventDefault(); const v=$("#kcode").value.trim(); const m=v.match(/k=([A-Za-z0-9]+)/)||v.match(/^([A-Za-z0-9]{20,})$/);
     if(!m) return renderStaffLogin("الرابط أو الكود ده مش صحيح."); try{ localStorage.setItem("soffar_key",m[1]); }catch(x){} location.replace(location.pathname+"#k="+m[1]); location.reload(); });
+  if($("#oef")) $("#oef").addEventListener("submit", async e=>{ e.preventDefault(); const b=e.target.querySelector("button"); b.disabled=true;
+    const { error } = await sb.auth.signInWithPassword({ email:$("#oee").value.trim(), password:$("#oep").value });
+    if(error) return renderStaffLogin(/Invalid login/i.test(error.message)?"الإيميل أو كلمة السر غلط.":errText(error)); boot(); });
   if($("#slf")) $("#slf").addEventListener("submit", async e=>{ e.preventDefault(); const b=$("#slb"); b.disabled=true; b.textContent="بيدخل…";
     try{ const r=await rpc("fx_wk_login",{p_user:$("#slu").value.trim(),p_pass:$("#slp").value});
       if(!r||!r.ok) return renderStaffLogin("الكود أو كلمة السر غلط.");
@@ -1575,7 +1581,8 @@ function allSections(role){
     if(role!=="viewer"&&(["admin","warehouse"].includes(role)||ALLD||["production","quality","waste_store"].includes(dp))) L.push(["waste","مخزن الفضلات",ICONS.box,"المخازن"]);
     if(S.me&&S.me.acct_admin&&!(dp==="hr"||dp==="management"||(role==="admin"&&!dp))) L.push(["hremp","ملفات الموظفين والصلاحيات",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"]);
     if(dp==="hr"||dp==="management"||(role==="admin"&&!dp)) L.push(["hratt","الحضور والانصراف",ICONS.clock,"الموارد البشرية"],["hrreq","طلبات الموظفين",ICONS.bell,"الموارد البشرية"],["hremp","ملفات الموظفين",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"]);
-    if(role==="admin") L.push(["soappr","اعتماد الطلبيات",ICONS.res,"المتابعة والإدارة"],["plan","تقرير المتابعة",ICONS.chart,"المتابعة والإدارة"],["stuck","متعطل بين قسمين",ICONS.clock,"المتابعة والإدارة"]); }
+    if(role==="admin"&&!S.me.preview&&(S.me.owner||S.me.email)) L.push(["owners","🔑 الملاك والشركاء",ICONS.user,"الملاك"]);
+    if(role==="admin") L.push(["soappr","اعتماد الطلبيات",ICONS.res,"الملاك"],["plan","تقرير المتابعة",ICONS.chart,"الملاك"],["stuck","متعطل بين قسمين",ICONS.clock,"الملاك"]); }
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
   if(sees("production")) L.push(["prod","جدول الماكينات",ICONS.grid,"الإنتاج"],["plate","المتأخر عن التاريخ المتفق",ICONS.bell,"الإنتاج"],["tstudy","دراسة الوقت (Time study)",ICONS.clock,"الإنتاج"],["yarnm","غزل الماكينات: صرف ورصيد وجرد",ICONS.yarn,"الإنتاج"],["woret","المرتجعات",ICONS.wo,"الإنتاج"]);
@@ -1635,7 +1642,7 @@ const DEPTS=[
   steps:[["home","لوحة المتابعة","الصورة العامة للمصنع"],["reports","التقارير","تقارير كل الأقسام"],["inbox","التنبيهات والتحويلات","الرسايل بين الأقسام"],["basics","الأساسيات والتكويد","الخامات والمواصفات والماكينات"],["guide","دليل التشغيل","شرح كل شاشة"],["fix","تصحيح البيانات","مفتوح مؤقتًا"],["simx","ملاحظات المحاكاة","مؤشرات وملاحظات التجويد"]],
   tip:""},
  {id:"hr",n:"الموارد البشرية",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"ملفات الموظفين والهيكل والحضور والإجازات والمرتبات",steps:[["hratt","الحضور والانصراف","من أجهزة البصمة: مين حضر ومين اتأخر ومين غايب"],["hrreq","طلبات الموظفين","إجازات وأذونات وسلف وشكاوى: المدير المباشر وبعدين الموارد البشرية"],["hremp","ملفات الموظفين","بيانات كل موظف ووظيفته ومديره المباشر"],["hrorg","الهيكل التنظيمي","الإدارات والأقسام ومين مدير مين"]],tip:""},
- {id:"admin",n:"المتابعة والإدارة",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"لوحة صاحب الشركة: تقييم الأقسام وطلبات الدخول",steps:[["soappr","اعتماد الطلبيات","قرار تغطية كل طلبية: مخزن أو تحويل أو إنتاج"],["plan","تقرير المتابعة","الصورة الكاملة: كل مرحلة وكل عجز وفائض"],["stuck","متعطل بين قسمين","أوامر مستنية القسم اللي بعده يستلم"],["users","المستخدمين والأرقام السرية","ضيف الموظفين وأرقامهم السرية لكل الأقسام"]],tip:""}];
+ {id:"admin",n:"الملاك",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"لوحة صاحب الشركة: تقييم الأقسام وطلبات الدخول",steps:[["soappr","اعتماد الطلبيات","قرار تغطية كل طلبية: مخزن أو تحويل أو إنتاج"],["plan","تقرير المتابعة","الصورة الكاملة: كل مرحلة وكل عجز وفائض"],["stuck","متعطل بين قسمين","أوامر مستنية القسم اللي بعده يستلم"],["users","المستخدمين والأرقام السرية","ضيف الموظفين وأرقامهم السرية لكل الأقسام"]],tip:""}];
 const URGENT=new Set(["pmq","holds","late","qc","so","tech"]);
 const DEPT_OF={}; DEPTS.forEach(d=>d.steps.forEach(st=>{ if(!DEPT_OF[st[0]]) DEPT_OF[st[0]]=d; }));
 /* ===== كروت التيكت (نسخة المحاكاة) ===== */
@@ -1973,7 +1980,7 @@ function boardRing(v,c){ const p=Math.max(0,Math.min(100,+v||0)), L=2*Math.PI*40
 const bU=(v,u)=>u==="%"?`<bdi dir="ltr">${fmt(+v)}%</bdi>`:`${fmt(+v)} ${esc(u)}`;
 const scCl=s=>s==null?"":s>=85?"ok":s>=60?"mid":"bad";
 function boardChain(d){ return `<div class="bchain">${CHAIN.map(k=>{ const x=DEPTS.find(y=>y.id===k); return x?`<button type="button" class="bcn ${k===d.id?"on":""}" style="--c:${x.c};--t:${x.t};--k:${x.d}" data-go="sec_${k}"><span>${BD_IC[k]||""}</span>${esc(x.n)}</button>`:""; }).join(`<span class="dfa">⬅</span>`)}<span class="dfa">⬅</span><button type="button" class="bcn ${d.id==="sales"?"":""}" style="--c:#185FA5;--t:#E6F1FB;--k:#0C447C" data-go="sec_sales">✅ تسليم وتحصيل</button></div>
-  <div class="bsub2">${["supp","admin"].map(k=>{ const x=DEPTS.find(y=>y.id===k); return x?`<button type="button" class="bcn sm ${k===d.id?"on":""}" style="--c:${x.c};--t:${x.t};--k:${x.d}" data-go="sec_${k}"><span>${BD_IC[k]}</span>${esc(x.n)}</button>`:""; }).join("")}<span class="bnt">الموردين بيغذّوا التخطيط والصباغة · المتابعة والإدارة فوق كل الأقسام</span></div>`; }
+  <div class="bsub2">${["supp","admin"].map(k=>{ const x=DEPTS.find(y=>y.id===k); return x?`<button type="button" class="bcn sm ${k===d.id?"on":""}" style="--c:${x.c};--t:${x.t};--k:${x.d}" data-go="sec_${k}"><span>${BD_IC[k]}</span>${esc(x.n)}</button>`:""; }).join("")}<span class="bnt">الموردين بيغذّوا التخطيط والصباغة · الملاك فوق كل الأقسام</span></div>`; }
 function deptBoardHTML(d){ const b=DEPT_BOARD[d.id]; if(!b) return "";
   const nm=k=>(DEPTS.find(x=>x.id===k)||{}).n||k;
   return `<section class="board" style="--sc:${d.c};--st:${d.t};--sd:${d.d}">
@@ -2017,7 +2024,7 @@ function deptTilesHTML(){ if(!SIM||TECH_APP) return ""; const c=S.navc||{}, sc=S
     return `<button type="button" class="dtl" data-secgo="${d.id}" style="--c:${d.c};--t:${d.t};--k:${d.d}"><span class="dti">${BD_IC[d.id]||""}</span><b>${esc(d.n)}</b><small>${esc((DEPT_BOARD[d.id]||{}).mission||d.lead||"")}</small><span class="dtf">${s!=null&&admOpen()?`<em class="${scCl(s)}">${s}</em>`:""}${n?`<i>${fmt(n)}</i>`:""}</span></button>`; }).join("")}</div></section>`; }
 function bindDeptTiles(root){ if(!root) return; root.querySelectorAll("[data-secgo]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.tab="sec_"+b.dataset.secgo; show(); });
   if(SIM&&admOpen()&&!S.dscore&&!S._dsBusy){ S._dsBusy=1; rpc("fx_dept_scores").then(L=>{ S.dscore=Object.fromEntries((L||[]).map(x=>[x.d,x.now&&x.now.total])); root.querySelectorAll("[data-secgo]").forEach(b=>{ const s=S.dscore[b.dataset.secgo]; const f=b.querySelector(".dtf"); if(s!=null&&f&&!f.querySelector("em")) f.insertAdjacentHTML("afterbegin",`<em class="${scCl(s)}">${s}</em>`); }); }).catch(()=>{}).finally(()=>{ S._dsBusy=0; }); } }
-/* ===== قفل المتابعة والإدارة في المحاكاة: لصاحب الشركة، والباقي بكود من الإدارة ===== */
+/* ===== قفل الملاك في المحاكاة: لصاحب الشركة، والباقي بكود من الإدارة ===== */
 const ADM_LOCK=new Set(["sec_admin"]);
 function admDev(){ let d=""; try{ d=localStorage.getItem("soffar_dev")||""; if(!d){ d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem("soffar_dev",d); } }catch(e){ d=S._dev||(S._dev="t"+Date.now()+Math.random().toString(36).slice(2)); } return d; }
 const admOpen=()=>!!(S.adm&&(S.adm.direct||(S.adm.until&&Date.parse(S.adm.until)>Date.now())));
@@ -2026,8 +2033,8 @@ async function admLoad(){ if(!SIM||TECH_APP) return; try{ S.adm=await rpc("fx_ad
 function admPaint(){ document.querySelectorAll('[data-tab="sec_admin"],[data-secgo="admin"],.mgi[data-secgo="admin"]').forEach(b=>{ let l=b.querySelector(".lk"); const on=!admOpen(); if(on&&!l) b.insertAdjacentHTML("beforeend",`<span class="lk" aria-label="مقفول">🔒</span>`); else if(!on&&l) l.remove(); });
   const w=+((S.adm||{}).waiting||0), p=document.getElementById("admpill"); if(p){ p.hidden=!w; p.querySelector("b").textContent=w; } }
 function viewAdmLock(){ navRecord(); const v=$("#view"); const a=S.adm||{};
-  v.innerHTML=header("المتابعة والإدارة")+`<section class="admlk"><div class="al-ic">🔒</div><h2>القسم ده مقفول</h2>
-    <p>المتابعة والإدارة لصاحب الشركة بس. اطلب الدخول، والإدارة هتبعتلك كود من 6 أرقام.</p>
+  v.innerHTML=header("الملاك")+`<section class="admlk"><div class="al-ic">🔒</div><h2>القسم ده مقفول</h2>
+    <p>الملاك لصاحب الشركة بس. اطلب الدخول، والإدارة هتبعتلك كود من 6 أرقام.</p>
     ${a.pending?`<div class="al-st">✔ الطلب اتبعت للإدارة · مستني الكود</div>`:`<button type="button" class="btn primary al-req" id="alreq">اطلب الدخول من الإدارة</button>`}
     <div class="al-code"><label for="alcode">عندك كود؟ اكتبه هنا</label><input id="alcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" dir="ltr"><button type="button" class="btn primary" id="algo">ادخل</button><div class="al-msg" id="almsg"></div></div>
     <div class="al-note">القسم بيتفتح على جهازك ده بس، للمدة اللي الإدارة بتحددها.</div></section>`;
@@ -2039,20 +2046,20 @@ function viewAdmLock(){ navRecord(); const v=$("#view"); const a=S.adm||{};
   $("#algo").onclick=go; $("#alcode").onkeydown=e=>{ if(e.key==="Enter") go(); }; }
 async function admOwnerBox(box){ if(!box) return; let L; try{ L=await rpc("fx_adm_list")||[]; }catch(e){ box.remove(); return; }
   const P=L.filter(x=>x.status==="pending"), A=L.filter(x=>x.status==="used"&&x.until&&Date.parse(x.until)>Date.now());
-  box.innerHTML=`<div class="ao-h"><b>🔐 طلبات دخول المتابعة والإدارة</b>${A.length||L.some(x=>x.status==="approved")?`<button type="button" class="btn sm" id="aorev">اقفل كل الدخول</button>`:""}</div>
+  box.innerHTML=`<div class="ao-h"><b>🔐 طلبات دخول الملاك</b>${A.length||L.some(x=>x.status==="approved")?`<button type="button" class="btn sm" id="aorev">اقفل كل الدخول</button>`:""}</div>
    ${P.length?P.map(x=>`<div class="ao-r" data-id="${x.id}"><div><b>${esc(x.name||"موظف")}</b> <small>${esc(x.dept||"")} · ${dt(x.at)}</small></div>
      <div class="ao-a"><select class="aoh"><option value="2">ساعتين</option><option value="12">لآخر اليوم</option><option value="168">أسبوع</option></select><button type="button" class="btn sm primary" data-ok>وافق وطلّع كود</button><button type="button" class="btn sm" data-no>رفض</button></div><div class="ao-c"></div></div>`).join(""):`<div class="sub">مفيش طلبات مستنية.</div>`}
    ${A.length?`<div class="ao-act">مفتوح دلوقتي: ${A.map(x=>`<span>${esc(x.name||"موظف")} لحد ${new Date(x.until).toLocaleString("ar-EG",{hour:"numeric",minute:"2-digit",day:"numeric",month:"short"})}</span>`).join(" · ")}</div>`:""}`;
   const rv=$("#aorev"); if(rv) rv.onclick=async()=>{ busyBtn(rv,true); try{ await rpc("fx_adm_revoke_all"); toast("اتقفل الدخول على الكل"); admOwnerBox(box); }catch(e){ busyBtn(rv,false); } };
   box.querySelectorAll(".ao-r").forEach(r=>{ const id=+r.dataset.id;
     r.querySelector("[data-no]").onclick=async()=>{ try{ await rpc("fx_adm_decide",{p_id:id,p_ok:false,p_hours:2}); admOwnerBox(box); admLoad(); }catch(e){} };
-    r.querySelector("[data-ok]").onclick=async e=>{ const b=e.currentTarget; busyBtn(b,true); try{ const d=await rpc("fx_adm_decide",{p_id:id,p_ok:true,p_hours:+r.querySelector(".aoh").value}); const c=d.code, txt=`كود دخول المتابعة والإدارة في نسخة المحاكاة: ${c} (صالح 10 دقايق)`;
+    r.querySelector("[data-ok]").onclick=async e=>{ const b=e.currentTarget; busyBtn(b,true); try{ const d=await rpc("fx_adm_decide",{p_id:id,p_ok:true,p_hours:+r.querySelector(".aoh").value}); const c=d.code, txt=`كود دخول الملاك في نسخة المحاكاة: ${c} (صالح 10 دقايق)`;
       r.querySelector(".ao-c").innerHTML=`<div class="ao-code" dir="ltr">${c.split("").map(x=>`<span>${x}</span>`).join("")}</div><div class="ao-sh"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">ابعته واتساب</a><button type="button" class="btn sm" data-cp>نسخ</button><small>صالح 10 دقايق</small></div>`;
       r.querySelector("[data-cp]").onclick=()=>{ try{ navigator.clipboard.writeText(c).then(()=>toast("اتنسخ")); }catch(x){} }; busyBtn(b,false); b.textContent="كود جديد"; admLoad(); }catch(x){ busyBtn(b,false); toast(errText(x)); } }; }); }
 function simRegroup(L){
   const have=new Map(L.map(x=>[x[0],x])); const out=[];
   DEPTS.forEach(d=>d.steps.forEach(([k,lab])=>{ const x=have.get(k); if(x&&k==="studio"&&x[4]!=="*"&&x[3]!==d.n) return; if(x&&!out.some(o=>o[0]===k&&o[3]===d.n)) out.push([k,lab,x[2],d.n]); }));
-  L.forEach(x=>{ if(!out.some(o=>o[0]===x[0])) out.push([x[0],x[1],x[2],"المتابعة والإدارة"]); });
+  L.forEach(x=>{ if(!out.some(o=>o[0]===x[0])) out.push([x[0],x[1],x[2],"الملاك"]); });
   return out; }
 function curDept(){ const k=S.tab||""; if(k.startsWith("sec_")) return DEPTS.find(d=>d.id===k.slice(4)); return (S.secOf&&DEPTS.find(d=>d.id===S.secOf&&d.steps.some(x=>x[0]===k)))||DEPT_OF[k]; }
 function navCounts(){ if(!SIM||S._navcBusy) return; if(!TECH_APP) admLoad(); S._navcBusy=1; rpc("fx_nav_counts").then(c=>{ S.navc=c||{}; paintBadges(); if(S._secWait&&S.tab==="sec_"+S._secWait){ const w=S._secWait; S._secWait=null; viewSection(w); } }).catch(()=>{}).finally(()=>{ S._navcBusy=0; }); }
@@ -4262,7 +4269,7 @@ async function viewQCW(){
 }
 
 /* ============ users & PINs (system admin) ============ */
-const STAFF_DEPTS=[["quality","الجودة"],["maintenance","الصيانة"],["production","الإنتاج"],["warehouse","المخازن"],["planning","التخطيط"],["dyeing","الصباغة والتجهيز"],["sales","المبيعات"],["accounts","الحسابات"],["tech_office","المكتب الفني"],["factory_manager","مدير المصنع"],["management","الإدارة"]];
+const STAFF_DEPTS=[["quality","الجودة"],["maintenance","الصيانة"],["production","الإنتاج"],["warehouse","المخازن"],["planning","التخطيط"],["dyeing","الصباغة والتجهيز"],["sales","المبيعات"],["accounts","الحسابات"],["tech_office","المكتب الفني"],["factory_manager","مدير المصنع"],["management","الملاك"]];
 async function viewUsers(){
   navRecord(); const v=$("#view");
   v.innerHTML=header("المستخدمين والأرقام السرية",refreshBtn())+`<div id="usb" class="stack"><div class="state">بيحمّل…</div></div>`;
@@ -7444,7 +7451,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
   if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:()=>{ S.shDept="prod"; viewShift(); }, wrep:viewWRep,
-  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, hrreq:viewHRReq, hratt:viewHRAtt, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, hrreq:viewHRReq, hratt:viewHRAtt, owners:viewOwners, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -9847,6 +9854,18 @@ async function viewAccSupp(){
   $("#ask").innerHTML=[["علينا للموردين",accM(s(R.filter(r=>r.owed>0),"owed"))],["مقدم عند الموردين",accM(-s(R.filter(r=>r.owed<0),"owed"))],["شيكات كاتبينها",accM(s(O,"amt"))]].map(([l,n])=>`<div class="kpi"><small>${l}</small><b class="num">${n}</b></div>`).join("");
   $("#asl").innerHTML=`<div class="card"><div class="tbl"><table><thead><tr><th>المورد</th><th>الرصيد</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.app?"":`<div class="m">مش متربط بكود في البرنامج</div>`}</td><td class="num"><b style="color:${r.owed<0?"var(--ok)":"inherit"}">${accM(Math.abs(r.owed))}</b></td><td>${r.owed>0?`<span class="chip so-pending">علينا</span>`:`<span class="chip so-approved">مقدم لينا</span>`}</td></tr>`).join("")}</tbody></table></div></div>
    ${O.length?`<h2>الشيكات اللي إحنا كاتبينها</h2><div class="card"><div class="tbl"><table><thead><tr><th>المستفيد</th><th>رقم الشيك</th><th>البنك</th><th>الاستحقاق</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${O.map(r=>`<tr><td>${esc(r.to)}</td><td class="num">${esc(r.no)}</td><td>${esc(r.bank)}</td><td class="num">${esc(r.due||"")}</td><td class="num"><b>${accM(r.amt)}</b></td><td>${esc(r.st||"")}</td></tr>`).join("")}</tbody></table></div></div>`:""}`; }
+/* ===== الملاك والشركاء (دخول بالإيميل) ===== */
+async function viewOwners(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("🔑 الملاك والشركاء",refreshBtn())+`<div class="sub">الملاك بيدخلوا بالإيميل وكلمة السر، وليهم صلاحيات التطبيق كاملة في النسختين: الأصلية والمحاكاة. إضافة شريك أو قفله للمالك الحصري بس.</div><div id="owl" class="stack"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=viewOwners;
+  let D; try{ D=await rpc("fx_owners_list"); }catch(e){ $("#owl").innerHTML=`<div class="state"><strong>الصفحة دي للملاك بس</strong></div>`; return; }
+  $("#owl").innerHTML=`<div class="card"><div class="tbl"><table><thead><tr><th>الاسم</th><th>الإيميل</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead><tbody>${(D.rows||[]).map(r=>`<tr><td><b>${esc(r.name||"")}</b>${r.prime?` <span class="chip so-approved">المالك الحصري</span>`:` <span class="chip s">شريك</span>`}</td><td dir="ltr">${esc(r.email)}</td><td>${r.last?esc(hrAgo(r.last)):"لسه"}</td><td>${r.active?`<span class="chip so-approved">شغال</span>`:`<span class="chip so-cancelled">مقفول</span>`}</td><td>${D.prime&&!r.prime?`<button class="btn sm" data-tg="${esc(r.uid)}" data-on="${r.active?0:1}">${r.active?"اقفل":"افتح"}</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>
+   ${D.prime?`<form class="card pad stack" id="owf"><b>إضافة شريك مالك</b><div class="row"><label class="grow"><span>الاسم</span><input type="text" id="own" required></label><label class="grow"><span>الإيميل</span><input type="email" id="owe" required dir="ltr"></label><label class="grow"><span>كلمة سر مؤقتة (٨ على الأقل)</span><input type="password" id="owp" minlength="8" required autocomplete="new-password"></label></div>
+     <div class="sub">الشريك بيدخل من نفس رابط البرنامج بـ «دخول الملاك بالإيميل». ابعتله كلمة السر لوحده، مش في جروب.</div><div id="owm"></div><button class="btn primary">ضيف الشريك</button></form>`:""}`;
+  $("#owl").querySelectorAll("[data-tg]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_owner_set",{p_uid:b.dataset.tg,p_active:b.dataset.on==="1"}); viewOwners(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } });
+  if($("#owf")) $("#owf").addEventListener("submit",async e=>{ e.preventDefault(); const b=e.target.querySelector("button"); busyBtn(b,true);
+    try{ await rpc("fx_owner_add",{p_name:$("#own").value,p_email:$("#owe").value,p_password:$("#owp").value}); toast("الشريك اتضاف"); viewOwners(); }catch(x){ busyBtn(b,false); $("#owm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }); }
 /* ===== المخازن: شجرة كل مخازن الشركة ===== */
 const WASTE_CATS=[["fab_g","فضلات قماش خام","كجم","أطراف أتواب · قطع هالك مكن · قصاقيص"],["fab_f","فضلات قماش مجهز","كجم","أطراف أتواب · قصاقيص"],["yarn","هالك غزل","كجم","من المكن وإقفال اللوطات"],["cone","كون فارغ","عدد","من الغزل اللي خلص"],["carton","كرتون","عدد","من فتح الغزل"],["sack","شكاير","عدد","من الغزل والتغليف"]];
 const GRADES=[["A","درجة A"],["B","درجة B"],["C","درجة C"]];
