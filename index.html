@@ -1196,14 +1196,15 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216153657";
+const APP_VERSION = "20261216154245";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
+const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
-  if(!k){ try{ k=localStorage.getItem("soffar_key")||""; }catch(e){} }
+  /* نسخة المحاكاة: الدخول بكود الموظف وكلمة السر بس، ورابط القسم المحفوظ على الموبايل ما بيتستخدمش */
+  if(!k&&!SIM_EARLY){ try{ k=localStorage.getItem("soffar_key")||""; }catch(e){} }
   return k || DEV_KEY || PREVIEW_KEY; })();
 /* دخول الموظفين بالكود وكلمة السر: الجلسة رقم عشوائي بيتبعت مع كل طلب، والقاعدة بتعرف منه الشخص وقسمه */
-const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const SESS_STORE=SIM_EARLY?"soffar_sess_sim":"soffar_sess";
 const SESS=(()=>{ try{ return localStorage.getItem(SESS_STORE)||""; }catch(e){ return ""; } })();
 function sessSet(t){ try{ t?localStorage.setItem(SESS_STORE,t):localStorage.removeItem(SESS_STORE); }catch(e){} }
@@ -1452,6 +1453,7 @@ async function boot(retry){
       if(SESS&&!KEY&&/NO_DEPT/.test(e.message||"")) return goWorkerApp();
       if(!isDenied(e)&&!/NO_DEPT/.test(e.message||"")) return renderOffline(e);   // connection problem: keep the link, offer retry
       if(SESS&&!KEY){ sessSet(""); return renderLogin("الجلسة خلصت. ادخل تاني بكودك وكلمة السر."); }
+      if(SIM) return renderLogin("روابط الأقسام مقفولة في نسخة المحاكاة. ادخل بكود الموظف وكلمة السر.");
       try{ localStorage.removeItem("soffar_key"); }catch(x){}
       // a dead link shouldn't block anyone while the app is open for training: drop it and come back in without a key (once)
       let again=false; try{ again=sessionStorage.getItem("soffar_rekey")==="1"; sessionStorage.setItem("soffar_rekey","1"); }catch(x){ again=true; }
@@ -1511,14 +1513,13 @@ function renderStaffLogin(msg,step){
       <label><span>كلمة السر</span><input type="password" id="slp" autocomplete="current-password" required></label>
       <button class="btn primary" id="slb">دخول</button>
       <div class="sub">نسيت كلمة السر؟ كلّم الموارد البشرية.</div></form>
-    <details class="card pad"><summary class="sub">دخول برابط القسم (فترة انتقالية)</summary><form class="stack" id="kf" style="margin-top:10px">
-      <label><span>رابط أو كود الدخول</span><input type="text" id="kcode" autocomplete="off"></label><button class="btn">دخول بالرابط</button></form></details>`}</div></div>`;
+`}</div></div>`;
   if($("#kf")) $("#kf").addEventListener("submit", e=>{ e.preventDefault(); const v=$("#kcode").value.trim(); const m=v.match(/k=([A-Za-z0-9]+)/)||v.match(/^([A-Za-z0-9]{20,})$/);
     if(!m) return renderStaffLogin("الرابط أو الكود ده مش صحيح."); try{ localStorage.setItem("soffar_key",m[1]); }catch(x){} location.replace(location.pathname+"#k="+m[1]); location.reload(); });
   if($("#slf")) $("#slf").addEventListener("submit", async e=>{ e.preventDefault(); const b=$("#slb"); b.disabled=true; b.textContent="بيدخل…";
     try{ const r=await rpc("fx_wk_login",{p_user:$("#slu").value.trim(),p_pass:$("#slp").value});
       if(!r||!r.ok) return renderStaffLogin("الكود أو كلمة السر غلط.");
-      sessSet(r.token); try{ localStorage.removeItem("soffar_key"); }catch(x){}
+      sessSet(r.token);
       if(r.must_change){ S._newTok=r.token; return renderStaffLogin("","pw"); }
       location.replace(location.pathname); }
     catch(x){ const m=String(x&&x.message||""); renderStaffLogin(/LOCKED/.test(m)?`الحساب اتقفل ${m.split(" ")[1]||15} دقيقة بسبب محاولات غلط كتير.`:errText(x)); } });
