@@ -1136,6 +1136,7 @@ input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:defaul
 .bign b{display:block;font-size:24px;line-height:1.35;margin-bottom:6px}.bign span{display:block;font-size:18px;line-height:1.6}.bign small{display:block;font-size:13px;opacity:.75;margin-top:4px}
 .bign>div{display:flex;gap:8px;margin-top:10px}.bign .btn{font-size:17px;padding:10px 20px}
 @keyframes bignIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}.stc{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.stc:hover{border-color:#185FA5}.stc-n{font-weight:800;font-size:15px}.stc-w{font-size:12px;opacity:.7}.stc-v{font-size:22px;font-weight:800;margin-top:4px}.stc-v small{font-size:12px;font-weight:400;margin-inline-start:4px}.stc-s{font-size:12px;opacity:.75}.stc-r{font-size:12px;opacity:.85}
 </style>
 </head>
 <body>
@@ -1151,7 +1152,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216112409";
+const APP_VERSION = "20261216113010";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1230,7 +1231,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1479,6 +1480,7 @@ function allSections(role){
   if(SIM&&(sees("planning")||role==="sales"||dp==="tech_office")) L.push(["studio","استوديو تصميم الألوان",ICONS.grid,ALLD?"التخطيط الخام":role==="sales"?"المبيعات":dp==="tech_office"?"المكتب الفني":"التخطيط الخام",ALLD?"*":""]);
   if(SIM){ if(sees("planning")) L.push(["soop","رأي التخطيط في الطلبيات",ICONS.res,"التخطيط الخام"],["atqc","في الجودة",ICONS.box,"التخطيط الخام"],["rawstock","أرصدة الخام",ICONS.stock,"التخطيط الخام"]);
     if(role==="sales"||ALLD) L.push(["holds","الباقي المعلّق",ICONS.wo,"المبيعات"],["splan","طلبياتي فين",ICONS.chart,"المبيعات"],["sell","أولويات البيع",ICONS.chart,"المبيعات"]);
+    if(["admin","warehouse"].includes(role)||ALLD) L.push(["stores","كل المخازن",ICONS.box,"المخازن"]);
     if(role==="admin") L.push(["soappr","اعتماد الطلبيات",ICONS.res,"المتابعة والإدارة"],["plan","تقرير المتابعة",ICONS.chart,"المتابعة والإدارة"],["stuck","متعطل بين قسمين",ICONS.clock,"المتابعة والإدارة"]); }
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
@@ -1523,7 +1525,7 @@ const DEPTS=[
   steps:[["mnt","لوحة الصيانة","الأوامر المفتوحة والتغييرات الجاية على كل ماكينة"],["mntr","بلّغ عن عطل","العامل أو المشرف يبلّغ والصيانة توصلها فورًا"]],
   tip:"أي شغل على ماكينة لازم يبقى عليه أمر صيانة، والإنتاج هو اللي يأكد إن الماكينة اشتغلت."},
  {id:"store",n:"المخازن",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"الوارد والصرف والأرصدة",
-  steps:[["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
+  steps:[["stores","كل المخازن","أرصدة المخازن الـ١١ في مكان واحد"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
   tip:"أي فرق في الجرد يتسجل بسبب، ومحدش يعدّل رصيد من غير حركة."},
  {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
   steps:[["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
@@ -7271,7 +7273,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
   if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
-  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, stores:viewStores, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -9373,6 +9375,29 @@ async function woGroups(box, after){
     busyBtn(b,true); try{ const r=await rpc("fx_wo_merge",{p_ids:"{"+ids.join(",")+"}"}); m.innerHTML=`<div class="msg ok">✓ اتعمل الأمر المجمع <b class="num">${esc(r.wo_no)}</b>. يظهر دلوقتي في «أوامر محتاجة ماكينة».</div>`; toast("اتعمل الأمر المجمع "+r.wo_no); setTimeout(()=>after&&after(),900); }
     catch(x){ busyBtn(b,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
   if(typeof box.onfilter==="function") box.onfilter(); }
+/* ===== المخازن: ١١ مخزن في مكان واحد ===== */
+const STORES=[
+ {k:"yarn_raw",n:"مخزن الغزل الخام",w:"كفر الدوار",own:"المخازن",see:"التخطيط الخام · المشتريات · الحسابات",u:"lot",go:()=>{ S.yTab="stock"; goTab("yarn"); }},
+ {k:"yarn_dyed",n:"مخزن الغزل المصبوغ",w:"كفر الدوار",own:"المخازن",see:"التخطيط الخام · الاستوديو · المشتريات",u:"color",go:()=>{ S.stTab="col"; goTab("studio"); }},
+ {k:"yarn_mc",n:"غزل على الماكينات",w:"عهدة الإنتاج",own:"الإنتاج",see:"التخطيط الخام · المخازن",u:"mc",go:()=>goTab("yarnm")},
+ {k:"yarn_ext",n:"غزل عند الغير",w:"أمانات عند مقاولين",own:"التخطيط الخام",see:"المخازن · الحسابات",u:"ord",go:()=>goTab("ext")},
+ {k:"greige",n:"مخزن القماش الخام",w:"مبنى الخام",own:"المخازن",see:"التخطيط الخام · التخطيط المجهز · المبيعات",u:"roll",go:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; goTab("stock"); }},
+ {k:"at_dye",n:"قماش عند المصابغ",w:"أمانات عند المصابغ",own:"التخطيط المجهز",see:"المتابعة · الحسابات · المبيعات",u:"roll",go:()=>goTab("dye")},
+ {k:"finished",n:"مخزن القماش المجهز",w:"مبنى المجهز",own:"المخازن",see:"التخطيط المجهز · المبيعات",u:"roll",go:()=>{ S.f={...FDEF,wh:"finished",own:"all"}; goTab("stock"); }},
+ {k:"second",n:"الدرجة التانية والفضلة",w:"درجة B وC",own:"الجودة",see:"المبيعات · المتابعة",u:"roll",go:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; goTab("stock"); }},
+ {k:"samples",n:"مخزن العينات",w:"عينات وكارتيلات ومرياجات",own:"المكتب الفني",see:"المبيعات",u:"smp",go:()=>goTab("samples")},
+ {k:"consum",n:"مستلزمات التشغيل",w:"زيوت · إبر · تغليف · مطبوعات",own:"المشتريات",see:"الإنتاج · الصيانة",u:"item",go:()=>goTab("pcat")},
+ {k:"spare",n:"قطع الغيار",w:"قطع الماكينات والإنفرترات",own:"الصيانة",see:"المشتريات",u:"item",go:()=>{ S.mntTab="sp"; goTab("mnt"); }}];
+async function viewStores(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("المخازن",refreshBtn())+`<div class="sub">كل مخازن الشركة في مكان واحد. القماش الخام والمجهز في مبنيين مختلفين في نفس المكان، والغزل في كفر الدوار. الأمانات (غزل عند الغير وقماش عند المصابغ) مش جوه المصنع، بس متابعتها هنا علشان كل كيلو يبقى معروف هو فين. دوس على أي مخزن يفتح صفحته.</div><div id="stg" class="stg"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewStores();
+  let d; try{ d=await rpc("fx_stores_summary")||{}; }catch(e){ $("#stg").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const U={lot:"لوط",color:"لون",mc:"ماكينة",ord:"أمر مفتوح",roll:"توب",smp:"عينة مفتوحة",item:"صنف"};
+  $("#stg").innerHTML=STORES.map((s,i)=>{ const x=d[s.k]||{}; const big=x.kg!=null?`<span class="num">${fmt(x.kg)}</span><small>كجم</small>`:`<span class="num">${fmt(x.n||0)}</span><small>${U[s.u]}</small>`;
+    const sub=x.kg!=null?`${fmt(x.n||0)} ${U[s.u]}`:x.pos!=null?`${fmt(x.pos)} صنف ليه رصيد`:"";
+    return `<button type="button" class="stc" data-i="${i}"><span class="stc-n">${esc(s.n)}</span><span class="stc-w">${esc(s.w)}</span><span class="stc-v">${big}</span>${sub?`<span class="stc-s">${sub}</span>`:""}<span class="stc-r">المسؤول: <b>${esc(s.own)}</b></span><span class="stc-r">بيشوفه: ${esc(s.see)}</span></button>`; }).join("");
+  $("#stg").onclick=e=>{ const b=e.target.closest("[data-i]"); if(b) STORES[+b.dataset.i].go(); }; }
 /* ===== رأي التخطيط الخام في الطلبيات اللي محتاجة إنتاج جديد (مهلة 4 ساعات) ===== */
 const SO_OP_H=4;
 function soOpLeft(asked){ if(!asked) return null; const ms=new Date(asked).getTime()+SO_OP_H*3600e3-Date.now(); return ms; }
