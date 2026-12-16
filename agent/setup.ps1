@@ -68,7 +68,7 @@ if ($make) {
 
 # 4) Test
 Say "Testing the connection to the devices and the Soffar app..."
-& node soffar-att-agent.js --test
+& node --use-system-ca --dns-result-order=ipv4first soffar-att-agent.js --test
 Say "If you see a check mark next to each device, it works. Errors are also in $dir\agent.log" 'Yellow'
 
 # 5) Run now and on every start-up

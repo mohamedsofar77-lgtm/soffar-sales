@@ -72,22 +72,37 @@ async function pullEvents(dev, from, to, tz){
   }
   return out;
 }
+function netErr(e){ const c = e && (e.cause || e); const code = (c && (c.code || c.errno)) || ""; const m = (c && c.message) || (e && e.message) || String(e);
+  if(/CERT|certificate|issuer/i.test(code + m)) return `مشكلة شهادة أمان (${code || m}). غالبًا برنامج حماية أو فايروال بيفحص الإنترنت. شغّل بـ --use-system-ca`;
+  if(/ENOTFOUND|EAI_AGAIN/.test(code)) return `الكمبيوتر مش لاقي عنوان السيرفر (${code}). اتأكد من الإنترنت أو DNS`;
+  if(/TIMEOUT|ETIMEDOUT/.test(code)) return `الاتصال بالسيرفر خد وقت طويل (${code}). غالبًا فايروال بيمنع node.exe`;
+  return `${m}${code ? " (" + code + ")" : ""}`; }
 async function api(fn, body, sim){
+  let last;
+  for(let i = 0; i < 3; i++){
+    try{ return await api1(fn, body, sim); }
+    catch(e){ last = e; if(e.http) throw e; await new Promise(r => setTimeout(r, 3000)); }
+  }
+  throw new Error("مش قادر أوصل لبرنامج صفار: " + netErr(last));
+}
+async function api1(fn, body, sim){
   const r = await fetch(`${SUPA}/rest/v1/rpc/${sim ? "fxs_" : "fx_"}${fn}`, { method: "POST", headers: { apikey: PUB, Authorization: "Bearer " + PUB, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const t = await r.text(); let j = null; try{ j = JSON.parse(t); }catch(e){}
-  if(!r.ok) throw new Error((j && j.message) === "AGENT_KEY" ? "مفتاح الربط غلط أو اتلغى. اعمل مفتاح جديد من تطبيق صفار" : `البرنامج رد ${r.status}: ${t.slice(0, 150)}`);
+  if(!r.ok) throw Object.assign(new Error((j && j.message) === "AGENT_KEY" ? "مفتاح الربط غلط أو اتلغى. اعمل مفتاح جديد من تطبيق صفار" : `البرنامج رد ${r.status}: ${t.slice(0, 150)}`), { http: true });
   return j;
 }
 async function cycle(c){
-  const st = await api("att_state", { p_key: c.agent_key }, c.sim);
+  let st = { devices: [] };
+  try{ st = await api("att_state", { p_key: c.agent_key }, c.sim); if(TEST) log("✓ الاتصال ببرنامج صفار شغال، ومفتاح الربط سليم"); }
+  catch(e){ if(!TEST) throw e; log("✗ " + e.message); }
   const last = new Map((st.devices || []).map(d => [d.id, d.last_ts && new Date(d.last_ts)]));
   const now = new Date();
   for(const dev of c.devices){
     let rows = [], err = null;
     const from = new Date(Math.max((last.get(dev.id) || new Date(now - c.backfill_days * 864e5)).getTime() - 15 * 60000, now - 60 * 864e5));
     try{ rows = await pullEvents(dev, from, new Date(now.getTime() + 5 * 60000), dev.tz_offset_min ?? 120); }
-    catch(e){ err = e.message; log(`✗ ${dev.id} (${dev.ip}): ${err}`); }
-    if(TEST){ log(`✓ ${dev.id}: لقيت ${rows.length} بصمة من ${from.toISOString()}${rows[0] ? " · مثال: " + JSON.stringify(rows[0]) : ""}`); continue; }
+    catch(e){ err = e.code ? netErr(e) : e.message; log(`✗ ${dev.id} (${dev.ip}): ${err}`); }
+    if(TEST){ if(!err) log(`✓ ${dev.id}: لقيت ${rows.length} بصمة من ${from.toISOString()}${rows[0] ? " · مثال: " + JSON.stringify(rows[0]) : ""}`); continue; }
     let ins = 0;
     for(let i = 0; i < rows.length || (i === 0 && !rows.length); i += 500){
       const r = await api("att_push", { p_key: c.agent_key, p_device: dev.id, p_dir: dev.dir || "both", p_rows: rows.slice(i, i + 500), p_err: err }, c.sim); ins += r.inserted || 0;
