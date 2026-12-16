@@ -24,8 +24,20 @@ if (-not $node) {
 Say ("Node.js: " + (& node -v))
 
 # 2) Program files
+$mirrors = @($base, 'https://raw.githubusercontent.com/mohamedsofar77-lgtm/soffar-sales/main/agent/')
 foreach ($f in 'soffar-att-agent.js','config.example.json','run-windows.bat','README.md') {
-  Invoke-WebRequest -UseBasicParsing -Uri ($base + $f + '?v=' + [DateTime]::UtcNow.Ticks) -OutFile (Join-Path $dir $f)
+  $out = Join-Path $dir $f; $done = $false
+  for ($try = 1; $try -le 3 -and -not $done; $try++) {
+    foreach ($m in $mirrors) {
+      if ($done) { break }
+      try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Uri ($m + $f) -OutFile $out; $done = $true }
+      catch {
+        try { & curl.exe -fsSL --retry 2 -o $out ($m + $f); if ($LASTEXITCODE -eq 0) { $done = $true } } catch {}
+      }
+    }
+    if (-not $done) { Say "Download of $f failed (try $try of 3), retrying..." 'Yellow'; Start-Sleep -Seconds 5 }
+  }
+  if (-not $done) { Say "Could not download $f. Check the internet on this computer, then run the same command again." 'Red'; return }
 }
 Say "Program files downloaded to $dir"
 
