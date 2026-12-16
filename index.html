@@ -1154,7 +1154,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216130656";
+const APP_VERSION = "20261216144734";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1665,6 +1665,10 @@ body.simui .hero{border-color:var(--sc,#5b2a86)}
 /* الجداول */
 body.simui table thead th{background:var(--st,#eef2f7);color:var(--sd,#12263f);font-weight:800}
 body.simui table tbody tr:nth-child(even) td{background:#fafbfd}
+:root[data-theme="dark"] body.simui table tbody tr:nth-child(even) td{background:rgba(255,255,255,.04)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.simui table tbody tr:nth-child(even) td{background:rgba(255,255,255,.04)}}
+:root[data-theme="dark"] body.simui table thead th{background:rgba(255,255,255,.08);color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.simui table thead th{background:rgba(255,255,255,.08);color:var(--ink)}}
 body.simui table td .num{font-weight:700}
 /* الرسايل والفاضي */
 body.simui .state{border:2px dashed var(--st,#dfe5ee);background:var(--surface);font-size:1rem}
@@ -9510,6 +9514,7 @@ function hrHM(m){ if(m==null) return "—"; m=((m%1440)+1440)%1440; return `${St
 function hrDur(m){ if(!m) return "0"; const h=Math.floor(m/60), r=m%60; return h?`${h} س${r?` و${r} د`:""}`:`${r} د`; }
 /* بيحسب يوم الحضور لكل موظف: الدقايق محسوبة من نص ليل اليوم المختار (ممكن تبقى سالبة أو أكبر من ١٤٤٠) */
 function hrAttCompute(D){
+  const nowC=hrCairo(new Date()), isToday=nowC.date===D.date, nowM=isToday?nowC.min:1e9;
   const day=D.date, dayMs=Date.parse(day+"T00:00:00Z"), fri=new Date(day+"T12:00:00Z").getUTCDay()===5;
   const rel=ts=>{ const c=hrCairo(ts); return Math.round((Date.parse(c.date+"T00:00:00Z")-dayMs)/60000)+c.min; };
   const P=new Map(); (D.punches||[]).forEach(([e,dev,ts])=>{ if(!P.has(e)) P.set(e,[]); P.get(e).push({m:rel(ts),dir:(D.devices||{})[dev]||"both"}); });
@@ -9521,15 +9526,16 @@ function hrAttCompute(D){
     const r={e,lv,shift:null,inn:null,out:null,late:0,early:0,work:0,st:"absent",n:ps.filter(p=>p.m>=0&&p.m<1440).length};
     if(best){ const s=best.s; r.shift=s.txt; r.inn=best.inn; const o=outs.filter(p=>p.m>best.inn+30&&p.m<=s.b+360); r.out=o.length?o[o.length-1].m:null;
       r.late=Math.max(0,best.inn-s.a-grace); if(r.out!=null){ r.early=Math.max(0,s.b-r.out); r.work=r.out-best.inn; }
-      r.st=r.out==null?"noout":r.late>0?"late":"ok"; }
+      r.st=r.out==null?(nowM<s.b+90?"inside":"noout"):r.late>0?"late":"ok"; }
     else { const any=ps.filter(p=>p.m>=0&&p.m<1440+360); if(any.length) r.st="noin", r.out=any[any.length-1].m;
-      else if(lv) r.st="leave"; else if(fri) r.st="off"; else if(!sh.length) r.st="noshift"; }
+      else if(lv) r.st="leave"; else if(fri) r.st="off"; else if(!sh.length) r.st="noshift";
+      else if(sh.some(s=>nowM<s.a+120)) r.st="wait"; }
     if(lv&&r.st!=="leave"&&lv.k!=="permit"&&best) r.note=`عنده ${lv.kind} متوافق عليها وبصم`;
     if(lv&&lv.k==="permit") r.note=`إذن ${lv.t_from}–${lv.t_to}`;
     return r; });
   const unknown=[...P.keys()].filter(k=>!known.has(k));
   return {rows,unknown,fri}; }
-const HR_ATT_ST={ok:["في الميعاد","so-approved"],late:["متأخر","so-pending"],noout:["مبصمش انصراف","so-pending"],noin:["مبصمش حضور","so-pending"],absent:["غايب","so-rejected"],leave:["إجازة","so-decided"],off:["راحة","so-cancelled"],noshift:["ملوش وردية","so-cancelled"]};
+const HR_ATT_ST={inside:["جوه الشغل","so-approved"],wait:["ورديته لسه","so-cancelled"],ok:["في الميعاد","so-approved"],late:["متأخر","so-pending"],noout:["مبصمش انصراف","so-pending"],noin:["مبصمش حضور","so-pending"],absent:["غايب","so-rejected"],leave:["إجازة","so-decided"],off:["راحة","so-cancelled"],noshift:["ملوش وردية","so-cancelled"]};
 async function viewHRAtt(){
   navRecord(); const v=$("#view"); if(!S.hrAD){ const c=hrCairo(new Date()); S.hrAD=c.date; } S.hrAF=S.hrAF||"all";
   v.innerHTML=header("الحضور والانصراف",refreshBtn())+`<div class="row"><label><span>اليوم</span><input type="date" id="had" value="${esc(S.hrAD)}"></label><button class="btn" id="hadp">‹ اليوم اللي قبله</button><button class="btn" id="hadn">اللي بعده ›</button><span class="grow"></span><button class="btn" id="hadev">الأجهزة والربط</button></div>
@@ -9538,14 +9544,14 @@ async function viewHRAtt(){
   const go=d=>{ S.hrAD=d; viewHRAtt(); }, shift=n=>{ const d=new Date(S.hrAD+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); go(d.toISOString().slice(0,10)); };
   $("#had").onchange=e=>go(e.target.value); $("#hadp").onclick=()=>shift(-1); $("#hadn").onclick=()=>shift(1);
   let D; try{ D=await rpc("fx_hr_att_raw",{p_date:S.hrAD})||{}; }catch(e){ $("#hal").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  const C=hrAttCompute({...D,date:S.hrAD}), R=C.rows, cnt=k=>R.filter(r=>r.st===k).length;
+  const C=hrAttCompute({...D,date:S.hrAD}), R=C.rows, cnt=k=>k==="late"?R.filter(r=>r.late>0).length:R.filter(r=>r.st===k).length;
   if(!(D.punches||[]).length&&!Object.keys(D.devices||{}).length){ $("#hak").innerHTML=""; $("#haf").innerHTML=""; $("#hal").innerHTML=`<div class="state"><strong>أجهزة البصمة لسه مش متوصلة</strong>دوس «الأجهزة والربط» واعمل مفتاح ربط، وم. IT يسطّب البرنامج الصغير على كمبيوتر في المصنع.</div>`; return; }
-  const present=R.filter(r=>["ok","late","noout"].includes(r.st)).length;
+  const present=R.filter(r=>["ok","late","noout","inside"].includes(r.st)).length;
   $("#hak").innerHTML=[["حاضر",present],["متأخر",cnt("late")],["غايب",cnt("absent")],["بصمة ناقصة",cnt("noout")+cnt("noin")],["إجازة",cnt("leave")]].map(([l,n])=>`<div class="kpi"><small>${l}</small><b class="num">${fmt(n)}</b></div>`).join("");
-  $("#haf").innerHTML=[["all","الكل",R.length],["late","متأخر",cnt("late")],["absent","غايب",cnt("absent")],["miss","بصمة ناقصة",cnt("noout")+cnt("noin")],["ok","في الميعاد",cnt("ok")],["leave","إجازة",cnt("leave")]].map(([k,l,n])=>`<button data-k="${k}" aria-pressed="${S.hrAF===k}">${l} <span class="num">${fmt(n)}</span></button>`).join("");
+  $("#haf").innerHTML=[["all","الكل",R.length],["inside","جوه دلوقتي",cnt("inside")],["late","متأخر",cnt("late")],["absent","غايب",cnt("absent")],["miss","بصمة ناقصة",cnt("noout")+cnt("noin")],["ok","في الميعاد",cnt("ok")],["wait","ورديته لسه",cnt("wait")],["leave","إجازة",cnt("leave")]].filter(([k,l,n])=>k==="all"||n).map(([k,l,n])=>`<button data-k="${k}" aria-pressed="${S.hrAF===k}">${l} <span class="num">${fmt(n)}</span></button>`).join("");
   $("#haf").onclick=e=>{ const b=e.target.closest("[data-k]"); if(b){ S.hrAF=b.dataset.k; draw(); $("#haf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); } };
   const draw=()=>{ const q=norm($("#haq").value); S.hrAQ=$("#haq").value;
-    const L=R.filter(r=>(S.hrAF==="all"||r.st===S.hrAF||(S.hrAF==="miss"&&(r.st==="noout"||r.st==="noin")))&&(!q||norm(r.e.name+" "+r.e.code).includes(q)));
+    const L=R.filter(r=>(S.hrAF==="all"||r.st===S.hrAF||(S.hrAF==="late"&&r.late>0)||(S.hrAF==="miss"&&(r.st==="noout"||r.st==="noin")))&&(!q||norm(r.e.name+" "+r.e.code).includes(q)));
     const G=new Map(); L.forEach(r=>{ const k=r.e.dept||"من غير إدارة"; if(!G.has(k)) G.set(k,[]); G.get(k).push(r); });
     $("#hal").innerHTML=(C.unknown.length?`<div class="msg warn">في <b class="num">${C.unknown.length}</b> رقم على الجهاز مش لاقيله موظف بنفس الكود: ${C.unknown.slice(0,12).map(esc).join("، ")}. لازم رقم الموظف على الجهاز يبقى نفس كوده هنا.</div>`:"")+
      ([...G.entries()].map(([k,a])=>`<details class="card pcc" open><summary><div class="pcc-h"><span class="pr-n">${esc(k)}</span><span class="pcc-v"><span class="num">${a.length}</span><small>موظف</small></span></div></summary>
