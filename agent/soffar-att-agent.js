@@ -15,7 +15,7 @@ const args = process.argv.slice(2), ONCE = args.includes("--once"), TEST = args.
 function log(...a){ const l = `[${new Date().toISOString()}] ` + a.join(" "); console.log(l); try{ fs.appendFileSync(LOG, l + "\n"); const st = fs.statSync(LOG); if(st.size > 5e6) fs.renameSync(LOG, LOG + ".old"); }catch(e){} }
 function loadCfg(){
   if(!fs.existsSync(CFG)){ console.error("مفيش config.json. انسخ config.example.json باسم config.json واملاه."); process.exit(2); }
-  const c = JSON.parse(fs.readFileSync(CFG, "utf8"));
+  const c = JSON.parse(fs.readFileSync(CFG, "utf8").replace(/^\uFEFF/, ""));
   if(!c.agent_key || !/^att_[0-9a-f]{56}$/.test(c.agent_key)) throw new Error("agent_key ناقص أو غلط في config.json");
   if(!Array.isArray(c.devices) || !c.devices.length) throw new Error("مفيش أجهزة في config.json");
   c.devices.forEach(d => { if(!/^[A-Za-z0-9_.-]{1,40}$/.test(d.id||"")) throw new Error("id الجهاز لازم حروف إنجليزي وأرقام: " + d.id); });
