@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F6E56">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://jttsvackcwgidkxakwsg.supabase.co; img-src data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>صفار · تطبيق العامل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#F3F6F4;--card:#fff;--ink:#14211C;--sub:#5B6B64;--line:#DDE5E1;--pri:#0F6E56;--pri2:#E1F5EE;--ok:#1D7A46;--okb:#E3F4EA;--no:#B3261E;--nob:#FBE7E5;--wait:#9A6700;--waitb:#FFF4D6}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,"Segoe UI",Tahoma,sans-serif}
+body{padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:18px 0 8px}small,.sub{color:var(--sub);font-size:13px}
+.top{display:flex;align-items:center;gap:10px;padding:14px 0}.logo{width:40px;height:40px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.top .grow{flex:1;min-width:0}.top .nm{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bal .card{margin:0;text-align:center}.bal b{display:block;font-size:34px;line-height:1.1;color:var(--pri)}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);border-color:var(--pri)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:17px;padding:14px;border-radius:14px;border:0;background:var(--pri);color:#fff;margin-top:14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--pri)}.btn.red{background:var(--no)}.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kinds button{font:inherit;font-weight:700;padding:16px 8px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.kinds button span{display:block;font-size:26px}.kinds button[aria-pressed=true]{border-color:var(--pri);background:var(--pri2);color:var(--pri)}
+.req{display:flex;gap:10px;align-items:flex-start}.req .grow{flex:1;min-width:0}.req .t{font-weight:700}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.s-mgr,.s-hr{background:var(--waitb);color:var(--wait)}.s-ok{background:var(--okb);color:var(--ok)}.s-no{background:var(--nob);color:var(--no)}.s-cancel{background:#EEE;color:#666}
+.msg{padding:10px 12px;border-radius:12px;margin:10px 0;font-size:14px}.msg.err{background:var(--nob);color:var(--no)}.msg.ok{background:var(--okb);color:var(--ok)}
+.tabs{display:flex;gap:8px;margin:6px 0 4px}.tabs button{flex:1;font:inherit;font-weight:700;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--sub);position:relative}
+.tabs button[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}.dot{position:absolute;top:-6px;left:-6px;background:var(--no);color:#fff;border-radius:99px;font-size:12px;min-width:22px;padding:0 6px}
+.lnk{background:none;border:0;color:var(--pri);font:inherit;font-weight:700;padding:6px;cursor:pointer}
+.sim{background:#FFF4D6;color:#7A5200;text-align:center;font-size:12px;padding:4px;border-radius:0 0 10px 10px}
+.empty{text-align:center;color:var(--sub);padding:18px}
+</style></head><body>
+<div id="simbar"></div>
+<div id="app"><div class="empty">بيحمّل…</div></div>
+<script>
+"use strict";
+/* تطبيق العامل: بيكلم قاعدة البيانات بدوال مخصوصة للعامل بس (fx_wk_*).
+   مفيش أي مفتاح أقسام هنا. الدخول بكود الموظف + كلمة سر، والجلسة رقم عشوائي بيتخزن مشفّر في القاعدة ومدته ٣٠ يوم. */
+const URL_ = "https://jttsvackcwgidkxakwsg.supabase.co", KEY = "sb_publishable_vdtYmvNULPMtkHXK-ztYpg_7Bk4P36h";
+const SIM = true; // لسه في المحاكاة. لما يتنقل للأصلي تتغير false
+const P = SIM ? "fxs_wk_" : "fx_wk_", TK = SIM ? "soffar_wk_sim" : "soffar_wk";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls = { get(){ try{ return localStorage.getItem(TK) }catch(e){ return null } }, set(v){ try{ v ? localStorage.setItem(TK, v) : localStorage.removeItem(TK) }catch(e){} } };
+let T = ls.get(), ME = null, TAB = "me", TEAM = null;
+if (SIM) $("#simbar").innerHTML = '<div class="sim">نسخة تجربة (محاكاة)</div>';
+async function api(fn, args){
+  const r = await fetch(`${URL_}/rest/v1/rpc/${P}${fn}`, { method:"POST", headers:{ "apikey":KEY, "Authorization":"Bearer "+KEY, "Content-Type":"application/json" }, body:JSON.stringify(args||{}), credentials:"omit", cache:"no-store" });
+  const j = await r.json().catch(()=>null);
+  if (!r.ok){ const m = (j && j.message) || "حصلت مشكلة في الاتصال"; if (m === "SESSION"){ ls.set(null); T=null; ME=null; login("الجلسة خلصت، ادخل تاني"); throw new Error("__session"); } throw new Error(m); }
+  return j;
+}
+const errMsg = e => { const m = e && e.message || ""; if (m.startsWith("LOCKED")) return `الحساب اتقفل ${m.split(" ")[1]||15} دقيقة بسبب محاولات غلط كتير`; if (/fetch|network/i.test(m)) return "مفيش إنترنت، جرّب تاني"; return m; };
+const ST = { mgr:"مستني المدير", hr:"مستني الموارد البشرية", ok:"اتوافق ✓", no:"اترفض", cancel:"اتلغى" };
+const ar = n => Number(n||0).toLocaleString("ar-EG");
+const dt = d => d ? new Date(d+"T00:00:00").toLocaleDateString("ar-EG",{weekday:"short",day:"numeric",month:"short"}) : "";
+const busy = (b,on) => { if(!b) return; b.disabled = on; if(on){ b.dataset.t = b.textContent; b.textContent = "لحظة…"; } else if(b.dataset.t) b.textContent = b.dataset.t; };
+
+function login(note){
+  $("#app").innerHTML = `<div class="top"><div class="logo">ص</div><div class="grow"><h1>صفار جروب</h1><small>تطبيق العامل</small></div></div>
+  <div class="card"><form id="lf" autocomplete="on">${note?`<div class="msg err">${esc(note)}</div>`:""}
+   <label for="u">كود الموظف</label><input id="u" inputmode="numeric" autocomplete="username" required>
+   <label for="p">كلمة السر</label><input id="p" type="password" autocomplete="current-password" required>
+   <div id="lm"></div><button class="btn" id="lb">دخول</button></form>
+   <p class="sub">أول مرة؟ خُد كلمة السر من الموارد البشرية، وهتغيّرها بعد ما تدخل.</p></div>`;
+  $("#lf").onsubmit = async e => { e.preventDefault(); const b=$("#lb"); busy(b,true); $("#lm").innerHTML="";
+    try{ const r = await api("login",{ p_user:$("#u").value.trim(), p_pass:$("#p").value });
+      if(!r.ok){ busy(b,false); $("#lm").innerHTML=`<div class="msg err">الكود أو كلمة السر غلط</div>`; return; }
+      T=r.token; ls.set(T); if(r.must_change) passwd(true); else load(); }
+    catch(x){ busy(b,false); if(x.message!=="__session") $("#lm").innerHTML=`<div class="msg err">${esc(errMsg(x))}</div>`; } };
+}
+function passwd(first){
+  $("#app").innerHTML = `<div class="top"><div class="logo">ص</div><div class="grow"><h1>${first?"اعمل كلمة سر جديدة":"تغيير كلمة السر"}</h1><small>٦ حروف أو أرقام على الأقل، ومتقولهاش لحد</small></div></div>
+  <div class="card"><form id="pf"><label for="o">كلمة السر الحالية</label><input id="o" type="password" autocomplete="current-password" required>
+  <label for="n1">كلمة السر الجديدة</label><input id="n1" type="password" autocomplete="new-password" minlength="6" required>
+  <label for="n2">اكتبها تاني</label><input id="n2" type="password" autocomplete="new-password" minlength="6" required>
+  <div id="pm"></div><button class="btn" id="pb">احفظ</button>${first?"":`<button type="button" class="btn ghost" id="pc">رجوع</button>`}</form></div>`;
+  if($("#pc")) $("#pc").onclick = ()=>render();
+  $("#pf").onsubmit = async e => { e.preventDefault(); if($("#n1").value!==$("#n2").value){ $("#pm").innerHTML=`<div class="msg err">الكلمتين مش زي بعض</div>`; return; }
+    const b=$("#pb"); busy(b,true); try{ await api("passwd",{p_token:T,p_old:$("#o").value,p_new:$("#n1").value}); load("اتغيرت كلمة السر 👍"); }
+    catch(x){ busy(b,false); if(x.message!=="__session") $("#pm").innerHTML=`<div class="msg err">${esc(errMsg(x))}</div>`; } };
+}
+async function load(note){
+  try{ ME = await api("me",{p_token:T}); if(ME.must_change) return passwd(true); if(ME.team>0) TEAM = await api("team",{p_token:T}); render(note); }
+  catch(x){ if(x.message!=="__session") $("#app").innerHTML=`<div class="msg err">${esc(errMsg(x))}</div><button class="btn" onclick="load()">جرّب تاني</button>`; }
+}
+function reqCard(r, mine){
+  const when = r.kind==="permit" ? `${dt(r.from)} · من ${esc(r.t_from)} لحد ${esc(r.t_to)}` : r.kind==="advance" ? `${ar(r.amount)} جنيه` : r.from ? `${dt(r.from)}${r.to&&r.to!==r.from?" ← "+dt(r.to):""} · ${ar(r.days)} يوم` : "";
+  const notes = [r.mgr_note&&`المدير: ${esc(r.mgr_note)}`, r.hr_note&&`الموارد البشرية: ${esc(r.hr_note)}`].filter(Boolean).join("<br>");
+  return `<div class="card req"><div class="grow"><div class="t">${mine?"":esc(r.name)+" · "}${esc(r.kind_n)}</div><div class="sub">${when}</div>${r.reason?`<div class="sub">«${esc(r.reason)}»</div>`:""}${notes?`<div class="sub">${notes}</div>`:""}
+   ${mine&&(r.status==="mgr"||r.status==="hr")?`<button class="lnk" data-cancel="${r.id}">إلغاء الطلب</button>`:""}
+   ${!mine&&r.status==="mgr"?`<div class="row"><button class="btn" data-ok="${r.id}">موافق</button><button class="btn red" data-no="${r.id}">رفض</button></div>`:""}</div>
+   <span class="chip s-${r.status}">${ST[r.status]||r.status}</span></div>`;
+}
+function render(note){
+  const b = ME.bal||{}, tw = TEAM ? TEAM.wait.length : 0;
+  $("#app").innerHTML = `<div class="top"><div class="logo">ص</div><div class="grow"><div class="nm">${esc(ME.name)}</div><small>${esc(ME.job||"")}${ME.section?" · "+esc(ME.section):""} · كود ${esc(ME.code)}</small></div>
+   <button class="lnk" id="out">خروج</button></div>
+   ${note?`<div class="msg ok">${esc(note)}</div>`:""}
+   ${ME.team>0?`<div class="tabs"><button data-tab="me" aria-pressed="${TAB==="me"}">طلباتي</button><button data-tab="team" aria-pressed="${TAB==="team"}">طلبات فريقي${tw?`<span class="dot">${ar(tw)}</span>`:""}</button></div>`:""}
+   <div id="body"></div>`;
+  $("#out").onclick = async()=>{ try{ await api("logout",{p_token:T}); }catch(e){} ls.set(null); T=null; login(); };
+  document.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{ TAB=x.dataset.tab; render(); });
+  const B = $("#body");
+  if(TAB==="team" && TEAM){
+    B.innerHTML = `<h2>مستني موافقتك</h2>${TEAM.wait.length?TEAM.wait.map(r=>reqCard(r,false)).join(""):`<div class="empty">مفيش طلبات مستنياك 👌</div>`}
+     <h2>آخر قراراتك</h2>${TEAM.done.length?TEAM.done.map(r=>reqCard(r,false)).join(""):`<div class="empty">لسه</div>`}
+     <p class="sub">فريقك: ${TEAM.team.map(t=>esc(t.name)).join("، ")}</p>`;
+    B.onclick = async e => { const ok=e.target.closest("[data-ok]"), no=e.target.closest("[data-no]"); if(!ok&&!no) return;
+      let note=null; if(no){ note = (window.prompt ? prompt("سبب الرفض؟") : null); if(!note||note.trim().length<2) return; }
+      const btn=ok||no; busy(btn,true); try{ await api("decide",{p_token:T,p_id:+(ok||no).dataset[ok?"ok":"no"],p_ok:!!ok,p_note:note}); await load(ok?"اتوافق وراح للموارد البشرية":"اترفض"); }catch(x){ busy(btn,false); alert(errMsg(x)); } };
+    return;
+  }
+  B.innerHTML = `<div class="bal"><div class="card"><small>رصيد الإجازات السنوية</small><b>${ar(b.left)}</b><small>يوم من ${ar(b.annual)}</small></div>
+    <div class="card"><small>العارضة الباقية</small><b>${ar(b.cas_left)}</b><small>يوم من ${ar(b.casual)}</small></div></div>
+    ${ME.mgr?`<p class="sub">مديرك المباشر: ${esc(ME.mgr)}${ME.mgr_job?" ("+esc(ME.mgr_job)+")":""}${ME.shift?" · ورديتك: "+esc(ME.shift):""}</p>`:""}
+    <button class="btn" id="new">+ طلب جديد</button>
+    <h2>طلباتي</h2>${ME.reqs.length?ME.reqs.map(r=>reqCard(r,true)).join(""):`<div class="empty">لسه ما عملتش طلبات</div>`}
+    <button class="btn ghost" id="pw">تغيير كلمة السر</button>`;
+  $("#new").onclick = newReq; $("#pw").onclick = ()=>passwd(false);
+  B.onclick = async e => { const c=e.target.closest("[data-cancel]"); if(!c) return; busy(c,true); try{ await api("cancel",{p_token:T,p_id:+c.dataset.cancel}); await load("اتلغى الطلب"); }catch(x){ busy(c,false); } };
+}
+const KINDS = [["annual","🌴","إجازة سنوية"],["casual","⏱️","إجازة عارضة"],["sick","🤒","إجازة مرضية"],["permit","🚪","إذن ساعات"],["mission","🚚","مأمورية"],["unpaid","📅","بدون أجر"],["advance","💵","سلفة"],["complaint","📝","شكوى"],["other","💬","طلب تاني"]];
+function newReq(){
+  let K = null; const today = new Date(Date.now()+2*3600e3).toISOString().slice(0,10);
+  $("#body").innerHTML = `<h2>نوع الطلب</h2><div class="kinds">${KINDS.map(([k,i,l])=>`<button data-k="${k}" aria-pressed="false"><span>${i}</span>${l}</button>`).join("")}</div><div id="frm"></div><button class="btn ghost" id="back">رجوع</button>`;
+  $("#back").onclick = ()=>render();
+  $(".kinds").onclick = e => { const x=e.target.closest("[data-k]"); if(!x) return; K=x.dataset.k; document.querySelectorAll(".kinds button").forEach(y=>y.setAttribute("aria-pressed", y===x));
+    const days = ["annual","casual","sick","unpaid","mission"].includes(K);
+    $("#frm").innerHTML = `<div class="card">
+     ${days?`<div class="row"><div><label for="f">من يوم</label><input type="date" id="f" value="${today}"></div><div><label for="t">لحد يوم</label><input type="date" id="t" value="${today}"></div></div><div class="sub" id="cnt"></div>`:""}
+     ${K==="permit"?`<label for="f">اليوم</label><input type="date" id="f" value="${today}"><div class="row"><div><label for="tf">من الساعة</label><input type="time" id="tf"></div><div><label for="tt">لحد الساعة</label><input type="time" id="tt"></div></div>`:""}
+     ${K==="advance"?`<label for="am">المبلغ (جنيه)</label><input id="am" inputmode="numeric">`:""}
+     ${K==="complaint"?`<div class="msg ok">الشكوى بتروح للموارد البشرية على طول، ومديرك مش بيشوفها.</div>`:""}
+     <label for="rs">${K==="complaint"||K==="other"?"اكتب التفاصيل":"السبب (لو حابب)"}</label><textarea id="rs" maxlength="1000"></textarea>
+     ${K==="sick"?`<div class="sub">سلّم التقرير الطبي للموارد البشرية.</div>`:""}
+     <div id="rm"></div><button class="btn" id="send">ابعت الطلب</button></div>`;
+    const cnt=()=>{ if(!$("#cnt")) return; const a=new Date($("#f").value), b=new Date($("#t").value); if(isNaN(a)||isNaN(b)||b<a){ $("#cnt").textContent=""; return; } let n=0; for(let d=new Date(a); d<=b; d.setDate(d.getDate()+1)) if(d.getDay()!==5) n++; $("#cnt").textContent=`${ar(n)} يوم (من غير الجمعة)`; };
+    if($("#t")){ $("#f").onchange=()=>{ if($("#t").value<$("#f").value) $("#t").value=$("#f").value; cnt(); }; $("#t").onchange=cnt; cnt(); }
+    $("#send").onclick = async()=>{ const g=id=>($("#"+id)||{}).value||""; const b=$("#send"); busy(b,true); $("#rm").innerHTML="";
+      try{ const r = await api("request",{p_token:T,p_data:{kind:K,from:g("f"),to:g("t")||g("f"),t_from:g("tf"),t_to:g("tt"),amount:g("am"),reason:g("rs")}});
+        TAB="me"; await load(r.status==="hr"?"اتبعت للموارد البشرية":"اتبعت لمديرك المباشر"); }
+      catch(x){ busy(b,false); if(x.message!=="__session") $("#rm").innerHTML=`<div class="msg err">${esc(errMsg(x))}</div>`; } };
+    $("#frm").scrollIntoView({behavior:"smooth"}); };
+}
+T ? load() : login();
+</script></body></html>
