@@ -100,11 +100,13 @@ function render(note){
   $("#app").innerHTML = `<div class="top"><div class="logo">ص</div><div class="grow"><div class="nm">${esc(ME.name)}</div><small>${esc(ME.job||"")}${ME.section?" · "+esc(ME.section):""} · كود ${esc(ME.code)}</small></div>
    <button class="lnk" id="out">خروج</button></div>
    ${note?`<div class="msg ok">${esc(note)}</div>`:""}
-   ${ME.team>0?`<div class="tabs"><button data-tab="me" aria-pressed="${TAB==="me"}">طلباتي</button><button data-tab="team" aria-pressed="${TAB==="team"}">طلبات فريقي${tw?`<span class="dot">${ar(tw)}</span>`:""}</button></div>`:""}
+   <div class="tabs"><button data-tab="me" aria-pressed="${TAB==="me"}">طلباتي</button><button data-tab="att" aria-pressed="${TAB==="att"}">حضوري</button><button data-tab="sh" aria-pressed="${TAB==="sh"}">ورديتي</button>${ME.team>0?`<button data-tab="team" aria-pressed="${TAB==="team"}">فريقي${tw?`<span class="dot">${ar(tw)}</span>`:""}</button>`:""}</div>
    <div id="body"></div>`;
   $("#out").onclick = async()=>{ try{ await api("logout",{p_token:T}); }catch(e){} ls.set(null); T=null; login(); };
   document.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{ TAB=x.dataset.tab; render(); });
   const B = $("#body");
+  if(TAB==="att") return attView(B);
+  if(TAB==="sh") return shView(B);
   if(TAB==="team" && TEAM){
     B.innerHTML = `<h2>مستني موافقتك</h2>${TEAM.wait.length?TEAM.wait.map(r=>reqCard(r,false)).join(""):`<div class="empty">مفيش طلبات مستنياك 👌</div>`}
      <h2>آخر قراراتك</h2>${TEAM.done.length?TEAM.done.map(r=>reqCard(r,false)).join(""):`<div class="empty">لسه</div>`}
@@ -122,6 +124,35 @@ function render(note){
     <button class="btn ghost" id="pw">تغيير كلمة السر</button>`;
   $("#new").onclick = newReq; $("#pw").onclick = ()=>passwd(false);
   B.onclick = async e => { const c=e.target.closest("[data-cancel]"); if(!c) return; busy(c,true); try{ await api("cancel",{p_token:T,p_id:+c.dataset.cancel}); await load("اتلغى الطلب"); }catch(x){ busy(c,false); } };
+}
+const tm = t => t ? new Date(t).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}) : "—";
+let ATT_M = null;
+async function attView(B){
+  B.innerHTML = `<div class="empty">بيحمّل…</div>`;
+  let D; try{ D = await api("att",{p_token:T,p_month:ATT_M}); }catch(x){ if(x.message!=="__session") B.innerHTML=`<div class="msg err">${esc(errMsg(x))}</div>`; return; }
+  const g = D.shift.grace||10, sIn = D.shift.in;
+  const rows = D.days.map(x=>{ const shs=x.sh||[], st = shs.length ? new Date(shs[0].start).getTime() : (sIn ? new Date(`${x.d}T${sIn}:00+02:00`).getTime() : null);
+    const tin = x.in ? new Date(x.in).getTime() : null, late = tin&&st ? Math.round((tin-st)/60000) : 0, fri = new Date(x.d+"T12:00:00Z").getUTCDay()===5;
+    const k = x.leave ? "leave" : tin ? (late>g ? "late" : "ok") : (shs.length ? "absent" : fri ? "off" : "none");
+    return {...x, late, k}; }).reverse();
+  const n = k => rows.filter(r=>r.k===k).length, lateMin = rows.filter(r=>r.k==="late").reduce((a,r)=>a+r.late,0);
+  const mName = new Date(D.month+"T12:00:00Z").toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+  const CH = {ok:["حضر","s-ok"],late:["متأخر","s-hr"],absent:["غياب","s-no"],leave:["إجازة","s-cancel"],off:["الجمعة","s-cancel"],none:["مفيش بصمة","s-cancel"]};
+  B.innerHTML = `<div class="row" style="align-items:center"><button class="lnk" id="pm">‹ الشهر اللي فات</button><b style="text-align:center">${mName}</b><button class="lnk" id="nm">اللي بعده ›</button></div>
+    <div class="bal"><div class="card"><small>أيام الحضور</small><b>${ar(n("ok")+n("late"))}</b></div><div class="card"><small>أيام التأخير</small><b>${ar(n("late"))}</b><small>${ar(lateMin)} دقيقة</small></div></div>
+    <div class="bal" style="margin-top:10px"><div class="card"><small>غياب</small><b>${ar(n("absent"))}</b></div><div class="card"><small>إجازات</small><b>${ar(n("leave"))}</b></div></div>
+    <h2>يوم بيوم</h2>${rows.map(r=>`<div class="card req"><div class="grow"><div class="t">${dt(r.d)}</div><div class="sub">حضور ${tm(r.in)} · انصراف ${tm(r.out)}${r.k==="late"?` · متأخر ${ar(r.late)} دقيقة`:""}${r.leave?` · ${esc(r.leave)}`:""}</div></div><span class="chip ${CH[r.k][1]}">${CH[r.k][0]}</span></div>`).join("")||`<div class="empty">مفيش أيام لسه</div>`}
+    <p class="sub">التأخير محسوب بعد ${ar(g)} دقايق سماح من بداية ورديتك. لو فيه غلط كلّم مديرك أو الموارد البشرية.</p>`;
+  const sh = n => { const d = new Date(D.month+"T12:00:00Z"); d.setUTCMonth(d.getUTCMonth()+n); ATT_M = d.toISOString().slice(0,10); attView(B); };
+  $("#pm").onclick = ()=>sh(-1); $("#nm").onclick = ()=>{ if(new Date(D.month) < new Date(new Date().toISOString().slice(0,7)+"-01")) sh(1); };
+}
+async function shView(B){
+  B.innerHTML = `<div class="empty">بيحمّل…</div>`;
+  let D; try{ D = await api("shifts",{p_token:T}); }catch(x){ if(x.message!=="__session") B.innerHTML=`<div class="msg err">${esc(errMsg(x))}</div>`; return; }
+  const today = new Date(Date.now()+2*3600e3).toISOString().slice(0,10);
+  const R = D.rows||[], wk2 = new Date(D.week+"T12:00:00Z"); wk2.setUTCDate(wk2.getUTCDate()+7); const w2 = wk2.toISOString().slice(0,10);
+  const part = (t,L) => `<h2>${t}</h2>` + (L.length ? L.map(r=>`<div class="card req" ${r.d===today?'style="border-color:var(--pri);border-width:2px"':""}><div class="grow"><div class="t">${dt(r.d)}${r.d===today?" · النهارده":""}</div><div class="sub">من ${tm(r.start)} لحد ${tm(r.end)} · ${r.pattern} ساعة</div><div class="sub">${r.dept==="qc"?"مكان الشغل":"الماكينات"}: <b>${(r.machines||[]).map(esc).join("، ")}</b></div>${r.note?`<div class="sub">${esc(r.note)}</div>`:""}</div></div>`).join("") : `<div class="empty">لسه مفيش ورديات متوزعة</div>`);
+  B.innerHTML = part("الأسبوع ده", R.filter(r=>r.d<w2)) + part("الأسبوع الجاي", R.filter(r=>r.d>=w2)) + `<p class="sub">الورديات من خطة الأسبوع اللي بيعملها مدير المصنع، وممكن المشرف يغيّرها في نفس اليوم.</p>`;
 }
 const KINDS = [["annual","🌴","إجازة سنوية"],["casual","⏱️","إجازة عارضة"],["sick","🤒","إجازة مرضية"],["permit","🚪","إذن ساعات"],["mission","🚚","مأمورية"],["unpaid","📅","بدون أجر"],["advance","💵","سلفة"],["complaint","📝","شكوى"],["other","💬","طلب تاني"]];
 function newReq(){

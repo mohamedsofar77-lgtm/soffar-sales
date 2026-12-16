@@ -1196,14 +1196,19 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216151146";
+const APP_VERSION = "20261216152835";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
   if(!k){ try{ k=localStorage.getItem("soffar_key")||""; }catch(e){} }
   return k || DEV_KEY || PREVIEW_KEY; })();
+/* دخول الموظفين بالكود وكلمة السر: الجلسة رقم عشوائي بيتبعت مع كل طلب، والقاعدة بتعرف منه الشخص وقسمه */
+const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
+const SESS_STORE=SIM_EARLY?"soffar_sess_sim":"soffar_sess";
+const SESS=(()=>{ try{ return localStorage.getItem(SESS_STORE)||""; }catch(e){ return ""; } })();
+function sessSet(t){ try{ t?localStorage.setItem(SESS_STORE,t):localStorage.removeItem(SESS_STORE); }catch(e){} }
 const sb = !window.supabase ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,
-  KEY ? { global:{ headers:{ "x-app-key": KEY } }, auth:{ persistSession:false, autoRefreshToken:false } } : {});
+  (KEY||SESS) ? { global:{ headers:Object.assign({}, KEY?{ "x-app-key": KEY }:{}, SESS?{ "x-session": SESS }:{}) }, auth:{ persistSession:false, autoRefreshToken:false } } : {});
 
 const ROLE_AR = {admin:"مدير", sales:"مبيعات", warehouse:"مخزن", planning:"التخطيط الخام", dyeing:"التخطيط المجهز", quality:"الجودة", viewer:"مراجعة"};
 const RES_ST = {reserved:"محجوز", sold:"اتباع", cancelled:"ملغي", expired:"انتهى"};
@@ -1275,7 +1280,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["hr_app_meta","shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1290,7 +1295,7 @@ async function rpc1(name, args){
   if (MCP){
     if (!/^(fxs?|simx)_[a-z_]+$/.test(name)) throw new Error("bad_call");
     const a = Object.entries(args||{}).map(([k,v])=>{ if(!/^p_[a-z_]+$/.test(k)) throw new Error("bad_call"); return `${k} => ${sqlLit(v)}`; }).join(", ");
-    const hdr = sqlLit(JSON.stringify({"x-app-key":KEY}));
+    const hdr = sqlLit(JSON.stringify(Object.assign({"x-app-key":KEY},SESS?{"x-session":SESS}:{})));
     const query = `select set_config('request.headers', ${hdr}, true); select public.${name}(${a}) as r;`;
     try { return parseSqlResult(await MCP.callTool("Supabase","execute_sql",{project_id:PROJECT_ID, query},{cache:false})); }
     catch(e){
@@ -1418,7 +1423,7 @@ async function playIntro(force){
 
 /* ============ boot / auth ============ */
 /* who am I — retried, so a passing network/connector hiccup never drops anyone on a login screen */
-async function whoamiRetry(){ let last; for(let t=0;t<3;t++){ try{ return await rpc("fx_whoami"); }catch(e){ last=e; if(/not_allowed|preview_only/.test(e.message||"")) throw e; await new Promise(r=>setTimeout(r,1200*(t+1))); } } throw last; }
+async function whoamiRetry(){ let last; for(let t=0;t<3;t++){ try{ return await rpc("fx_whoami"); }catch(e){ last=e; if(/not_allowed|preview_only|NO_DEPT/.test(e.message||"")) throw e; await new Promise(r=>setTimeout(r,1200*(t+1))); } } throw last; }
 const isDenied = e => /not_allowed/.test((e&&e.message)||"");
 function renderOffline(e){
   const inC=IN_CLAUDE(), m=(e&&e.message)||"";
@@ -1435,12 +1440,15 @@ async function boot(retry){
   if (window.claude && window.claude.use && !MCP) { try { MCP = await window.claude.use("mcp"); } catch(e){ MCP = null; } }
   if (SIM && !S._simInit){ S._simInit=true; document.body.classList.add("sim"); try{ await rpc("simx_sync",{p_force:false}); }catch(e){}
     setInterval(()=>{ if(!document.hidden) rpc("simx_sync",{p_force:false}).catch(()=>{}); },600000); }
-  if (KEY) {
+  if (KEY||SESS) {
     try{ const w=await whoamiRetry();
-      S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.department_name, email:"", dev:true, preview:w.role==="viewer", owner: KEY===DEV_KEY, sales_code:w.sales_code||null, sales_name:w.sales_name||null, sales_manager:!!w.sales_manager, trainingFull:!!w.training_full };
+      S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.person?w.person.name:w.department_name, person:w.person||null, email:"", dev:true, preview:w.role==="viewer", owner: !!KEY&&KEY===DEV_KEY, sales_code:w.sales_code||null, sales_name:w.sales_name||null, sales_manager:!!w.sales_manager, trainingFull:!!w.training_full };
+      if(SESS&&!KEY&&w.person&&w.person.must_change){ S._newTok=SESS; return renderStaffLogin("","pw"); }
       return renderShell();
     }catch(e){
-      if(!isDenied(e)) return renderOffline(e);   // connection problem: keep the link, offer retry
+      if(SESS&&!KEY&&/NO_DEPT/.test(e.message||"")) return goWorkerApp();
+      if(!isDenied(e)&&!/NO_DEPT/.test(e.message||"")) return renderOffline(e);   // connection problem: keep the link, offer retry
+      if(SESS&&!KEY){ sessSet(""); return renderLogin("الجلسة خلصت. ادخل تاني بكودك وكلمة السر."); }
       try{ localStorage.removeItem("soffar_key"); }catch(x){}
       // a dead link shouldn't block anyone while the app is open for training: drop it and come back in without a key (once)
       let again=false; try{ again=sessionStorage.getItem("soffar_rekey")==="1"; sessionStorage.setItem("soffar_rekey","1"); }catch(x){ again=true; }
@@ -1463,7 +1471,9 @@ async function boot(retry){
   renderShell();
 }
 
+function goWorkerApp(){ try{ localStorage.setItem(SIM?"soffar_wk_sim":"soffar_wk",SESS); }catch(e){} location.replace("worker.html"); }
 function renderLogin(msg){
+  if(SIM) return renderStaffLogin(msg);
   app.innerHTML = `<div class="login"><div class="stack" style="width:min(380px,100%)"><form class="card pad stack" id="lf">
     <div><div class="brand">صفار جروب</div><div class="sub">رصيد الخام والمجهز والحجوزات</div></div>
     ${msg?`<div class="msg err">${esc(msg)}</div>`:""}
@@ -1485,6 +1495,33 @@ function renderLogin(msg){
     boot();
   });
 }
+
+function renderStaffLogin(msg,step){
+  app.innerHTML=`<div class="login"><div class="stack" style="width:min(400px,100%)">${step==="pw"?`<form class="card pad stack" id="spf">
+      <div><div class="brand">صفار جروب</div><div class="sub">أول دخول: اعمل كلمة سر جديدة ليك (٦ حروف أو أرقام على الأقل)، ومتقولهاش لحد.</div></div>${msg?`<div class="msg err">${esc(msg)}</div>`:""}
+      <label><span>كلمة السر الحالية</span><input type="password" id="spo" autocomplete="current-password" required></label>
+      <label><span>كلمة السر الجديدة</span><input type="password" id="spn" autocomplete="new-password" minlength="6" required></label>
+      <label><span>اكتبها تاني</span><input type="password" id="spn2" autocomplete="new-password" minlength="6" required></label>
+      <button class="btn primary" id="spb">احفظ وادخل</button></form>`:`<form class="card pad stack" id="slf">
+      <div><div class="brand">صفار جروب</div><div class="sub">ادخل بكود الموظف وكلمة السر. البرنامج بيفتحلك صلاحيات قسمك بس.</div></div>${msg?`<div class="msg err">${esc(msg)}</div>`:""}
+      <label><span>كود الموظف</span><input type="text" id="slu" inputmode="numeric" autocomplete="username" required></label>
+      <label><span>كلمة السر</span><input type="password" id="slp" autocomplete="current-password" required></label>
+      <button class="btn primary" id="slb">دخول</button>
+      <div class="sub">نسيت كلمة السر؟ كلّم الموارد البشرية.</div></form>
+    <details class="card pad"><summary class="sub">دخول برابط القسم (فترة انتقالية)</summary><form class="stack" id="kf" style="margin-top:10px">
+      <label><span>رابط أو كود الدخول</span><input type="text" id="kcode" autocomplete="off"></label><button class="btn">دخول بالرابط</button></form></details>`}</div></div>`;
+  if($("#kf")) $("#kf").addEventListener("submit", e=>{ e.preventDefault(); const v=$("#kcode").value.trim(); const m=v.match(/k=([A-Za-z0-9]+)/)||v.match(/^([A-Za-z0-9]{20,})$/);
+    if(!m) return renderStaffLogin("الرابط أو الكود ده مش صحيح."); try{ localStorage.setItem("soffar_key",m[1]); }catch(x){} location.replace(location.pathname+"#k="+m[1]); location.reload(); });
+  if($("#slf")) $("#slf").addEventListener("submit", async e=>{ e.preventDefault(); const b=$("#slb"); b.disabled=true; b.textContent="بيدخل…";
+    try{ const r=await rpc("fx_wk_login",{p_user:$("#slu").value.trim(),p_pass:$("#slp").value});
+      if(!r||!r.ok) return renderStaffLogin("الكود أو كلمة السر غلط.");
+      sessSet(r.token); try{ localStorage.removeItem("soffar_key"); }catch(x){}
+      if(r.must_change){ S._newTok=r.token; return renderStaffLogin("","pw"); }
+      location.replace(location.pathname); }
+    catch(x){ const m=String(x&&x.message||""); renderStaffLogin(/LOCKED/.test(m)?`الحساب اتقفل ${m.split(" ")[1]||15} دقيقة بسبب محاولات غلط كتير.`:errText(x)); } });
+  if($("#spf")) $("#spf").addEventListener("submit", async e=>{ e.preventDefault(); if($("#spn").value!==$("#spn2").value) return renderStaffLogin("الكلمتين مش زي بعض.","pw");
+    const b=$("#spb"); b.disabled=true; try{ await rpc("fx_wk_passwd",{p_token:S._newTok||SESS,p_old:$("#spo").value,p_new:$("#spn").value}); location.replace(location.pathname); }
+    catch(x){ renderStaffLogin(errText(x),"pw"); } }); }
 
 function renderNoAccess(email){
   app.innerHTML = `<div class="login"><div class="card pad stack">
@@ -5424,7 +5461,8 @@ function bindHeader(){
   document.querySelectorAll(".secstrip [data-go]").forEach(x=>x.onclick=()=>{ if(x.dataset.sec) S.secOf=x.dataset.sec; S.tab=x.dataset.go; show(); });
   { const on=document.querySelector(".secstrip .ss.on"); if(on&&innerWidth<700) try{ on.scrollIntoView({block:"nearest",inline:"center"}); }catch(e){} }
   const nb=$("#navb"), nf=$("#navf"); if(nb) nb.onclick=()=>navGo(-1); if(nf) nf.onclick=()=>navGo(1);
-  const b=$("#logout"); if(b) b.onclick=async()=>{ if(S.me&&S.me.openTraining){ S.me=null; S.stock=null; return renderLogin("ده وضع التدريب المفتوح. افتح التطبيق تاني وهيدخلك على طول، أو ادخل برابط قسمك."); } if(KEY){ try{ localStorage.removeItem("soffar_key"); }catch(e){} S.me=null; S.stock=null; location.hash=""; return renderLogin("خرجت. افتح رابط الدخول تاني عشان تدخل."); } await sb.auth.signOut(); S.stock=null; renderLogin(); };
+  const b=$("#logout"); if(b) b.onclick=async()=>{ if(S.me&&S.me.openTraining){ S.me=null; S.stock=null; return renderLogin("ده وضع التدريب المفتوح. افتح التطبيق تاني وهيدخلك على طول، أو ادخل برابط قسمك."); } if(SESS&&!KEY){ try{ await rpc("fx_wk_logout",{p_token:SESS}); }catch(e){} sessSet(""); location.replace(location.pathname); return; }
+    if(KEY){ try{ localStorage.removeItem("soffar_key"); }catch(e){} S.me=null; S.stock=null; location.hash=""; return renderLogin("خرجت. افتح رابط الدخول تاني عشان تدخل."); } await sb.auth.signOut(); S.stock=null; renderLogin(); };
   document.querySelectorAll("[data-bell]").forEach(x=>x.onclick=()=>goTab("inbox"));
   document.querySelectorAll("[data-fb]").forEach(x=>x.onclick=()=>openFeedback());
   document.querySelectorAll("[data-go-guide]").forEach(x=>x.onclick=()=>goTab("guide"));
@@ -9608,13 +9646,16 @@ function hrAccSheet(){
   $("#hrmk").onclick=async()=>{ const b=$("#hrmk"); busyBtn(b,true); try{ const r=await rpc("fx_hr_acc_reset",{p_codes:null}); S.hrAcc=null; hrPassSheet(r.rows||[],`حسابات جديدة (${fmt((r.rows||[]).length)})`); }catch(x){ busyBtn(b,false); toast(errText(x),true); } }; }
 async function hrEmpExtra(code){
   const box=$("#hrex"); if(!box) return; const can=!S.me.preview&&(S.me.realRole||S.me.role)!=="viewer";
-  let A,B; try{ [A,B]=await Promise.all([S.hrAcc?Promise.resolve(S.hrAcc):rpc("fx_hr_acc_list"),rpc("fx_hr_bal",{p_code:code})]); S.hrAcc=A; }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  let A,B,MT; try{ [A,B,MT]=await Promise.all([S.hrAcc?Promise.resolve(S.hrAcc):rpc("fx_hr_acc_list"),rpc("fx_hr_bal",{p_code:code}),SIM?rpc("fx_hr_app_meta").catch(()=>null):Promise.resolve(null)]); S.hrAcc=A; }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const a=A[code];
   box.innerHTML=`<div class="recbox"><b>رصيد الإجازات ${B.yr}</b><div class="sub">السنوي: باقي <b class="num">${fmt(B.left)}</b> من ${fmt(B.annual)} · العارضة: باقي <b class="num">${fmt(B.cas_left)}</b> من ${fmt(B.casual)}${B.custom?"":" · (محسوب من تاريخ التعيين: ١٥ أول سنة، ٢١ بعدها، ٣٠ بعد ١٠ سنين)"}</div>
     ${can?`<div class="row"><label class="grow"><span>السنوي</span><input type="number" id="hb_a" value="${B.custom?B.annual-B.carry:""}" placeholder="تلقائي"></label><label class="grow"><span>العارضة</span><input type="number" id="hb_c" value="${B.casual}"></label><label class="grow"><span>مُرحّل</span><input type="number" id="hb_r" value="${B.carry||0}"></label><button class="btn" id="hb_s" style="align-self:end">احفظ الرصيد</button></div>`:""}</div>
    <div class="recbox"><b>حساب تطبيق العامل</b><div class="sub">${a?`${a.active?"شغال":"مقفول"}${a.locked?" · مقفول مؤقتًا من محاولات غلط":""} · ${a.must?"لسه ما غيّرش كلمة السر":"غيّر كلمة السر"} · آخر دخول: ${a.last?esc(hrAgo(a.last)):"لسه"} · أجهزة داخلة: ${fmt(a.sess)}`:"لسه مفيش حساب"}</div>
+    ${MT?(()=>{ const ac=(MT.access||{})[code]||{}; return `<div class="sub" style="margin-top:6px"><b>صلاحيات البرنامج:</b> ${ac.dept?`بيدخل البرنامج على قسم <b>${esc(((MT.depts||[]).find(d=>d.code===ac.dept)||{}).name||ac.dept)}</b>`:"شاشة العامل بس (ملوش قسم في البرنامج)"}</div>
+      ${MT.can&&can?`<div class="row"><select id="ha_d" class="grow"><option value="">شاشة العامل بس</option>${(MT.depts||[]).map(d=>`<option value="${esc(d.code)}" ${d.code===ac.dept?"selected":""}>${esc(d.name)}</option>`).join("")}</select><select id="ha_s" class="grow"><option value="">مش مسؤول مبيعات</option>${(MT.sales||[]).map(x=>`<option value="${esc(x.code)}" ${x.code===ac.sales?"selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="btn" id="ha_ds">احفظ الصلاحيات</button></div>`:""}`; })():""}
     ${can?`<div class="row"><button class="btn grow" id="ha_r">${a?"كلمة سر جديدة":"اعمل حساب"}</button>${a?`<button class="btn grow" id="ha_b">${a.active?"اقفل الحساب":"افتح الحساب"}</button>`:""}</div>`:""}</div>`;
   if($("#hb_s")) $("#hb_s").onclick=async()=>{ const b=$("#hb_s"); busyBtn(b,true); try{ const av=$("#hb_a").value; await rpc("fx_hr_bal_set",{p_code:code,p_annual:av===""?null:+av,p_casual:+$("#hb_c").value||7,p_carry:+$("#hb_r").value||0}); toast("الرصيد اتحفظ"); hrEmpExtra(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
+  if($("#ha_ds")) $("#ha_ds").onclick=async()=>{ const b=$("#ha_ds"); busyBtn(b,true); try{ await rpc("fx_hr_app_access",{p_code:code,p_dept:$("#ha_d").value,p_sales:$("#ha_s").value}); toast("الصلاحيات اتحفظت"); hrEmpExtra(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
   if($("#ha_r")) $("#ha_r").onclick=async()=>{ const b=$("#ha_r"); busyBtn(b,true); try{ const r=await rpc("fx_hr_acc_reset",{p_codes:[code]}); S.hrAcc=null; hrPassSheet(r.rows||[],"كلمة سر جديدة"); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
   if($("#ha_b")) $("#ha_b").onclick=async()=>{ const b=$("#ha_b"); busyBtn(b,true); try{ await rpc("fx_hr_acc_block",{p_code:code,p_active:!a.active}); S.hrAcc=null; hrEmpExtra(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } }; }
 /* ===== الموارد البشرية: الحضور والانصراف (من أجهزة البصمة) ===== */
