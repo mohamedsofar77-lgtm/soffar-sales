@@ -1136,6 +1136,7 @@ input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:defaul
 .bign b{display:block;font-size:24px;line-height:1.35;margin-bottom:6px}.bign span{display:block;font-size:18px;line-height:1.6}.bign small{display:block;font-size:13px;opacity:.75;margin-top:4px}
 .bign>div{display:flex;gap:8px;margin-top:10px}.bign .btn{font-size:17px;padding:10px 20px}
 @keyframes bignIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.stt{padding:6px 0}.stg2{border-bottom:1px solid var(--line,#e3e1da)}.stg2:last-child{border-bottom:0}.sth,.stl{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:10px 14px}.sth{font-weight:800;font-size:15px}.sth .chev{width:14px;opacity:.6}.sth .n,.stl .n{flex:1;display:flex;flex-direction:column}.sth small,.stl small{font-weight:400;font-size:12px;opacity:.7}.sth .v,.stl .v{white-space:nowrap}.stk{display:none}.stg2.open .stk{display:block}.stl.l1{padding-inline-start:56px}.stl.l2{padding-inline-start:86px;font-size:13px;padding-block:6px}.stl.l1 .v b{font-weight:700}.stl.l2 .v b{font-weight:600}.stl.am .n{font-style:italic}.stl:hover,.sth:hover{background:rgba(24,95,165,.06)}.stc.on{border-color:#185FA5;box-shadow:0 0 0 1px #185FA5}
 .stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}.stc{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.stc:hover{border-color:#185FA5}.stc-n{font-weight:800;font-size:15px}.stc-w{font-size:12px;opacity:.7}.stc-v{font-size:22px;font-weight:800;margin-top:4px}.stc-v small{font-size:12px;font-weight:400;margin-inline-start:4px}.stc-s{font-size:12px;opacity:.75}.stc-r{font-size:12px;opacity:.85}
 </style>
 </head>
@@ -1152,7 +1153,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216113701";
+const APP_VERSION = "20261216120300";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -1231,7 +1232,7 @@ let SIM=false; try{ SIM=localStorage.getItem(SIMKEY)==="1"; }catch(e){}
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1481,6 +1482,7 @@ function allSections(role){
   if(SIM){ if(sees("planning")) L.push(["soop","رأي التخطيط في الطلبيات",ICONS.res,"التخطيط الخام"],["atqc","في الجودة",ICONS.box,"التخطيط الخام"],["rawstock","أرصدة الخام",ICONS.stock,"التخطيط الخام"]);
     if(role==="sales"||ALLD) L.push(["holds","الباقي المعلّق",ICONS.wo,"المبيعات"],["splan","طلبياتي فين",ICONS.chart,"المبيعات"],["sell","أولويات البيع",ICONS.chart,"المبيعات"]);
     if(["admin","warehouse"].includes(role)||ALLD) L.push(["stores","كل المخازن",ICONS.box,"المخازن"]);
+    if(role!=="viewer"&&(["admin","warehouse"].includes(role)||ALLD||["production","quality","waste_store"].includes(dp))) L.push(["waste","مخزن الفضلات",ICONS.box,"المخازن"]);
     if(role==="admin") L.push(["soappr","اعتماد الطلبيات",ICONS.res,"المتابعة والإدارة"],["plan","تقرير المتابعة",ICONS.chart,"المتابعة والإدارة"],["stuck","متعطل بين قسمين",ICONS.clock,"المتابعة والإدارة"]); }
   if(SIM&&(sees("planning")||dp==="ext_planning")) L.push(["ext","التشغيل الخارجي",ICONS.wo,"التخطيط الخام"]);
   if(SIM&&dp==="ext_planning"&&!sees("planning")) L.push(["wo","كل أوامر التشغيل",ICONS.wo,"التخطيط الخام"]);
@@ -1525,7 +1527,7 @@ const DEPTS=[
   steps:[["mnt","لوحة الصيانة","الأوامر المفتوحة والتغييرات الجاية على كل ماكينة"],["mntr","بلّغ عن عطل","العامل أو المشرف يبلّغ والصيانة توصلها فورًا"]],
   tip:"أي شغل على ماكينة لازم يبقى عليه أمر صيانة، والإنتاج هو اللي يأكد إن الماكينة اشتغلت."},
  {id:"store",n:"المخازن",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"الوارد والصرف والأرصدة",
-  steps:[["stores","كل المخازن","أرصدة المخازن الـ١٢ في مكان واحد"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
+  steps:[["stores","كل المخازن","شجرة كل المخازن وأرصدتها"],["waste","مخزن الفضلات","فضلات القماش والغزل والكون والكرتون والشكاير"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
   tip:"أي فرق في الجرد يتسجل بسبب، ومحدش يعدّل رصيد من غير حركة."},
  {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
   steps:[["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
@@ -7273,7 +7275,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(SIM&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(SIM&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
   if(String(S.tab).startsWith("sec_")){ if(SIM&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:viewShift, wrep:viewWRep,
-  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, stores:viewStores, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -9375,30 +9377,84 @@ async function woGroups(box, after){
     busyBtn(b,true); try{ const r=await rpc("fx_wo_merge",{p_ids:"{"+ids.join(",")+"}"}); m.innerHTML=`<div class="msg ok">✓ اتعمل الأمر المجمع <b class="num">${esc(r.wo_no)}</b>. يظهر دلوقتي في «أوامر محتاجة ماكينة».</div>`; toast("اتعمل الأمر المجمع "+r.wo_no); setTimeout(()=>after&&after(),900); }
     catch(x){ busyBtn(b,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
   if(typeof box.onfilter==="function") box.onfilter(); }
-/* ===== المخازن: ١١ مخزن في مكان واحد ===== */
-const STORES=[
- {k:"yarn_raw",n:"مخزن الغزل الخام",w:"كفر الدوار",own:"المخازن",see:"التخطيط الخام · المشتريات · الحسابات",u:"lot",go:()=>{ S.yTab="stock"; goTab("yarn"); }},
- {k:"yarn_dyed",n:"مخزن الغزل المصبوغ",w:"كفر الدوار",own:"المخازن",see:"التخطيط الخام · الاستوديو · المشتريات",u:"color",go:()=>{ S.stTab="col"; goTab("studio"); }},
- {k:"yarn_mc",n:"غزل على الماكينات",w:"عهدة الإنتاج",own:"الإنتاج",see:"التخطيط الخام · المخازن",u:"mc",go:()=>goTab("yarnm")},
- {k:"yarn_ext",n:"غزل عند الغير",w:"أمانات عند مقاولين",own:"التخطيط الخام",see:"المخازن · الحسابات",u:"ord",go:()=>goTab("ext")},
- {k:"greige",n:"مخزن القماش الخام",w:"مبنى الخام",own:"المخازن",see:"التخطيط الخام · التخطيط المجهز · المبيعات",u:"roll",go:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; goTab("stock"); }},
- {k:"at_dye",n:"قماش عند المصابغ",w:"أمانات عند المصابغ",own:"التخطيط المجهز",see:"المتابعة · الحسابات · المبيعات",u:"roll",go:()=>goTab("dye")},
- {k:"finished",n:"مخزن القماش المجهز",w:"مبنى المجهز",own:"المخازن",see:"التخطيط المجهز · المبيعات",u:"roll",go:()=>{ S.f={...FDEF,wh:"finished",own:"all"}; goTab("stock"); }},
- {k:"second",n:"الدرجة التانية والفضلة",w:"درجة B وC",own:"الجودة",see:"المبيعات · المتابعة",u:"roll",go:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; goTab("stock"); }},
- {k:"samples",n:"مخزن العينات",w:"عينات وكارتيلات ومرياجات",own:"المكتب الفني",see:"المبيعات",u:"smp",go:()=>goTab("samples")},
- {k:"consum",n:"مستلزمات التشغيل",w:"زيوت · إبر · تغليف · مطبوعات",own:"المشتريات",see:"الإنتاج · الصيانة",u:"item",go:()=>goTab("pcat")},
- {k:"office",n:"أدوات مكتبية ونظافة وأخرى",w:"ورق · أحبار · منظفات · متنوع",own:"المشتريات",see:"كل الأقسام بطلبات الاحتياج",u:"item",go:()=>goTab("pcat")},
- {k:"spare",n:"قطع الغيار",w:"قطع الماكينات والإنفرترات",own:"الصيانة",see:"المشتريات",u:"item",go:()=>{ S.mntTab="sp"; goTab("mnt"); }}];
+/* ===== المخازن: شجرة كل مخازن الشركة ===== */
+const WASTE_CATS=[["fab_g","فضلات قماش خام","كجم","أطراف أتواب · قطع هالك مكن · قصاقيص"],["fab_f","فضلات قماش مجهز","كجم","أطراف أتواب · قصاقيص"],["yarn","هالك غزل","كجم","من المكن وإقفال اللوطات"],["cone","كون فارغ","عدد","من الغزل اللي خلص"],["carton","كرتون","عدد","من فتح الغزل"],["sack","شكاير","عدد","من الغزل والتغليف"]];
+const GRADES=[["A","درجة A"],["B","درجة B"],["C","درجة C"]];
 async function viewStores(){
-  navRecord(); const v=$("#view");
-  v.innerHTML=header("المخازن",refreshBtn())+`<div class="sub">كل مخازن الشركة في مكان واحد. القماش الخام والمجهز في مبنيين مختلفين في نفس المكان، والغزل في كفر الدوار. الأمانات (غزل عند الغير وقماش عند المصابغ) مش جوه المصنع، بس متابعتها هنا علشان كل كيلو يبقى معروف هو فين. دوس على أي مخزن يفتح صفحته.</div><div id="stg" class="stg"><div class="state">بيحمّل…</div></div>`;
+  navRecord(); const v=$("#view"); S.stOpen=S.stOpen||{fab:1,waste:1,yarn:1};
+  v.innerHTML=header("المخازن",refreshBtn())+`<div class="sub">كل مخازن الشركة في شجرة واحدة. الغزل في كفر الدوار، والقماش الخام والمجهز في مبنيين مختلفين في نفس المكان. الأمانات بره المصنع بس متابعتها هنا. دوس على أي مخزن يفتح صفحته.</div><div id="stt" class="stt card"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewStores();
-  let d; try{ d=await rpc("fx_stores_summary")||{}; }catch(e){ $("#stg").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
-  const U={lot:"لوط",color:"لون",mc:"ماكينة",ord:"أمر مفتوح",roll:"توب",smp:"عينة مفتوحة",item:"صنف"};
-  $("#stg").innerHTML=STORES.map((s,i)=>{ const x=d[s.k]||{}; const big=x.kg!=null?`<span class="num">${fmt(x.kg)}</span><small>كجم</small>`:`<span class="num">${fmt(x.n||0)}</span><small>${U[s.u]}</small>`;
-    const sub=x.kg!=null?`${fmt(x.n||0)} ${U[s.u]}`:x.pos!=null?`${fmt(x.pos)} صنف ليه رصيد`:"";
-    return `<button type="button" class="stc" data-i="${i}"><span class="stc-n">${esc(s.n)}</span><span class="stc-w">${esc(s.w)}</span><span class="stc-v">${big}</span>${sub?`<span class="stc-s">${sub}</span>`:""}<span class="stc-r">المسؤول: <b>${esc(s.own)}</b></span><span class="stc-r">بيشوفه: ${esc(s.see)}</span></button>`; }).join("");
-  $("#stg").onclick=e=>{ const b=e.target.closest("[data-i]"); if(b) STORES[+b.dataset.i].go(); }; }
+  let d; try{ d=await rpc("fx_stores_summary")||{}; }catch(e){ $("#stt").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const F=d.fab||{}, Wd=d.waste||{}, kg=x=>+((x||{}).kg)||0, fk=(w,g)=>kg(F[w+"_"+g]);
+  const leaf=(n,val,unit,go,sub,amana)=>({n,val,unit,go,sub,amana});
+  const T=[
+   {k:"yarn",n:"الغزل",own:"المخازن · كفر الدوار",kids:[leaf("غزل خام",kg(d.yarn_raw),"كجم",()=>{ S.yTab="stock"; goTab("yarn"); },`${fmt((d.yarn_raw||{}).n||0)} لوط`),leaf("غزل مصبوغ",kg(d.yarn_dyed),"كجم",()=>{ S.stTab="col"; goTab("studio"); },`${fmt((d.yarn_dyed||{}).n||0)} لون`),
+     leaf("غزل على الماكينات",kg(d.yarn_mc),"كجم",()=>goTab("yarnm"),`عهدة الإنتاج · ${fmt((d.yarn_mc||{}).n||0)} ماكينة`),leaf("غزل عند الغير",kg(d.yarn_ext),"كجم",()=>goTab("ext"),`أمانة عند المقاولين · ${fmt((d.yarn_ext||{}).n||0)} أمر`,1)]},
+   {k:"fab",n:"القماش",own:"المخازن",kids:[
+     {n:"مخزن القماش الخام",val:fk("greige","A")+fk("greige","B")+fk("greige","C"),unit:"كجم",go:()=>{ S.fabWh="greige"; S.fabG=""; goTab("fabstore"); },grades:GRADES.map(([g,l])=>leaf(l,fk("greige",g),"كجم",()=>{ S.fabWh="greige"; S.fabG=g; goTab("fabstore"); }))},
+     leaf("عند المصابغ",kg(d.at_dye),"كجم",()=>goTab("dye"),"أمانة",1),
+     {n:"مخزن القماش المجهز",val:fk("finished","A")+fk("finished","B")+fk("finished","C"),unit:"كجم",go:()=>{ S.fabWh="finished"; S.fabG=""; goTab("fabstore"); },grades:GRADES.map(([g,l])=>leaf(l,fk("finished",g),"كجم",()=>{ S.fabWh="finished"; S.fabG=g; goTab("fabstore"); }))}]},
+   {k:"waste",n:"مخزن الفضلات",own:"مدير مخزن الفضلات",kids:WASTE_CATS.map(([c,l,u,s])=>leaf(l,+Wd[c]||0,u,()=>{ S.wsCat=c; goTab("waste"); },s))},
+   {k:"smp",n:"العينات",own:"المكتب الفني",kids:[leaf("عينات وكارتيلات",(d.samples||{}).n||0,"عينة مفتوحة",()=>goTab("samples"))]},
+   {k:"ops",n:"التشغيل والصيانة",own:"المشتريات · الصيانة",kids:[leaf("مستلزمات التشغيل",(d.consum||{}).n||0,"صنف",()=>goTab("pcat"),`${fmt((d.consum||{}).pos||0)} ليهم رصيد`),leaf("قطع الغيار",(d.spare||{}).n||0,"صنف",()=>{ S.mntTab="sp"; goTab("mnt"); },`${fmt((d.spare||{}).pos||0)} ليهم رصيد`)]},
+   {k:"adm",n:"الإدارة",own:"المشتريات",kids:[leaf("مكتبية ونظافة وأخرى",(d.office||{}).n||0,"صنف",()=>goTab("pcat"),`${fmt((d.office||{}).pos||0)} ليهم رصيد`)]}];
+  const GO=[]; const reg=f=>{ GO.push(f); return GO.length-1; };
+  const sumKg=g=>g.kids.filter(x=>x.unit==="كجم").reduce((a,x)=>a+x.val,0);
+  const row=(x,lvl)=>`<button type="button" class="stl l${lvl}${x.amana?" am":""}" data-go="${reg(x.go)}"><span class="n">${lvl>1?"└ ":""}${esc(x.n)}${x.sub?`<small>${esc(x.sub)}</small>`:""}</span><span class="v"><b class="num">${fmt(x.val)}</b> <small>${esc(x.unit)}</small></span></button>`+(x.grades?x.grades.map(g=>row(g,lvl+1)).join(""):"");
+  $("#stt").innerHTML=T.map(g=>{ const sk=sumKg(g); return `<div class="stg2${S.stOpen[g.k]?" open":""}" data-g="${g.k}"><button type="button" class="sth" data-tg="${g.k}"><span class="chev">${S.stOpen[g.k]?"▾":"◂"}</span><span class="n">${esc(g.n)}<small>المسؤول: ${esc(g.own)}</small></span><span class="v">${sk?`<b class="num">${fmt(sk)}</b> <small>كجم</small>`:""}</span></button><div class="stk">${g.kids.map(x=>row(x,1)).join("")}</div></div>`; }).join("");
+  $("#stt").onclick=e=>{ const t=e.target.closest("[data-tg]"); if(t){ S.stOpen[t.dataset.tg]=!S.stOpen[t.dataset.tg]; t.parentElement.classList.toggle("open"); t.querySelector(".chev").textContent=S.stOpen[t.dataset.tg]?"▾":"◂"; return; } const b=e.target.closest("[data-go]"); if(b) GO[+b.dataset.go](); }; }
+/* ===== صفحة مخزن قماش (خام أو مجهز) بالدرجات ===== */
+async function viewFabStore(){
+  navRecord(); const v=$("#view"), wh=S.fabWh||"greige", G=S.fabG||"";
+  v.innerHTML=header(wh==="greige"?"مخزن القماش الخام":"مخزن القماش المجهز",refreshBtn())+`<nav class="crumbs"><button data-cr>المخازن</button><span>‹</span><span aria-current="page">${wh==="greige"?"القماش الخام":"القماش المجهز"}</span></nav>
+   <div class="bsubs" id="fgr"></div><div class="row" id="fact"></div><div class="search">${ICONS.search}<input type="search" id="fq" placeholder="ابحث بالصنف أو اللون"></div><div class="sub" id="fcnt"></div><div id="fbody" class="card"><div class="state">بيحمّل…</div></div><div id="freg"></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewFabStore(); v.querySelector("[data-cr]").onclick=()=>goTab("stores");
+  let d; try{ d=await rpc("fx_fab_store",{p_wh:wh,p_grade:G||null})||{}; }catch(e){ $("#fbody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const gr=d.grades||{}, tot=Object.values(gr).reduce((a,x)=>a+(+x.kg||0),0);
+  $("#fgr").innerHTML=[["","الكل",tot],...GRADES.map(([g,l])=>[g,l,+(gr[g]||{}).kg||0])].map(([k,l,kg])=>`<button data-k="${k}" aria-pressed="${G===k}">${l} <span class="num">${fmt(kg)}</span></button>`).join("");
+  $("#fgr").onclick=e=>{ const b=e.target.closest("[data-k]"); if(!b) return; S.fabG=b.dataset.k; viewFabStore(); };
+  if(d.can_regrade&&!S.me.preview) { $("#fact").innerHTML=`<button class="btn" id="frg">غيّر درجة توب (الجودة)</button>`; $("#frg").onclick=()=>fabRegrade(wh); }
+  const R=d.rows||[]; const draw=()=>{ const q=norm(($("#fq")||{}).value||""); const L=R.filter(r=>!q||norm([r.name,r.spec,r.color].join(" ")).includes(q));
+    $("#fcnt").textContent=`${fmt(L.length)} صنف/لون${G?` · ${G}`:""}`;
+    $("#fbody").innerHTML=L.length?L.map(r=>`<div class="row-i"><div class="mid"><div class="t">${esc(r.name||"")} ${cd(r.spec)}</div><div class="m">${esc(r.color||"من غير لون")} · ${fmt(r.n)} توب</div></div><div class="a"><span class="num">${fmt(r.kg)}</span><small>كجم</small></div></div>`).join(""):`<div class="state"><strong>مفيش رصيد هنا</strong></div>`; };
+  $("#fq").oninput=draw; draw();
+  const RG=d.regrades||[]; if(RG.length) $("#freg").innerHTML=`<div class="section-h"><h2>آخر تغييرات الدرجة</h2></div><div class="card">${RG.map(x=>`<div class="row-i"><div class="mid"><div class="t">توب <span class="num">${esc(x.roll_no)}</span> · ${esc(x.from_grade)} ← <b>${esc(x.to_grade)}</b></div><div class="m">${esc(x.reason)} · ${esc(x.by||"")} · ${dt(x.at)}</div></div></div>`).join("")}</div>`; }
+function fabRegrade(wh){
+  sheet(`<div class="sheet-h"><h3>غيّر درجة توب</h3></div><div class="sub">للجودة بس. اكتب رقم التوب أو أكتر (مسافة أو فاصلة بينهم).</div>
+   <label><span>أرقام الأتواب</span><textarea id="rgn" rows="3" placeholder="مثلاً 120455 120456"></textarea></label>
+   <div class="seg" id="rgg">${GRADES.map(([g,l])=>`<button data-g="${g}" aria-pressed="false">${l}</button>`).join("")}</div>
+   <label><span>السبب (مطلوب)</span><input type="text" id="rgr" placeholder="مثلاً: بقعة زيت · فرق لون · ثقوب"></label><div id="rgm"></div>
+   <div class="row"><button class="btn primary grow" id="rgok">سجّل</button><button class="btn" id="rgx">إلغاء</button></div>`);
+  let g=""; $("#rgg").onclick=e=>{ const b=e.target.closest("[data-g]"); if(!b) return; g=b.dataset.g; $("#rgg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
+  $("#rgx").onclick=closeSheet;
+  $("#rgok").onclick=async()=>{ const m=$("#rgm"); if(!g) return m.innerHTML=`<div class="msg err">اختار الدرجة الجديدة.</div>`;
+    try{ const r=await rpc("fx_roll_regrade",{p_rolls:$("#rgn").value,p_grade:g,p_reason:$("#rgr").value}); closeSheet(); toast(`اتغيّرت درجة ${r.n} توب`+((r.missing||[]).length?` · مش لاقي: ${r.missing.join("، ")}`:"")); viewFabStore(); }
+    catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }
+/* ===== مخزن الفضلات ===== */
+async function viewWaste(){
+  navRecord(); const v=$("#view"), C=S.wsCat||"";
+  v.innerHTML=header("مخزن الفضلات",refreshBtn())+`<nav class="crumbs"><button data-cr>المخازن</button><span>‹</span><span aria-current="page">مخزن الفضلات</span></nav><div id="wsk" class="stg"></div><div class="row" id="wsa"></div><div class="section-h"><h2 id="wsh">الحركة</h2></div><div id="wsm" class="card"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewWaste(); v.querySelector("[data-cr]").onclick=()=>goTab("stores");
+  let d; try{ d=await rpc("fx_waste",{p_cat:C||null})||{}; }catch(e){ $("#wsm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  const B=d.bal||{}, NM=Object.fromEntries(WASTE_CATS.map(x=>[x[0],x]));
+  $("#wsk").innerHTML=WASTE_CATS.map(([c,l,u,s])=>`<button type="button" class="stc${C===c?" on":""}" data-c="${c}"><span class="stc-n">${l}</span><span class="stc-w">${s}</span><span class="stc-v"><span class="num">${fmt(+B[c]||0)}</span><small>${u}</small></span></button>`).join("");
+  $("#wsk").onclick=e=>{ const b=e.target.closest("[data-c]"); if(!b) return; S.wsCat=S.wsCat===b.dataset.c?"":b.dataset.c; viewWaste(); };
+  const can=!S.me.preview&&(S.me.realRole||S.me.role)!=="viewer";
+  $("#wsa").innerHTML=(can?`<button class="btn primary" id="wsin">سجّل فضلات داخلة</button>`:"")+(can&&d.can_out?`<button class="btn" id="wsout">صرف أو بيع</button>`:"");
+  if($("#wsin")) $("#wsin").onclick=()=>wasteSheet("in",C); if($("#wsout")) $("#wsout").onclick=()=>wasteSheet("out",C);
+  $("#wsh").textContent=C?`حركة ${NM[C][1]}`:"آخر الحركات";
+  const M=d.moves||[]; $("#wsm").innerHTML=M.length?M.map(x=>{ const c=NM[x.cat]||[x.cat,x.cat,""]; return `<div class="row-i"><div class="mid"><div class="t">${x.dir==="in"?"وارد":"صرف"} · ${esc(c[1])}${x.source?` · من ${esc(x.source)}`:""}${x.party?` · لـ ${esc(x.party)}`:""}${x.ref?` · <span class="num">${esc(x.ref)}</span>`:""}</div><div class="m">${x.price?`سعر ${fmt(x.price)} ج · `:""}${esc(x.note||"")} ${esc(x.by||"")} · ${dt(x.at)}</div></div><div class="a"><span class="num ${x.dir==="out"?"badc":""}">${x.dir==="out"?"−":"+"}${fmt(x.qty)}</span><small>${c[2]}</small></div></div>`; }).join(""):`<div class="state"><strong>مفيش حركة لسه</strong>سجّل أول فضلات من الزرار اللي فوق.</div>`; }
+function wasteSheet(dir,cat){
+  sheet(`<div class="sheet-h"><h3>${dir==="in"?"سجّل فضلات داخلة":"صرف أو بيع فضلات"}</h3></div>
+   <label><span>القسم</span><select id="wcat">${WASTE_CATS.map(([c,l,u])=>`<option value="${c}" ${c===cat?"selected":""}>${l} (${u})</option>`).join("")}</select></label>
+   <label><span>الكمية</span><input type="number" id="wq" min="0" step="0.01" inputmode="decimal"></label>
+   ${dir==="in"?`<label><span>جاية منين</span><input type="text" id="wsrc" placeholder="مثلاً: الإنتاج · ماكينة 12 · مخزن الغزل"></label><label><span>رقم أمر الشغل أو الماكينة (اختياري)</span><input type="text" id="wref"></label>`
+     :`<label><span>رايحة لمين</span><input type="text" id="wpar" placeholder="اسم التاجر أو الجهة"></label><label><span>السعر للوحدة (اختياري)</span><input type="number" id="wpr" min="0" step="0.01" inputmode="decimal"></label>`}
+   <label><span>ملاحظة</span><input type="text" id="wnote"></label><div id="wm"></div>
+   <div class="row"><button class="btn primary grow" id="wok">سجّل</button><button class="btn" id="wx">إلغاء</button></div>`);
+  $("#wx").onclick=closeSheet;
+  $("#wok").onclick=async()=>{ const g=id=>($("#"+id)||{}).value||""; try{ await rpc("fx_waste_add",{p_data:{dir,cat:g("wcat"),qty:g("wq"),source:g("wsrc"),ref:g("wref"),party:g("wpar"),price:g("wpr"),note:g("wnote")}}); closeSheet(); toast("اتسجّل 👍"); viewWaste(); }
+    catch(e){ $("#wm").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }; }
 /* ===== رأي التخطيط الخام في الطلبيات اللي محتاجة إنتاج جديد (مهلة 4 ساعات) ===== */
 const SO_OP_H=4;
 function soOpLeft(asked){ if(!asked) return null; const ms=new Date(asked).getTime()+SO_OP_H*3600e3-Date.now(); return ms; }
