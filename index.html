@@ -1140,6 +1140,47 @@ input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:defaul
 .stt{padding:6px 0}.stg2{border-bottom:1px solid var(--line,#e3e1da)}.stg2:last-child{border-bottom:0}.sth,.stl{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:10px 14px}.sth{font-weight:800;font-size:15px}.sth .chev{width:14px;opacity:.6}.sth .n,.stl .n{flex:1;display:flex;flex-direction:column}.sth small,.stl small{font-weight:400;font-size:12px;opacity:.7}.sth .v,.stl .v{white-space:nowrap}.stk{display:none}.stg2.open .stk{display:block}.stl.l1{padding-inline-start:56px}.stl.l2{padding-inline-start:86px;font-size:13px;padding-block:6px}.stl.l1 .v b{font-weight:700}.stl.l2 .v b{font-weight:600}.stl.am .n{font-style:italic}.stl:hover,.sth:hover{background:rgba(24,95,165,.06)}.stc.on{border-color:#185FA5;box-shadow:0 0 0 1px #185FA5}
 .stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}.stc{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.stc:hover{border-color:#185FA5}.stc-n{font-weight:800;font-size:15px}.stc-w{font-size:12px;opacity:.7}.stc-v{font-size:22px;font-weight:800;margin-top:4px}.stc-v small{font-size:12px;font-weight:400;margin-inline-start:4px}.stc-s{font-size:12px;opacity:.75}.stc-r{font-size:12px;opacity:.85}
 </style>
+<style id="clarity">
+/* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
+:root{--cl-ink:#0b1426;--cl-muted:#3f4a60;--cl-line:#c9d1de;--cl-card:#ffffff;--cl-bg:#eef2f7;--cl-glow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(15,23,42,.06),0 10px 26px rgba(15,23,42,.09);--cl-ring:rgba(15,42,95,.10)}
+:root[data-theme="dark"]{--cl-ink:#f6f8fd;--cl-muted:#c4cbdc;--cl-line:#3d4560;--cl-card:#1d2233;--cl-bg:#0e1119;--cl-glow:0 0 0 1px rgba(143,162,236,.10),0 1px 0 rgba(255,255,255,.06) inset,0 12px 30px rgba(0,0,0,.5);--cl-ring:rgba(143,162,236,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cl-ink:#f6f8fd;--cl-muted:#c4cbdc;--cl-line:#3d4560;--cl-card:#1d2233;--cl-bg:#0e1119;--cl-glow:0 0 0 1px rgba(143,162,236,.10),0 1px 0 rgba(255,255,255,.06) inset,0 12px 30px rgba(0,0,0,.5);--cl-ring:rgba(143,162,236,.22)}}
+body.simui{--ink:var(--cl-ink);--muted:var(--cl-muted);--line:var(--cl-line);--surface:var(--cl-card);--bg:var(--cl-bg);font-size:16.5px;font-weight:500;line-height:1.6;letter-spacing:.1px}
+body.simui h1{font-size:1.75rem;font-weight:800}
+body.simui h2{font-size:1.3rem;font-weight:800}
+body.simui h3{font-size:1.15rem;font-weight:800}
+body.simui .sub,body.simui .m,body.simui small,body.simui label{color:var(--muted);font-weight:500}
+body.simui .sub,body.simui .m{font-size:.92rem}
+body.simui label{font-size:.92rem}body.simui label>span{font-weight:700;color:var(--ink)}
+body.simui .t,body.simui .pr-n,body.simui b,body.simui strong{font-weight:800}
+/* كروت */
+body.simui .card,body.simui .kpi,body.simui .recbox,body.simui details.card{background:var(--cl-card);border:1.5px solid var(--cl-line);box-shadow:var(--cl-glow);border-radius:16px}
+body.simui .card:hover{border-color:color-mix(in srgb,var(--sc,#185FA5) 45%,var(--cl-line))}
+body.simui .kpi small,body.simui .kpi span{font-size:.92rem;font-weight:700;color:var(--muted)}
+body.simui .kpi b{font-size:1.75rem;font-weight:900;color:var(--ink)}
+/* جداول */
+body.simui table{font-size:.98rem}
+body.simui td{font-weight:600;color:var(--ink);padding:10px 12px;border-top:1px solid var(--cl-line)}
+body.simui table thead th{font-size:.92rem;font-weight:800;padding:11px 12px;border-bottom:2px solid var(--cl-line)}
+:root[data-theme="dark"] body.simui table thead th{background:#262c40;color:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.simui table thead th{background:#262c40;color:#ffffff}}
+body.simui table tbody tr:hover td{background:var(--cl-ring)}
+/* أزرار وشرائح */
+body.simui .btn{font-weight:700;font-size:.98rem;padding:10px 16px;border-width:1.5px;border-color:var(--cl-line);border-radius:12px}
+body.simui .btn.primary{color:#fff;box-shadow:0 4px 14px var(--cl-ring)}
+body.simui .chip{font-size:.82rem;font-weight:800;padding:3px 10px}
+body.simui .bsubs button,body.simui .chips button{font-weight:700;font-size:.95rem;border-width:1.5px}
+body.simui input[type=text],body.simui input[type=email],body.simui input[type=password],body.simui input[type=number],body.simui input[type=search],body.simui input[type=date],body.simui input[type=time],body.simui select,body.simui textarea{font-size:1rem;font-weight:600;padding:11px 13px;border:1.5px solid var(--cl-line);color:var(--ink);background:var(--cl-card)}
+body.simui .msg{font-weight:600;font-size:.98rem}
+body.simui .state{font-weight:600}
+/* القايمة الجانبية */
+@media (min-width:900px){
+  body.simui .sb{font-size:15px;font-weight:700;padding:11px 12px;color:#eef2fb}
+  body.simui .sb[aria-current="page"],body.simui .sb[aria-current="page"] *{color:#0f2a5f}
+  body.simui .sg{font-size:12.5px;color:#b8c6e6}
+  body.simui .side-brand .bnm b{font-size:18px}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1154,7 +1195,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216144734";
+const APP_VERSION = "20261216144849";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
