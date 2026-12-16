@@ -1151,7 +1151,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261216102807";
+const APP_VERSION = "20261216103016";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
   if(m){ k=m[1]; try{ localStorage.setItem("soffar_key",k); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
@@ -2226,7 +2226,7 @@ function renderShell(){
   if(TECH_APP){ document.title="المكتب الفني · صفار"; document.body.classList.add("techapp"); if(!TAPP_TABS.has(S.tab)) S.tab="tdash"; }
   const SL=allSections(S.me.role), SG=[...new Set(SL.map(x=>x[3]))];
   app.innerHTML = `<aside class="side" aria-label="القائمة الرئيسية"><div class="side-brand"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
-  <div class="side-sc">${SIM&&!TECH_APP?simSide(SL):(TECH_APP?"":`<button type="button" class="sb" data-tab="home">${ICONS.home}<span>لوحة المتابعة</span></button>`)+SG.map(g=>`<div class="sg">${g}</div>${SL.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}">${i}<span>${l}</span></button>`).join("")}`).join("")+""}</div>
+  <div class="side-sc">${SIM&&!TECH_APP?simSide(SL):(TECH_APP?"":`<button type="button" class="sb" data-tab="home">${ICONS.home}<span>لوحة المتابعة</span></button>`)+SG.map(g=>`<div class="sg">${g}</div>${SL.filter(x=>x[3]===g).map(([k,l,i])=>`<button type="button" class="sb" data-tab="${k}" data-grp="${esc(g)}">${i}<span>${l}</span></button>`).join("")}`).join("")+""}</div>
   <div class="side-ft"><span class="mic">${ICONS.user}</span><span><b>${esc(S.me.sales_name||S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||"")}</b><small>${S.me.preview?"مراجعة وتدريب":TECH_APP?(SIM?"محاكاة سنة شغل":"تطبيق المكتب الفني"):"نظام المبيعات والإنتاج"}</small></span></div></aside>
   <div class="wrap" id="view"></div>
   <nav class="tabs"><div class="in">${tabsFor(S.me.role).map(([k,l,i])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':""}>${i}<span>${l}</span></button>`).join("")}</div></nav>
@@ -2236,6 +2236,7 @@ function renderShell(){
   app.querySelectorAll("[data-chev]").forEach(ch=>ch.onclick=e=>{ e.stopPropagation(); const g=ch.closest(".sgx"); const was=g.classList.contains("open"); app.querySelectorAll(".sgx").forEach(x=>x.classList.remove("open")); if(!was){ g.classList.add("open"); S.secOpen=g.dataset.sgx; } else S.secOpen="-"; });
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
     if(b.dataset.sec) S.secOf=b.dataset.sec; else if(!String(b.dataset.tab).startsWith("sec_")) S.secOf=null;
+    S.navGrp=b.dataset.grp||null;
     if(SIM&&!TECH_APP){ const id=b.dataset.sec||(String(b.dataset.tab).startsWith("sec_")?b.dataset.tab.slice(4):null); if(id){ S.secOpen=id; app.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===id)); } }
     S.tab=b.dataset.tab; S.planCard=""; S.soId=null; S.arCust=null; if(S.tab==="stock"){ S.f.mat=""; S.f.spec=""; S.f.fam=""; }
     markTab(S.tab);
@@ -9359,7 +9360,7 @@ async function woGroups(box, after){
   if(typeof box.onfilter==="function") box.onfilter(); }
 /* التخطيط الخام شغله لحد مخزن الخام بس: المراحل اللي بعده تخص التخطيط المجهز والمصبغة */
 const WO_RAWST=["requested","merged","split","waiting","on_machine","at_quality","greige_done","partial_return"];
-function woRawMode(){ if(!SIM||S.woAllSt) return false; const d=curDept(), sec=(S.secOpen&&S.secOpen!=="-")?S.secOpen:(d&&d.id); return sec==="rawp"||(!sec&&S.me.department==="planning"); }
+function woRawMode(){ if(S.woAllSt) return false; if(!SIM) return S.navGrp?S.navGrp==="التخطيط الخام":S.me.department==="planning"; const d=curDept(), sec=(S.secOpen&&S.secOpen!=="-")?S.secOpen:(d&&d.id); return sec==="rawp"||(!sec&&S.me.department==="planning"); }
 async function viewWO(){
   const v=$("#view"), RAW=woRawMode();
   v.innerHTML=header("أوامر التشغيل",refreshBtn())+`
