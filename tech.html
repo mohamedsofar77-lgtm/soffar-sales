@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217125423";
+const APP_VERSION = "20261217130734";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -2941,7 +2941,10 @@ async function viewWOBoard(){
       <div class="row wrapbtns" style="margin-top:8px"><button class="btn sm" data-op2="${w.id}">افتح الجزء</button></div>`;
     const o2=P.querySelector("[data-op2]"); if(o2) o2.onclick=()=>openWOById(w.id); };
 }
-const WB_CSS=`.wz-imgres{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.wz-imgres img{width:110px;max-height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}.wz-imgres .msg{flex:1;margin:0}
+const WB_CSS=`.sa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.sa-wrap{width:100%;overflow:hidden;border-radius:10px;background:#111}.sa-wrap canvas{display:block;max-width:100%;margin:auto;cursor:crosshair}
+.sa-res{margin-top:10px}.sa-cmp{display:flex;gap:10px;justify-content:center}.sa-cmp figure{margin:0;text-align:center}.sa-cmp img{width:140px;height:175px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.sa-cmp figcaption{font-size:.8rem;color:var(--muted)}
+.sa-kv{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.sa-sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.2);vertical-align:middle}
+.wz-imgres{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.wz-imgres img{width:110px;max-height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}.wz-imgres .msg{flex:1;margin:0}
 .wbmt{margin-top:-4px}.wbmt button{font-size:.9rem;padding:5px 12px}.wbstg.wbmt button.on{background:#334155;color:#fff;border-color:transparent}
 .stkbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;border-inline-start:5px solid #0e7c86}.stkchip{background:#0e7c86!important;color:#fff!important}
 .wogh{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin:14px 2px 4px;padding:6px 10px;border-inline-start:4px solid var(--indigo);background:var(--indigo-soft);border-radius:8px}
@@ -6868,10 +6871,150 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; W.g="round"; await mkLoa
   $("#wz_ai").onclick=async e=>{ const R=$("#wz_res"); busyBtn(e.target,true); R.innerHTML=`<div class="st-ai">Claude بيفكر في 4 تصميمات لـ ${esc(g.n)} ${esc(F.n||"")}…</div>`;
     try{ const L=await stAsk({count:W.count,model:W.g,feeders:W.feeders,cpc:W.cpc,qty:W.qty,src:"stock",lock:"free",bold:2,maxc:4,n:4,idea:`${g.n} ${WZ_SEG.find(s=>s[0]===W.seg)[1]} من خامة ${F.n||""}`,trends:[],colors:[]});
       wzPickList(R,L,W,re); }catch(x){ R.innerHTML=`<div class="msg err">${esc(stAiErr(x))}</div>`; } busyBtn(e.target,false); };
-  $("#wz_img").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; const R=$("#wz_res"); const url=URL.createObjectURL(f); S.wzImg=url;
+  $("#wz_img").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; if(SIM) return saSheet(f,W,re); const R=$("#wz_res"); const url=URL.createObjectURL(f); S.wzImg=url;
     const smp=await stSample(); R.innerHTML=`<div class="st-ai">${smp?"Claude بيحلل الصورة…":"بيحلل الصورة على الجهاز…"}</div>`;
     try{ const x=smp?await wzAnalyze(f,W):await wzLocalAnalyze(f,W); W.g=x.g; W.fab=x.fab; W.grp=wzG(x.g).g; W.d=x.d; re(); setTimeout(()=>{ const r=$("#wz_res"); if(r) r.innerHTML=`<div class="wz-imgres"><img src="${url}" alt="الصورة اللي اترفعت"><div class="msg ok">${esc(x.note)}</div></div>`; },50); }
     catch(x){ R.innerHTML=`<div class="wz-imgres"><img src="${url}" alt="الصورة اللي اترفعت"><div class="msg err">${esc(stAiErr(x))}</div></div>`; } }; }
+
+/* ===== تحليل صورة عميق (المرحلة ١ · المحاكاة): تحدد المنطقة ← ميل الشرايط ← الألوان ← التكرار بالسنتي ← أقرب ألوان في المخزن ← الماكينة ===== */
+/* stripe analysis core — pure functions, input = RGBA pixels of the selected box */
+function saAnalyze(px,w,h,o){ o=o||{};
+  const N=w*h, L=new Float32Array(N), A=new Float32Array(N), B=new Float32Array(N);
+  for(let i=0;i<N;i++){ const q=CM.lab(px[i*4],px[i*4+1],px[i*4+2]); L[i]=q[0]; A[i]=q[1]; B[i]=q[2]; }
+  const prof=(th,full,mid)=>{ const xa=mid?Math.floor(w*0.35):0, xb=mid?Math.ceil(w*0.65):w; const s=Math.sin(th*Math.PI/180), c=Math.cos(th*Math.PI/180); let mn=1e9,mx=-1e9;
+    for(const [x,y] of [[0,0],[w,0],[0,h],[w,h]]){ const t=-x*s+y*c; mn=Math.min(mn,t); mx=Math.max(mx,t); }
+    const nb=Math.ceil(mx-mn)+1, cnt=new Float32Array(nb), sl=new Float32Array(nb), sa=full?new Float32Array(nb):null, sb=full?new Float32Array(nb):null;
+    for(let y=0;y<h;y++) for(let x=xa;x<xb;x++){ const i=y*w+x, k=Math.round(-x*s+y*c-mn); cnt[k]++; sl[k]+=L[i]; if(full){ sa[k]+=A[i]; sb[k]+=B[i]; } }
+    return {nb,cnt,sl,sa,sb}; };
+  const score=th=>{ const p=prof(th,false), lim=Math.max(4,Math.min(w,h)*0.35); let m=0,n=0; const v=[];
+    for(let k=0;k<p.nb;k++) if(p.cnt[k]>=lim){ const z=p.sl[k]/p.cnt[k]; v.push(z); m+=z; n++; } if(n<8) return 0; m/=n;
+    let d=0; for(let i=1;i<v.length;i++) d+=Math.abs(v[i]-v[i-1]); return d/n; };  /* sharp edges = aligned stripes */
+  let best=0,bs=-1; for(let t=-40;t<=40;t+=2){ const sc=score(t); if(sc>bs){ bs=sc; best=t; } }
+  for(let t=best-1.75;t<=best+1.75;t+=0.25){ const sc=score(t); if(sc>bs){ bs=sc; best=t; } }
+  const P=prof(best,true,true), lim=Math.max(3,Math.round(w*0.3*0.6)), bins=[];
+  for(let k=0;k<P.nb;k++) if(P.cnt[k]>=lim) bins.push([P.sl[k]/P.cnt[k],P.sa[k]/P.cnt[k],P.sb[k]/P.cnt[k]]);
+  if(bins.length<10) throw new Error("المنطقة صغيرة قوي، كبّر المربع");
+  /* k-means on (L*0.55,a,b): shading moves L, colour lives in a/b */
+  const F=bins.map(b=>[b[0]*0.55,b[1],b[2]]), dist=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;
+  const km=k=>{ const C=[F[0]]; while(C.length<k){ let bi=0,bd=-1; F.forEach((f,i)=>{ const d=Math.min(...C.map(c=>dist(f,c))); if(d>bd){ bd=d; bi=i; } }); C.push(F[bi].slice()); }
+    let lab=new Array(F.length).fill(0);
+    for(let it=0;it<25;it++){ lab=F.map(f=>{ let bi=0,bd=1e18; C.forEach((c,j)=>{ const d=dist(f,c); if(d<bd){ bd=d; bi=j; } }); return bi; });
+      const S=C.map(()=>[0,0,0,0]); F.forEach((f,i)=>{ const s=S[lab[i]]; s[0]+=f[0]; s[1]+=f[1]; s[2]+=f[2]; s[3]++; }); S.forEach((s,j)=>{ if(s[3]) C[j]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]]; }); }
+    const sse=F.reduce((a,f,i)=>a+dist(f,C[lab[i]]),0); return {C,lab,sse}; };
+  const R=[km(1)]; for(let k=2;k<=6;k++) R.push(km(k));
+  let K=1; for(let k=2;k<=6;k++){ if(R[k-1].sse < R[k-2].sse*0.55 && R[k-1].C.every((c,j)=>R[k-1].lab.filter(x=>x===j).length>=2)) K=k; else break; }
+  if(o.k) K=Math.max(1,Math.min(6,o.k));
+  const M=R[K-1]; let seq=M.lab.slice();
+  /* real colour of each cluster = median-ish: use the 40% most "central" bins (skip edge blends) */
+  const col=M.C.map((c,j)=>{ const gm=bins.reduce((a,b)=>a+b[0],0)/bins.length, mine=bins.map((b,i)=>i).filter(i=>seq[i]===j), major=mine.length>=bins.length*0.45; const ids=mine.sort(major?(x,y)=>dist(F[x],c)-dist(F[y],c):(x,y)=>Math.abs(bins[y][0]-gm)-Math.abs(bins[x][0]-gm)); const top=ids.slice(0,Math.max(1,Math.ceil(ids.length*0.4)));
+    const m=[0,0,0]; top.forEach(i=>{ m[0]+=bins[i][0]; m[1]+=bins[i][1]; m[2]+=bins[i][2]; }); return m.map(v=>v/top.length); });
+  /* runs; 1px blips merge into neighbour */
+  const runs=[]; seq.forEach(v=>{ const r=runs[runs.length-1]; if(r&&r.c===v) r.n++; else runs.push({c:v,n:1}); });
+  for(let i=0;i<runs.length;i++) if(runs[i].n<2&&runs.length>1){ const j=i>0?i-1:i+1; runs[j].n+=runs[i].n; runs.splice(i,1); i=-1;
+    for(let q=1;q<runs.length;q++) if(runs[q].c===runs[q-1].c){ runs[q-1].n+=runs[q].n; runs.splice(q,1); q--; } }
+  /* blend clusters (edge pixels between two colours): short runs sandwiched between other colours */
+  if(K>=3){ const Lc=M.C.map(c=>c[0]), dark=Lc.indexOf(Math.min(...Lc));
+    M.C.forEach((c,j)=>{ const rs=runs.filter(r=>r.c===j); if(!rs.length) return; const avg=rs.reduce((a,r)=>a+r.n,0)/rs.length;
+      const others=Lc.filter((v,q)=>q!==j); if(avg<=6&&Lc[j]>Math.min(...others)&&Lc[j]<Math.max(...others)){
+        for(let i=0;i<runs.length;i++) if(runs[i].c===j){ const p=runs[i-1], q=runs[i+1];
+          if(p&&q&&p.c===q.c) runs[i].c=dark; else if(p&&q){ const h=Math.floor(runs[i].n/2); p.n+=h; q.n+=runs[i].n-h; runs[i].n=0; } else if(p){ p.n+=runs[i].n; runs[i].n=0; } else if(q){ q.n+=runs[i].n; runs[i].n=0; } }
+        for(let i=runs.length-1;i>=0;i--) if(!runs[i].n) runs.splice(i,1);
+        for(let q=1;q<runs.length;q++) if(runs[q].c===runs[q-1].c){ runs[q-1].n+=runs[q].n; runs.splice(q,1); q--; } } }); }
+  /* blurred pinstripes: a bright band with a dip inside = two thin lines with a gap of the neighbour colour */
+  { let pos=0; const Lb=bins.map(b=>b[0]), out=[];
+    runs.forEach((r,ri)=>{ const a=pos, b=pos+r.n; pos=b; const nb=(runs[ri-1]||runs[ri+1]||r).c;
+      if(r.n>=7&&M.C[r.c][0]>M.C[nb][0]+8){ const seg=Lb.slice(a,b); let lo=-1, lv=1e9; for(let i=2;i<seg.length-2;i++) if(seg[i]<lv){ lv=seg[i]; lo=i; }
+        const pl=Math.max(...seg.slice(0,lo)), pr=Math.max(...seg.slice(lo+1));
+        if(lo>0&&Math.min(pl,pr)-lv>12){ const th=(Math.min(pl,pr)+lv)/2; let g0=lo, g1=lo; while(g0>0&&seg[g0-1]<th) g0--; while(g1<seg.length-1&&seg[g1+1]<th) g1++;
+          const gw=Math.max(1,g1-g0+1); out.push({c:r.c,n:g0},{c:nb,n:gw},{c:r.c,n:seg.length-g0-gw}); return; } }
+      out.push({c:r.c,n:r.n}); });
+    runs.length=0; out.filter(x=>x.n>0).forEach(x=>runs.push(x)); }
+  seq=[]; runs.forEach(r=>{ for(let i=0;i<r.n;i++) seq.push(r.c); });
+  /* thin lines get blurred toward the background in the photo: take each thin run's most extreme bin as its true colour */
+  { const baseC=M.C.map((c,j)=>seq.filter(x=>x===j).length).reduce((a,v,j,arr)=>v>arr[a]?j:a,0), bL=col[baseC][0]; let pos=0; const acc={};
+    runs.forEach(r=>{ if(r.c!==baseC&&r.n<=8){ let bi=pos; for(let i=pos;i<pos+r.n;i++) if(Math.abs(bins[i][0]-bL)>Math.abs(bins[bi][0]-bL)) bi=i; (acc[r.c]=acc[r.c]||[]).push(bins[bi]); } pos+=r.n; });
+    const wid={}; pos=0; runs.forEach(r=>{ if(acc[r.c]) (wid[r.c]=wid[r.c]||[]).push(r.n); });
+    Object.keys(acc).forEach(j=>{ const L=acc[j]; if(!L.length) return; const m=[0,1,2].map(k=>L.reduce((a,b)=>a+b[k],0)/L.length), bw=wid[j].reduce((a,v)=>a+v,0)/wid[j].length, f=Math.min(1.4,1+3/Math.max(2,bw)), b0=col[baseC];
+      /* the camera blurs a thin line into its background: push it back away from the background */
+      col[j]=[Math.max(0,Math.min(99,b0[0]+(m[0]-b0[0])*f)), b0[1]+(m[1]-b0[1])*f, b0[2]+(m[2]-b0[2])*f]; }); }
+  const n=seq.length; let per=0, ps=0;
+  if(K>1){ const x=bins.map(b=>b[0]), m=x.reduce((a,v)=>a+v,0)/x.length, d=x.map(v=>v-m), den=d.reduce((a,v)=>a+v*v,0)||1;
+    const ac=lag=>{ let s=0; for(let i=0;i+lag<d.length;i++) s+=d[i]*d[i+lag]; return s/den*d.length/(d.length-lag); };
+    const A=[]; for(let lag=0;lag<=Math.floor(d.length*0.6);lag++) A.push(ac(lag));
+    let neg=false; for(let lag=2;lag<A.length-1;lag++){ if(A[lag]<0) neg=true; if(neg&&A[lag]>0.25&&A[lag]>=A[lag-1]&&A[lag]>=A[lag+1]){ per=lag; ps=A[lag]; break; } } }
+  /* one repeat: average run lengths over all full repeats that share the same colour order */
+  const base=M.C.map((c,j)=>seq.filter(x=>x===j).length).reduce((a,v,j,arr)=>v>arr[a]?j:a,0);
+  let out;
+  if(per){ let st=0; for(let i=1;i<n;i++) if(seq[i]===base&&seq[i-1]!==base){ st=i; break; }
+    const cut=(a,b)=>{ const r=[]; for(let i=a;i<b;i++){ const l=r[r.length-1]; if(l&&l.c===seq[i]) l.n++; else r.push({c:seq[i],n:1}); } return r; };
+    const ref=cut(st,Math.min(n,st+per)), key=ref.map(x=>x.c).join(","), acc=ref.map(x=>({c:x.c,n:0})); let reps=0;
+    for(let s0=st;s0+per<=n;s0+=per){ const r=cut(s0,s0+per); if(r.map(x=>x.c).join(",")===key){ r.forEach((x,i)=>acc[i].n+=x.n); reps++; } }
+    let rep=acc.map(x=>({c:x.c,px:x.n/Math.max(1,reps)})); if(rep.length>1&&rep[0].c===rep[rep.length-1].c){ rep[0].px+=rep.pop().px; }
+    const li=rep.reduce((a,x,i)=>x.px>rep[a].px?i:a,0); rep=rep.slice(li).concat(rep.slice(0,li));
+    out={rep, reps, periodPx:per, score:ps};
+  } else out={rep:[{c:base,px:n}], reps:0, periodPx:0, score:K===1?1:0};
+  return {angle:best, k:K, colors:col.map(l=>CM.hex(l)), labs:col, ...out, binsN:n}; }
+
+
+async function saSheet(file,W,re){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(); i.src=url; }).catch(()=>null);
+  if(!img){ toast("الصورة مش بتتفتح",true); return; }
+  const st={mode:"box",box:null,line:null,k:0,g:W.g||"round",ch:W.mkCh||50};
+  sheet(`<h3 style="margin:0 0 4px">تحليل صورة</h3>
+   <div class="sub">١) ارسم مربع بصباعك على الحتة اللي عايز تحللها (بعيد عن الطباعة والكتابة) · ٢) علّم عرض الصدر بخط (اختياري، بيخلي السنتيمترات أدق) · ٣) دوس «حلّل».</div>
+   <div class="sa-tools"><div class="seg" id="sa_m"><button data-m="box" aria-pressed="true">▢ حدد المنطقة</button><button data-m="line" aria-pressed="false">📏 علّم عرض الصدر</button></div>
+    <label class="row" style="gap:6px;align-items:center"><small>عرض الصدر (سم)</small><input id="sa_ch" type="number" min="20" max="80" value="${st.ch}" style="width:70px"></label>
+    <label class="row" style="gap:6px;align-items:center"><small>القطعة</small><select id="sa_g">${WZ_G.map(x=>`<option value="${x.k}" ${x.k===st.g?"selected":""}>${esc(x.n)}</option>`).join("")}</select></label></div>
+   <div class="sa-wrap"><canvas id="sa_cv"></canvas></div>
+   <div class="row wrapbtns" style="margin-top:8px"><button class="btn primary" id="sa_go">حلّل</button><button class="btn" id="sa_clr">امسح التحديد</button></div>
+   <div id="sa_out"></div>`);
+  const cv=$("#sa_cv"), box=cv.parentElement, maxW=Math.min(box.clientWidth||600,720), sc=Math.min(1,maxW/img.naturalWidth, 520/img.naturalHeight);
+  cv.width=Math.round(img.naturalWidth*sc); cv.height=Math.round(img.naturalHeight*sc); const g=cv.getContext("2d");
+  const draw=()=>{ g.drawImage(img,0,0,cv.width,cv.height); if(st.box){ const b=st.box; g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,b.x/sc,b.y/sc,b.w/sc,b.h/sc,b.x,b.y,b.w,b.h); g.strokeStyle="#ffd400"; g.lineWidth=2; g.strokeRect(b.x,b.y,b.w,b.h); }
+    if(st.line){ const l=st.line; g.strokeStyle="#00d1ff"; g.lineWidth=3; g.beginPath(); g.moveTo(l.x0,l.y0); g.lineTo(l.x1,l.y1); g.stroke(); g.fillStyle="#00d1ff"; g.font="bold 13px system-ui"; g.fillText(`${st.ch} سم`,(l.x0+l.x1)/2,(l.y0+l.y1)/2-6); } };
+  draw();
+  const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height}; };
+  let s0=null; cv.style.touchAction="none";
+  cv.onpointerdown=e=>{ s0=pt(e); cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove=e=>{ if(!s0) return; const q=pt(e); if(st.mode==="box") st.box={x:Math.min(s0.x,q.x),y:Math.min(s0.y,q.y),w:Math.abs(q.x-s0.x),h:Math.abs(q.y-s0.y)}; else st.line={x0:s0.x,y0:s0.y,x1:q.x,y1:q.y}; draw(); };
+  cv.onpointerup=()=>{ s0=null; if(st.mode==="box"&&st.box&&(st.box.w<12||st.box.h<12)) st.box=null; draw(); };
+  $("#sa_m").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.mode=b.dataset.m; $("#sa_m").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
+  $("#sa_ch").oninput=()=>{ st.ch=+$("#sa_ch").value||50; draw(); }; $("#sa_g").onchange=()=>{ st.g=$("#sa_g").value; };
+  $("#sa_clr").onclick=()=>{ st.box=null; st.line=null; draw(); $("#sa_out").innerHTML=""; };
+  const run=()=>{ const O=$("#sa_out"); if(!st.box) return O.innerHTML=`<div class="msg err">ارسم مربع على الحتة اللي عايز تحللها الأول.</div>`;
+    const b=st.box, bx=Math.round(b.x/sc), by=Math.round(b.y/sc), bw=Math.max(8,Math.round(b.w/sc)), bh=Math.max(8,Math.round(b.h/sc));
+    const f=Math.min(1,700/Math.max(bw,bh)), cw=Math.max(8,Math.round(bw*f)), chh=Math.max(8,Math.round(bh*f)), c2=document.createElement("canvas"); c2.width=cw; c2.height=chh;
+    const g2=c2.getContext("2d",{willReadFrequently:true}); g2.drawImage(img,bx,by,bw,bh,0,0,cw,chh);
+    let r; try{ r=saAnalyze(g2.getImageData(0,0,cw,chh).data,cw,chh,{k:st.k||0}); }catch(x){ O.innerHTML=`<div class="msg err">${esc(x.message||"ماقدرتش أحلل")}</div>`; return; }
+    /* scale: px (in analysed crop) per cm */
+    let ppc, how;
+    if(st.line){ const L=Math.hypot(st.line.x1-st.line.x0,st.line.y1-st.line.y0)/sc*f; ppc=L/(st.ch||50); how="من خط عرض الصدر"; }
+    else { ppc=(cw/0.4)/(st.ch||50); how="تقديري: اعتبرت المربع حوالي ٤٠٪ من عرض الصدر"; }
+    const A=stAvail(W.count,1).map(x=>({...x,hex:stInfo(x.c,{count:W.count}).hex}));
+    const near=L=>{ let bst=null,bd=1e9; A.forEach(x=>{ const dd=CM.de(L,CM.hexLab(x.hex)||[50,0,0]); if(dd<bd){ bd=dd; bst=x; } }); return {c:bst,de:bd}; };
+    const cols=r.labs.map(l=>near(l)), q=de=>de<=4?["مطابق","#0F6E56"]:de<=10?["قريب","#185FA5"]:["بعيد · محتاج صباغة","#a32d2d"];
+    const rep=r.rep.map(x=>({ci:x.c,cm:x.px/ppc})), totCm=rep.reduce((a,x)=>a+x.cm,0);
+    const conf=r.k===1?"قماشة سادة":(r.periodPx&&r.reps>=2?(r.score>0.7?"عالية":"متوسطة"):"ضعيفة: كبّر المربع عشان يشوف تكرارين على الأقل");
+    const rows=rep.map(x=>Math.max(1,Math.round(x.cm*W.cpc))), totRows=rows.reduce((a,v)=>a+v,0);
+    /* photo crop straightened + simulated swatch */
+    const ph=document.createElement("canvas"); ph.width=160; ph.height=200; const gp=ph.getContext("2d"); gp.fillStyle=r.colors[0]; gp.fillRect(0,0,160,200); gp.translate(80,100); gp.rotate(-r.angle*Math.PI/180); const zs=Math.max(160/cw,200/chh)*1.45; gp.scale(zs,zs); gp.drawImage(c2,-cw/2,-chh/2);
+    const sw=document.createElement("canvas"); sw.width=160; sw.height=200; const gs=sw.getContext("2d"); const pxcm=200/Math.max(totCm*2,4); let y=0;
+    while(y<200){ for(let i=0;i<rep.length&&y<200;i++){ const hgt=Math.max(1,rep[i].cm*pxcm); gs.fillStyle=(cols[rep[i].ci].c||{}).hex||r.colors[rep[i].ci]; gs.fillRect(0,y,160,hgt); y+=hgt; } if(!rep.length) break; }
+    O.innerHTML=`<div class="sa-res"><div class="sa-cmp"><figure><img src="${ph.toDataURL()}" alt="الصورة"><figcaption>الصورة (متعدّلة)</figcaption></figure><figure><img src="${sw.toDataURL()}" alt="التخيلي"><figcaption>بغزل المخزن</figcaption></figure></div>
+     <div class="sa-kv"><span>الميل <b class="num">${fmt2(r.angle)}°</b></span><span>عدد الألوان <b class="num">${r.k}</b></span><span>التكرار <b class="num">${fmt2(totCm)}</b> سم = <b class="num">${totRows}</b> صف</span><span>اتشاف <b class="num">${r.reps||0}</b> تكرار</span><span>الثقة <b>${conf}</b></span></div>
+     <div class="ex-tb"><table><tr><th>في الصورة</th><th>أقرب غزل في المخزن</th><th>القرب</th><th>العرض</th><th>صفوف</th></tr>
+     ${rep.map((x,i)=>{ const n=cols[x.ci], ql=q(n.de); return `<tr><td><span class="sa-sw" style="background:${r.colors[x.ci]}"></span></td><td>${n.c?`<span class="sa-sw" style="background:${n.c.hex}"></span> <b class="num">${esc(String(n.c.c).replace(/^Y:/,""))}</b> ${esc(stInfo(n.c.c,{count:W.count}).name||"")}`:"—"}</td><td style="color:${ql[1]};font-weight:700">${ql[0]}</td><td class="num">${fmt2(x.cm)} سم</td><td class="num">${rows[i]}</td></tr>`; }).join("")}</table></div>
+     <div class="ex-note">السنتيمترات ${how}. الألوان بتتحسب من غير الظل والثنيات، والخطوط الرفيعة اتفتّحت شوية لأن الكاميرا بتغمّقها. لو اللون «بعيد» يبقى محتاج لون جديد من الصباغة. طول الغرزة ونوع القماشة مش بيبانوا من الصورة: بيتحددوا من المكتب الفني حسب الخامة.</div>
+     <div class="row wrapbtns" style="margin-top:8px"><button class="btn primary" id="sa_use">استخدم في التصميم</button><button class="btn" id="sa_km">ألوان أقل</button><button class="btn" id="sa_kp">ألوان أكتر</button></div></div>`;
+    $("#sa_km").onclick=()=>{ st.k=Math.max(1,(st.k||r.k)-1); run(); }; $("#sa_kp").onclick=()=>{ st.k=Math.min(6,(st.k||r.k)+1); run(); };
+    $("#sa_use").onclick=()=>{ let R2=[]; rep.forEach((x,i)=>{ const c=cols[x.ci].c; if(!c) return; const l=R2[R2.length-1]; if(l&&l.c===String(c.c)) l.n+=rows[i]; else R2.push({c:String(c.c),n:rows[i]}); });
+      if(R2.length>1&&R2[0].c===R2[R2.length-1].c) R2[0].n+=R2.pop().n; if(!R2.length) return toast("مفيش ألوان في المخزن",true);
+      const gk=st.g, fk=wzG(gk).fab.split(" ")[0]; W.g=gk; W.fab=fk; W.grp=wzG(gk).g; W.mkCh=st.ch;
+      W.d=stFit({name:"من صورة",model:gk,count:stCnt(W.count),feeders:W.feeders,qty:W.qty,repeat:R2,parts:{},new_colors:[],source:"image",meta:{cpc:W.cpc,fab:fk,photo:{angle:r.angle,reps:r.reps,conf}}},W.feeders);
+      closeSheet(); re(); setTimeout(()=>{ const z=$("#wz_res"); if(z) z.innerHTML=`<div class="wz-imgres"><img src="${ph.toDataURL()}" alt="الصورة"><div class="msg ok">اتحللت: ${R2.length} لون في التكرار، ${fmt2(totCm)} سم. ظبّط أي حاجة من «عدّل بإيدك».</div></div>`; },60); }; };
+  $("#sa_go").onclick=run;
+}
 /* تحليل الصورة على الجهاز (من غير Claude): ألوان الشرايط من نص الصورة بالطول، وتتحول لأقرب ألوان في المخزن */
 async function wzLocalAnalyze(file,W){
   const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error("الصورة مش بتتفتح")); i.src=URL.createObjectURL(file); });
