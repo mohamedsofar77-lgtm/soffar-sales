@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217153614";
+const APP_VERSION = "20261217154916";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -6966,36 +6966,63 @@ async function saSheet(file,W,re){
   const url=URL.createObjectURL(file);
   const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(); i.src=url; }).catch(()=>null);
   if(!img){ toast("الصورة مش بتتفتح",true); return; }
-  const st={mode:"box",box:null,line:null,k:0,g:W.g||"round",ch:W.mkCh||50};
+  const TOUCH=matchMedia("(pointer:coarse)").matches;
+  const st={mode:TOUCH?"pan":"box",box:null,line:null,k:0,g:W.g||"round",ch:W.mkCh||50};
+  const modes=TOUCH?[["pan","🔍 زوم وتحريك"],["line","📏 علّم عرض الصدر"],["box","▢ مربع"]]:[["box","▢ حدد المنطقة"],["line","📏 علّم عرض الصدر"],["pan","✋ تحريك"]];
   sheet(`<h3 style="margin:0 0 4px">تحليل صورة</h3>
-   <div class="sub">١) ارسم مربع بصباعك على الحتة اللي عايز تحللها (بعيد عن الطباعة والكتابة) · ٢) علّم عرض الصدر بخط (اختياري، بيخلي السنتيمترات أدق) · ٣) دوس «حلّل».</div>
-   <div class="sa-tools"><div class="seg" id="sa_m"><button data-m="box" aria-pressed="true">▢ حدد المنطقة</button><button data-m="line" aria-pressed="false">📏 علّم عرض الصدر</button></div>
+   <div class="sub">${TOUCH?"١) كبّر بصباعين (زوم) لحد ما الحتة اللي عايز تحللها تملا المربع، بعيد عن الطباعة والكتابة: اللي ظاهر هو اللي هيتحلل · ٢) علّم عرض الصدر بخط (اختياري) · ٣) دوس «حلّل».":"١) ارسم مربع بالماوس على الحتة اللي عايز تحللها، والعدسة بتكبّرلك مكان الماوس · عجلة الماوس للزوم · ٢) علّم عرض الصدر بخط (اختياري) · ٣) دوس «حلّل»."}</div>
+   <div class="sa-tools"><div class="seg" id="sa_m">${modes.map(([k,l])=>`<button data-m="${k}" aria-pressed="${st.mode===k}">${l}</button>`).join("")}</div>
+    <span class="row" style="gap:4px"><button class="btn sm" id="sa_zo" aria-label="صغّر">−</button><span class="num sub" id="sa_zl">100%</span><button class="btn sm" id="sa_zi" aria-label="كبّر">+</button><button class="btn sm" id="sa_zr">رجّع</button></span>
     <label class="row" style="gap:6px;align-items:center"><small>عرض الصدر (سم)</small><input id="sa_ch" type="number" min="20" max="80" value="${st.ch}" style="width:70px"></label>
     <label class="row" style="gap:6px;align-items:center"><small>القطعة</small><select id="sa_g">${WZ_G.map(x=>`<option value="${x.k}" ${x.k===st.g?"selected":""}>${esc(x.n)}</option>`).join("")}</select></label></div>
    <div class="sa-wrap"><canvas id="sa_cv"></canvas></div>
-   <div class="row wrapbtns" style="margin-top:8px"><button class="btn primary" id="sa_go">حلّل</button><button class="btn" id="sa_clr">امسح التحديد</button></div>
+   <div class="row wrapbtns" style="margin-top:8px"><button class="btn primary" id="sa_go">${TOUCH?"حلّل اللي ظاهر":"حلّل"}</button><button class="btn" id="sa_clr">امسح التحديد</button></div>
    <div id="sa_out"></div>`);
-  const cv=$("#sa_cv"), box=cv.parentElement, maxW=Math.min(box.clientWidth||600,720), sc=Math.min(1,maxW/img.naturalWidth, 520/img.naturalHeight);
-  cv.width=Math.round(img.naturalWidth*sc); cv.height=Math.round(img.naturalHeight*sc); const g=cv.getContext("2d");
-  const draw=()=>{ g.drawImage(img,0,0,cv.width,cv.height); if(st.box){ const b=st.box; g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,b.x/sc,b.y/sc,b.w/sc,b.h/sc,b.x,b.y,b.w,b.h); g.strokeStyle="#ffd400"; g.lineWidth=2; g.strokeRect(b.x,b.y,b.w,b.h); }
-    if(st.line){ const l=st.line; g.strokeStyle="#00d1ff"; g.lineWidth=3; g.beginPath(); g.moveTo(l.x0,l.y0); g.lineTo(l.x1,l.y1); g.stroke(); g.fillStyle="#00d1ff"; g.font="bold 13px system-ui"; g.fillText(`${st.ch} سم`,(l.x0+l.x1)/2,(l.y0+l.y1)/2-6); } };
-  draw();
+  const cv=$("#sa_cv"), hostEl=cv.parentElement, dpr=Math.min(2,window.devicePixelRatio||1), maxW=Math.min(hostEl.clientWidth||600,760), cssH=Math.min(TOUCH?460:540, Math.round(maxW*img.naturalHeight/img.naturalWidth));
+  cv.style.width=maxW+"px"; cv.style.height=cssH+"px"; cv.width=Math.round(maxW*dpr); cv.height=Math.round(cssH*dpr); const g=cv.getContext("2d");
+  const base=Math.min(cv.width/img.naturalWidth, cv.height/img.naturalHeight); /* الصورة كلها جوه المربع عند زوم ١ */
+  const V={z:1,ox:0,oy:0}; const fit=()=>{ V.ox=(cv.width-img.naturalWidth*base*V.z)/2; V.oy=(cv.height-img.naturalHeight*base*V.z)/2; };
+  const k=()=>base*V.z, toImg=(x,y)=>({x:(x-V.ox)/k(), y:(y-V.oy)/k()}), toCv=(x,y)=>({x:x*k()+V.ox, y:y*k()+V.oy});
+  const clampV=()=>{ const w=img.naturalWidth*k(), h=img.naturalHeight*k(); V.ox=w<=cv.width?(cv.width-w)/2:Math.min(0,Math.max(cv.width-w,V.ox)); V.oy=h<=cv.height?(cv.height-h)/2:Math.min(0,Math.max(cv.height-h,V.oy)); };
+  const zoomAt=(f,cx,cy)=>{ const p=toImg(cx,cy); V.z=Math.max(1,Math.min(12,V.z*f)); V.ox=cx-p.x*k(); V.oy=cy-p.y*k(); clampV(); draw(); };
+  let lens=null;
+  const draw=()=>{ g.setTransform(1,0,0,1,0,0); g.fillStyle="#111"; g.fillRect(0,0,cv.width,cv.height); g.imageSmoothingQuality="high";
+    g.drawImage(img,V.ox,V.oy,img.naturalWidth*k(),img.naturalHeight*k());
+    if(st.box){ const b=st.box, p=toCv(b.x,b.y), q=toCv(b.x+b.w,b.y+b.h); g.fillStyle="rgba(0,0,0,.4)"; g.beginPath(); g.rect(0,0,cv.width,cv.height); g.rect(p.x,p.y,q.x-p.x,q.y-p.y); g.fill("evenodd"); g.strokeStyle="#ffd400"; g.lineWidth=2*dpr; g.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y); }
+    if(st.line){ const l=st.line, p=toCv(l.x0,l.y0), q=toCv(l.x1,l.y1); g.strokeStyle="#00d1ff"; g.lineWidth=3*dpr; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(q.x,q.y); g.stroke(); g.fillStyle="#00d1ff"; g.font=`bold ${13*dpr}px system-ui`; g.fillText(`${st.ch} سم`,(p.x+q.x)/2,(p.y+q.y)/2-6*dpr); }
+    if(lens&&!TOUCH){ const R=70*dpr, Z=3, p=toImg(lens.x,lens.y), sw=(2*R)/(k()*Z); g.save(); g.beginPath(); g.arc(lens.x,lens.y,R,0,Math.PI*2); g.clip();
+      g.drawImage(img,p.x-sw/2,p.y-sw/2,sw,sw,lens.x-R,lens.y-R,2*R,2*R); g.restore(); g.strokeStyle="#fff"; g.lineWidth=2*dpr; g.beginPath(); g.arc(lens.x,lens.y,R,0,Math.PI*2); g.stroke(); g.strokeStyle="rgba(255,212,0,.9)"; g.beginPath(); g.moveTo(lens.x-8*dpr,lens.y); g.lineTo(lens.x+8*dpr,lens.y); g.moveTo(lens.x,lens.y-8*dpr); g.lineTo(lens.x,lens.y+8*dpr); g.stroke(); }
+    $("#sa_zl").textContent=Math.round(V.z*100)+"%"; };
+  fit(); draw();
   const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height}; };
-  let s0=null; cv.style.touchAction="none";
-  cv.onpointerdown=e=>{ s0=pt(e); cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove=e=>{ if(!s0) return; const q=pt(e); if(st.mode==="box") st.box={x:Math.min(s0.x,q.x),y:Math.min(s0.y,q.y),w:Math.abs(q.x-s0.x),h:Math.abs(q.y-s0.y)}; else st.line={x0:s0.x,y0:s0.y,x1:q.x,y1:q.y}; draw(); };
-  cv.onpointerup=()=>{ s0=null; if(st.mode==="box"&&st.box&&(st.box.w<12||st.box.h<12)) st.box=null; draw(); };
+  const P=new Map(); let s0=null, pinch=null, panS=null; cv.style.touchAction="none";
+  cv.onpointerdown=e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId,pt(e));
+    if(P.size===2){ const [a,b]=[...P.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.z,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},ox:V.ox,oy:V.oy}; s0=null; panS=null; return; }
+    const q=pt(e); if(st.mode==="pan") panS={x:q.x,y:q.y,ox:V.ox,oy:V.oy}; else s0=toImg(q.x,q.y); };
+  cv.onpointermove=e=>{ const q=pt(e); if(P.has(e.pointerId)) P.set(e.pointerId,q);
+    if(pinch&&P.size>=2){ const [a,b]=[...P.values()], d=Math.hypot(a.x-b.x,a.y-b.y), m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; const p=(()=>{ const kk=base*pinch.z; return {x:(pinch.m.x-pinch.ox)/kk,y:(pinch.m.y-pinch.oy)/kk}; })();
+      V.z=Math.max(1,Math.min(12,pinch.z*d/Math.max(1,pinch.d))); V.ox=m.x-p.x*k(); V.oy=m.y-p.y*k(); clampV(); draw(); return; }
+    if(panS){ V.ox=panS.ox+(q.x-panS.x); V.oy=panS.oy+(q.y-panS.y); clampV(); draw(); return; }
+    if(s0){ const c=toImg(q.x,q.y); if(st.mode==="box") st.box={x:Math.min(s0.x,c.x),y:Math.min(s0.y,c.y),w:Math.abs(c.x-s0.x),h:Math.abs(c.y-s0.y)}; else st.line={x0:s0.x,y0:s0.y,x1:c.x,y1:c.y}; }
+    if(!TOUCH&&e.pointerType==="mouse") lens=q; draw(); };
+  const up=e=>{ P.delete(e.pointerId); if(P.size<2) pinch=null; panS=null; if(s0&&st.mode==="box"&&st.box&&(st.box.w*k()<12*dpr||st.box.h*k()<12*dpr)) st.box=null; s0=null; draw(); };
+  cv.onpointerup=up; cv.onpointercancel=up; cv.onpointerleave=e=>{ if(e.pointerType==="mouse"){ lens=null; draw(); } };
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); const q=pt(e); zoomAt(e.deltaY<0?1.15:1/1.15,q.x,q.y); },{passive:false});
+  $("#sa_zi").onclick=()=>zoomAt(1.4,cv.width/2,cv.height/2); $("#sa_zo").onclick=()=>zoomAt(1/1.4,cv.width/2,cv.height/2); $("#sa_zr").onclick=()=>{ V.z=1; fit(); draw(); };
   $("#sa_m").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.mode=b.dataset.m; $("#sa_m").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
   $("#sa_ch").oninput=()=>{ st.ch=+$("#sa_ch").value||50; draw(); }; $("#sa_g").onchange=()=>{ st.g=$("#sa_g").value; };
   $("#sa_clr").onclick=()=>{ st.box=null; st.line=null; draw(); $("#sa_out").innerHTML=""; };
-  const run=()=>{ const O=$("#sa_out"); if(!st.box) return O.innerHTML=`<div class="msg err">ارسم مربع على الحتة اللي عايز تحللها الأول.</div>`;
-    const b=st.box, bx=Math.round(b.x/sc), by=Math.round(b.y/sc), bw=Math.max(8,Math.round(b.w/sc)), bh=Math.max(8,Math.round(b.h/sc));
-    const f=Math.min(1,700/Math.max(bw,bh)), cw=Math.max(8,Math.round(bw*f)), chh=Math.max(8,Math.round(bh*f)), c2=document.createElement("canvas"); c2.width=cw; c2.height=chh;
+  /* على الموبايل والآيباد: لو مفيش مربع، اللي ظاهر بعد الزوم هو المنطقة */
+  const visBox=()=>{ const a=toImg(0,0), b=toImg(cv.width,cv.height), x=Math.max(0,a.x), y=Math.max(0,a.y); return {x,y,w:Math.min(img.naturalWidth,b.x)-x,h:Math.min(img.naturalHeight,b.y)-y}; };
+  const run=()=>{ const O=$("#sa_out"); if(!st.box&&!(TOUCH&&V.z>1.05)) return O.innerHTML=`<div class="msg err">${TOUCH?"كبّر بصباعين على الحتة اللي عايز تحللها الأول، أو ارسم مربع.":"ارسم مربع على الحتة اللي عايز تحللها الأول."}</div>`;
+    const b=st.box||visBox(), bx=Math.max(0,Math.round(b.x)), by=Math.max(0,Math.round(b.y)), bw=Math.max(8,Math.round(b.w)), bh=Math.max(8,Math.round(b.h));
+    /* التحليل على دقة الصورة الأصلية نفسها (من غير تصغير لحد ١٦٠٠ بكسل) */
+    const f=Math.min(1,1600/Math.max(bw,bh),Math.sqrt(700000/(bw*bh))), cw=Math.max(8,Math.round(bw*f)), chh=Math.max(8,Math.round(bh*f)), c2=document.createElement("canvas"); c2.width=cw; c2.height=chh;
     const g2=c2.getContext("2d",{willReadFrequently:true}); g2.drawImage(img,bx,by,bw,bh,0,0,cw,chh);
     let r; try{ r=saAnalyze(g2.getImageData(0,0,cw,chh).data,cw,chh,{k:st.k||0}); }catch(x){ O.innerHTML=`<div class="msg err">${esc(x.message||"ماقدرتش أحلل")}</div>`; return; }
     /* scale: px (in analysed crop) per cm */
     let ppc, how;
-    if(st.line){ const L=Math.hypot(st.line.x1-st.line.x0,st.line.y1-st.line.y0)/sc*f; ppc=L/(st.ch||50); how="من خط عرض الصدر"; }
+    if(st.line){ const L=Math.hypot(st.line.x1-st.line.x0,st.line.y1-st.line.y0)*f; ppc=L/(st.ch||50); how="من خط عرض الصدر"; }
     else { ppc=(cw/0.4)/(st.ch||50); how="تقديري: اعتبرت المربع حوالي ٤٠٪ من عرض الصدر"; }
     const A=stAvail(W.count,1).map(x=>({...x,hex:stInfo(x.c,{count:W.count}).hex}));
     const near=L=>{ let bst=null,bd=1e9; A.forEach(x=>{ const dd=CM.de(L,CM.hexLab(x.hex)||[50,0,0]); if(dd<bd){ bd=dd; bst=x; } }); return {c:bst,de:bd}; };
