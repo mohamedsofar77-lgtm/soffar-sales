@@ -40,7 +40,7 @@ textarea{min-height:80px;resize:vertical}input:focus,select:focus,textarea:focus
 /* تطبيق العامل: بيكلم قاعدة البيانات بدوال مخصوصة للعامل بس (fx_wk_*).
    مفيش أي مفتاح أقسام هنا. الدخول بكود الموظف + كلمة سر، والجلسة رقم عشوائي بيتخزن مشفّر في القاعدة ومدته ٣٠ يوم. */
 const URL_ = "https://jttsvackcwgidkxakwsg.supabase.co", KEY = "sb_publishable_vdtYmvNULPMtkHXK-ztYpg_7Bk4P36h";
-const SIM = true; // لسه في المحاكاة. لما يتنقل للأصلي تتغير false
+const SIM = !/[?&]live\b/.test(location.search); // worker.html = المحاكاة · worker.html?live = الأصلية
 const P = SIM ? "fxs_wk_" : "fx_wk_", TK = SIM ? "soffar_wk_sim" : "soffar_wk";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
