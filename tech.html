@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217114225";
+const APP_VERSION = "20261217125423";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -2941,7 +2941,8 @@ async function viewWOBoard(){
       <div class="row wrapbtns" style="margin-top:8px"><button class="btn sm" data-op2="${w.id}">افتح الجزء</button></div>`;
     const o2=P.querySelector("[data-op2]"); if(o2) o2.onclick=()=>openWOById(w.id); };
 }
-const WB_CSS=`.wbmt{margin-top:-4px}.wbmt button{font-size:.9rem;padding:5px 12px}.wbstg.wbmt button.on{background:#334155;color:#fff;border-color:transparent}
+const WB_CSS=`.wz-imgres{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.wz-imgres img{width:110px;max-height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}.wz-imgres .msg{flex:1;margin:0}
+.wbmt{margin-top:-4px}.wbmt button{font-size:.9rem;padding:5px 12px}.wbstg.wbmt button.on{background:#334155;color:#fff;border-color:transparent}
 .stkbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;border-inline-start:5px solid #0e7c86}.stkchip{background:#0e7c86!important;color:#fff!important}
 .wogh{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin:14px 2px 4px;padding:6px 10px;border-inline-start:4px solid var(--indigo);background:var(--indigo-soft);border-radius:8px}
 .wbstg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.wbstg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;color:inherit;font:inherit}.wbstg button b{margin-inline-start:6px}.wbstg button.on{background:var(--c);color:#fff;border-color:var(--c)}
@@ -6837,7 +6838,7 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; W.g="round"; await mkLoa
      </div>${wzViewer(W,d,g)}
     ${W.view==="model"?`<div><small class="sub">${g.g==="bottom"?"القطعة اللي فوق":"القطعة اللي تحت"} (مرتبة من الأنسب للونك):</small><div class="wz-chips">${order.map(i=>`<button type="button" data-bt="${i}" class="${W.bt===i?"on":""}" aria-pressed="${W.bt===i}"><span class="st-sw" style="width:14px;height:14px;background:${bts[i][2]}"></span>${esc(bts[i][1])}</button>`).join("")}</div></div>`:""}</section>
    <section class="wz-tools card"><h4>الأدوات</h4>
-    <button class="btn" id="wz_solid">سادة من المخزن</button><button class="btn" id="wz_trend">سترايب جاهز (اتجاهات)</button><button class="btn" id="wz_ai">اسأل Claude</button>
+    <button class="btn" id="wz_solid">سادة من المخزن</button><button class="btn" id="wz_trend">سترايب جاهز (اتجاهات)</button><button class="btn" id="wz_ai" ${IN_CLAUDE()?"":`disabled title="بيشتغل جوه Claude بس"`}>اسأل Claude${IN_CLAUDE()?"":` <small>(جوه Claude بس)</small>`}</button>
     <label class="btn" style="text-align:center;cursor:pointer">ارفع صورة وحللها<input type="file" id="wz_img" accept="image/*" hidden></label>
     <button class="btn" id="wz_ed">عدّل بإيدك</button>${S.stCur&&S.stCur.repeat?`<button class="btn sm" id="wz_from">خد من لوحة التصميم</button>`:""}
     <button class="btn" id="wz_mr">مرياجات</button><button class="btn primary" id="wz_sv">احفظ في المكتبة</button><button class="btn" id="wz_lk">ضيف للـ Look-book</button>
@@ -6867,9 +6868,34 @@ async function stWizard(box){ const W=wzS(), P=S.stPal; W.g="round"; await mkLoa
   $("#wz_ai").onclick=async e=>{ const R=$("#wz_res"); busyBtn(e.target,true); R.innerHTML=`<div class="st-ai">Claude بيفكر في 4 تصميمات لـ ${esc(g.n)} ${esc(F.n||"")}…</div>`;
     try{ const L=await stAsk({count:W.count,model:W.g,feeders:W.feeders,cpc:W.cpc,qty:W.qty,src:"stock",lock:"free",bold:2,maxc:4,n:4,idea:`${g.n} ${WZ_SEG.find(s=>s[0]===W.seg)[1]} من خامة ${F.n||""}`,trends:[],colors:[]});
       wzPickList(R,L,W,re); }catch(x){ R.innerHTML=`<div class="msg err">${esc(stAiErr(x))}</div>`; } busyBtn(e.target,false); };
-  $("#wz_img").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const R=$("#wz_res"); R.innerHTML=`<div class="st-ai">Claude بيحلل الصورة…</div>`;
-    try{ const x=await wzAnalyze(f,W); W.g=x.g; W.fab=x.fab; W.grp=wzG(x.g).g; W.d=x.d; re(); setTimeout(()=>{ const r=$("#wz_res"); if(r) r.innerHTML=`<div class="msg ok">${esc(x.note)}</div>`; },50); }
-    catch(x){ R.innerHTML=`<div class="msg err">${esc(stAiErr(x))}</div>`; } }; }
+  $("#wz_img").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; const R=$("#wz_res"); const url=URL.createObjectURL(f); S.wzImg=url;
+    const smp=await stSample(); R.innerHTML=`<div class="st-ai">${smp?"Claude بيحلل الصورة…":"بيحلل الصورة على الجهاز…"}</div>`;
+    try{ const x=smp?await wzAnalyze(f,W):await wzLocalAnalyze(f,W); W.g=x.g; W.fab=x.fab; W.grp=wzG(x.g).g; W.d=x.d; re(); setTimeout(()=>{ const r=$("#wz_res"); if(r) r.innerHTML=`<div class="wz-imgres"><img src="${url}" alt="الصورة اللي اترفعت"><div class="msg ok">${esc(x.note)}</div></div>`; },50); }
+    catch(x){ R.innerHTML=`<div class="wz-imgres"><img src="${url}" alt="الصورة اللي اترفعت"><div class="msg err">${esc(stAiErr(x))}</div></div>`; } }; }
+/* تحليل الصورة على الجهاز (من غير Claude): ألوان الشرايط من نص الصورة بالطول، وتتحول لأقرب ألوان في المخزن */
+async function wzLocalAnalyze(file,W){
+  const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error("الصورة مش بتتفتح")); i.src=URL.createObjectURL(file); });
+  const H=Math.min(480,img.naturalHeight), Wd=Math.max(1,Math.round(img.naturalWidth*H/img.naturalHeight)), cv=document.createElement("canvas"); cv.width=Wd; cv.height=H;
+  const g=cv.getContext("2d",{willReadFrequently:true}); g.drawImage(img,0,0,Wd,H);
+  const x0=Math.floor(Wd*0.35), x1=Math.max(x0+1,Math.ceil(Wd*0.65)), px=g.getImageData(x0,0,x1-x0,H).data, w=x1-x0;
+  const hex=(r,gg,b)=>"#"+[r,gg,b].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+  const rows=[]; for(let y=0;y<H;y++){ let r=0,gg=0,b=0; for(let x=0;x<w;x++){ const i=(y*w+x)*4; r+=px[i]; gg+=px[i+1]; b+=px[i+2]; } rows.push([r/w,gg/w,b/w]); }
+  let seg=[]; rows.forEach(c=>{ const L=CM.hexLab(hex(...c))||[50,0,0], cur=seg[seg.length-1];
+    if(cur&&CM.de(L,cur.L)<12){ cur.n++; cur.s=cur.s.map((v,k)=>v+c[k]); cur.L=CM.hexLab(hex(...cur.s.map(v=>v/cur.n)))||cur.L; } else seg.push({n:1,s:c.slice(),L}); });
+  const minH=Math.max(3,H*0.02); seg=seg.filter(x=>x.n>=minH); if(!seg.length) throw new Error("ماقدرتش أطلّع ألوان من الصورة");
+  const A=stAvail(W.count,1).map(x=>({...x,hex:stInfo(x.c,{count:W.count}).hex}));
+  const near=L=>{ let b=null,bd=1e9; A.forEach(x=>{ const dd=CM.de(L,CM.hexLab(x.hex)||[50,0,0]); if(dd<bd){ bd=dd; b=x; } }); return b; };
+  const tot=seg.reduce((a,x)=>a+x.n,0), CMH=20; let Rr=[];
+  seg.forEach(x=>{ const c=near(x.L); if(!c) return; const n=Math.max(1,Math.round(x.n/tot*CMH*W.cpc)), last=Rr[Rr.length-1]; if(last&&last.c===String(c.c)) last.n+=n; else Rr.push({c:String(c.c),n}); });
+  if(Rr.length>1&&Rr[0].c===Rr[Rr.length-1].c){ Rr[0].n+=Rr.pop().n; }
+  /* أصغر تكرار: لو نفس الشرايط بتتكرر في الصورة خد تكرار واحد بس */
+  for(let k=1;k<=Rr.length/2;k++){ const full=Math.floor(Rr.length/k)*k; if(full<2*k) continue; let ok=true;
+    for(let i=k;i<full&&ok;i++){ const a=Rr[i], b=Rr[i%k]; if(a.c!==b.c||Math.abs(a.n-b.n)>Math.max(2,b.n*0.35)) ok=false; }
+    if(ok){ Rr=Rr.slice(0,k); break; } }
+  Rr=Rr.slice(0,14); if(!Rr.length) throw new Error("مفيش ألوان في المخزن قريبة من الصورة");
+  const gk="round", fk=wzG(gk).fab.split(" ")[0];
+  const d=stFit({name:"من صورة",model:gk,count:stCnt(W.count),feeders:W.feeders,qty:W.qty,repeat:Rr,parts:{},new_colors:[],source:"image",meta:{cpc:W.cpc,fab:fk}},W.feeders);
+  return {g:gk,fab:fk,d,note:`اتحللت على الجهاز: ${Rr.length===1?"قماشة سادة":Rr.length+" شرايط"} من نص الصورة بالطول، والألوان اتحوّلت لأقرب ألوان في المخزن بنمرة ${stCnt(W.count)}. المقاسات تقريبية (الصورة اتحسبت ٢٠ سم)، ظبّطها من «عدّل بإيدك». صوّر القماش قريب ومستقيم عشان النتيجة تبقى أدق.`}; }
 function wzPickList(R,L,W,re){ if(!(L||[]).length){ R.innerHTML=`<div class="msg err">مفيش تصميمات طلعت، جرّب تاني.</div>`; return; }
   R.innerHTML=`<section class="card" style="padding:10px"><b>اختار تصميم</b><div class="wz-gm big">${L.map((x,i)=>`<button type="button" data-pk="${i}">${stSVG({...x,model:W.g,meta:{...(x.meta||{}),cpc:W.cpc,fab:W.fab}})}<small>${esc(x.name||"")}</small></button>`).join("")}</div></section>`;
   R.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ W.d={...L[+b.dataset.pk]}; re(); }); }
