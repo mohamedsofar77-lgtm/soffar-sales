@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217094111";
+const APP_VERSION = "20261217094219";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -2867,11 +2867,13 @@ function woPartsHTML(parts){ return (parts||[]).length?`<div class="tbl"><table>
 const WB_ST=[["need","محتاج ماكينة ولوط","#5f5e5a"],["wait","في الانتظار","#185FA5"],["run","على المكن","#0F6E56"],["hold","لم يُستكمل","#b5730b"]];
 /* ترتيب أوامر الشغل: الموعد / الخامة / الماكينة / العميل / الأحدث، مع عناوين للمجموعات */
 const WO_SORTS=[["due","الموعد"],["mat","الخامة"],["mach","الماكينة"],["cust","العميل"],["new","الأحدث"]];
+const WO_MTYPES=["Single","Double","Melton","Jacquard","Collar and Cuff"];
+const woTypeRank=t=>{ const i=WO_MTYPES.indexOf(t||""); return i<0?99:i; };
 const woMachNo=w=>{ const m=String(w&&(w.machine_name||w.machine_code)||"").match(/(\d+)/); return m?+m[1]:null; };
-function woSortGroup(mode,w,mw){ mw=mw||w; return mode==="mat"?(w.material_name||w.spec_name||"من غير خامة"):mode==="mach"?(mw.machine_name||mw.machine_code||"من غير ماكينة"):mode==="cust"?(w.customer_name||"من غير عميل"):null; }
+function woSortGroup(mode,w,mw){ mw=mw||w; return mode==="mat"?(w.material_name||w.spec_name||"من غير خامة"):mode==="mach"?(mw.machine_name||mw.machine_code||("من غير ماكينة · "+(w.machine_type||mw.machine_type||"نوع مش محدد"))):mode==="cust"?(w.customer_name||"من غير عميل"):null; }
 function woSortBy(arr,mode,get,getM){ get=get||(x=>x); getM=getM||get; const a=[...arr], ar=(x,y)=>String(x||"").localeCompare(String(y||""),"ar"), due=(x,y)=>String(get(x).due_date||"9999").localeCompare(String(get(y).due_date||"9999"));
   if(mode==="mat") a.sort((x,y)=>ar(get(x).material_name||get(x).spec_name,get(y).material_name||get(y).spec_name)||ar(get(x).spec_name,get(y).spec_name)||due(x,y));
-  else if(mode==="mach") a.sort((x,y)=>{ const p=woMachNo(getM(x)), q=woMachNo(getM(y)); return (p==null)-(q==null)||(p||0)-(q||0)||due(x,y); });
+  else if(mode==="mach") a.sort((x,y)=>{ const p=woMachNo(getM(x)), q=woMachNo(getM(y)); return (p==null)-(q==null)||(p||0)-(q||0)||(p==null?woTypeRank(get(x).machine_type)-woTypeRank(get(y).machine_type):0)||due(x,y); });
   else if(mode==="cust") a.sort((x,y)=>ar(get(x).customer_name,get(y).customer_name)||due(x,y));
   else if(mode==="new") a.sort((x,y)=>(+get(y).id)-(+get(x).id));
   return a; }
