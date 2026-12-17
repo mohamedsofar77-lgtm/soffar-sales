@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217094336";
+const APP_VERSION = "20261217094420";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -9454,18 +9454,17 @@ async function stockAddSheet(after){
   let spec=null, own=STOCK_OWNERS[0][0], wh="greige";
   sheet(`<h3>＋ أمر إنتاج Stock</h3><div class="sub">إنتاج للمخزن من غير عميل. لما يخلص بيدخل رصيد المخزن كمتاح للبيع، واللي عايز ياخد منه يحجز.</div>
    <label><span>الصنف</span><div id="sksp"></div></label>
-   <div class="seg" id="skwh" style="margin-top:8px"><button data-k="greige" aria-pressed="true">Stock خام</button><button data-k="finished" aria-pressed="false">Stock مصبوغ</button></div>
-   <div class="row"><label class="grow"><span>الكمية (كجم)</span><input type="number" id="skq" min="0" step="0.01" inputmode="decimal"></label><label class="grow" id="skcl" hidden><span>اللون</span><input type="text" id="skcol" placeholder="مثلاً: اسود، كحلي"></label></div>
+   <div class="row"><label class="grow"><span>الكمية (كجم)</span><input type="number" id="skq" min="0" step="0.01" inputmode="decimal"></label></div>
    <div class="row"><label class="grow"><span>مطلوب يخلص يوم</span><input type="date" id="skdue"></label><label class="grow"><span>ملاحظة</span><input type="text" id="skn" placeholder="اختياري"></label></div>
    <div id="skm"></div><button class="btn primary" id="skgo">اعمل أمر الـStock</button>`);
   picker($("#sksp"), S.specs, x=>specLbl(x), "اكتب كود أو اسم الصنف", p=>spec=p);
   const seg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;f(b.dataset.k);$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));};
-seg("#skwh",k=>{ wh=k; $("#skcl").hidden=k!=="finished"; });
+
   $("#skgo").onclick=async()=>{ const m=$("#skm"), q=parseFloat($("#skq").value);
     if(!spec) return m.innerHTML=`<div class="msg err">اختار الصنف.</div>`;
     if(!(q>0)) return m.innerHTML=`<div class="msg err">اكتب الكمية بالكيلو.</div>`;
     $("#skgo").disabled=true;
-    try{ const w=await rpc("fx_request_production",{p_customer:own,p_spec:spec.code,p_color:wh==="finished"?($("#skcol").value.trim()||null):null,p_qty:q,p_warehouse_target:wh,p_note:"Stock"+($("#skn").value.trim()?" · "+$("#skn").value.trim():""),p_reservation_id:null,p_due_date:$("#skdue").value||null});
+    try{ const w=await rpc("fx_request_production",{p_customer:own,p_spec:spec.code,p_color:null,p_qty:q,p_warehouse_target:wh,p_note:"Stock"+($("#skn").value.trim()?" · "+$("#skn").value.trim():""),p_reservation_id:null,p_due_date:$("#skdue").value||null});
       sheet(`<div class="msg ok">اتعمل أمر Stock <span class="num">${esc(w.wo_no)}</span> · <b class="num">${fmt(q)}</b> كجم ${esc(spec.name||spec.code)}. هيظهر في «ماكينة ولوط» عشان يتحدد له ماكينة.</div><button class="btn primary" id="skok">تمام</button>`);
       $("#skok").onclick=()=>{ closeSheet(); after&&after(); };
     }catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#skgo").disabled=false; }
