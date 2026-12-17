@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217130734";
+const APP_VERSION = "20261217141529";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1254,7 +1254,7 @@ const errClean = raw => { let m=String(raw||""); try{ const j=JSON.parse(m); if(
   m=m.replace(/\\n/g,"\n").replace(/\\"/g,'"');
   const x=m.match(/ERROR:\s*(?:[A-Z0-9]{5}:\s*)?([\s\S]*?)(?:\n|CONTEXT:|DETAIL:|HINT:|"\s*}|$)/); if(x&&x[1].trim()) m=x[1].trim();
   return m.replace(/^Failed to run sql query:?\s*/i,"").trim(); };
-const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); let m = errClean(raw);
+const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); { const pm=/perm_denied:(\w+)/.exec(raw); if(pm) return `معندكش صلاحية «${(PERM_ACTS.find(x=>x[0]===pm[1])||[0,"الإجراء ده"])[1]}» هنا. اطلب من رئيس القسم أو الموارد البشرية يديهالك.`; } let m = errClean(raw);
   if (/[\u0600-\u06FF]/.test(m) && !/[{}]|ERROR|SQL/i.test(m)) { for (const k in ERR_AR) if (m===k) return ERR_AR[k]; return m; }
   if (/duplicate key|violates|syntax error|does not exist|invalid input|permission denied|HttpException|function .*\(/i.test(m) && !Object.keys(ERR_AR).some(k=>m.includes(k))) return "الحفظ ما اتمّش بسبب مشكلة في البيانات. جرب تاني، ولو اتكررت ابعت صورة الشاشة للإدارة.";
   if (S.me && S.me.preview && /not_allowed|preview_only/.test(m)) return "دي نسخة مراجعة وتدريب، الحفظ مقفول فيها. تقدر تجرب الشاشات براحتك."; for (const k in ERR_AR) if (m.includes(k)) return ERR_AR[k]; if (/Failed to fetch|NetworkError/i.test(m)) return "مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني."; if (/JWT|expired/i.test(m)) return "الجلسة خلصت. اخرج وادخل تاني."; return m || "حصلت مشكلة. جرب تاني."; };
@@ -1298,11 +1298,12 @@ async function rpc(name, args){
       if(write||i>=2){ const x=new Error(CONN_MSG); x.conn=true; throw x; }
       await new Promise(r=>setTimeout(r,i?3000:1000)); } } }
 async function rpc1(name, args){
+  permCheck(name); const XD=permDept();
   if (SIM && /^fx_/.test(name)) name="fxs_"+name.slice(3);
   if (MCP){
     if (!/^(fxs?|simx)_[a-z_]+$/.test(name)) throw new Error("bad_call");
     const a = Object.entries(args||{}).map(([k,v])=>{ if(!/^p_[a-z_]+$/.test(k)) throw new Error("bad_call"); return `${k} => ${PG_ARR.has(name.replace(/^fxs_/,"fx_")+"."+k)?pgArr(v):sqlLit(v)}`; }).join(", ");
-    const hdr = sqlLit(JSON.stringify(Object.assign({"x-app-key":KEY},SESS?{"x-session":SESS}:{},SESS&&AS_DEPT?{"x-dept":AS_DEPT}:{})));
+    const hdr = sqlLit(JSON.stringify(Object.assign({"x-app-key":KEY},SESS?{"x-session":SESS}:{},SESS&&AS_DEPT?{"x-dept":AS_DEPT}:{},SESS&&XD?{"x-dept":XD}:{})));
     const query = `select set_config('request.headers', ${hdr}, true); select public.${name}(${a}) as r;`;
     try { return parseSqlResult(await MCP.callTool("Supabase","execute_sql",{project_id:PROJECT_ID, query},{cache:false})); }
     catch(e){
@@ -1314,7 +1315,8 @@ async function rpc1(name, args){
       throw e;
     }
   }
-  const {data, error} = await sb.rpc(name, args||{}); if (error) throw error; return data;
+  let q=sb.rpc(name, args||{}); if(XD&&SESS&&q.setHeader) q=q.setHeader("x-dept",XD);
+  const {data, error} = await q; if (error) throw error; return data;
 }
 
 const ICONS = {
@@ -1449,7 +1451,7 @@ async function boot(retry){
     setInterval(()=>{ if(!document.hidden) rpc("simx_sync",{p_force:false}).catch(()=>{}); },600000); }
   if (KEY||SESS) {
     try{ const w=await whoamiRetry();
-      S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.person?w.person.name:w.department_name, person:w.person||null, acct_admin:!!w.acct_admin, trainer:w.trainer||null, email:"", dev:true, preview:w.role==="viewer", owner: !!KEY&&KEY===DEV_KEY, sales_code:w.sales_code||null, sales_name:w.sales_name||null, sales_manager:!!w.sales_manager, trainingFull:!!w.training_full };
+      S.me = { role: w.role==="viewer"?"admin":w.role, realRole:w.role, department:w.department, department_name:w.department_name, full_name:w.person?w.person.name:w.department_name, person:w.person||null, acct_admin:!!w.acct_admin, trainer:w.trainer||null, perms:w.perms||null, email:"", dev:true, preview:w.role==="viewer", owner: !!KEY&&KEY===DEV_KEY, sales_code:w.sales_code||null, sales_name:w.sales_name||null, sales_manager:!!w.sales_manager, trainingFull:!!w.training_full };
       if(SESS&&!KEY&&w.person&&w.person.must_change){ S._newTok=SESS; return renderStaffLogin("","pw"); }
       return renderShell();
     }catch(e){
@@ -1555,9 +1557,10 @@ function tabsFor(role){
   return [["home","الرئيسية",ICONS.home],...prim.map(k=>[k,lab[k],ic[k]]),["more",NEWUI&&!TECH_APP?"الأقسام":"المزيد",ICONS.grid]];
 }
 function allSections(role){
+  if(permOn()&&!S._permIn) return permSections(role);
   if(!TECH_APP&&(role==="maintenance"||(S.me&&S.me.department==="maintenance"))){ const L=[["mnt","قسم الصيانة (الأوامر والتغييرات)",ICONS.grid,"الصيانة"],["mntr","بلّغ عن عطل",ICONS.bell,"الصيانة"],["inbox","التنبيهات",ICONS.bell,"المتابعة"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]]; return NEWUI?simRegroup(L):L; }
   if(TECH_APP) return [["tdash","لوحة المكتب الفني",ICONS.chart,"المكتب الفني"],["samples","العينات الواردة",ICONS.camera,"المكتب الفني"],["tech","كروت التشغيل",ICONS.grid,"المكتب الفني"],["tdes","مكتبة رسومات الجاكارد",ICONS.clip,"المكتب الفني"],["tmach","الماكينات والتراكات",ICONS.box,"المكتب الفني"],["inbox","التنبيهات",ICONS.bell,"المتابعة"],["tguide","إزاي تشتغل",ICONS.book,"المتابعة"]];
-  if(NEWUI&&S.me&&S.me.department==="hr") return simRegroup([["hratt","الحضور والانصراف",ICONS.clock,"الموارد البشرية"],["hrreq","طلبات الموظفين",ICONS.bell,"الموارد البشرية"],["hremp","ملفات الموظفين",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]]);
+  if(NEWUI&&S.me&&S.me.department==="hr") return simRegroup([["hratt","الحضور والانصراف",ICONS.clock,"الموارد البشرية"],["hrreq","طلبات الموظفين",ICONS.bell,"الموارد البشرية"],["hremp","ملفات الموظفين",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"],...(SIM?[["perms","🔐 الصلاحيات",ICONS.users,"الموارد البشرية"]]:[]),["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]]);
   const L=[], canSell=["sales","admin","planning"].includes(role);
   L.push(["find","البحث (صنف · خامة · لون · أوردر · عميل)",ICONS.search,"المبيعات"],["cfind","البحث بالصورة",ICONS.camera,"المبيعات"],["order","أمر بيع جديد (غزل · خام · مجهز)",ICONS.new,"المبيعات"],["sorders","أوامر البيع",ICONS.res,"المبيعات"],["samples","العينات الجديدة (تطوير خامة)",ICONS.camera,"المبيعات"],["res","الحجوزات",ICONS.res,"المبيعات"]);
   if(canSell||S.me.sales_code) L.push(["team","فريق المبيعات وتوزيع العملاء",ICONS.user,"المبيعات"]);
@@ -1604,6 +1607,7 @@ function allSections(role){
   if(S.fix&&S.fix.open) L.push(["fix","تصحيح البيانات (مفتوح مؤقتًا)",ICONS.note,"المتابعة"]);
   if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
   L.push(["reports","التقارير",ICONS.chart,"المتابعة"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["basics","الأساسيات والتكويد",ICONS.grid,"الإعدادات"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]);
+  if(SIM&&!L.some(x=>x[0]==="perms")&&S.me&&(S.me.acct_admin||role==="admin"||(S.me.perms&&S.me.perms.sys))) L.push(["perms","🔐 الصلاحيات",ICONS.users,"الموارد البشرية"]);
   return NEWUI?simRegroup(L):L;
 }
 /* ===== نسخة المحاكاة: الأقسام بالترتيب، لكل قسم لون ومسار خطوات ===== */
@@ -1641,7 +1645,7 @@ const DEPTS=[
  {id:"gen",n:"صفحات عامة",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"التقارير والتنبيهات والأساسيات ودليل التشغيل",
   steps:[["home","لوحة المتابعة","الصورة العامة للمصنع"],["reports","التقارير","تقارير كل الأقسام"],["inbox","التنبيهات والتحويلات","الرسايل بين الأقسام"],["basics","الأساسيات والتكويد","الخامات والمواصفات والماكينات"],["guide","دليل التشغيل","شرح كل شاشة"],["fix","تصحيح البيانات","مفتوح مؤقتًا"],["simx","ملاحظات المحاكاة","مؤشرات وملاحظات التجويد"]],
   tip:""},
- {id:"hr",n:"الموارد البشرية",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"ملفات الموظفين والهيكل والحضور والإجازات والمرتبات",steps:[["hratt","الحضور والانصراف","من أجهزة البصمة: مين حضر ومين اتأخر ومين غايب"],["hrreq","طلبات الموظفين","إجازات وأذونات وسلف وشكاوى: المدير المباشر وبعدين الموارد البشرية"],["hremp","ملفات الموظفين","بيانات كل موظف ووظيفته ومديره المباشر"],["hrorg","الهيكل التنظيمي","الإدارات والأقسام ومين مدير مين"]],tip:""},
+ {id:"hr",n:"الموارد البشرية",c:"#0F6E56",t:"#E1F5EE",d:"#085041",lead:"ملفات الموظفين والهيكل والحضور والإجازات والمرتبات",steps:[["hratt","الحضور والانصراف","من أجهزة البصمة: مين حضر ومين اتأخر ومين غايب"],["hrreq","طلبات الموظفين","إجازات وأذونات وسلف وشكاوى: المدير المباشر وبعدين الموارد البشرية"],["hremp","ملفات الموظفين","بيانات كل موظف ووظيفته ومديره المباشر"],["hrorg","الهيكل التنظيمي","الإدارات والأقسام ومين مدير مين"],["perms","🔐 الصلاحيات","صلاحيات كل موظف شاشة شاشة: استعلام وإضافة وتعديل وحذف واعتماد"]],tip:""},
  {id:"admin",n:"الملاك",c:"#2C2C2A",t:"#F1EFE8",d:"#2C2C2A",lead:"لوحة صاحب الشركة: تقييم الأقسام وطلبات الدخول",steps:[["soappr","اعتماد الطلبيات","قرار تغطية كل طلبية: مخزن أو تحويل أو إنتاج"],["plan","تقرير المتابعة","الصورة الكاملة: كل مرحلة وكل عجز وفائض"],["stuck","متعطل بين قسمين","أوامر مستنية القسم اللي بعده يستلم"],["users","المستخدمين والأرقام السرية","ضيف الموظفين وأرقامهم السرية لكل الأقسام"]],tip:""}];
 const URGENT=new Set(["pmq","holds","late","qc","so","tech"]);
 const DEPT_OF={}; DEPTS.forEach(d=>d.steps.forEach(st=>{ if(!DEPT_OF[st[0]]) DEPT_OF[st[0]]=d; }));
@@ -2941,7 +2945,8 @@ async function viewWOBoard(){
       <div class="row wrapbtns" style="margin-top:8px"><button class="btn sm" data-op2="${w.id}">افتح الجزء</button></div>`;
     const o2=P.querySelector("[data-op2]"); if(o2) o2.onclick=()=>openWOById(w.id); };
 }
-const WB_CSS=`.sa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.sa-wrap{width:100%;overflow:hidden;border-radius:10px;background:#111}.sa-wrap canvas{display:block;max-width:100%;margin:auto;cursor:crosshair}
+const WB_CSS=`.pm-dept{border:1px solid var(--line);border-radius:12px;padding:10px}.pm-t td,.pm-t th{text-align:center}.pm-t td:first-child,.pm-t th:first-child{text-align:start}.pm-t input{width:18px;height:18px}
+.sa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.sa-wrap{width:100%;overflow:hidden;border-radius:10px;background:#111}.sa-wrap canvas{display:block;max-width:100%;margin:auto;cursor:crosshair}
 .sa-res{margin-top:10px}.sa-cmp{display:flex;gap:10px;justify-content:center}.sa-cmp figure{margin:0;text-align:center}.sa-cmp img{width:140px;height:175px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.sa-cmp figcaption{font-size:.8rem;color:var(--muted)}
 .sa-kv{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.sa-sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.2);vertical-align:middle}
 .wz-imgres{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.wz-imgres img{width:110px;max-height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}.wz-imgres .msg{flex:1;margin:0}
@@ -7732,7 +7737,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(NEWUI&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(NEWUI&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
   if(String(S.tab).startsWith("sec_")){ if(NEWUI&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:()=>{ S.shDept="prod"; viewShift(); }, wrep:viewWRep,
-  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, hrreq:viewHRReq, hratt:viewHRAtt, owners:viewOwners, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, owners:viewOwners, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -9978,11 +9983,81 @@ async function hrEmpExtra(code){
    <div class="recbox"><b>حساب تطبيق العامل</b><div class="sub">${a?`${a.active?"شغال":"مقفول"}${a.locked?" · مقفول مؤقتًا من محاولات غلط":""} · ${a.must?"لسه ما غيّرش كلمة السر":"غيّر كلمة السر"} · آخر دخول: ${a.last?esc(hrAgo(a.last)):"لسه"} · أجهزة داخلة: ${fmt(a.sess)}`:"لسه مفيش حساب"}</div>
     ${MT?(()=>{ const ac=(MT.access||{})[code]||{}; return `<div class="sub" style="margin-top:6px"><b>صلاحيات البرنامج:</b> ${ac.dept?`بيدخل البرنامج على قسم <b>${esc(((MT.depts||[]).find(d=>d.code===ac.dept)||{}).name||ac.dept)}</b>`:"شاشة العامل بس (ملوش قسم في البرنامج)"}</div>
       ${(MT.locked||[]).includes(ac.dept)?`<div class="sub">صلاحيات الإدارة والمتابعة بتتغير من الإدارة بس.</div>`:""}${MT.can&&can&&!(MT.locked||[]).includes(ac.dept)?`<div class="row"><select id="ha_d" class="grow"><option value="">شاشة العامل بس</option>${(MT.depts||[]).map(d=>`<option value="${esc(d.code)}" ${d.code===ac.dept?"selected":""}>${esc(d.name)}</option>`).join("")}</select><select id="ha_s" class="grow"><option value="">مش مسؤول مبيعات</option>${(MT.sales||[]).map(x=>`<option value="${esc(x.code)}" ${x.code===ac.sales?"selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="btn" id="ha_ds">احفظ الصلاحيات</button></div>`:""}`; })():""}
+    ${SIM&&MT&&MT.can?`<div class="row"><button class="btn primary grow" id="ha_pm">🔐 الصلاحيات بالشاشة</button></div>`:""}
     ${can?`<div class="row"><button class="btn grow" id="ha_r">${a?"كلمة سر جديدة":"اعمل حساب"}</button>${a?`<button class="btn grow" id="ha_b">${a.active?"اقفل الحساب":"افتح الحساب"}</button>`:""}</div>`:""}</div>`;
   if($("#hb_s")) $("#hb_s").onclick=async()=>{ const b=$("#hb_s"); busyBtn(b,true); try{ const av=$("#hb_a").value; await rpc("fx_hr_bal_set",{p_code:code,p_annual:av===""?null:+av,p_casual:+$("#hb_c").value||7,p_carry:+$("#hb_r").value||0}); toast("الرصيد اتحفظ"); hrEmpExtra(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
   if($("#ha_ds")) $("#ha_ds").onclick=async()=>{ const b=$("#ha_ds"); busyBtn(b,true); try{ await rpc("fx_hr_app_access",{p_code:code,p_dept:$("#ha_d").value,p_sales:$("#ha_s").value}); toast("الصلاحيات اتحفظت"); hrEmpExtra(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
+  if($("#ha_pm")) $("#ha_pm").onclick=()=>permSheet(code);
   if($("#ha_r")) $("#ha_r").onclick=async()=>{ const b=$("#ha_r"); busyBtn(b,true); try{ const r=await rpc("fx_hr_acc_reset",{p_codes:[code]}); S.hrAcc=null; hrPassSheet(r.rows||[],"كلمة سر جديدة"); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
   if($("#ha_b")) $("#ha_b").onclick=async()=>{ const b=$("#ha_b"); busyBtn(b,true); try{ await rpc("fx_hr_acc_block",{p_code:code,p_active:!a.active}); S.hrAcc=null; hrEmpExtra(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } }; }
+
+/* ===== الصلاحيات بالشاشة (المحاكاة): لكل موظف، في كل قسم، لكل شاشة: استعلام/إضافة/تعديل/حذف/اعتماد/طباعة ===== */
+const PERM_ACTS=[["v","استعلام"],["a","إضافة"],["e","تعديل"],["d","حذف"],["ap","اعتماد"],["pr","طباعة وتصدير"]];
+const DEPT_SECS={sales:["sales"],planning:["rawp"],ext_planning:["rawp"],factory_manager:["rawp","prod"],production:["prod"],shift_head:["prod"],tech_office:["tech"],quality:["qc"],maintenance:["mnt"],maintenance_head:["mnt"],warehouse:["store"],waste_store:["store"],dyeing:["finp"],accounts:["acc"],accounts_head:["acc"],costing:["acc"],purchasing:["supp"],import_desk:["supp"],ybuy_head:["supp"],hr:["hr"],management:["admin"],followup:["admin"]};
+const PERM_OWN=["management","followup","training","review"];
+const PERM_FREE=new Set(["home","more","guide","inbox","reports","basics","find","cfind","simx"]); /* صفحات عامة لكل الناس */
+function permScreens(dept){ const out=[],seen=new Set(); (DEPT_SECS[dept]||[]).forEach(id=>{ const d=DEPTS.find(x=>x.id===id); (d?d.steps:[]).forEach(([k,l])=>{ if(!seen.has(k)&&!PERM_FREE.has(k)){ seen.add(k); out.push([k,l]); } }); }); return out; }
+function permOn(){ const P=S.me&&S.me.perms; return !!(P&&P.mode&&(P.sys||(P.rows||[]).length)&&!TECH_APP); }
+/* القايمة: شاشات كل أقسام الموظف مع بعض، واللي معاهوش «استعلام» عليها تستخبى */
+function permSections(role){ const P=S.me.perms, me={...S.me}; S._permIn=true; const all=[], seen=new Set();
+  try{ const ds=P.sys?P.depts:(P.depts||[]); const ok=k=>P.sys||PERM_FREE.has(k)||(P.rows||[]).some(r=>r.s===k&&r.v);
+    for(const d of ds){ const rn=(P.roles||{})[d]; if(!rn) continue; S.me.department=d; S.me.role=rn[0]; S.me.department_name=rn[1];
+      let L; try{ L=allSections(rn[0]); }catch(e){ L=[]; } L.forEach(x=>{ if(!seen.has(x[0])&&ok(x[0])){ seen.add(x[0]); all.push(x); } }); } }
+  finally{ Object.assign(S.me,me); S._permIn=false; }
+  return all.length?all:allSections(role); }
+/* لو الشاشة اللي مفتوحة تبع قسم تاني من أقسام الموظف: الطلب يروح باسم القسم ده */
+function permDept(){ if(!permOn()) return null; const P=S.me.perms, d=curDept(); if(!d) return null;
+  const mine=P.depts||[]; if(P.home&&(DEPT_SECS[P.home]||[]).includes(d.id)) return null; return mine.find(x=>(DEPT_SECS[x]||[]).includes(d.id))||null; }
+/* قبل أي إضافة/تعديل/حذف/اعتماد: لو مالوش الصلاحية يتقاله على طول (والسيرفر كمان بيرفض) */
+function permCheck(name){ if(!permOn()) return; const P=S.me.perms; if(P.sys) return; const need=(P.fn||{})[name]; if(!need) return;
+  if(need.some(([sc,a])=>(P.rows||[]).some(r=>r.s===sc&&r[a]))) return; throw new Error("perm_denied:"+need[0][1]); }
+
+async function viewPerms(){ navRecord(); const v=$("#view");
+  v.innerHTML=header("🔐 الصلاحيات",refreshBtn())+`<div class="sub">اختار موظف وحدد له صلاحياته شاشة شاشة. الموظف اللي لسه مالوش صلاحيات متسجلة بيشتغل بكل صلاحيات قسمه زي ما هو.</div>
+   <div class="search">${ICONS.search}<input type="search" id="pmq" placeholder="ابحث باسم الموظف أو كوده أو قسمه"></div><div id="pml" class="card"><div class="state">بيحمّل…</div></div>`; bindHeader(); $("#rf").onclick=()=>viewPerms();
+  let L; try{ L=await rpc("fx_hr_list"); }catch(e){ $("#pml").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  L=(L&&(L.emps||L.rows))||(Array.isArray(L)?L:[]); const draw=()=>{ const t=norm($("#pmq").value).split(" ").filter(Boolean);
+    const R=L.filter(x=>t.every(z=>norm([x.code,x.name,x.job,x.dept,x.app_dept_name,x.app_dept].join(" ")).includes(z))).slice(0,80);
+    $("#pml").innerHTML=R.length?R.map(x=>`<button type="button" class="item pm-it" data-c="${esc(x.code)}" style="width:100%;text-align:start;border:0;background:none;cursor:pointer"><div class="item-top"><div class="item-title"><span class="num">${esc(x.code)}</span> · ${esc(x.name)}</div><span class="chip">${esc(x.section||x.dept||"")}</span></div><div class="sub">${esc(x.job||"")}${x.dept?" · "+esc(x.dept):""}</div></button>`).join(""):`<div class="state">مفيش موظفين بالبحث ده</div>`; };
+  $("#pmq").oninput=draw; draw(); $("#pml").onclick=e=>{ const b=e.target.closest("[data-c]"); if(b) permSheet(b.dataset.c); }; }
+
+async function permSheet(code){ sheet(`<div class="state">بيحمّل الصلاحيات…</div>`);
+  let D; try{ D=await rpc("fx_perm_get",{p_code:code}); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  const E=D.emp||{}, DN=Object.fromEntries((D.depts||[]).map(d=>[d.code,d])), M=new Map(), key=(d,s)=>d+"|"+s;
+  (D.rows||[]).forEach(r=>M.set(key(r.dept,r.s),{...r}));
+  let depts=[...new Set([E.home,...(D.rows||[]).map(r=>r.dept)].filter(Boolean))];
+  const fresh=!(D.rows||[]).length;
+  if(fresh&&E.home) permScreens(E.home).forEach(([k])=>M.set(key(E.home,k),{dept:E.home,s:k,v:true,a:true,e:true,d:true,ap:true,pr:true}));
+  const canEdit=!D.sys||D.owner, lockD=d=>PERM_OWN.includes(d)&&!D.owner;
+  const get=(d,s)=>M.get(key(d,s))||{dept:d,s,v:false,a:false,e:false,d:false,ap:false,pr:false};
+  const draw=()=>{ $("#pm_b").innerHTML=depts.map(d=>{ const sc=permScreens(d), dn=(DN[d]||{}).name||d, lk=lockD(d)||!canEdit;
+      return `<section class="pm-dept" data-d="${esc(d)}"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(dn)}${d===E.home?` <span class="chip">القسم الأساسي</span>`:""}</b>
+        ${lk?`<span class="sub">${lockD(d)?"أقسام الملاك بيعدّلها المالك بس":""}</span>`:`<span class="row wrapbtns"><button class="btn sm" data-q="all">كل الصلاحيات</button><button class="btn sm" data-q="view">استعلام بس</button><button class="btn sm" data-q="none">امسح</button>${d!==E.home?`<button class="btn sm" data-q="rm" style="color:#a32d2d">شيل القسم</button>`:""}</span>`}</div>
+       ${sc.length?`<div class="ex-tb"><table class="pm-t"><tr><th>الشاشة</th>${PERM_ACTS.map(([a,l])=>`<th>${lk?l:`<button type="button" class="linkbtn" data-col="${a}">${l}</button>`}</th>`).join("")}${lk?"":"<th></th>"}</tr>
+        ${sc.map(([k,l])=>{ const r=get(d,k); return `<tr><td>${esc(l)}</td>${PERM_ACTS.map(([a])=>`<td><input type="checkbox" data-s="${esc(k)}" data-a="${a}" ${r[a]?"checked":""} ${lk?"disabled":""} aria-label="${esc(l)} ${a}"></td>`).join("")}${lk?"":`<td><button type="button" class="linkbtn" data-row="${esc(k)}">الكل</button></td>`}</tr>`; }).join("")}</table></div>`:`<div class="sub">القسم ده مالوش شاشات خاصة.</div>`}</section>`; }).join("");
+    const opts=(D.depts||[]).filter(x=>!depts.includes(x.code)&&!(x.own&&!D.owner)&&DEPT_SECS[x.code]);
+    $("#pm_add").innerHTML=canEdit&&opts.length?`<div class="row" style="gap:8px;margin-top:10px"><select id="pm_ad" class="grow"><option value="">＋ ضيف قسم تاني للموظف…</option>${opts.map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join("")}</select></div>`:"";
+    if($("#pm_ad")) $("#pm_ad").onchange=e=>{ const d=e.target.value; if(!d) return; depts.push(d); permScreens(d).forEach(([k])=>M.set(key(d,k),{dept:d,s:k,v:true,a:false,e:false,d:false,ap:false,pr:false})); draw(); }; };
+  sheet(`<h3 style="margin:0">🔐 صلاحيات ${esc(E.name||code)} <span class="num sub">${esc(code)}</span></h3><div class="sub">${esc(E.job||"")}</div>
+   ${D.sys?`<div class="msg ok" style="margin-top:8px">مدير النظام: معاه كل الصلاحيات على كل الأقسام والشاشات، ما عدا الملاك وإعدادات التطبيق وحسابات الملاك.</div>`:""}
+   ${fresh&&!D.sys?`<div class="msg" style="margin-top:8px">لسه مالوش صلاحيات بالشاشة، فهو شغال بكل صلاحيات قسمه. علّمت لك كل الصلاحيات على قسمه، شيل اللي مش عايزه واحفظ.</div>`:""}
+   <div id="pm_b" class="stack" style="margin-top:10px"></div><div id="pm_add"></div>
+   ${canEdit?`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input id="pm_cp" placeholder="كود موظف تنسخ منه" style="width:150px"><button class="btn" id="pm_cpb">انسخ صلاحياته</button><span class="grow"></span><button class="btn primary" id="pm_sv">احفظ الصلاحيات</button></div>`:""}
+   ${(D.log||[]).length?`<details style="margin-top:10px"><summary class="sub">سجل التغييرات (${D.log.length})</summary><div class="ex-tb"><table><tr><th>الوقت</th><th>مين</th><th>القسم</th><th>الشاشة</th><th>اتغير</th></tr>${D.log.map(l=>`<tr><td>${esc(dt(l.at))}</td><td>${esc(l.by_name||"")}</td><td>${esc((DN[l.dept]||{}).name||l.dept)}</td><td>${esc(l.screen)}</td><td>${esc(permDiff(l.old,l.new))}</td></tr>`).join("")}</table></div></details>`:""}`);
+  draw();
+  $("#pm_b").onclick=e=>{ const sec=e.target.closest("[data-d]"); if(!sec) return; const d=sec.dataset.d, sc=permScreens(d);
+    const set=(k,a,val)=>{ const r=get(d,k); r[a]=val; if(a!=="v"&&val) r.v=true; if(a==="v"&&!val) PERM_ACTS.forEach(([x])=>r[x]=false); M.set(key(d,k),r); };
+    const cb=e.target.closest("input[type=checkbox]"); if(cb){ set(cb.dataset.s,cb.dataset.a,cb.checked); draw(); return; }
+    const q=e.target.closest("[data-q]"); if(q){ const m=q.dataset.q; if(m==="rm"){ depts=depts.filter(x=>x!==d); sc.forEach(([k])=>M.delete(key(d,k))); } else sc.forEach(([k])=>PERM_ACTS.forEach(([a])=>set(k,a,m==="all"||(m==="view"&&a==="v")))); draw(); return; }
+    const c=e.target.closest("[data-col]"); if(c){ const a=c.dataset.col, on=!sc.every(([k])=>get(d,k)[a]); sc.forEach(([k])=>set(k,a,on)); draw(); return; }
+    const rw=e.target.closest("[data-row]"); if(rw){ const k=rw.dataset.row, on=!PERM_ACTS.every(([a])=>get(d,k)[a]); PERM_ACTS.forEach(([a])=>set(k,a,on)); draw(); } };
+  if($("#pm_cpb")) $("#pm_cpb").onclick=async()=>{ const c=$("#pm_cp").value.trim(); if(!c) return; try{ const O=await rpc("fx_perm_get",{p_code:c}); if(!(O.rows||[]).length) return toast("الموظف ده مالوش صلاحيات متسجلة",true);
+      M.clear(); depts=[...new Set([E.home,...O.rows.map(r=>r.dept)].filter(Boolean))]; O.rows.forEach(r=>M.set(key(r.dept,r.s),{...r})); draw(); toast(`اتنسخت صلاحيات ${O.emp&&O.emp.name||c}. راجعها واحفظ.`); }catch(x){ toast(errText(x),true); } };
+  if($("#pm_sv")) $("#pm_sv").onclick=async()=>{ const b=$("#pm_sv"); busyBtn(b,true);
+    const rows=[...M.values()].filter(r=>depts.includes(r.dept)&&PERM_ACTS.some(([a])=>r[a])).map(r=>({dept:r.dept,s:r.s,v:!!r.v,a:!!r.a,e:!!r.e,d:!!r.d,ap:!!r.ap,pr:!!r.pr}));
+    try{ const r=await rpc("fx_perm_save",{p_code:code,p_rows:rows}); toast(`الصلاحيات اتحفظت (${r.changed||0} تغيير)`); permSheet(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
+}
+function permDiff(o,n){ const L=x=>x?PERM_ACTS.filter(([a])=>x[a]).map(([,l])=>l).join("، ")||"ولا حاجة":"—"; return !o?`اتضاف: ${L(n)}`:!n?`اتشال (كان: ${L(o)})`:`${L(o)} ← ${L(n)}`; }
 /* ===== الموارد البشرية: الحضور والانصراف (من أجهزة البصمة) ===== */
 function hrMin(t){ if(!t||!/^\d{1,2}:\d{2}/.test(t)) return null; const [h,m]=t.split(":").map(Number); return h*60+m; }
 function hrCairo(ts){ const d=new Date(ts); const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).reduce((o,x)=>(o[x.type]=x.value,o),{});
