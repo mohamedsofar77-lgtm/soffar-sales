@@ -68,7 +68,7 @@ label > span{font-weight:500}
 .login .card{width:min(380px,100%)}
 .brand{font-family:var(--f-display);font-weight:700;font-size:1.6rem}
 /* totals & filters */
-.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .totals div{background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;min-width:0}
 .totals .k{font-size:.76rem;color:var(--muted)}
 .totals .v{font-family:var(--f-display);font-weight:700;font-size:1.15rem}
@@ -1182,7 +1182,7 @@ body.simui .state{font-weight:600}
   body.simui .side-brand .bnm b{font-size:18px}
 }
 </style>
-</head>
+<style>.totals.tot4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:640px){.totals.tot4{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
 <body>
 <div id="app"></div>
 
@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217093737";
+const APP_VERSION = "20261217094111";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -8028,7 +8028,8 @@ async function viewStock(){
   else if(S.f.fam){ title=esc(S.f.fam); }
   const crumbs = (S.f.fam||S.f.mat) ? `<nav class="crumbs"><button data-cr="root">كل العائلات</button>${S.f.fam?`<span>‹</span><button data-cr="fam" ${S.f.mat?"":"aria-current=\"page\""}>${esc(S.f.fam)}</button>`:""}${S.f.mat?`<span>‹</span><span aria-current="page">${esc((S.cat.mats[S.f.mat]||{}).name||S.f.mat)}</span>`:""}</nav>` : "";
   v.innerHTML = header(title, backBtn+`<button class="icon-btn" id="shr" aria-label="شارك المتاح" title="شارك المتاح على واتساب">${ICONS.share}</button>`+refreshBtn()) + crumbs + `
-  <section class="totals"><div><span class="ic">${ICONS.kg}</span><span class="k">الموجود</span><span class="v"><span class="num" id="t1">—</span><small>كجم</small></span></div>
+  <section class="totals tot4"><div><span class="ic">${ICONS.kg}</span><span class="k">الموجود</span><span class="v"><span class="num" id="t1">—</span><small>كجم</small></span></div>
+  <div class="cus" title="بضاعة متخزنة عندنا بس ملك العميل (اتباعت أو بتاعته)، مش بتتباع لحد تاني"><span class="ic">${ICONS.lock}</span><span class="k">باسم عملاء</span><span class="v"><span class="num" id="t4">—</span><small>كجم</small></span></div>
   <div class="res"><span class="ic">${ICONS.lock}</span><span class="k">المحجوز</span><span class="v"><span class="num" id="t2">—</span><small>كجم</small></span></div>
   <div class="avail"><span class="ic">${ICONS.check}</span><span class="k">المتاح للبيع</span><span class="v"><span class="num" id="t3">—</span><small>كجم</small></span></div></section>
   <div class="seg" id="segwh">${[["all","خام ومجهز"],["greige","خام"],["finished","مجهز"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.f.wh===k}">${l}</button>`).join("")}</div>
@@ -8114,8 +8115,8 @@ function drawStock(){
     if(S.f.spec&&!vm.has(S.f.spec)) S.f.spec="";
     $("#vers").innerHTML=`<button data-k="" aria-pressed="${!S.f.spec}">الكل</button>`+[...vm.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([sp,x])=>`<button data-k="${esc(sp)}" aria-pressed="${S.f.spec===sp}"><span class="num">${esc(sp.slice(5)||sp)}</span> · <span class="num">${fmt(x.av)}</span> كجم</button>`).join(""); }
   const idx=[]; S.stock.rows.forEach((r,i)=>{ if(pass(r)&&(!S.f.spec||r.spec===S.f.spec)) idx.push(i); }); S.lastIdx=idx;
-  let tot=0,res=0,av=0; idx.forEach(i=>{const r=S.stock.rows[i]; tot+=r.tot; res+=r.res; if(r.free) av+=Math.max(0,r.av);});
-  $("#t1").textContent=fmt(tot); $("#t2").textContent=fmt(res); $("#t3").textContent=fmt(av);
+  let tot=0,res=0,av=0,cus=0; idx.forEach(i=>{const r=S.stock.rows[i]; tot+=r.tot; res+=r.res; if(r.free) av+=Math.max(0,r.av); else cus+=Math.max(0,(+r.tot||0)-(+r.res||0));});
+  $("#t1").textContent=fmt(tot); $("#t2").textContent=fmt(res); $("#t3").textContent=fmt(av); if($("#t4")) $("#t4").textContent=fmt(cus);
   const mode = S.f.mat ? "list" : (S.f.view==="list"||terms.length) ? "list" : (S.f.fam ? "mats" : "fams");
   $("#more").hidden=true;
   if(mode==="fams"||mode==="mats"){
