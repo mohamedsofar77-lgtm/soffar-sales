@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217171144";
+const APP_VERSION = "20261217173103";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -5916,14 +5916,14 @@ function extYarnBal(d){ const o=d.o, s=d.s||{}, Y=d.yarn_items||[]; if(!Y.length
   const loss=(+o.loss_pct||0)/100, recv=+s.recv||0; let un=0;
   const by={}; Y.forEach(y=>by[y.code]={out:0,ret:0});
   (d.yarn||[]).forEach(m=>{ const k=+m.kg||0, sg=m.kind==="out"?1:-1; if(m.item_code&&codes.has(m.item_code)) by[m.item_code][m.kind==="out"?"out":"ret"]+=k; else un+=sg*k; });
-  const rows=Y.map(y=>{ const sh=(+y.pct||0)/tp, b=by[y.code], net=b.out-b.ret+un*sh, need=(+o.qty||0)*sh/(1-loss), used=recv*sh;
+  const rows=Y.map(y=>{ const sh=(+y.pct||0)/tp, b=by[y.code], net=b.out-b.ret+un*sh, need=(+o.qty||0)*sh/(1-loss), used=recv*sh*(1+(+y.waste||0)/100);
     return {y, need, out:b.out+(un>0?un*sh:0), ret:b.ret+(un<0?-un*sh:0), net, used, at:net-used, left:need-net}; });
   const T=k=>rows.reduce((a,r)=>a+r[k],0);
   return `<h3 class="ex-sec">رصيد الغزل لكل فتلة</h3>
    <div class="ex-tb"><table><tr><th>الفتلة</th><th>المطلوب</th><th>اتصرف</th><th>رجع</th><th>اتشغل في القماش</th><th>الرصيد عند المقاول</th><th>باقي يتصرف</th></tr>
    ${rows.map(r=>`<tr><td>${esc(r.y.name)} <span class="sub">${fmt2(r.y.pct)}%</span>${(()=>{ const L=(d.lots||[]).filter(x=>x.sy===r.y.sy); return L.length?`<div class="sub">لوط محجوز: <b class="num">${L.map(x=>esc(x.lot)).join("، ")}</b></div>`:""; })()}</td><td class="num">${fmt2(r.need)}</td><td class="num">${fmt2(r.out)}</td><td class="num">${fmt2(r.ret)}</td><td class="num">${fmt2(r.used)}</td><td class="num"><b style="color:${r.at<-0.5?"#a32d2d":"inherit"}">${fmt2(r.at)}</b></td><td class="num">${r.left>0.5?fmt2(r.left):"✓"}</td></tr>`).join("")}
    <tr style="font-weight:700"><td>الإجمالي</td><td class="num">${fmt2(T("need"))}</td><td class="num">${fmt2(T("out"))}</td><td class="num">${fmt2(T("ret"))}</td><td class="num">${fmt2(T("used"))}</td><td class="num">${fmt2(T("at"))}</td><td class="num">${T("left")>0.5?fmt2(T("left")):"✓"}</td></tr></table></div>
-   <div class="ex-note">«اتشغل في القماش» = القماش اللي استلمناه (كل الدرجات) × نسبة سحب الفتلة. «الرصيد عند المقاول» = اللي اتصرف − اللي رجع − اللي اتشغل.${Math.abs(un)>0.5?` <b>في <span class="num">${fmt2(Math.abs(un))}</span> كجم حركة خيط قديمة مش متحدد فتلتها، اتوزعت على الفتل بنسبة السحب.</b>`:""}</div>`;
+   <div class="ex-note">«اتشغل في القماش» = القماش اللي استلمناه (كل الدرجات) × نسبة سحب الفتلة × (1 + هالك الفتلة)، وبيتخصم من رصيد المقاول أول ما الاستلام يتسجل. «الرصيد عند المقاول» = اللي اتصرف − اللي رجع − اللي اتشغل.${Math.abs(un)>0.5?` <b>في <span class="num">${fmt2(Math.abs(un))}</span> كجم حركة خيط قديمة مش متحدد فتلتها، اتوزعت على الفتل بنسبة السحب.</b>`:""}</div>`;
 }
 /* ---------- 1. الأوامر ---------- */
 async function extBoard(box){
