@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217102059";
+const APP_VERSION = "20261217104256";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -5610,7 +5610,7 @@ function extYarnBal(d){ const o=d.o, s=d.s||{}, Y=d.yarn_items||[]; if(!Y.length
   const T=k=>rows.reduce((a,r)=>a+r[k],0);
   return `<h3 class="ex-sec">رصيد الغزل لكل فتلة</h3>
    <div class="ex-tb"><table><tr><th>الفتلة</th><th>المطلوب</th><th>اتصرف</th><th>رجع</th><th>اتشغل في القماش</th><th>الرصيد عند المقاول</th><th>باقي يتصرف</th></tr>
-   ${rows.map(r=>`<tr><td>${esc(r.y.name)} <span class="sub">${fmt2(r.y.pct)}%</span></td><td class="num">${fmt2(r.need)}</td><td class="num">${fmt2(r.out)}</td><td class="num">${fmt2(r.ret)}</td><td class="num">${fmt2(r.used)}</td><td class="num"><b style="color:${r.at<-0.5?"#a32d2d":"inherit"}">${fmt2(r.at)}</b></td><td class="num">${r.left>0.5?fmt2(r.left):"✓"}</td></tr>`).join("")}
+   ${rows.map(r=>`<tr><td>${esc(r.y.name)} <span class="sub">${fmt2(r.y.pct)}%</span>${(()=>{ const L=(d.lots||[]).filter(x=>x.sy===r.y.sy); return L.length?`<div class="sub">لوط محجوز: <b class="num">${L.map(x=>esc(x.lot)).join("، ")}</b></div>`:""; })()}</td><td class="num">${fmt2(r.need)}</td><td class="num">${fmt2(r.out)}</td><td class="num">${fmt2(r.ret)}</td><td class="num">${fmt2(r.used)}</td><td class="num"><b style="color:${r.at<-0.5?"#a32d2d":"inherit"}">${fmt2(r.at)}</b></td><td class="num">${r.left>0.5?fmt2(r.left):"✓"}</td></tr>`).join("")}
    <tr style="font-weight:700"><td>الإجمالي</td><td class="num">${fmt2(T("need"))}</td><td class="num">${fmt2(T("out"))}</td><td class="num">${fmt2(T("ret"))}</td><td class="num">${fmt2(T("used"))}</td><td class="num">${fmt2(T("at"))}</td><td class="num">${T("left")>0.5?fmt2(T("left")):"✓"}</td></tr></table></div>
    <div class="ex-note">«اتشغل في القماش» = القماش اللي استلمناه (كل الدرجات) × نسبة سحب الفتلة. «الرصيد عند المقاول» = اللي اتصرف − اللي رجع − اللي اتشغل.${Math.abs(un)>0.5?` <b>في <span class="num">${fmt2(Math.abs(un))}</span> كجم حركة خيط قديمة مش متحدد فتلتها، اتوزعت على الفتل بنسبة السحب.</b>`:""}</div>`;
 }
@@ -5676,6 +5676,7 @@ async function extOrder(id){
       <label>الفتلة<select id="xi"><option value="">${(d.yarn_items||[]).length>1?"اختار الفتلة…":"—"}</option>${(d.yarn_items||[]).map(y=>`<option value="${esc(y.code||"")}" ${(d.yarn_items||[]).length===1?"selected":""}>${esc(y.name)} (${fmt(y.pct)}%)</option>`).join("")}</select></label>
       <label>اللوط<input id="xl"></label><label>الكمية كجم<input id="xg" type="number" inputmode="decimal" min="0" step="0.1"></label><label>رقم الإذن<input id="xd"></label>
       <button class="btn primary" id="xs">سجّل</button></div><div class="ex-note">المطلوب صرفه تقريباً <b class="num">${fmt(o.qty/(1-(+o.loss_pct||0)/100))}</b> كجم (الكمية + سماح الفاقد).</div>`,
+      $("#xi").onchange=()=>{ const y=(d.yarn_items||[]).find(z=>z.code===$("#xi").value), L=y&&(d.lots||[]).find(x=>x.sy===y.sy); if(L) $("#xl").value=L.lot; }, $("#xi").onchange(),
       $("#xs").onclick=()=>{ if((d.yarn_items||[]).length>1&&!$("#xi").value) return toast("اختار الفتلة: الأمر فيه أكتر من فتلة",true); if(!$("#xl").value.trim()) return toast("اكتب رقم اللوط",true); if(!(+$("#xg").value>0)) return toast("اكتب الكمية",true); act({act:"yarn",kind:$("#xk").value,item:$("#xi").value,lot:$("#xl").value,kg:$("#xg").value,doc:$("#xd").value},"اتسجلت حركة الخيط"); };
     if(a==="recv") F.innerHTML=`<div class="ex-frm"><label>عدد الأتواب<input id="xr" type="number" min="0"></label><label>درجة أولى كجم<input id="xa" type="number" step="0.1" min="0"></label><label>درجة تانية كجم<input id="xb" type="number" step="0.1" min="0"></label><label>درجة تالتة كجم<input id="xc" type="number" step="0.1" min="0"></label>
       <label>قرار التانية<select id="xbd"><option value="pending">لسه (أسأل المبيعات)</option><option value="pass">تعدي مع العميل</option><option value="deduct">تتخصم على المقاول</option></select></label><label>المفتش<input id="xin"></label><label>ملاحظة<input id="xn"></label><button class="btn primary" id="xs">سجّل الاستلام</button></div>
@@ -5690,8 +5691,62 @@ async function extOrder(id){
   });
 }
 
+/* أمر خارجي جديد (المحاكاة): المواصفة بالغزول + لوط لكل فتلة يتحجز، السماح من المواصفة، والسعر عند الحسابات */
+async function extNew2(pre){
+  sheet(`<div class="state">بيحمّل…</div>`);
+  let W=[]; try{ await Promise.all([extTables(), ensureSpecs()]); W=await rpc("fx_ext_wo_options"); }catch(e){ sheet(`<div class="msg err">${esc(extErr(e))}</div>`); return; }
+  sheet(`<h2 style="margin:0 0 8px">أمر تشغيل خارجي جديد</h2>${extMatList()}
+   <div class="ex-frm"><label style="grid-column:1/-1">من أمر شغل (اختياري)<select id="nw"><option value="">— أمر جديد من غير أمر شغل —</option>${W.map(w=>`<option value="${w.id}" ${pre.wo_id==w.id?"selected":""}>${esc(w.no||w.id)} · ${esc(w.spec_name||w.spec||"")} · ${fmt(w.qty)} كجم${w.customer?` · ${esc(w.customer)}`:""}${w.due?` · ${extD(w.due)}`:""}</option>`).join("")}</select></label>
+    <label>الخامة<input id="nm" list="exmats" value="${esc(pre.material||"")}" placeholder="كود الخامة"></label><label>الصنف (المواصفة)<select id="nsp"><option value="">اختار الخامة الأول</option></select></label>
+    <label>الكمية كجم<input id="nq" type="number" min="1" value="${esc(pre.qty||"")}"></label><label>الميعاد<input id="nd" type="date" value="${esc(pre.due||"")}"></label>
+    <label>السبب<select id="nr"><option value="">اختار</option>${Object.entries(EXT_RS).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label></div>
+   <div class="ex-note" id="nmn"></div>
+   <h3 class="ex-sec">الغزول واللوط</h3><div id="nyarn" class="ex-note">اختار الصنف والكمية عشان تظهر الفتل.</div>
+   <h3 class="ex-sec">المقاول</h3><div id="ncons" class="ex-note">اختار الخامة والكمية عشان يظهر المقاولين.</div>
+   <div class="ex-frm" style="margin-top:8px"><label style="grid-column:span 2">ملاحظة<input id="nn"></label><button class="btn primary" id="ns">اعمل الأمر واحجز اللوطات</button></div>
+   <div class="ex-note">السعر بيحدده قسم الحسابات. سماح الفاقد بيتحسب أوتوماتيك من سماح كل فتلة في المواصفة.</div>`);
+  let con=pre.contractor||"", D=null, Y=null, spec=pre.spec||"", woSpec="";
+  const fillSpecs=()=>{ const m=$("#nm").value.trim(), L=m?S.specs.filter(x=>String(x.code).startsWith(m)):[];
+    if(woSpec&&!L.some(x=>x.code===woSpec)){ const x=S.specs.find(z=>z.code===woSpec); if(x) L.unshift(x); }
+    $("#nsp").innerHTML=L.length?`<option value="">اختار الصنف…</option>`+L.map(x=>`<option value="${esc(x.code)}" ${x.code===spec?"selected":""}>${esc(x.code)} · ${esc(x.name||"")}</option>`).join(""):`<option value="">${m?"مفيش أصناف للخامة دي":"اختار الخامة الأول"}</option>`;
+    if(L.length===1&&!spec){ spec=L[0].code; $("#nsp").value=spec; } $("#nsp").disabled=!!woSpec; };
+  const yarns=async()=>{ const q=+$("#nq").value||0, box=$("#nyarn"); if(!spec){ box.innerHTML=`<div class="ex-note">اختار الصنف عشان تظهر الفتل.</div>`; Y=null; return; }
+    box.innerHTML=`<div class="ex-note">بيحمّل الفتل واللوطات…</div>`;
+    try{ Y=await rpc("fx_ext_yarn_opts",{p_spec:spec,p_qty:q}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+    const ys=Y.yarns||[]; if(!ys.length){ box.innerHTML=`<div class="msg err">الصنف ده مالوش فتل متسجلة في المواصفة. سجّلها في المكتب الفني الأول.</div>`; return; }
+    const tp=ys.reduce((a,y)=>a+(+y.pct||0),0)||100, wl=ys.some(y=>y.waste!=null)?ys.reduce((a,y)=>a+(+y.pct||0)*(+y.waste||0),0)/tp:null;
+    box.innerHTML=`${Y.spec&&Y.spec.text?`<div class="ex-note">المواصفة: <b>${esc(Y.spec.text)}</b></div>`:""}
+     <div class="ex-tb"><table><tr><th>الفتلة</th><th>نسبة السحب</th><th>السماح</th><th>المطلوب كجم</th><th>اللوط (يتحجز)</th></tr>
+     ${ys.map(y=>`<tr><td>${esc(y.name)}</td><td class="num">${fmt2(y.pct)}%</td><td class="num">${y.waste!=null?fmt2(y.waste)+"%":"—"}</td><td class="num"><b>${fmt2(y.req)}</b></td>
+       <td>${(y.lots||[]).length?`<select data-sy="${y.sy}" data-req="${y.req}" style="min-width:190px"><option value="">اختار اللوط…</option>${y.lots.map(l=>`<option value="${l.id}" data-av="${l.avail}">${esc(l.lot)} · متاح ${fmt(l.avail)} كجم</option>`).join("")}</select><div class="ex-note" data-w="${y.sy}"></div>`:`<span style="color:#a32d2d">مفيش لوط في المخزن</span>`}</td></tr>`).join("")}</table></div>
+     <div class="ex-note">سماح الفاقد للأمر (متوسط سماح الفتل بنسبة السحب): <b class="num">${wl!=null?fmt2(wl)+"%":"مش متسجل في المواصفة"}</b> · إجمالي الغزل المطلوب <b class="num">${fmt2(ys.reduce((a,y)=>a+(+y.req||0),0))}</b> كجم</div>`;
+    box.querySelectorAll("select[data-sy]").forEach(sl=>sl.onchange=()=>{ const o=sl.selectedOptions[0], av=o&&+o.dataset.av, w=box.querySelector(`[data-w="${sl.dataset.sy}"]`);
+      w.innerHTML=sl.value&&av<+sl.dataset.req?`<span style="color:#a32d2d">المتاح أقل من المطلوب بـ <b class="num">${fmt2(+sl.dataset.req-av)}</b> كجم</span>`:""; });
+    box.querySelectorAll("select[data-sy]").forEach(sl=>{ const first=[...sl.options].find(o=>o.value&&+o.dataset.av>=+sl.dataset.req); if(first){ sl.value=first.value; sl.onchange(); } }); };
+  const load=async()=>{ const m=$("#nm").value.trim(); $("#nmn").textContent=m?extMatName(m):""; if(!m) return;
+    try{ D=await rpc("fx_ext_decide",{p_data:{material:m,qty:$("#nq").value,due:$("#nd").value}}); }catch(e){ $("#ncons").innerHTML=`<div class="msg err">${esc(extErr(e))}</div>`; return; }
+    $("#ncons").innerHTML=`<div class="ex-tb"><table><tr><th></th><th>المقاول</th><th>التصنيف</th><th>سماحه</th><th>تانية</th><th>في الميعاد</th></tr>
+     ${(D.contractors||[]).map(c=>`<tr><td><input type="radio" name="ncr" value="${esc(c.code)}" ${c.code===con?"checked":""}></td><td>${esc(c.name)}</td><td><span class="ex-chip ${EXT_TIER[c.tier]||"n"}">${esc(c.tier||"—")}</span> <span class="num">${c.score??""}</span></td><td class="num">${fmt2(c.loss)}%</td><td class="num">${extP(c.b)}</td><td class="num">${extP(c.ontime)}</td></tr>`).join("")}</table></div>`;
+    document.querySelectorAll("[name=ncr]").forEach(r=>r.onchange=()=>{ con=r.value; }); };
+  const all=()=>{ load(); yarns(); };
+  $("#nw").onchange=()=>{ const w=W.find(x=>x.id==$("#nw").value); woSpec=w?(w.spec||""):""; if(w){ $("#nm").value=w.material||""; $("#nq").value=w.qty||""; if(w.due) $("#nd").value=w.due; spec=woSpec; } fillSpecs(); all(); };
+  $("#nm").onchange=()=>{ spec=""; fillSpecs(); all(); }; $("#nsp").onchange=()=>{ spec=$("#nsp").value; yarns(); };
+  $("#nq").onchange=all; $("#nd").onchange=load;
+  if(pre.wo_id) $("#nw").onchange(); else { fillSpecs(); if(pre.material) all(); }
+  $("#ns").onclick=async()=>{ if(!spec) return toast("اختار الصنف",true); if(!(+$("#nq").value>0)) return toast("اكتب الكمية",true); if(!$("#nr").value) return toast("اختار السبب",true); if(!con) return toast("اختار المقاول",true);
+    const ys=(Y&&Y.yarns)||[]; if(!ys.length) return toast("الصنف مالوش فتل في المواصفة",true);
+    const sels=[...document.querySelectorAll("#nyarn select[data-sy]")]; if(sels.length<ys.length||sels.some(x=>!x.value)) return toast("حدد لوط لكل فتلة",true);
+    const lots=sels.map(x=>({sy:+x.dataset.sy,lot_id:+x.value}));
+    const c=D&&(D.contractors||[]).find(x=>x.code===con), ci=D&&(D.types||[]).find(x=>x.c_in!=null), q=+$("#nq").value||0;
+    const dec=D?{c_in:ci?+ci.c_in:null,c_ex:c?c.c_ex:null,oc:c&&c.c_ex!=null&&ci?Math.round((c.c_ex-ci.c_in)*q):null,meets_in:(D.machines||[]).some(m=>m.meets&&m.ran)}:null;
+    const b=$("#ns"); b.disabled=true;
+    try{ const r=await rpc("fx_ext_order_new",{p_data:{wo_id:$("#nw").value,material:$("#nm").value.trim(),spec,qty:$("#nq").value,due:$("#nd").value,reason:$("#nr").value,contractor:con,note:$("#nn").value,lots,dec}});
+      toast(`اتعمل الأمر ${r.no} واتحجزت اللوطات`); S.extTab="board"; S.extF="open"; if(S.tab==="ext") viewExt(); extOrder(r.id);
+    }catch(e){ b.disabled=false; toast(extErr(e),true); } };
+}
 /* ---------- أمر جديد ---------- */
 async function extNew(pre){
+  if(SIM) return extNew2(pre||{});
   sheet(`<div class="state">بيحمّل…</div>`);
   let W=[]; try{ await extTables(); W=await rpc("fx_ext_wo_options"); }catch(e){ sheet(`<div class="msg err">${esc(extErr(e))}</div>`); return; }
   const T=S.extT;
