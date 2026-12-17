@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217142851";
+const APP_VERSION = "20261217143327";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -10064,10 +10064,11 @@ async function permSheet(code){ sheet(`<div class="state">بيحمّل الصل�
     try{ const r=await rpc("fx_perm_save",{p_code:code,p_rows:rows}); toast(`الصلاحيات اتحفظت (${r.changed||0} تغيير)`); permSheet(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
 }
 
+const ST_KINDS=[["yarn","غزل"],["fabric","قماش"],["garments","ملابس جاهزة"],["waste","فضلات"],["samples","عينات"],["ops","تشغيل وصيانة (مستلزمات وقطع غيار)"],["admin","إدارة (مكتبية ونظافة)"],["other","أخرى"]];
 function stNewForm(after){ const host=$("#pm_add"); if(!host) return;
-  host.insertAdjacentHTML("afterbegin",`<div class="recbox" id="stnf" style="margin-top:10px"><b>مخزن جديد</b><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><input id="stn_n" class="grow" placeholder="اسم المخزن (مثلاً: مخزن الملابس الجاهزة)"><input id="stn_l" placeholder="المكان" style="width:140px"><button class="btn primary" id="stn_s">ضيف</button><button class="btn" id="stn_x">إلغاء</button></div><div class="sub">المخزن الجديد بيظهر هنا وفي شاشة الصلاحيات لكل الموظفين، وإنت تختار مين ليه صلاحية عليه.</div></div>`);
+  host.insertAdjacentHTML("afterbegin",`<div class="recbox" id="stnf" style="margin-top:10px"><b>مخزن جديد</b><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><input id="stn_n" class="grow" placeholder="اسم المخزن (مثلاً: مخزن الملابس الجاهزة)"><select id="stn_k"><option value="">نوع المخزن (مجموعته)…</option>${ST_KINDS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><input id="stn_l" placeholder="المكان" style="width:140px"><button class="btn primary" id="stn_s">ضيف</button><button class="btn" id="stn_x">إلغاء</button></div><div class="sub">المخزن الجديد بيظهر هنا وفي شاشة الصلاحيات لكل الموظفين، وإنت تختار مين ليه صلاحية عليه.</div></div>`);
   $("#stn_x").onclick=()=>$("#stnf").remove();
-  $("#stn_s").onclick=async()=>{ const n=$("#stn_n").value.trim(); if(!n) return toast("اكتب اسم المخزن",true); try{ await rpc("fx_store_reg_save",{p_code:null,p_name:n,p_kind:"other",p_loc:$("#stn_l").value.trim()||null,p_active:true}); toast("المخزن اتضاف"); $("#stnf").remove(); after&&after(); }catch(x){ toast(errText(x),true); } }; }
+  $("#stn_s").onclick=async()=>{ const n=$("#stn_n").value.trim(), k=$("#stn_k").value; if(!n) return toast("اكتب اسم المخزن",true); if(!k) return toast("اختار نوع المخزن عشان يتحط في مجموعته",true); try{ await rpc("fx_store_reg_save",{p_code:null,p_name:n,p_kind:k,p_loc:$("#stn_l").value.trim()||null,p_active:true}); toast("المخزن اتضاف"); $("#stnf").remove(); after&&after(); }catch(x){ toast(errText(x),true); } }; }
 function permDiff(o,n){ const L=x=>x?PERM_ACTS.filter(([a])=>x[a]).map(([,l])=>l).join("، ")||"ولا حاجة":"—"; return !o?`اتضاف: ${L(n)}`:!n?`اتشال (كان: ${L(o)})`:`${L(o)} ← ${L(n)}`; }
 /* ===== الموارد البشرية: الحضور والانصراف (من أجهزة البصمة) ===== */
 function hrMin(t){ if(!t||!/^\d{1,2}:\d{2}/.test(t)) return null; const [h,m]=t.split(":").map(Number); return h*60+m; }
@@ -10281,7 +10282,9 @@ async function viewStores(){
    {k:"ops",n:"التشغيل والصيانة",own:"المشتريات · الصيانة",kids:[leaf("مستلزمات التشغيل",(d.consum||{}).n||0,"صنف",()=>goTab("pcat"),`${fmt((d.consum||{}).pos||0)} ليهم رصيد`,0,"consum"),leaf("قطع الغيار",(d.spare||{}).n||0,"صنف",()=>{ S.mntTab="sp"; goTab("mnt"); },`${fmt((d.spare||{}).pos||0)} ليهم رصيد`,0,"spare")]},
    {k:"adm",n:"الإدارة",own:"المشتريات",kids:[leaf("مكتبية ونظافة وأخرى",(d.office||{}).n||0,"صنف",()=>goTab("pcat"),`${fmt((d.office||{}).pos||0)} ليهم رصيد`,0,"office")]}];
   { const known=new Set(["yarn_raw","yarn_dyed","fab_greige","fab_finished","waste","samples","consum","spare","office"]), extra=REG.filter(x=>!known.has(x.code)&&x.active!==false);
-    if(extra.length) T.push({k:"oth",n:"مخازن تانية",own:"حسب الصلاحيات",kids:extra.map(x=>leaf(x.name,0,"",()=>toast("المخزن ده لسه ملوش أرصدة في البرنامج"),x.loc||"",0,x.code))}); }
+    const GK={yarn:"yarn",fabric:"fab",waste:"waste",samples:"smp",ops:"ops",admin:"adm"};
+    extra.forEach(x=>{ const lf=leaf(x.name,0,"",()=>toast("المخزن ده لسه ملوش أصناف ولا أرصدة في البرنامج"),x.loc||"",0,x.code); let g=T.find(t=>t.k===(GK[x.kind]||(x.kind==="garments"?"gar":"oth")));
+      if(!g){ g=x.kind==="garments"?{k:"gar",n:"الملابس الجاهزة",own:"حسب الصلاحيات",kids:[]}:{k:"oth",n:"مخازن تانية",own:"حسب الصلاحيات",kids:[]}; T.push(g); } g.kids.push(lf); }); }
   /* المخازن اللي الموظف مالوش عليها «استعلام» تستخبى، و«المسؤول» = أمين المخزن (اللي معاه اعتماد عليه) */
   const vis=x=>!x.st||stView(x.st);
   for(let i=T.length-1;i>=0;i--){ const g=T[i]; if(g.st&&!stView(g.st)){ T.splice(i,1); continue; } g.kids=g.kids.filter(vis); if(!g.kids.length) T.splice(i,1); else { const k=g.st||((g.kids.find(x=>x.st)||{}).st); const kp=k&&KP(k); if(kp) g.own=kp; g.kids.forEach(x=>{ const q=x.st&&KP(x.st); if(q) x.sub=(x.sub?x.sub+" · ":"")+"الأمين: "+q; }); } }
