@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217145810";
+const APP_VERSION = "20261217151121";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -10029,7 +10029,8 @@ async function permSheet(code){ sheet(`<div class="state">بيحمّل الصل�
   let D, ST=[]; try{ [D,ST]=await Promise.all([rpc("fx_perm_get",{p_code:code}),rpc("fx_store_reg").catch(()=>[])]); ST=(ST||[]).filter(x=>x.active!==false); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   const STD=["warehouse","waste_store"];
   const E=D.emp||{}, DN=Object.fromEntries((D.depts||[]).map(d=>[d.code,d])), M=new Map(), key=(d,s)=>d+"|"+s;
-  const ID={home:E.home||"", sales:E.sales_code||"", mgr:!!((D.sales||[]).find(x=>x.code===E.sales_code)||{}).mgr, home0:E.home||"", sales0:E.sales_code||""}; ID.mgr0=ID.mgr;
+  const SP0=(D.sales||[]).find(x=>x.code===E.sales_code)||null;
+  const ID={home:E.home||"", sales:E.sales_code||"", mgr:!!(SP0&&SP0.mgr), home0:E.home||"", sales0:E.sales_code||"", role:E.sales_code?(SP0&&SP0.mgr?"mgr":"rep"):"", from:""}; ID.mgr0=ID.mgr; ID.role0=ID.role;
   (D.rows||[]).forEach(r=>M.set(key(r.dept,r.s),{...r}));
   let depts=[...new Set([E.home,...(D.rows||[]).map(r=>r.dept)].filter(Boolean))];
   const fresh=!(D.rows||[]).length;
@@ -10038,9 +10039,12 @@ async function permSheet(code){ sheet(`<div class="state">بيحمّل الصل�
   const get=(d,s)=>M.get(key(d,s))||{dept:d,s,v:false,a:false,e:false,d:false,ap:false,pr:false};
   const idHTML=()=>SIM?`<div class="recbox pm-id"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>القسم الأساسي</b><select id="pm_home" ${canEdit?"":"disabled"}><option value="">من غير قسم (تطبيق العامل بس)</option>${(D.depts||[]).filter(x=>DEPT_SECS[x.code]&&(!x.own||D.owner)).map(x=>`<option value="${esc(x.code)}" ${x.code===ID.home?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
      <small class="sub">ده القسم اللي البرنامج بيفتح عليه. ولو اخترت «من غير قسم» الموظف بيدخل تطبيق العامل بس.</small></div></div>`:"";
-  const salesHTML=()=>`<tr class="pm-st"><td colspan="${PERM_ACTS.length+2}"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>بيشتغل باسم</b><select id="pm_sl" ${canEdit?"":"disabled"}><option value="">مش مندوب مبيعات</option>${(D.sales||[]).map(x=>`<option value="${esc(x.code)}" ${x.code===ID.sales?"selected":""}>${esc(x.name)}${x.taken?` (مع ${esc(x.taken)})`:""}</option>`).join("")}<option value="new">＋ اعمله اسم مندوب جديد باسمه</option></select>
-      <label class="row" style="gap:4px;align-items:center"><input type="checkbox" id="pm_mg" ${ID.mgr?"checked":""} ${canEdit&&ID.sales?"":"disabled"}> مدير مبيعات <small class="sub">(يشوف شغل كل المندوبين ويعتمد)</small></label></div>
-      <small class="sub">ده مش صلاحية: ده اسمه في المبيعات، العملاء وأوامر البيع بتتسجل باسمه.</small></td></tr>`;
+  const salesHTML=()=>{ const free=(D.sales||[]).filter(x=>!x.taken&&x.code!==ID.sales0&&(x.cust||0)>0);
+    return `<tr class="pm-st"><td colspan="${PERM_ACTS.length+2}"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>الدور في المبيعات</b>
+      <div class="seg" id="pm_role">${[["","مش في المبيعات"],["rep","مسؤول مبيعات"],["mgr","مدير مبيعات"]].map(([k,l])=>`<button type="button" data-role="${k}" aria-pressed="${ID.role===k}" ${canEdit?"":"disabled"}>${l}</button>`).join("")}</div></div>
+      ${ID.role?`<div class="sub" style="margin-top:6px">هيظهر في المبيعات باسمه: <b>${esc(E.name||"")}</b> · ${ID.role==="mgr"?"مدير مبيعات (يشوف شغل كل المندوبين ويعتمد)":"مسؤول مبيعات"}</div>
+        ${!ID.sales0&&free.length?`<div class="row" style="gap:8px;align-items:center;margin-top:6px"><small>ياخد عملاء مين؟</small><select id="pm_from"><option value="">عملاء جداد (ولا حد)</option>${free.map(x=>`<option value="${esc(x.code)}" ${ID.from===x.code?"selected":""}>${esc(x.name)} · ${fmt(x.cust)} عميل</option>`).join("")}</select></div>`:""}`
+      :`<div class="sub" style="margin-top:6px">${ID.sales0?"لو حفظت كده اسمه في المبيعات هيتقفل (مش هيتمسح)، والأوامر القديمة تفضل باسمه.":"مالوش دور في المبيعات."}</div>`}</td></tr>`; };
   const draw=()=>{ if(SIM&&ID.home&&!depts.includes(ID.home)) depts.unshift(ID.home); $("#pm_id").innerHTML=idHTML(); $("#pm_b").innerHTML=depts.map(d=>{ const sc=permScreens(d).concat(STD.includes(d)?ST.map(x=>["st:"+x.code,"🏬 "+x.name+(x.loc?" · "+x.loc:"")]):[]), dn=(DN[d]||{}).name||d, lk=lockD(d)||!canEdit;
       return `<section class="pm-dept" data-d="${esc(d)}"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(dn)}${d===(SIM?ID.home:E.home)?` <span class="chip">القسم الأساسي</span>`:""}</b>
         ${lk?`<span class="sub">${lockD(d)?"أقسام الملاك بيعدّلها المالك بس":""}</span>`:`<span class="row wrapbtns"><button class="btn sm" data-q="all">كل الصلاحيات</button><button class="btn sm" data-q="view">استعلام بس</button><button class="btn sm" data-q="none">امسح</button>${d!==(SIM?ID.home:E.home)?`<button class="btn sm" data-q="rm" style="color:#a32d2d">شيل القسم</button>`:""}</span>`}</div>
@@ -10064,12 +10068,14 @@ async function permSheet(code){ sheet(`<div class="state">بيحمّل الصل�
     const c=e.target.closest("[data-col]"); if(c){ const a=c.dataset.col, on=!sc.every(([k])=>get(d,k)[a]); sc.forEach(([k])=>set(k,a,on)); draw(); return; }
     const rw=e.target.closest("[data-row]"); if(rw){ const k=rw.dataset.row, on=!PERM_ACTS.every(([a])=>get(d,k)[a]); PERM_ACTS.forEach(([a])=>set(k,a,on)); draw(); } };
   $("#pm_id").onchange=e=>{ if(e.target.id==="pm_home"){ ID.home=e.target.value; if(ID.home&&!depts.includes(ID.home)){ depts.unshift(ID.home); if(!permScreens(ID.home).some(([k])=>M.has(key(ID.home,k)))) permScreens(ID.home).forEach(([k])=>M.set(key(ID.home,k),{dept:ID.home,s:k,v:true,a:true,e:true,d:true,ap:true,pr:true})); } draw(); } };
-  $("#pm_b").addEventListener("change",e=>{ if(e.target.id==="pm_sl"){ ID.sales=e.target.value; if(!ID.sales) ID.mgr=false; draw(); } else if(e.target.id==="pm_mg"){ ID.mgr=e.target.checked; } });
+  $("#pm_b").addEventListener("change",e=>{ if(e.target.id==="pm_from") ID.from=e.target.value; });
+  $("#pm_b").addEventListener("click",e=>{ const b=e.target.closest("[data-role]"); if(!b) return; ID.role=b.dataset.role; draw(); });
   if($("#pm_cpb")) $("#pm_cpb").onclick=async()=>{ const c=$("#pm_cp").value.trim(); if(!c) return; try{ const O=await rpc("fx_perm_get",{p_code:c}); if(!(O.rows||[]).length) return toast("الموظف ده مالوش صلاحيات متسجلة",true);
       M.clear(); depts=[...new Set([E.home,...O.rows.map(r=>r.dept)].filter(Boolean))]; O.rows.forEach(r=>M.set(key(r.dept,r.s),{...r})); draw(); toast(`اتنسخت صلاحيات ${O.emp&&O.emp.name||c}. راجعها واحفظ.`); }catch(x){ toast(errText(x),true); } };
   if($("#pm_sv")) $("#pm_sv").onclick=async()=>{ const b=$("#pm_sv"); busyBtn(b,true);
     const rows=[...M.values()].filter(r=>depts.includes(r.dept)&&PERM_ACTS.some(([a])=>r[a])).map(r=>({dept:r.dept,s:r.s,v:!!r.v,a:!!r.a,e:!!r.e,d:!!r.d,ap:!!r.ap,pr:!!r.pr}));
-    try{ if(SIM&&(ID.home!==ID.home0||ID.sales!==ID.sales0||ID.mgr!==ID.mgr0)) await rpc("fx_perm_identity",{p_code:code,p_dept:ID.home||null,p_sales:ID.sales||null,p_mgr:ID.sales?ID.mgr:null});
+    try{ if(SIM&&ID.home!==ID.home0) await rpc("fx_perm_identity",{p_code:code,p_dept:ID.home||null,p_sales:ID.sales0||null,p_mgr:null});
+      if(SIM&&(ID.role!==ID.role0||ID.from)){ const x=await rpc("fx_perm_sales_role",{p_code:code,p_role:ID.role,p_from:ID.from||null}); if(x&&x.moved) toast(`اتنقل له ${fmt(x.moved)} عميل`); }
       const r=await rpc("fx_perm_save",{p_code:code,p_rows:rows}); toast(`الصلاحيات اتحفظت (${r.changed||0} تغيير)`); S.hrAcc=null; permSheet(code); }catch(x){ busyBtn(b,false); toast(errText(x),true); } };
 }
 
