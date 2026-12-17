@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217154916";
+const APP_VERSION = "20261217155513";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -2948,7 +2948,7 @@ async function viewWOBoard(){
 const WB_CSS=`.og-u{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}.og-l1,.og-l2{margin-top:8px}.og-b{margin-top:8px;padding-inline-start:12px;border-inline-start:3px solid var(--line)}.og-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}.og-m{display:flex;gap:6px;align-items:center}.og-mg{max-width:260px}.og-s{padding:6px 0;border-bottom:1px dashed var(--line)}.og-e{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.og-e .chip{cursor:pointer;border:1px solid var(--line);background:var(--card)}
 .pm-dept{border:1px solid var(--line);border-radius:12px;padding:10px}.pm-t td,.pm-t th{text-align:center}.pm-t td:first-child,.pm-t th:first-child{text-align:start}.pm-t input{width:18px;height:18px}
 .sa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.sa-wrap{width:100%;overflow:hidden;border-radius:10px;background:#111}.sa-wrap canvas{display:block;max-width:100%;margin:auto;cursor:crosshair}
-.sa-res{margin-top:10px}.sa-cmp{display:flex;gap:10px;justify-content:center}.sa-cmp figure{margin:0;text-align:center}.sa-cmp img{width:140px;height:175px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.sa-cmp figcaption{font-size:.8rem;color:var(--muted)}
+.sa-res{margin-top:10px}.sa-cmp{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.sa-cmp figure{margin:0;text-align:center}.sa-cmp img{width:clamp(88px,27vw,140px);aspect-ratio:4/5;height:auto;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.sa-cmp figcaption{font-size:.8rem;color:var(--muted)}
 .sa-kv{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.sa-sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.2);vertical-align:middle}
 .wz-imgres{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.wz-imgres img{width:110px;max-height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}.wz-imgres .msg{flex:1;margin:0}
 .wbmt{margin-top:-4px}.wbmt button{font-size:.9rem;padding:5px 12px}.wbstg.wbmt button.on{background:#334155;color:#fff;border-color:transparent}
@@ -6912,7 +6912,8 @@ function saAnalyze(px,w,h,o){ o=o||{};
   if(o.k) K=Math.max(1,Math.min(6,o.k));
   const M=R[K-1]; let seq=M.lab.slice();
   /* real colour of each cluster = median-ish: use the 40% most "central" bins (skip edge blends) */
-  const col=M.C.map((c,j)=>{ const gm=bins.reduce((a,b)=>a+b[0],0)/bins.length, mine=bins.map((b,i)=>i).filter(i=>seq[i]===j), major=mine.length>=bins.length*0.45; const ids=mine.sort(major?(x,y)=>dist(F[x],c)-dist(F[y],c):(x,y)=>Math.abs(bins[y][0]-gm)-Math.abs(bins[x][0]-gm)); const top=ids.slice(0,Math.max(1,Math.ceil(ids.length*0.4)));
+  const col=M.C.map((c,j)=>{ const gm=bins.reduce((a,b)=>a+b[0],0)/bins.length, mine=bins.map((b,i)=>i).filter(i=>seq[i]===j), major=mine.length>=bins.length*0.45; let top; if(major){ /* الأرضية: الظل والثنيات بيغمّقوها، فناخد الجزء المنوّر الطبيعي (من ٦٥٪ لـ ٩٠٪ في الإضاءة) مش المتوسط */ const ids=mine.slice().sort((x,y)=>bins[x][0]-bins[y][0]); top=ids.slice(Math.floor(ids.length*0.65),Math.max(Math.floor(ids.length*0.65)+1,Math.ceil(ids.length*0.9))); }
+    else { const ids=mine.sort((x,y)=>Math.abs(bins[y][0]-gm)-Math.abs(bins[x][0]-gm)); top=ids.slice(0,Math.max(1,Math.ceil(ids.length*0.4))); }
     const m=[0,0,0]; top.forEach(i=>{ m[0]+=bins[i][0]; m[1]+=bins[i][1]; m[2]+=bins[i][2]; }); return m.map(v=>v/top.length); });
   /* runs; 1px blips merge into neighbour */
   const runs=[]; seq.forEach(v=>{ const r=runs[runs.length-1]; if(r&&r.c===v) r.n++; else runs.push({c:v,n:1}); });
@@ -6998,7 +6999,11 @@ async function saSheet(file,W,re){
   const P=new Map(); let s0=null, pinch=null, panS=null; cv.style.touchAction="none";
   cv.onpointerdown=e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId,pt(e));
     if(P.size===2){ const [a,b]=[...P.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.z,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},ox:V.ox,oy:V.oy}; s0=null; panS=null; return; }
-    const q=pt(e); if(st.mode==="pan") panS={x:q.x,y:q.y,ox:V.ox,oy:V.oy}; else s0=toImg(q.x,q.y); };
+    const q=pt(e);
+    if(st.pick!=null){ const c=toImg(q.x,q.y), R0=4, sx=Math.max(0,Math.round(c.x)-R0), sy=Math.max(0,Math.round(c.y)-R0), c3=document.createElement("canvas"); c3.width=c3.height=2*R0+1; const g3=c3.getContext("2d",{willReadFrequently:true}); g3.drawImage(img,sx,sy,2*R0+1,2*R0+1,0,0,2*R0+1,2*R0+1);
+      const d=g3.getImageData(0,0,2*R0+1,2*R0+1).data, ch=[[],[],[]]; for(let i=0;i<d.length;i+=4){ ch[0].push(d[i]); ch[1].push(d[i+1]); ch[2].push(d[i+2]); } const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
+      (st.ov=st.ov||{})[st.pick]="#"+ch.map(a=>med(a).toString(16).padStart(2,"0")).join(""); st.pick=null; cv.style.cursor=""; P.delete(e.pointerId); run(); return; }
+    if(st.mode==="pan") panS={x:q.x,y:q.y,ox:V.ox,oy:V.oy}; else s0=toImg(q.x,q.y); };
   cv.onpointermove=e=>{ const q=pt(e); if(P.has(e.pointerId)) P.set(e.pointerId,q);
     if(pinch&&P.size>=2){ const [a,b]=[...P.values()], d=Math.hypot(a.x-b.x,a.y-b.y), m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; const p=(()=>{ const kk=base*pinch.z; return {x:(pinch.m.x-pinch.ox)/kk,y:(pinch.m.y-pinch.oy)/kk}; })();
       V.z=Math.max(1,Math.min(12,pinch.z*d/Math.max(1,pinch.d))); V.ox=m.x-p.x*k(); V.oy=m.y-p.y*k(); clampV(); draw(); return; }
@@ -7011,7 +7016,7 @@ async function saSheet(file,W,re){
   $("#sa_zi").onclick=()=>zoomAt(1.4,cv.width/2,cv.height/2); $("#sa_zo").onclick=()=>zoomAt(1/1.4,cv.width/2,cv.height/2); $("#sa_zr").onclick=()=>{ V.z=1; fit(); draw(); };
   $("#sa_m").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.mode=b.dataset.m; $("#sa_m").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
   $("#sa_ch").oninput=()=>{ st.ch=+$("#sa_ch").value||50; draw(); }; $("#sa_g").onchange=()=>{ st.g=$("#sa_g").value; };
-  $("#sa_clr").onclick=()=>{ st.box=null; st.line=null; draw(); $("#sa_out").innerHTML=""; };
+  $("#sa_clr").onclick=()=>{ st.box=null; st.line=null; st.ov={}; st.pick=null; draw(); $("#sa_out").innerHTML=""; };
   /* على الموبايل والآيباد: لو مفيش مربع، اللي ظاهر بعد الزوم هو المنطقة */
   const visBox=()=>{ const a=toImg(0,0), b=toImg(cv.width,cv.height), x=Math.max(0,a.x), y=Math.max(0,a.y); return {x,y,w:Math.min(img.naturalWidth,b.x)-x,h:Math.min(img.naturalHeight,b.y)-y}; };
   const run=()=>{ const O=$("#sa_out"); if(!st.box&&!(TOUCH&&V.z>1.05)) return O.innerHTML=`<div class="msg err">${TOUCH?"كبّر بصباعين على الحتة اللي عايز تحللها الأول، أو ارسم مربع.":"ارسم مربع على الحتة اللي عايز تحللها الأول."}</div>`;
@@ -7020,6 +7025,8 @@ async function saSheet(file,W,re){
     const f=Math.min(1,1600/Math.max(bw,bh),Math.sqrt(700000/(bw*bh))), cw=Math.max(8,Math.round(bw*f)), chh=Math.max(8,Math.round(bh*f)), c2=document.createElement("canvas"); c2.width=cw; c2.height=chh;
     const g2=c2.getContext("2d",{willReadFrequently:true}); g2.drawImage(img,bx,by,bw,bh,0,0,cw,chh);
     let r; try{ r=saAnalyze(g2.getImageData(0,0,cw,chh).data,cw,chh,{k:st.k||0}); }catch(x){ O.innerHTML=`<div class="msg err">${esc(x.message||"ماقدرتش أحلل")}</div>`; return; }
+    /* لون صححته بإيدك من الصورة (قطارة) */
+    Object.entries(st.ov||{}).forEach(([ci,h])=>{ if(r.colors[ci]!=null){ r.colors[ci]=h; r.labs[ci]=CM.hexLab(h)||r.labs[ci]; } });
     /* scale: px (in analysed crop) per cm */
     let ppc, how;
     if(st.line){ const L=Math.hypot(st.line.x1-st.line.x0,st.line.y1-st.line.y0)*f; ppc=L/(st.ch||50); how="من خط عرض الصدر"; }
@@ -7032,21 +7039,28 @@ async function saSheet(file,W,re){
     const rows=rep.map(x=>Math.max(1,Math.round(x.cm*W.cpc))), totRows=rows.reduce((a,v)=>a+v,0);
     /* photo crop straightened + simulated swatch */
     const ph=document.createElement("canvas"); ph.width=160; ph.height=200; const gp=ph.getContext("2d"); gp.fillStyle=r.colors[0]; gp.fillRect(0,0,160,200); gp.translate(80,100); gp.rotate(-r.angle*Math.PI/180); const zs=Math.max(160/cw,200/chh)*1.45; gp.scale(zs,zs); gp.drawImage(c2,-cw/2,-chh/2);
-    const sw=document.createElement("canvas"); sw.width=160; sw.height=200; const gs=sw.getContext("2d"); const pxcm=200/Math.max(totCm*2,4); let y=0;
-    while(y<200){ for(let i=0;i<rep.length&&y<200;i++){ const hgt=Math.max(1,rep[i].cm*pxcm); gs.fillStyle=(cols[rep[i].ci].c||{}).hex||r.colors[rep[i].ci]; gs.fillRect(0,y,160,hgt); y+=hgt; } if(!rep.length) break; }
-    O.innerHTML=`<div class="sa-res"><div class="sa-cmp"><figure><img src="${ph.toDataURL()}" alt="الصورة"><figcaption>الصورة (متعدّلة)</figcaption></figure><figure><img src="${sw.toDataURL()}" alt="التخيلي"><figcaption>بغزل المخزن</figcaption></figure></div>
+    const swatch=real=>{ const sw=document.createElement("canvas"); sw.width=160; sw.height=200; const gs=sw.getContext("2d"); const pxcm=200/Math.max(totCm*2,4); let y=0;
+      while(y<200){ for(let i=0;i<rep.length&&y<200;i++){ const hgt=Math.max(1,rep[i].cm*pxcm); gs.fillStyle=real?r.colors[rep[i].ci]:((cols[rep[i].ci].c||{}).hex||r.colors[rep[i].ci]); gs.fillRect(0,y,160,hgt); y+=hgt; } if(!rep.length) break; } return sw.toDataURL(); };
+    const far=cols.some(n=>!n.c||n.de>10); if(st.real==null) st.real=far;
+    O.innerHTML=`<div class="sa-res"><div class="sa-cmp"><figure><img src="${ph.toDataURL()}" alt="الصورة"><figcaption>الصورة (متعدّلة)</figcaption></figure><figure><img src="${swatch(true)}" alt="الألوان الحقيقية"><figcaption>بالألوان الحقيقية</figcaption></figure><figure><img src="${swatch(false)}" alt="بغزل المخزن"><figcaption>بأقرب غزل في المخزن</figcaption></figure></div>
      <div class="sa-kv"><span>الميل <b class="num">${fmt2(r.angle)}°</b></span><span>عدد الألوان <b class="num">${r.k}</b></span><span>التكرار <b class="num">${fmt2(totCm)}</b> سم = <b class="num">${totRows}</b> صف</span><span>اتشاف <b class="num">${r.reps||0}</b> تكرار</span><span>الثقة <b>${conf}</b></span></div>
      <div class="ex-tb"><table><tr><th>في الصورة</th><th>أقرب غزل في المخزن</th><th>القرب</th><th>العرض</th><th>صفوف</th></tr>
-     ${rep.map((x,i)=>{ const n=cols[x.ci], ql=q(n.de); return `<tr><td><span class="sa-sw" style="background:${r.colors[x.ci]}"></span></td><td>${n.c?`<span class="sa-sw" style="background:${n.c.hex}"></span> <b class="num">${esc(String(n.c.c).replace(/^Y:/,""))}</b> ${esc(stInfo(n.c.c,{count:W.count}).name||"")}`:"—"}</td><td style="color:${ql[1]};font-weight:700">${ql[0]}</td><td class="num">${fmt2(x.cm)} سم</td><td class="num">${rows[i]}</td></tr>`; }).join("")}</table></div>
-     <div class="ex-note">السنتيمترات ${how}. الألوان بتتحسب من غير الظل والثنيات، والخطوط الرفيعة اتفتّحت شوية لأن الكاميرا بتغمّقها. لو اللون «بعيد» يبقى محتاج لون جديد من الصباغة. طول الغرزة ونوع القماشة مش بيبانوا من الصورة: بيتحددوا من المكتب الفني حسب الخامة.</div>
+     ${rep.map((x,i)=>{ const n=cols[x.ci], ql=q(n.de); return `<tr><td><button type="button" class="btn sm" data-pk="${x.ci}" title="صحّح اللون: دوس هنا وبعدين دوس على مكان منوّر من نفس اللون في الصورة"><span class="sa-sw" style="background:${r.colors[x.ci]}"></span> <small class="num" dir="ltr">${r.colors[x.ci].toUpperCase()}</small>${st.ov&&st.ov[x.ci]?" ✓":""}</button></td><td>${n.c?`<span class="sa-sw" style="background:${n.c.hex}"></span> <b class="num">${esc(String(n.c.c).replace(/^Y:/,""))}</b> ${esc(stInfo(n.c.c,{count:W.count}).name||"")}`:"—"}</td><td style="color:${ql[1]};font-weight:700">${ql[0]}</td><td class="num">${fmt2(x.cm)} سم</td><td class="num">${rows[i]}</td></tr>`; }).join("")}</table></div>
+     <div class="ex-note"><b>اللون مش مظبوط؟</b> دوس على اللون في الجدول وبعدين دوس على مكان منوّر من نفس اللون في الصورة (القطارة)، واللون يتصحح. السنتيمترات ${how}. الألوان بتتحسب من غير الظل والثنيات، والخطوط الرفيعة اتفتّحت شوية لأن الكاميرا بتغمّقها. لو اللون «بعيد» يبقى محتاج لون جديد من الصباغة. طول الغرزة ونوع القماشة مش بيبانوا من الصورة: بيتحددوا من المكتب الفني حسب الخامة.</div>
+     <div class="seg" id="sa_rl" style="margin-top:8px"><button data-v="1" aria-pressed="${st.real}">صمّم بالألوان الحقيقية${far?" (البعيد يتعلّم «محتاج صباغة»)":""}</button><button data-v="0" aria-pressed="${!st.real}">صمّم بأقرب غزل في المخزن</button></div>
      <div class="row wrapbtns" style="margin-top:8px"><button class="btn primary" id="sa_use">استخدم في التصميم</button><button class="btn" id="sa_km">ألوان أقل</button><button class="btn" id="sa_kp">ألوان أكتر</button></div></div>`;
-    $("#sa_km").onclick=()=>{ st.k=Math.max(1,(st.k||r.k)-1); run(); }; $("#sa_kp").onclick=()=>{ st.k=Math.min(6,(st.k||r.k)+1); run(); };
-    $("#sa_use").onclick=()=>{ let R2=[]; rep.forEach((x,i)=>{ const c=cols[x.ci].c; if(!c) return; const l=R2[R2.length-1]; if(l&&l.c===String(c.c)) l.n+=rows[i]; else R2.push({c:String(c.c),n:rows[i]}); });
+    O.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ st.pick=+b.dataset.pk; cv.style.cursor="crosshair"; toast("دوس على مكان منوّر من نفس اللون في الصورة"); cv.scrollIntoView({behavior:"smooth",block:"center"}); });
+    $("#sa_rl").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.real=b.dataset.v==="1"; $("#sa_rl").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
+    $("#sa_km").onclick=()=>{ st.k=Math.max(1,(st.k||r.k)-1); st.ov={}; run(); }; $("#sa_kp").onclick=()=>{ st.k=Math.min(6,(st.k||r.k)+1); st.ov={}; run(); };
+    $("#sa_use").onclick=()=>{ let R2=[]; const NC=[], nid={};
+      /* اللون البعيد عن المخزن (فرق أكتر من ١٠) يدخل التصميم بلونه الحقيقي كلون جديد محتاج صباغة، مش يتبدّل بلون تاني */
+      const code=ci=>{ const n=cols[ci]; if(st.real&&(!n.c||n.de>10)){ if(!nid[ci]){ nid[ci]="N"+(NC.length+1); NC.push({id:nid[ci],name:"لون من الصورة",hex:r.colors[ci],tcx:""}); } return nid[ci]; } return n.c?String(n.c.c):null; };
+      rep.forEach((x,i)=>{ const c=code(x.ci); if(!c) return; const l=R2[R2.length-1]; if(l&&l.c===c) l.n+=rows[i]; else R2.push({c,n:rows[i]}); });
       if(R2.length>1&&R2[0].c===R2[R2.length-1].c) R2[0].n+=R2.pop().n; if(!R2.length) return toast("مفيش ألوان في المخزن",true);
       const gk=st.g, fk=wzG(gk).fab.split(" ")[0]; W.g=gk; W.fab=fk; W.grp=wzG(gk).g; W.mkCh=st.ch;
-      W.d=stFit({name:"من صورة",model:gk,count:stCnt(W.count),feeders:W.feeders,qty:W.qty,repeat:R2,parts:{},new_colors:[],source:"image",meta:{cpc:W.cpc,fab:fk,photo:{angle:r.angle,reps:r.reps,conf}}},W.feeders);
-      closeSheet(); re(); setTimeout(()=>{ const z=$("#wz_res"); if(z) z.innerHTML=`<div class="wz-imgres"><img src="${ph.toDataURL()}" alt="الصورة"><div class="msg ok">اتحللت: ${R2.length} لون في التكرار، ${fmt2(totCm)} سم. ظبّط أي حاجة من «عدّل بإيدك».</div></div>`; },60); }; };
-  $("#sa_go").onclick=run;
+      W.d=stFit({name:"من صورة",model:gk,count:stCnt(W.count),feeders:W.feeders,qty:W.qty,repeat:R2,parts:{},new_colors:NC,source:"image",meta:{cpc:W.cpc,fab:fk,photo:{angle:r.angle,reps:r.reps,conf}}},W.feeders);
+      closeSheet(); re(); setTimeout(()=>{ const z=$("#wz_res"); if(z) z.innerHTML=`<div class="wz-imgres"><img src="${ph.toDataURL()}" alt="الصورة"><div class="msg ok">اتحللت: ${R2.length} شريط في التكرار، ${fmt2(totCm)} سم${NC.length?` · ${NC.length} لون مش في المخزن دخل بلونه الحقيقي ومتعلّم «محتاج صباغة»`:""}. ظبّط أي حاجة من «عدّل بإيدك».</div></div>`; },60); }; };
+  $("#sa_go").onclick=()=>{ st.ov={}; run(); };
 }
 /* تحليل الصورة على الجهاز (من غير Claude): ألوان الشرايط من نص الصورة بالطول، وتتحول لأقرب ألوان في المخزن */
 async function wzLocalAnalyze(file,W){
