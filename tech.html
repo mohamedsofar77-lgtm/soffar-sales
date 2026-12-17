@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261217155513";
+const APP_VERSION = "20261217161851";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -5578,19 +5578,139 @@ function extCss(){ if(document.getElementById("extcss")) return; const c=documen
 .ex-mb{display:flex;align-items:flex-end;gap:4px;height:120px;padding:6px 0;border-bottom:1px solid var(--line)}.ex-mb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;height:100%}.ex-mb i{width:100%;background:#2f6fd6;border-radius:4px 4px 0 0}.ex-mb small{font-size:.66rem;opacity:.75}
 .ex-note{font-size:.8rem;opacity:.8;margin:4px 0}
 .ex-sec{margin:14px 0 6px;font-size:1rem}
+.ex-kinds{margin-bottom:6px}.ex-kinds button{font-size:1.02rem!important;padding:9px 20px!important}.ex-kinds button.on{background:#7a2a3a!important;border-color:#7a2a3a!important}
 `; document.head.appendChild(c); }
 function extK(cls,v,l,sm){ return `<div class="x-${cls}"><b class="num">${v}</b><span>${l}</span>${sm?`<small>${sm}</small>`:""}</div>`; }
 async function extTables(force){ if(!S.extT||force) S.extT=await rpc("fx_ext_tables"); return S.extT; }
 function extMatName(c){ const m=(S.extT&&S.extT.materials||[]).find(x=>x.c===c); return m?m.n:c; }
 function extMatList(){ return `<datalist id="exmats">${(S.extT&&S.extT.materials||[]).map(m=>`<option value="${esc(m.c)}">${esc(m.n)}</option>`).join("")}</datalist>`; }
 
+/* ============ التشغيل الخارجي للغزل: زوي غزل وصباغة غزل (تحت تخطيط الخام · المحاكاة الأول) ============ */
+const EXT_KINDS=[["knit","نسيج خارجي"],["twist","زوي غزل"],["dye","صباغة غزل"]];
+const YJ_ST={planned:["مخطط","#534AB7","#EEEDFE","#3C3489"],sent:["عند المقاول","#185FA5","#E6F1FB","#0C447C"],receiving:["بيستلم","#BA7517","#FAEEDA","#633806"],closed:["اتقفل","#3B6D11","#EAF3DE","#27500A"],cancelled:["اتلغى","#888780","#F1EFE8","#444441"]};
+const YJ_ERR={yarn_short:"الرصيد المتاح في اللوط مش مكفي",lot_required:"اختار اللوط من المخزن",color_required:"اختار اللون",out_item_required:"اكتب كود الصنف المزوي",out_item_same:"كود الصنف المزوي لازم يختلف عن الصنف الأصلي",bad_item_code:"كود الصنف مش مظبوط: لازم يبقى زي 08-21-5090-030/002-000",contractor_required:"اختار المقاول",nothing_at_contractor:"مفيش غزل عند المقاول على الأمر ده: اصرف الأول",over_tolerance:"الصرف أكتر من الأمر بأكتر من ١٠٪",nothing_received:"لسه ما استلمناش حاجة: استلم الأول وبعدين اقفل",has_yarn:"اتصرف غزل على الأمر ده: مينفعش يتلغي",qty_required:"اكتب الكمية"};
+const yjErr=e=>{ const m=String((e&&(e.message||e.error_description))||e||""); for(const k in YJ_ERR) if(m.includes(k)) return YJ_ERR[k]; return extErr(e); };
+const yjKn=k=>k==="dye"?"صباغة غزل":"زوي غزل";
+const yjCode=c=>`<span class="num" dir="ltr">${esc(c||"")}</span>`;
+async function extYView(box,kind){
+  let d; try{ d=await rpc("fx_ext_yjobs",{p_kind:kind}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(yjErr(e))}</div>`; return; }
+  const k=d.kpi||{}, J=d.jobs||[], F=S.yjF||"open", can=d.can||{};
+  const fl=[["open","المفتوح"],["late","متأخر"],["planned","مخطط"],["sent","عند المقاول"],["receiving","بيستلم"],["closed","اتقفل (30 يوم)"]];
+  const pick=(o,a)=>a==="open"?!["closed","cancelled"].includes(o.status):a==="late"?o.s.late:o.status===a;
+  const L=J.filter(o=>pick(o,F)), SG=d.sug||[], DS=d.designs||[];
+  box.innerHTML=`<div class="ex-k">
+    ${extK("b",fmt(k.open_n),"أمر مفتوح",`${fmt(k.open_kg)} كجم لسه ما رجعش`)}
+    ${extK("t",fmt(k.at_con),"كجم غزل عند المقاولين",kind==="dye"?"في المصبغة":"في مصنع الزوي")}
+    ${extK(+k.late_n?"r":"g",fmt(k.late_n),"أمر متأخر",+k.late_n?"عدّى ميعاده":"كله في ميعاده")}
+    ${extK(SG.length?"y":"g",fmt(SG.length),"اقتراح من أوامر الشغل",SG.length?"غزل ناقص محتاج "+yjKn(kind):"مفيش نقص")}</div>
+   <div class="ex-note">${kind==="dye"?"الغزل الخام بيطلع من المخزن للمصبغة ويرجع مصبوغ لمخزن الغزل المصبوغ بنفس رقم اللوط + رقم التشغيلة (زي <bdi dir=ltr>7654-D1</bdi> و<bdi dir=ltr>7654-D2</bdi>) عشان كل تشغيلة صباغة تبان لوحدها حتى لو من نفس اللوط.":"الغزل بيطلع لمصنع الزوي ويرجع صنف جديد (زي 30/1 يرجع 30/2) بنفس رقم اللوط + رقم التشغيلة (زي <bdi dir=ltr>7654-Z1</bdi>). كود الصنف الجديد بيكوّده التخطيط وقت عمل الأمر."}</div>
+   ${SG.length||DS.length?`<h3 class="ex-sec">اقتراحات أوتوماتيك</h3><div class="ex-tb"><table><tr><th>محتاجين</th><th>ناقص</th><th>لأوامر الشغل</th><th>من الغزل</th><th>متاح منه</th><th></th></tr>
+     ${SG.map((x,i)=>`<tr><td>${esc(x.name||"")}<div>${yjCode(x.item)}</div></td><td class="num"><b>${fmt(x.gap)}</b> كجم</td><td class="sub">${esc(x.wos||"")}</td><td>${esc(x.src_name||"")}<div>${yjCode(x.src_item)}</div></td><td class="num">${fmt(x.src_avail||0)}</td><td>${can.order?`<button class="btn sm" data-ys="${i}">اعمل أمر</button>`:""}</td></tr>`).join("")}
+     ${DS.map(x=>(x.colors||[]).map(c=>`<tr><td><span class="sa-sw" style="background:${esc(c.hex||"#ccc")}"></span> ${esc(c.name||"لون جديد")}<div class="sub">من تصميم ${esc(x.no||x.name||"")}${x.count?` · نمرة ${esc(x.count)}`:""}</div></td><td class="sub">لون مش في المخزن</td><td class="sub">—</td><td class="sub">غزل خام بنفس النمرة</td><td></td><td>${can.order?`<button class="btn sm" data-yd="${esc(c.hex||"")}" data-ycnt="${esc(x.count||"")}" data-ydn="${x.id}">اعمل أمر</button>`:""}</td></tr>`).join("")).join("")}</table></div>`:""}
+   <div class="ex-bar" style="margin-top:10px">${can.order?`<button class="btn primary" id="yjnew">+ أمر ${yjKn(kind)}</button><button class="btn" id="yjcons">المقاولين</button>`:""}<div class="ex-f">${fl.map(([a,l])=>`<button class="${F===a?"on":""}" data-yf="${a}">${l} <span class="num">${J.filter(o=>pick(o,a)).length}</span></button>`).join(" ")}</div></div>
+   ${L.length?`<div class="tk-grid">${L.map(o=>yjTk(o,kind)).join("")}</div>`:`<div class="state"><strong>مفيش أوامر ${yjKn(kind)} هنا</strong>${can.order?`<span>اضغط «+ أمر ${yjKn(kind)}» أو اختار من الاقتراحات.</span>`:""}</div>`}`;
+  const re=()=>extYView(box,kind);
+  box.querySelectorAll("[data-yf]").forEach(b=>b.onclick=()=>{ S.yjF=b.dataset.yf; re(); });
+  box.querySelectorAll("[data-yj]").forEach(b=>b.onclick=()=>yjJob(+b.dataset.yj,re));
+  box.querySelectorAll("[data-ys]").forEach(b=>b.onclick=()=>{ const x=SG[+b.dataset.ys]; yjNew(kind,{src_item:x.src_item,q:x.src_item,qty:Math.ceil((+x.gap||0)/(1-(kind==="dye"?0.03:0.01))),color:kind==="dye"?String(x.item).slice(-3):"",out_item:kind==="twist"?x.item:"",source:"auto",reason:`ناقص لأوامر ${x.wos||""}`},re); });
+  box.querySelectorAll("[data-yd]").forEach(b=>b.onclick=()=>yjNew(kind,{q:b.dataset.ycnt?String(b.dataset.ycnt).replace(/^(\d+)\/(\d+)$/,(m,a,c)=>String(a).padStart(3,"0")+"/"+String(c).padStart(3,"0")):"",hex:b.dataset.yd,design:b.dataset.ydn,source:"auto",reason:"لون جديد من استوديو التصميم"},re));
+  const nb=$("#yjnew"); if(nb) nb.onclick=()=>yjNew(kind,{},re);
+  const cb=$("#yjcons"); if(cb) cb.onclick=()=>yjCons(kind,re);
+}
+function yjTk(o,kind){ const st=YJ_ST[o.status]||YJ_ST.planned, s=o.s||{}, late=s.late, pal=late?["#A32D2D","#FCEBEB","#791F1F"]:[st[1],st[2],st[3]];
+  const chips=[[`لوط <bdi dir="ltr">${esc(o.src_lot)} → ${esc(o.out_lot)}</bdi>`,"#F1EFE8","#444441"]]; if(o.source==="auto") chips.push(["اقتراح أوتوماتيك","#EEEDFE","#3C3489"]); if(late) chips.unshift(["متأخر","#F7C1C1","#791F1F"]);
+  const recv=+s.recv||0, p=o.qty?Math.min(100,recv/((+o.qty)*(1-(+o.loss||0)/100))*100):0;
+  return tkt({pal,no:esc(o.no),st:st[0],title:`${kind==="dye"&&o.hex?`<span class="sa-sw" style="background:${esc(o.hex)}"></span> `:""}${esc(o.out_name||o.out_item)} · <small>${esc(o.cname||o.contractor)}</small>`,chips,
+    nums:[[fmt(o.qty),"كجم يطلع"],[fmt(s.sent),"اتصرف"],[fmt(recv),"رجع"],[fmt(Math.max(+s.at_con||0,0)),"عند المقاول"],[extD(o.due),"الميعاد",late?"#a32d2d":""]],
+    prog:{p,l:`رجع ${fmt(recv)} كجم`},next:o.status==="planned"?"اصرف الغزل من المخزن للمقاول":o.status==="sent"?"تابع المقاول واستلم":o.status==="receiving"?"كمّل الاستلام واقفل الأمر":"",attrs:`data-yj="${o.id}" role="button" tabindex="0"`}); }
+async function yjNew(kind,pre,done){
+  sheet(`<div class="state">بيحمّل…</div>`);
+  let o; try{ o=await rpc("fx_ext_yjob_opts",{p_kind:kind,p_q:pre.q||null}); }catch(e){ sheet(`<div class="msg err">${esc(yjErr(e))}</div>`); return; }
+  const C=(o.contractors||[]), CK=C.filter(c=>(c.kinds||[]).includes(kind)), LT=o.lots||[], CL=o.colors||[];
+  const plyUp=c=>String(c||"").replace(/-(\d{3})\/(\d{3})-/,(m,a,b)=>`-${a}/${String(+b+1).padStart(3,"0")}-`);
+  sheet(`<h3 style="margin:0 0 4px">أمر ${yjKn(kind)} جديد</h3>
+   <div class="ex-note">${kind==="dye"?"اختار اللوط الخام اللي هيطلع للمصبغة واللون. اللوط اللي يرجع بياخد نفس رقم اللوط + D + رقم التشغيلة.":"اختار اللوط اللي هيطلع للزوي واكتب كود الصنف المزوي (التخطيط بيكوّده). اللوط اللي يرجع بياخد نفس رقم اللوط + Z + رقم التشغيلة."}</div>
+   ${pre.reason?`<div class="ex-rec warn">${esc(pre.reason)}${pre.hex?` · اللون المطلوب <span class="sa-sw" style="background:${esc(pre.hex)}"></span> <span class="num" dir="ltr">${esc(pre.hex.toUpperCase())}</span>: اختار أقرب لون كارتيلة أو كوّد لون جديد`:""}</div>`:""}
+   <div class="ex-frm">
+    <label>المقاول<select id="yj_c"><option value="">اختار…</option>${CK.length?`<optgroup label="بيعمل ${yjKn(kind)}">${CK.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("")}</optgroup>`:""}<optgroup label="مقاولين تانيين">${C.filter(c=>!CK.includes(c)).map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("")}</optgroup></select></label>
+    <label>دوّر على الغزل<input id="yj_q" value="${esc(pre.q||"")}" placeholder="اسم أو كود أو لوط"></label>
+    <label style="grid-column:1/-1">اللوط اللي هيطلع<select id="yj_l"></select></label>
+    <label>الكمية اللي هتطلع (كجم)<input id="yj_k" type="number" min="1" step="0.1" value="${pre.qty?esc(pre.qty):""}"></label>
+    ${kind==="dye"?`<label>اللون<select id="yj_col"><option value="">اختار…</option>${CL.map(c=>`<option value="${esc(c.code)}" ${c.code===pre.color?"selected":""}>${esc(c.code)} · ${esc(c.name)}</option>`).join("")}</select></label>`
+      :`<label>كود الصنف المزوي<input id="yj_oi" dir="ltr" value="${esc(pre.out_item||"")}" placeholder="08-21-5090-030/002-000"></label><label>اسم الصنف المزوي<input id="yj_on" placeholder="لو جديد: زي 30/2 شانيه مخلوط 90%"></label>`}
+    <label>الهالك المسموح %<input id="yj_ls" type="number" min="0" max="30" step="0.5" value="${esc(o.loss)}"></label>
+    <label>ميعاد الرجوع<input id="yj_d" type="date"></label>
+    <label style="grid-column:1/-1">ملاحظة<input id="yj_n"></label></div>
+   <div class="ex-rec in" id="yj_pv" style="display:none"></div>
+   <div class="row wrapbtns" style="margin-top:10px"><button class="btn primary" id="yj_ok">اعمل الأمر واحجز الغزل</button></div>`);
+  const fill=list=>{ const s=$("#yj_l"); s.innerHTML=list.length?list.map((x,i)=>`<option value="${i}" ${pre.src_item&&x.item===pre.src_item?"selected":""}>${esc(x.name)} · لوط ${esc(x.lot)} · متاح ${fmt(x.avail)} كجم</option>`).join(""):`<option value="">مفيش لوطات متاحة بالبحث ده</option>`; s._L=list; pv(); };
+  const cur=()=>{ const s=$("#yj_l"); return s._L&&s._L[+s.value]; };
+  const pv=()=>{ const x=cur(), P=$("#yj_pv"); if(!x){ P.style.display="none"; return; }
+    if(kind==="twist"&&!$("#yj_oi").value) $("#yj_oi").value=plyUp(x.item);
+    const out=kind==="dye"?(x.item.replace(/-\d{3}$/,"-"+($("#yj_col").value||"???"))):$("#yj_oi").value;
+    P.style.display=""; P.innerHTML=`هيطلع: ${esc(x.name)} لوط <b class="num">${esc(x.lot)}</b> (متاح ${fmt(x.avail)} كجم)<br>هيرجع: ${yjCode(out)} لوط <b class="num" dir="ltr">${esc(x.lot)}-${kind==="dye"?"D":"Z"}n</b> (n = رقم التشغيلة على اللوط ده)`; };
+  let tq; $("#yj_q").oninput=()=>{ clearTimeout(tq); tq=setTimeout(async()=>{ try{ const r=await rpc("fx_ext_yjob_opts",{p_kind:kind,p_q:$("#yj_q").value||null}); fill(r.lots||[]); }catch(e){} },300); };
+  $("#yj_l").onchange=()=>{ if(kind==="twist") $("#yj_oi").value=""; pv(); }; if(kind==="dye") $("#yj_col").onchange=pv; else $("#yj_oi").oninput=pv;
+  fill(LT);
+  $("#yj_ok").onclick=async()=>{ const x=cur(); if(!x) return toast(YJ_ERR.lot_required,true);
+    const p={kind,contractor:$("#yj_c").value,src_item:x.item,src_lot:x.lot,qty:$("#yj_k").value,loss:$("#yj_ls").value,due:$("#yj_d").value,note:$("#yj_n").value,source:pre.source||"manual",reason:pre.reason||"",hex:pre.hex||"",design:pre.design||""};
+    if(kind==="dye") p.color=$("#yj_col").value; else { p.out_item=$("#yj_oi").value.trim(); p.out_name=$("#yj_on").value.trim(); }
+    if(+p.qty>+x.avail) return toast(YJ_ERR.yarn_short,true);
+    try{ const r=await rpc("fx_ext_yjob_new",{p_data:p}); toast(`اتعمل الأمر ${r.no} واتحجز الغزل · اللوط اللي هيرجع ${r.out_lot}`); closeSheet(); done&&done(); yjJob(r.id,done); }catch(e){ toast(yjErr(e),true); } };
+}
+async function yjJob(id,done){
+  sheet(`<div class="state">بيحمّل الأمر…</div>`);
+  let d; try{ d=await rpc("fx_ext_yjob",{p_id:id}); }catch(e){ sheet(`<div class="msg err">${esc(yjErr(e))}</div>`); return; }
+  const j=d.job, s=j.s||{}, st=YJ_ST[j.status]||YJ_ST.planned, open=!["closed","cancelled"].includes(j.status), can=d.can||{}, M=d.moves||[];
+  const MK={out:"صرف للمقاول",in:"استلام",back:"رجوع غزل",loss:"هالك"};
+  const lossPct=+s.used?Math.max(0,(1-(+s.recv)/(+s.used))*100):null;
+  sheet(`<h2 style="margin:0 0 4px">${esc(j.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span>${s.late?` <span class="ex-chip r">متأخر</span>`:""}</h2>
+   <div class="ex-note"><b>${yjKn(j.kind)}</b> · ${esc(j.cname||j.contractor)}${j.reason?` · ${esc(j.reason)}`:""} · الميعاد <b>${extD(j.due)}</b> · عمله ${esc(j.by||"")}</div>
+   <div class="ex-dt"><div><small>بيطلع</small><b>${esc(j.src_name||"")}</b><div>${yjCode(j.src_item)} · لوط <b class="num">${esc(j.src_lot)}</b></div></div>
+    <div><small>بيرجع</small><b>${j.kind==="dye"&&j.color_hex?`<span class="sa-sw" style="background:${esc(j.color_hex)}"></span> `:""}${esc(j.out_name||"")}</b><div>${yjCode(j.out_item)} · لوط <b class="num" dir="ltr">${esc(j.out_lot)}</b> (تشغيلة ${j.run_no})</div></div>
+    <div><small>الكمية</small><b class="num">${fmt(j.qty)}</b> كجم</div><div><small>الهالك المسموح</small><b class="num">${fmt2(j.loss_pct)}%</b></div></div>
+   <div class="ex-kk">${extK("t",fmt2(s.sent),"كجم اتصرف")}${extK("b",fmt2(s.recv),"كجم رجع",j.kind==="dye"?"غزل مصبوغ":"غزل مزوي")}${extK("n",fmt2(s.used),"كجم اتشغل من الخام")}${extK("n",fmt2(s.back),"كجم رجع خام")}
+    ${extK(+s.at_con>0.5?"y":"g",fmt2(Math.max(+s.at_con||0,0)),"كجم لسه عند المقاول")}${lossPct!=null?extK(lossPct>(+j.loss_pct)+0.5?"r":"g",fmt2(lossPct)+"%","الهالك الفعلي",`المسموح ${fmt2(j.loss_pct)}%`):""}${+s.loss?extK("r",fmt2(s.loss),"كجم هالك عند القفل"):""}</div>
+   ${open?`<h3 class="ex-sec">الخطوة الجاية</h3><div class="qd-tabs ex-tabs" id="yja">${can.order||can.store?`<button data-a="send">صرف للمقاول</button>`:""}${can.recv||can.store?`<button data-a="recv">استلام ${j.kind==="dye"?"المصبوغ":"المزوي"}</button>`:""}${can.order?`<button data-a="back">رجوع غزل خام</button><button data-a="due">تغيير الميعاد</button><button data-a="close">اقفل الأمر</button>${+s.sent?"":`<button data-a="cancel">إلغاء</button>`}`:""}</div><div id="yjf"></div>`:""}
+   ${M.length?`<h3 class="ex-sec">الحركة</h3><div class="ex-tb"><table><tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>اللوط</th><th>كجم</th><th>من الخام</th><th>الإذن</th></tr>${M.map(m=>`<tr><td>${new Date(m.at).toLocaleDateString("ar-EG")}</td><td>${MK[m.kind]||m.kind}</td><td>${yjCode(m.item)}</td><td class="num" dir="ltr">${esc(m.lot||"")}</td><td class="num">${fmt2(m.kg)}</td><td class="num">${m.used!=null?fmt2(m.used):"—"}</td><td class="num">${esc(m.doc||"")}</td></tr>`).join("")}</table></div>`:""}
+   ${j.note?`<div class="ex-note" style="margin-top:10px">ملاحظات: ${esc(j.note)}</div>`:""}`);
+  const act=async(p,msg)=>{ try{ await rpc("fx_ext_yjob_act",{p_data:Object.assign({id},p)}); toast(msg); yjJob(id,done); done&&done(); }catch(e){ toast(yjErr(e),true); } };
+  const F=$("#yjf");
+  $("#yja")&&($("#yja").onclick=e=>{ const b=e.target.closest("[data-a]"); if(!b) return; $("#yja").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); const a=b.dataset.a;
+    if(a==="send") F.innerHTML=`<div class="ex-frm"><label>كجم<input id="yk" type="number" step="0.1" value="${Math.max(0,(+j.qty)-(+s.sent||0))}"></label><label>ملاحظة<input id="yn"></label><button class="btn primary" id="yg">اصرف من المخزن</button></div><div class="ex-note">الغزل بيتخصم من لوط ${esc(j.src_lot)} في المخزن ويتسجل «عند ${esc(j.cname||"المقاول")}».</div>`;
+    else if(a==="recv") F.innerHTML=`<div class="ex-frm"><label>كجم ${j.kind==="dye"?"مصبوغ":"مزوي"} رجع<input id="yk" type="number" step="0.1"></label><label>اتشغل من الخام (اختياري)<input id="yu" type="number" step="0.1" placeholder="بيتحسب من الهالك"></label><label>ملاحظة<input id="yn"></label><button class="btn primary" id="yg">استلم للمخزن</button></div><div class="ex-note">بيدخل مخزن الغزل${j.kind==="dye"?" المصبوغ":""} صنف ${yjCode(j.out_item)} لوط <b dir="ltr">${esc(j.out_lot)}</b>. لو ما كتبتش «اتشغل من الخام» بيتحسب = المستلم ÷ (١ − ${fmt2(j.loss_pct)}%).</div>`;
+    else if(a==="back") F.innerHTML=`<div class="ex-frm"><label>كجم خام رجع<input id="yk" type="number" step="0.1" value="${Math.max(0,+s.at_con||0)}"></label><label>ملاحظة<input id="yn"></label><button class="btn primary" id="yg">رجّع للمخزن</button></div>`;
+    else if(a==="due") F.innerHTML=`<div class="ex-frm"><label>الميعاد الجديد<input id="yd" type="date" value="${esc(j.due||"")}"></label><button class="btn primary" id="yg">احفظ</button></div>`;
+    else if(a==="close") F.innerHTML=`<div class="ex-rec warn">${+s.at_con>0.5?`لسه عند المقاول <b class="num">${fmt2(s.at_con)}</b> كجم خام. لو هيرجع اعمل «رجوع غزل خام» الأول، غير كده هيتحسب هالك عند القفل.`:"كل الغزل اتحاسب عليه."}</div><div class="ex-frm"><label>ملاحظة<input id="yn"></label><button class="btn primary" id="yg">اقفل الأمر</button></div>`;
+    else if(a==="cancel") F.innerHTML=`<div class="ex-frm"><label>السبب<input id="yn"></label><button class="btn danger" id="yg">إلغاء الأمر وفك الحجز</button></div>`;
+    $("#yg").onclick=()=>{ const v=x=>{ const el=$(x); return el?el.value:""; };
+      if(a==="send") act({act:"send",kg:v("#yk"),note:v("#yn")},"اتصرف الغزل للمقاول");
+      else if(a==="recv") act({act:"recv",kg:v("#yk"),used:v("#yu"),note:v("#yn")},"اتسلم ودخل المخزن");
+      else if(a==="back") act({act:"back",kg:v("#yk"),note:v("#yn")},"الغزل رجع المخزن");
+      else if(a==="due") act({act:"due",due:v("#yd")},"اتغير الميعاد");
+      else if(a==="close") act({act:"close",note:v("#yn")},"اتقفل الأمر");
+      else if(a==="cancel") act({act:"cancel",note:v("#yn")},"اتلغى الأمر"); }; });
+}
+async function yjCons(kind,done){
+  sheet(`<div class="state">بيحمّل…</div>`); let o; try{ o=await rpc("fx_ext_yjob_opts",{p_kind:kind,p_q:"~~لا يوجد~~"}); }catch(e){ sheet(`<div class="msg err">${esc(yjErr(e))}</div>`); return; }
+  const C=o.contractors||[]; const KN={knit:"نسيج",twist:"زوي",dye:"صباغة غزل"};
+  sheet(`<h3 style="margin:0 0 4px">المقاولين وشغلهم</h3><div class="ex-note">علّم كل مقاول بيعمل إيه. المقاول اللي بيعمل ${yjKn(kind)} بيظهر الأول في أمر ${yjKn(kind)}. لإضافة مقاول جديد: «نسيج خارجي» ← «المقاولين».</div>
+   <div class="ex-tb"><table><tr><th>المقاول</th>${Object.values(KN).map(n=>`<th>${n}</th>`).join("")}</tr>${C.map(c=>`<tr><td>${esc(c.name)}</td>${Object.keys(KN).map(k=>`<td><input type="checkbox" data-cc="${esc(c.code)}" data-ck="${k}" ${(c.kinds||[]).includes(k)?"checked":""}></td>`).join("")}</tr>`).join("")}</table></div>`);
+  $("#sheet").querySelectorAll("[data-cc]").forEach(x=>x.onchange=async()=>{ const code=x.dataset.cc, ks=[...$("#sheet").querySelectorAll(`[data-cc="${CSS.escape(code)}"]`)].filter(y=>y.checked).map(y=>y.dataset.ck);
+    if(!ks.length){ x.checked=true; return toast("لازم يبقى بيعمل حاجة واحدة على الأقل",true); }
+    try{ await rpc("fx_ext_con_kinds",{p_code:code,p_kinds:ks}); toast("اتحفظ"); done&&done(); }catch(e){ x.checked=!x.checked; toast(yjErr(e),true); } }); }
+
 function viewExt(){
   navRecord(); extCss(); const v=$("#view"), t=S.extTab||"board";
   const T=[["board","أوامر بره"],["decide","داخلي ولا خارجي؟"],["cons","المقاولين"],["tables","الأسعار والسماح"],["report","التقرير الشهري"]];
-  v.innerHTML=header("التشغيل الخارجي",refreshBtn())+`<div class="sub">مخطط التشغيل الخارجي بيخطط ويتابع ويراقب الجودة عند المقاولين، بنفس معايير الإنتاج الداخلي.</div>
-   <div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-xt="${k}">${l}</button>`).join("")}</div><div id="exb"><div class="state">بيحمّل…</div></div>`;
+  const XK=SIM?(S.extK||"knit"):"knit";
+  const kt=SIM?`<div class="qd-tabs ex-tabs ex-kinds">${EXT_KINDS.map(([k,l])=>`<button class="${XK===k?"on":""}" data-xk="${k}">${l}</button>`).join("")}</div>`:"";
+  v.innerHTML=header("التشغيل الخارجي",refreshBtn())+`<div class="sub">${SIM?"تبع تخطيط الخام: نسيج خارجي وزوي غزل وصباغة غزل عند المقاولين، بنفس معايير الشغل الداخلي.":"مخطط التشغيل الخارجي بيخطط ويتابع ويراقب الجودة عند المقاولين، بنفس معايير الإنتاج الداخلي."}</div>
+   ${kt}${XK==="knit"?`<div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-xt="${k}">${l}</button>`).join("")}</div>`:""}<div id="exb"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.extT=null; viewExt(); };
+  v.querySelectorAll("[data-xk]").forEach(b=>b.onclick=()=>{ S.extK=b.dataset.xk; viewExt(); });
   v.querySelectorAll("[data-xt]").forEach(b=>b.onclick=()=>{ S.extTab=b.dataset.xt; viewExt(); });
+  if(XK!=="knit") return extYView($("#exb"),XK);
   ({board:extBoard,decide:extDecide,cons:extCons,tables:extTabs,report:extReport}[t]||extBoard)($("#exb"));
 }
 
