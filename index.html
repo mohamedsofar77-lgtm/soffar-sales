@@ -1161,6 +1161,23 @@ input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:defaul
 .ntfst span.on{background:#EAF3DE;color:#27500A;border-color:#97C459}.ntfst span.w{background:#FAEEDA;color:#633806;border-color:#EF9F27}
 .ntflv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ntflv button{background:var(--nc);color:#fff;border:2px solid transparent;border-radius:10px;padding:8px;text-align:start;font:inherit;cursor:pointer;opacity:.82}
 .ntflv button b{display:block;font-size:.95rem}.ntflv button small{font-size:.74rem;opacity:.92}.ntflv button[aria-pressed="true"]{opacity:1;border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
+#ntffab{position:fixed;inset-inline-end:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9990;width:70px;height:70px;border-radius:50%;border:3px solid #fff;background:var(--nc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 5px color-mix(in srgb,var(--nc) 35%,transparent),0 0 24px 8px color-mix(in srgb,var(--nc) 55%,transparent);animation:ntfsh 1.8s infinite}
+#ntffab.urg{animation:ntfsh 1.6s infinite,ntfgl 1.2s infinite}#ntffab .bi{font-size:32px;line-height:1}
+#ntffab .n{position:absolute;top:-6px;inset-inline-start:-6px;background:#fff;color:var(--nc);border-radius:13px;min-width:26px;height:26px;padding:0 5px;font-size:.85rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#ntffab .lb{position:absolute;top:calc(100% + 4px);white-space:nowrap;font-size:.72rem;font-weight:700;background:var(--nc);color:#fff;border-radius:999px;padding:1px 8px}
+@keyframes ntfgl{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--nc) 15%,transparent),0 0 36px 12px color-mix(in srgb,var(--nc) 70%,transparent)}}
+@media (prefers-reduced-motion:reduce){#ntffab,#ntffab.urg{animation:none}}
+.ntfsh h2{display:flex;align-items:baseline;gap:6px;margin:0 0 10px}.ntfsh h2 small{font-size:.8rem;color:var(--muted);font-weight:400}
+.ntfcnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.ntfcnt div{border-radius:12px;padding:10px;text-align:center}.ntfcnt b{display:block;font-size:1.6rem;line-height:1.1}.ntfcnt small{font-size:.78rem;font-weight:700}
+.ntfcnt .u{background:#FCEBEB;color:#791F1F}.ntfcnt .a{background:#FAEEDA;color:#633806}.ntfcnt .m{background:#E6F1FB;color:#0C447C}
+body:has(.sheet-bg) #ntffab{display:none}
+:root[data-theme="dark"] .ntfcnt .u{background:#501313;color:#F7C1C1}:root[data-theme="dark"] .ntfcnt .a{background:#412402;color:#FAC775}:root[data-theme="dark"] .ntfcnt .m{background:#042C53;color:#B5D4F4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ntfcnt .u{background:#501313;color:#F7C1C1}:root:not([data-theme="light"]) .ntfcnt .a{background:#412402;color:#FAC775}:root:not([data-theme="light"]) .ntfcnt .m{background:#042C53;color:#B5D4F4}}
+.ntftabs{display:flex;gap:6px;margin-bottom:10px}.ntftabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px;font:inherit;font-weight:700;cursor:pointer}.ntftabs button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.ntfc{background:var(--card);border:1px solid var(--line);border-inline-start:7px solid var(--nc);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
+.ntfc b{font-size:1.08rem}.ntfc span{font-size:.95rem}.ntfc small{color:var(--muted);font-size:.8rem}
+.ntfbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.ntfbar i{display:block;height:100%;background:#E24B4A}
+.ntfcb{display:flex;gap:6px;margin-top:6px}.ntfcb button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.ntfcb button.p{background:var(--nc);border-color:var(--nc);color:#fff}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1218,7 +1235,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261218204854";
+const APP_VERSION = "20261218205229";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -5551,7 +5568,7 @@ function bindHeader(){
   const nb=$("#navb"), nf=$("#navf"); if(nb) nb.onclick=()=>navGo(-1); if(nf) nf.onclick=()=>navGo(1);
   const b=$("#logout"); if(b) b.onclick=async()=>{ if(S.me&&S.me.openTraining){ S.me=null; S.stock=null; return renderLogin("ده وضع التدريب المفتوح. افتح التطبيق تاني وهيدخلك على طول، أو ادخل برابط قسمك."); } if(SESS&&!KEY){ try{ await rpc("fx_wk_logout",{p_token:SESS}); }catch(e){} sessSet(""); try{ localStorage.removeItem(AS_STORE); }catch(e){} location.replace(location.pathname); return; }
     if(KEY){ try{ localStorage.removeItem("soffar_key"); }catch(e){} S.me=null; S.stock=null; location.hash=""; return renderLogin("خرجت. افتح رابط الدخول تاني عشان تدخل."); } await sb.auth.signOut(); S.stock=null; renderLogin(); };
-  document.querySelectorAll("[data-bell]").forEach(x=>x.onclick=()=>goTab("inbox"));
+  document.querySelectorAll("[data-bell]").forEach(x=>x.onclick=()=>SIM?ntfSheet():goTab("inbox"));
   document.querySelectorAll("[data-fb]").forEach(x=>x.onclick=()=>openFeedback());
   document.querySelectorAll("[data-go-guide]").forEach(x=>x.onclick=()=>goTab("guide"));
   document.querySelectorAll("[data-go-fix]").forEach(x=>x.onclick=()=>goTab("fix"));
@@ -13374,7 +13391,7 @@ function ntfBanner(n){ const P=NP[n.prio]||NP.msg, w=ntfBox(); if(NTF.hid[n.id]|
   w.prepend(el); while(w.children.length>3) w.lastChild.remove();
   if(!["urgent","action"].includes(n.prio)) setTimeout(()=>{ NTF.hid[n.id]=1; el.remove(); },10000); ntfEdge(); }
 function ntfEdge(){ let e=document.getElementById("ntfedge"); const on=!!document.querySelector("#ntfb .ntfb.urg"); if(!e){ e=document.createElement("div"); e.id="ntfedge"; document.body.appendChild(e); } e.hidden=!on; }
-function ntfBell(){ const p=NTF.pend, u=p.some(n=>n.prio==="urgent"); document.querySelectorAll("[data-bell]").forEach(b=>{ b.classList.toggle("bell-hot",p.length>0); b.classList.toggle("bell-urg",u); }); }
+function ntfBell(){ const p=NTF.pend, u=p.some(n=>n.prio==="urgent"); ntfFab(); document.querySelectorAll("[data-bell]").forEach(b=>{ b.classList.toggle("bell-hot",p.length>0); b.classList.toggle("bell-urg",u); }); }
 async function ntfTick(){ if(!S.me) return; let d; try{ d=await rpc("fx_notif_tick",{p_after:NTF.max||0}); }catch(e){ return; } if(!d) return;
   const first=!NTF.max; NTF.max=Math.max(NTF.max||0,+d.max||0); NTF.pend=d.pend||[]; ntfBell(); ntfEnableBar();
   const items=first?NTF.pend.filter(n=>n.prio==="urgent").slice(0,3):(d.items||[]);
@@ -13398,6 +13415,32 @@ async function drawNtfTab(box){
     return; }
   box.innerHTML=`<div class="state">بيحمّل…</div>`; let L; try{ L=await rpc("fx_notif_sent"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   box.innerHTML=(L||[]).length?L.map(n=>{ const C=NP[n.prio]||NP.msg; return `<div class="ntfi" style="--nc:${C.c}"><div class="grow"><b>${C.ic} ${esc(n.title)} ← ${esc(n.dept_name||"")}</b>${n.body?`<span>${esc(n.body)}</span>`:""}${ntfStates(n)}</div></div>`; }).join(""):`<div class="state"><strong>مبعتش حاجة الأسبوع ده</strong><span>اللي بتبعته لأقسام تانية هيظهر هنا بحالته: وصل، اتقرا، استلمه مين، اتنفذ.</span></div>`; }
+function ntfFab(){ let f=document.getElementById("ntffab"); const P=NTF.pend; if(!SIM||!S.me||!P.length){ if(f) f.hidden=true; return; }
+  if(!f){ f=document.createElement("button"); f.id="ntffab"; f.type="button"; f.setAttribute("aria-label","صندوق التنبيهات"); f.onclick=()=>ntfSheet(); document.body.appendChild(f); }
+  const u=P.filter(n=>n.prio==="urgent").length, a=P.length-u, top=u?"urgent":"action";
+  f.hidden=false; f.style.setProperty("--nc",NP[top].c); f.classList.toggle("urg",u>0);
+  f.innerHTML=`<span class="bi">🔔</span><span class="n">${P.length>99?"99+":P.length}</span><span class="lb">${[u?`${u} عاجل`:"",a?`${a} إجراء`:""].filter(Boolean).join(" · ")}</span>`; }
+async function ntfSheet(tab){ NTF.st=tab||NTF.st||"pend";
+  sheet(`<div class="ntfsh"><h2>🔔 صندوق التنبيهات <small>· ${esc(S.me.department_name||"")}</small></h2><div class="ntfcnt" id="ntfcnt"></div>
+    <div class="ntftabs" id="ntftabs"><button type="button" data-t="pend">مستني استلامي</button><button type="button" data-t="sent">اللي بعته · الحالة</button></div>
+    <div id="ntfsl"></div><button class="btn grow" id="ntfall" style="margin-top:8px">كل التنبيهات والتحويلات</button></div>`);
+  $("#ntfall").onclick=()=>{ closeSheet(); goTab("inbox"); };
+  $("#ntftabs").onclick=e=>{ const b=e.target.closest("[data-t]"); if(!b) return; NTF.st=b.dataset.t; ntfSheetDraw(); };
+  ntfSheetDraw(); }
+async function ntfSheetDraw(){ const L=$("#ntfsl"); if(!L) return; const P=NTF.pend, u=P.filter(n=>n.prio==="urgent").length;
+  $("#ntftabs").querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===NTF.st));
+  let sent=NTF.sentC; const cnt=()=>{ $("#ntfcnt").innerHTML=`<div class="u"><b>${u}</b><small>🚨 عاجل</small></div><div class="a"><b>${P.length-u}</b><small>📋 إجراء</small></div><div class="m"><b>${sent==null?"…":sent}</b><small>📤 بعته ومستني</small></div>`; }; cnt();
+  if(NTF.st==="pend"){ L.innerHTML=P.length?P.map(n=>{ const C=NP[n.prio]||NP.msg, lf=ntfLeft(n);
+      return `<div class="ntfc" style="--nc:${C.c}" data-ni="${n.id}"><b>${C.ic} ${esc(n.title)}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<small>${esc(n.from_name||"النظام")}${n.from_by?` (${esc(n.from_by)})`:""} · من ${ntfAge(n)} د${lf!=null?` · ⏱ باقي ${lf} د على التصعيد`:n.escalated_at?" · ⏫ اتصعّد":""}${n.seen_by?` · اتقرا: ${esc(n.seen_by)}`:""}</small>${lf!=null?`<div class="ntfbar"><i style="width:${Math.min(100,ntfAge(n)*10)}%"></i></div>`:""}
+        <div class="ntfcb"><button type="button" class="p" data-nx="ack">✋ استلمت</button><button type="button" data-nx="done">🏁 اتنفذ</button>${n.link_kind?`<button type="button" data-nx="open">افتح</button>`:""}</div></div>`; }).join(""):`<div class="state"><strong>مفيش حاجة مستنية استلامك 👌</strong></div>`;
+  } else { L.innerHTML=`<div class="state">بيحمّل…</div>`; }
+  try{ const S2=await rpc("fx_notif_sent"); NTF.sentC=(S2||[]).filter(n=>["urgent","action"].includes(n.prio)&&!n.ack_at).length; sent=NTF.sentC; cnt();
+    if(NTF.st==="sent") L.innerHTML=(S2||[]).length?S2.map(n=>{ const C=NP[n.prio]||NP.msg; return `<div class="ntfc" style="--nc:${C.c}"><b>${C.ic} ${esc(n.title)} ← ${esc(n.dept_name||"")}</b>${n.body?`<span>${esc(n.body)}</span>`:""}${ntfStates(n)}</div>`; }).join(""):`<div class="state"><strong>مبعتش حاجة الأسبوع ده</strong></div>`;
+  }catch(e){ if(NTF.st==="sent") L.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; }
+  L.onclick=async e=>{ const b=e.target.closest("[data-nx]"); if(!b) return; const id=+b.closest("[data-ni]").dataset.ni, n=NTF.pend.find(x=>x.id===id); busyBtn(b,true);
+    try{ await rpc("fx_notif_act",{p_id:id,p_act:b.dataset.nx==="open"?"seen":b.dataset.nx}); }catch(er){ busyBtn(b,false); toast(errText(er),true); return; }
+    if(b.dataset.nx==="open"){ closeSheet(); if(n) openLink(n.link_kind,n.link_id); return; }
+    NTF.hid[id]=1; const bn=document.querySelector(`#ntfb [data-nb="${id}"]`); if(bn) bn.remove(); ntfEdge(); toast(b.dataset.nx==="done"?"🏁 اتسجل إنه اتنفذ":"✋ اتسجل إنك استلمت"); await ntfTick(); ntfSheetDraw(); }; }
 async function viewInbox(){
   if(!S._ntfTab){ S._ntfTab=1; if(NTF.pend.length) S.inTab="pend"; }
   const v=$("#view");
