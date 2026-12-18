@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261218053820";
+const APP_VERSION = "20261218071815";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -5470,7 +5470,7 @@ async function viewFix(){
     if(k==="yrecode"){ S.yTab="recode"; return goTab("yarn"); } if(k==="dyegaps"){ S.dTab="orders"; S.dF="miss"; S.dDh=""; return goTab("dye"); } if(k==="specs"){ S.bTab="specs"; return goTab("basics"); } if(k==="yarn"){ S.yTab="stock"; } if(k==="ar") S.arCust=null; goTab(k); };
 }
 /* ============ simulation copy ============ */
-function simAllowed(){ return !!(S.me && (SIM || TECH_APP || S.me.owner || S.me.role==="admin")); }
+function simAllowed(){ return !!(S.me && (SIM || TECH_APP || S.me.owner || S.me.role==="admin" || (S.me.perms&&S.me.perms.sys))); } /* كود 1 (محمود العتريس · مدير النظام) يقدر يفتح المحاكاة */
 function simBar(){ if(TECH_APP) return `<div class="simbar" role="note"><span class="t"><b>محاكاة سنة شغل المكتب الفني</b> · ديسمبر ٢٠٢٥ – نوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على الشغل الحقيقي</span><span class="acts"><button type="button" data-simexit>رجوع للشغل الحقيقي</button></span></div>`;
   return `<div class="simbar" role="note"><span class="t"><b>نسخة المحاكاة</b> · سنة تشغيل من ديسمبر ٢٠٢٥ لنوفمبر ٢٠٢٦ · أي حاجة تعملها هنا مش بتأثر على النسخة الأصلية</span><span class="acts"><button type="button" class="admpill" id="admpill" ${(S.adm&&S.adm.waiting)?"":"hidden"}>🔐 طلبات دخول <b>${(S.adm&&S.adm.waiting)||0}</b></button><button type="button" data-simgo>ملاحظات التجويد</button><button type="button" data-simexit>رجوع للأصلية</button></span></div>`; }
 function simEnter(){ sheet(`<div class="sheet-h"><h3>نسخة المحاكاة</h3></div><div class="stack">
