@@ -1196,7 +1196,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261218071815";
+const APP_VERSION = "20261218071929";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1254,7 +1254,7 @@ const errClean = raw => { let m=String(raw||""); try{ const j=JSON.parse(m); if(
   m=m.replace(/\\n/g,"\n").replace(/\\"/g,'"');
   const x=m.match(/ERROR:\s*(?:[A-Z0-9]{5}:\s*)?([\s\S]*?)(?:\n|CONTEXT:|DETAIL:|HINT:|"\s*}|$)/); if(x&&x[1].trim()) m=x[1].trim();
   return m.replace(/^Failed to run sql query:?\s*/i,"").trim(); };
-const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); if(/need_request/.test(raw)) return "الصرف للخارج (بيع أو مصبغة أو مقاول) لازم يبقى بطلب صرف معتمد: اعمله من «طلبات الصرف»"; { const pm=/perm_denied:(\w+)/.exec(raw); if(pm&&pm[1]==="st") return "المخزن ده مش من المخازن اللي ليك صلاحية عليها. اطلب من رئيس القسم يديك صلاحية على المخزن."; if(pm) return `معندكش صلاحية «${(PERM_ACTS.find(x=>x[0]===pm[1])||[0,"الإجراء ده"])[1]}» هنا. اطلب من رئيس القسم أو الموارد البشرية يديهالك.`; } let m = errClean(raw);
+const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); if(/use_sales_order/.test(raw)) return "طلب التشغيل للعميل بيتعمل من «أمر بيع جديد» بس"; if(/need_request/.test(raw)) return "الصرف للخارج (بيع أو مصبغة أو مقاول) لازم يبقى بطلب صرف معتمد: اعمله من «طلبات الصرف»"; { const pm=/perm_denied:(\w+)/.exec(raw); if(pm&&pm[1]==="st") return "المخزن ده مش من المخازن اللي ليك صلاحية عليها. اطلب من رئيس القسم يديك صلاحية على المخزن."; if(pm) return `معندكش صلاحية «${(PERM_ACTS.find(x=>x[0]===pm[1])||[0,"الإجراء ده"])[1]}» هنا. اطلب من رئيس القسم أو الموارد البشرية يديهالك.`; } let m = errClean(raw);
   if (/[\u0600-\u06FF]/.test(m) && !/[{}]|ERROR|SQL/i.test(m)) { for (const k in ERR_AR) if (m===k) return ERR_AR[k]; return m; }
   if (/duplicate key|violates|syntax error|does not exist|invalid input|permission denied|HttpException|function .*\(/i.test(m) && !Object.keys(ERR_AR).some(k=>m.includes(k))) return "الحفظ ما اتمّش بسبب مشكلة في البيانات. جرب تاني، ولو اتكررت ابعت صورة الشاشة للإدارة.";
   if (S.me && S.me.preview && /not_allowed|preview_only/.test(m)) return "دي نسخة مراجعة وتدريب، الحفظ مقفول فيها. تقدر تجرب الشاشات براحتك."; for (const k in ERR_AR) if (m.includes(k)) return ERR_AR[k]; if (/Failed to fetch|NetworkError/i.test(m)) return "مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني."; if (/JWT|expired/i.test(m)) return "الجلسة خلصت. اخرج وادخل تاني."; return m || "حصلت مشكلة. جرب تاني."; };
@@ -1570,7 +1570,7 @@ function allSections(role){
   /* each department sees its own part; management, the factory manager, review and training see them all */
   const dp=S.me.department||"", ALLD=role==="admin"||role==="viewer"||["management","factory_manager","training","review"].includes(dp)||!dp;
   const sees=(...d)=>ALLD||d.includes(dp);
-  if(canSell&&dp!=="production") L.push(["new","طلب تشغيل جديد",ICONS.new,"المبيعات"]);
+  /* «طلب تشغيل» اتشال من المبيعات 18/12: المبيعات بتطلب تشغيل من أمر البيع بس (بيعدي على الاعتماد والتسعير والتكاليف) */
   if(S.me.sales_manager&&!sees("planning")) L.push(["holds","أوامر شغل لم تُستكمل",ICONS.wo,"المبيعات"]);
   if(sees("planning")) L.push(["woboard","لوحة كروت أوامر الشغل",ICONS.grid,"التخطيط الخام"]);
   if(dp==="planning"&&!sees("production")) L.push(["yarnm","إقفال لوطات الغزل (اعتماد)",ICONS.yarn,"التخطيط الخام"]);
@@ -1615,7 +1615,7 @@ function allSections(role){
 /* ===== نسخة المحاكاة: الأقسام بالترتيب، لكل قسم لون ومسار خطوات ===== */
 const DEPTS=[
  {id:"sales",n:"المبيعات",c:"#185FA5",t:"#E6F1FB",d:"#0C447C",lead:"من طلب العميل لحد الحجز والتحصيل",
-  steps:[...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل أو خام لأوامر البيع"]]:[]),["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["new","طلب تشغيل","لو المخزن مش مكفي: اطلب تشغيل من التخطيط"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["splan","طلبياتي فين","كل طلبية عميل في أنهي مرحلة"],["sell","أولويات البيع","المخزون الحر اللي يتباع الأول"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"],["studio","استوديو تصميم الألوان","تصميمات سترايب للعرض على العميل"]],
+  steps:[...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل أو خام لأوامر البيع"]]:[]),["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["splan","طلبياتي فين","كل طلبية عميل في أنهي مرحلة"],["sell","أولويات البيع","المخزون الحر اللي يتباع الأول"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"],["studio","استوديو تصميم الألوان","تصميمات سترايب للعرض على العميل"]],
   tip:"قبل أي طلب تشغيل جديد ابحث في المخزن والحجوزات: الأرخص إنك تبيع من الموجود."},
  {id:"rawp",n:"التخطيط الخام",c:"#534AB7",t:"#EEEDFE",d:"#3C3489",lead:"من الطلب لحد ما الأمر يتحط على ماكينة بلوط غزل",
   steps:[...(SIM?[["flat","مصنع الياقات والأساور","أوامر الياقات والأساور: الخطة وطلب صرف الغزل"]]:[]),...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل للنسيج الخارجي والزوي والصباغة"]]:[]),["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["soop","رأي التخطيط في الطلبيات","طلبيات محتاجة إنتاج جديد مستنية رأيك","soop"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["atqc","في الجودة","اللي سلّمته للجودة ولسه في الفحص"],["rawstock","أرصدة الخام","مخزن الخام بالصنف واللون"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"],["studio","استوديو تصميم الألوان","تصميمات سترايب من ألوان المخزن مع Claude"]],
@@ -1808,7 +1808,7 @@ async function supplierCards(box){
 /* دورة كل قسم (شجرة مصغرة) ونصايحه حسب المهام */
 const DEPT_FLOW={
  sales:{main:[["البحث","b","find"],["أمر بيع","b","order"],["اعتماد المدير","o","sorders"],["التكاليف","k","sorders"],["التسعير","p","sorders"],["حجز أو تشغيل","b","res"],["تسليم","g","sorders"],["فاتورة","g","ar"]],
-  br:[["لو المخزن مش مكفي",[["طلب تشغيل","p","new"],["التخطيط الخام","p","sec_rawp"]]],["لو العميل لسه ماأكدش الباقي",[["باقي معلّق","o","holds"],["قرار مع التخطيط","o","holds"]]]],
+  br:[["لو المخزن مش مكفي",[["أمر بيع جديد","p","order"],["التخطيط الخام","p","sec_rawp"]]],["لو العميل لسه ماأكدش الباقي",[["باقي معلّق","o","holds"],["قرار مع التخطيط","o","holds"]]]],
   tips:[["قبل الطلب","#185FA5",["<b>ابحث في المخزن والحجوزات الأول</b>: البيع من الموجود هو الأرخص","استخدم <b>البحث بالصورة</b> لعينة العميل"]],
         ["أمر البيع","#BA7517",["<b>المواصفة (الإصدار)</b> لازم تتحدد قبل الاعتماد","حط <b>ميعاد تسليم واقعي</b> يشمل الصباغة"]],
         ["الحجوزات","#534AB7",["الحجز ليه مدة: <b>سلّم أو مدّه</b> قبل ما ينتهي","الحجز من غير تسليم <b>بيقفل بضاعة</b> عن عملاء تانيين"]],
@@ -8805,7 +8805,7 @@ async function viewStock(){
     const cr=e.target.closest(".c[data-i]"); if(cr){ openStockDetail(S.stock.rows[+cr.dataset.i]); return; }
     const h=e.target.closest("[data-openmat]"); if(h&&!S.f.mat){ goInto(()=>{S.f.mat=h.dataset.openmat; S.f.fam=(S.cat.mats[h.dataset.openmat]||{}).fam||"";}); return; }
     if(h&&S.f.mat){ S.f.spec = S.f.spec===h.dataset.spec?"":h.dataset.spec; S.f.limit=40; drawStock(); window.scrollTo({top:0,behavior:"smooth"}); } };
-  $("#canmake").onclick=e=>{ const mk=e.target.closest("[data-make]"); if(mk){ S.newPre={spec:mk.dataset.make, wh:S.f.wh==="finished"?"finished":"greige"}; goTab("new"); return; }
+  $("#canmake").onclick=e=>{ const mk=e.target.closest("[data-make]"); if(mk){ toast("التشغيل للعميل بيتطلب من «أمر بيع جديد»"); goTab("order"); return; }
     const mc=e.target.closest("[data-matc]"); if(mc){ goInto(()=>{S.f.mat=mc.dataset.matc;}); } };
   $("#shr").onclick=()=>{ const rows=(S.lastIdx||[]).map(i=>S.stock.rows[i]); if(!rows.some(r=>r.free&&r.av>=0.5)) return toast("مفيش متاح في الفلتر ده",true);
     shareSheet("شارك المتاح", shareText(rows.slice(0,300), S.f.mat?`${rows[0].sname} (${S.f.mat})`:(S.f.fam||"الرصيد المتاح"))); };
@@ -10155,8 +10155,8 @@ async function openReserve(r){
     if(q>avail+0.001){
       const short=+(q-avail).toFixed(2);
       m.innerHTML=`<div class="split"><div class="msg err">الكمية أكبر من المتاح. المتاح <span class="num">${fmt2(avail)}</span> والناقص <span class="num">${fmt2(short)}</span> كجم.</div>
-        ${avail>=0.5?`<button class="btn primary" id="opt1">احجز المتاح واطلب تشغيل الناقص</button>`:""}
-        <button class="btn" id="opt2">اطلب تشغيل الكمية كلها (<span class="num">${fmt2(q)}</span> كجم)</button></div>`;
+        ${avail>=0.5?`<button class="btn primary" id="opt1">احجز المتاح بس (<span class="num">${fmt2(avail)}</span> كجم)</button>`:""}
+        <div class="ex-note">الناقص بيتطلب تشغيله من «أمر بيع جديد» عشان يعدّي على الاعتماد والتسعير والتكاليف.</div><button class="btn" id="opt2">افتح أمر بيع جديد</button></div>`;
       const run=async(resQty, woQty)=>{
         m.querySelectorAll("button").forEach(b=>b.disabled=true);
         try{
@@ -10164,13 +10164,14 @@ async function openReserve(r){
           if(resQty>0){ const x=await rpc("fx_reserve",{p_customer:cust.code,p_warehouse:r.w==="g"?"greige":"finished",p_spec:r.spec,p_ckey:r.ck,p_qty:resQty,p_tolerance:tol,p_note:note});
             if(!x.ok){ m.innerHTML=`<div class="msg err">المتاح اتغير وبقى <span class="num">${fmt2(x.available)}</span> كجم. حدّث وجرب تاني.</div>`; return; } resId=x.id;
             if(rip.get().length) await uploadImages("reservation",resId,rip.get(),"ديزاين"); }
+          if(!(woQty>0)){ rememberCustomer(cust.code); done(`اتحجز <span class="num">${fmt2(resQty)}</span> كجم لـ ${esc(cust.name)}. الناقص اطلبه من «أمر بيع جديد».`); return; }
           const w=await rpc("fx_request_production",{p_customer:cust.code,p_spec:r.spec,p_color:r.cn,p_qty:woQty,p_warehouse_target:r.w==="g"?"greige":"finished",p_note:note,p_reservation_id:resId});
           if(rip.get().length) await uploadImages("wo",w.id,rip.get(),"ديزاين"); rememberCustomer(cust.code);
           done(`${resQty>0?`اتحجز <span class="num">${fmt2(resQty)}</span> كجم، و`:""}اتعمل طلب تشغيل <span class="num">${esc(w.wo_no)}</span> بـ <span class="num">${fmt2(woQty)}</span> كجم لـ ${esc(cust.name)}.`);
         }catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; }
       };
-      if($("#opt1")) $("#opt1").onclick=()=>run(+avail.toFixed(2), short);
-      $("#opt2").onclick=()=>run(0, q);
+      if($("#opt1")) $("#opt1").onclick=()=>run(+avail.toFixed(2), 0);
+      $("#opt2").onclick=()=>{ closeAllSheets(); goTab("order"); };
       return;
     }
     $("#rgo").disabled=true;
@@ -10210,6 +10211,7 @@ async function stockAddSheet(after){
 }
 /* ============ new production request ============ */
 async function viewNew(){
+ if(S.me&&S.me.role==="sales"&&!S.me.owner){ toast("طلب التشغيل للعميل بقى من «أمر بيع جديد»"); return goTab("order"); }
   const v=$("#view"); v.innerHTML=header("طلب جديد")+`<div class="card pad stack" id="nf"><div class="state">بيحمّل الأصناف والعملاء…</div></div>`; bindHeader();
   try{ await Promise.all([ensureCustomers(), ensureSpecs()]); }catch(e){ $("#nf").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   let cust=null, spec=null;
