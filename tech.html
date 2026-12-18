@@ -1218,7 +1218,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261218190738";
+const APP_VERSION = "20261218204854";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -13353,8 +13353,8 @@ function ntfAudio(){ if(!NTF.ac){ try{ NTF.ac=new (window.AudioContext||window.w
 const NTONES={urgent:[[1320,.14],[0,.05],[990,.14],[0,.05],[1320,.14],[0,.05],[990,.14],[0,.05],[1320,.14],[0,.05],[990,.24]],action:[[880,.25],[660,.38],[0,.18],[880,.25],[660,.38]],msg:[[1046,.18],[1318,.4]],info:[[660,.2,.09]]};
 function ntfRing(p){ const ac=ntfAudio(); if(ac){ let t=ac.currentTime+.02; (NTONES[p]||NTONES.msg).forEach(([f,d,g])=>{ if(f){ const o=ac.createOscillator(), gn=ac.createGain(); o.type="sine"; o.frequency.value=f; gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(g||.28,t+.012); gn.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t+d+.03); } t+=d; }); }
   try{ const v=NP[p]&&NP[p].v; if(v&&navigator.vibrate) navigator.vibrate(v); }catch(e){} }
-document.addEventListener("pointerdown",()=>{ if(SIM&&ntfOn()) ntfAudio(); },{capture:true,passive:true});
-function ntfEnableBar(){ let b=document.getElementById("ntfen"); if(!SIM||ntfOn()||!S.me){ if(b) b.remove(); return; }
+document.addEventListener("pointerdown",()=>{ if(ntfOn()) ntfAudio(); },{capture:true,passive:true});
+function ntfEnableBar(){ let b=document.getElementById("ntfen"); if(ntfOn()||!S.me){ if(b) b.remove(); return; }
   if(!b){ b=document.createElement("div"); b.id="ntfen"; b.innerHTML=`<span class="ic">🔔</span><div><b>فعّل التنبيهات على الجهاز ده</b><small>عشان الرنة والاهتزاز يشتغلوا لما يوصلك طلب من قسم تاني</small></div><button type="button">فعّل</button>`; document.body.appendChild(b);
     b.querySelector("button").onclick=async()=>{ try{ localStorage.setItem("soffar_ntf","1"); }catch(e){} ntfAudio(); ntfRing("msg");
       try{ if(!IN_CLAUDE()&&"Notification" in window&&Notification.permission==="default") await Notification.requestPermission(); }catch(e){}
@@ -13374,8 +13374,8 @@ function ntfBanner(n){ const P=NP[n.prio]||NP.msg, w=ntfBox(); if(NTF.hid[n.id]|
   w.prepend(el); while(w.children.length>3) w.lastChild.remove();
   if(!["urgent","action"].includes(n.prio)) setTimeout(()=>{ NTF.hid[n.id]=1; el.remove(); },10000); ntfEdge(); }
 function ntfEdge(){ let e=document.getElementById("ntfedge"); const on=!!document.querySelector("#ntfb .ntfb.urg"); if(!e){ e=document.createElement("div"); e.id="ntfedge"; document.body.appendChild(e); } e.hidden=!on; }
-function ntfBell(){ const p=NTF.pend, u=p.some(n=>n.prio==="urgent"); document.querySelectorAll("[data-bell]").forEach(b=>{ b.classList.toggle("bell-hot",SIM&&p.length>0); b.classList.toggle("bell-urg",SIM&&u); }); }
-async function ntfTick(){ if(!SIM||!S.me) return; let d; try{ d=await rpc("fx_notif_tick",{p_after:NTF.max||0}); }catch(e){ return; } if(!d) return;
+function ntfBell(){ const p=NTF.pend, u=p.some(n=>n.prio==="urgent"); document.querySelectorAll("[data-bell]").forEach(b=>{ b.classList.toggle("bell-hot",p.length>0); b.classList.toggle("bell-urg",u); }); }
+async function ntfTick(){ if(!S.me) return; let d; try{ d=await rpc("fx_notif_tick",{p_after:NTF.max||0}); }catch(e){ return; } if(!d) return;
   const first=!NTF.max; NTF.max=Math.max(NTF.max||0,+d.max||0); NTF.pend=d.pend||[]; ntfBell(); ntfEnableBar();
   const items=first?NTF.pend.filter(n=>n.prio==="urgent").slice(0,3):(d.items||[]);
   if(items.length){ const top=["urgent","action","msg","info"].find(p=>items.some(n=>n.prio===p))||"msg"; if(ntfOn()) ntfRing(top);
@@ -13383,7 +13383,7 @@ async function ntfTick(){ if(!SIM||!S.me) return; let d; try{ d=await rpc("fx_no
     try{ if(!first&&!IN_CLAUDE()&&"Notification" in window&&Notification.permission==="granted"&&document.hidden) items.slice(-3).forEach(n=>new Notification(`${(NP[n.prio]||NP.msg).ic} ${n.title}`,{body:n.body||"",tag:"soffar-n"+n.id,requireInteraction:n.prio==="urgent"})); }catch(e){}
     if(!first) pollInbox(true); if(S.tab==="inbox") drawInbox(); } }
 function startNtf(){ if(NTF.timer) return; ntfTick(); NTF.timer=setInterval(()=>{ ntfTick(); },IN_CLAUDE()?20000:8000);
-  NTF.loop=setInterval(()=>{ if(SIM&&ntfOn()&&NTF.pend.some(n=>n.prio==="urgent")) ntfRing("urgent"); },10000);
+  NTF.loop=setInterval(()=>{ if(ntfOn()&&NTF.pend.some(n=>n.prio==="urgent")) ntfRing("urgent"); },10000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ntfTick(); }); }
 const ntfStates=n=>{ const t=x=>x?new Date(x).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}):"";
   return `<div class="ntfst"><span class="on">✓ اتبعت ${t(n.at)}</span><span class="${n.delivered_at?"on":""}">✓✓ وصل${n.delivered_at?" "+t(n.delivered_at):""}</span><span class="${n.seen_at?"on":""}">👁 اتقرا${n.seen_by?" · "+esc(n.seen_by):""}</span><span class="${n.ack_at?"on":["urgent","action"].includes(n.prio)?"w":""}">✋ ${n.ack_at?`استلمه ${esc(n.ack_by||"")} ${t(n.ack_at)}`:"محدش استلم لسه"}</span><span class="${n.done_at?"on":""}">🏁 اتنفذ${n.done_at?" "+t(n.done_at):""}</span></div>${n.escalated_at?`<div class="sub" style="color:#c0392b">⏫ اتصعّد ${t(n.escalated_at)} لأن محدش استلمه في ١٠ دقايق</div>`:""}`; };
@@ -13399,11 +13399,11 @@ async function drawNtfTab(box){
   box.innerHTML=`<div class="state">بيحمّل…</div>`; let L; try{ L=await rpc("fx_notif_sent"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   box.innerHTML=(L||[]).length?L.map(n=>{ const C=NP[n.prio]||NP.msg; return `<div class="ntfi" style="--nc:${C.c}"><div class="grow"><b>${C.ic} ${esc(n.title)} ← ${esc(n.dept_name||"")}</b>${n.body?`<span>${esc(n.body)}</span>`:""}${ntfStates(n)}</div></div>`; }).join(""):`<div class="state"><strong>مبعتش حاجة الأسبوع ده</strong><span>اللي بتبعته لأقسام تانية هيظهر هنا بحالته: وصل، اتقرا، استلمه مين، اتنفذ.</span></div>`; }
 async function viewInbox(){
-  if(SIM&&!S._ntfTab){ S._ntfTab=1; if(NTF.pend.length) S.inTab="pend"; }
+  if(!S._ntfTab){ S._ntfTab=1; if(NTF.pend.length) S.inTab="pend"; }
   const v=$("#view");
   v.innerHTML=header("التنبيهات والتحويلات", refreshBtn())+`
    <div class="row"><button class="btn primary grow" id="newmsg">+ ابعت لقسم</button>${!IN_CLAUDE()&&"Notification" in window&&Notification.permission!=="granted"?`<button class="btn grow" id="notif">فعّل تنبيهات الموبايل</button>`:""}</div>
-   <div class="bsubs" id="insubs">${[...(SIM?[["pend",`مستني استلامي${NTF.pend.length?` (${NTF.pend.length})`:""}`],["sent","اللي بعته · الحالة"]]:[]),["all","الكل"],["to","تحويلات لقسمي"],["from","اللي بعته"],["alerts","التنبيهات"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.inTab===k}">${l}</button>`).join("")}</div>
+   <div class="bsubs" id="insubs">${[...(true?[["pend",`مستني استلامي${NTF.pend.length?` (${NTF.pend.length})`:""}`],["sent","اللي بعته · الحالة"]]:[]),["all","الكل"],["to","تحويلات لقسمي"],["from","اللي بعته"],["alerts","التنبيهات"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.inTab===k}">${l}</button>`).join("")}</div>
    <div class="stack" id="inbox"><div class="state">بيحمّل…</div></div>`;
   bindHeader();
   $("#rf").onclick=async()=>{ busyBtn($("#rf"),true); await pollInbox(true); drawInbox(); busyBtn($("#rf"),false); };
@@ -13414,7 +13414,7 @@ async function viewInbox(){
 }
 function drawInbox(){
   const box=$("#inbox"); if(!box) return;
-  if(SIM&&["pend","sent"].includes(S.inTab)){ drawNtfTab(box); return; }
+  if(["pend","sent"].includes(S.inTab)){ drawNtfTab(box); return; }
   const me=S.me.department, ls=lastSeen();
   const hs=(S.inbox.handoffs||[]).filter(h=>S.inTab==="to"?h.to_dept===me:S.inTab==="from"?h.from_dept===me:S.inTab!=="alerts");
   const ns=(S.inbox.notifications||[]).filter(n=>S.inTab==="all"||S.inTab==="alerts").filter(n=>n.link_kind!=="handoff"||S.inTab==="alerts");
@@ -13522,7 +13522,7 @@ async function openSend(kind, ref, title){
   sheet(`<h2>ابعت لقسم</h2>${title&&kind!=="general"?`<div class="kv"><b>${esc(title)}</b></div>`:""}
    <div><div class="flabel">لمين؟</div><div class="reasons" id="sdept">${opts.map(d=>`<button type="button" data-k="${d.code}" aria-pressed="false">${esc(d.name)}</button>`).join("")}</div></div>
    <label><span>المطلوب</span><textarea id="snote" rows="3" placeholder="مثلاً: العميل عايز يستلم بكرة، جهّزوا الأتواب"></textarea></label>
-   ${SIM?`<div><div class="flabel">مستوى التنبيه</div><div class="ntflv" id="slv">${["urgent","action","msg","info"].map(k=>`<button type="button" data-p="${k}" style="--nc:${NP[k].c}" aria-pressed="${k==="action"}"><b>${NP[k].ic} ${NP[k].l}</b><small>${NP[k].d}</small></button>`).join("")}</div></div>`:""}
+   ${true?`<div><div class="flabel">مستوى التنبيه</div><div class="ntflv" id="slv">${["urgent","action","msg","info"].map(k=>`<button type="button" data-p="${k}" style="--nc:${NP[k].c}" aria-pressed="${k==="action"}"><b>${NP[k].ic} ${NP[k].l}</b><small>${NP[k].d}</small></button>`).join("")}</div></div>`:""}
    <div class="quickmsgs" id="sq">${["جهّزوا للتسليم","محتاجين تاريخ تسليم","راجعوا الكمية","العميل مستعجل","فيه مشكلة في اللون"].map(t=>`<button type="button" class="pill">${t}</button>`).join("")}</div>
    <div id="sm"></div><div class="row"><button class="btn primary grow" id="sgo">ابعت</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
   $("#sdept").onclick=e=>{const b=e.target.closest("button");if(!b)return;to=b.dataset.k;$("#sdept").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
@@ -13531,7 +13531,7 @@ async function openSend(kind, ref, title){
   $("#sgo").onclick=async()=>{ const m=$("#sm"); if(!to) return m.innerHTML=`<div class="msg err">اختار القسم.</div>`; const note=$("#snote").value.trim();
     if(kind==="general"&&!note) return m.innerHTML=`<div class="msg err">اكتب المطلوب.</div>`;
     $("#sgo").disabled=true;
-    try{ await rpc("fx_send",{p_kind:kind,p_ref:ref,p_to_dept:to,p_note:note||null,...(SIM?{p_prio:prio}:{})}); const d=ds.find(x=>x.code===to);
+    try{ await rpc("fx_send",{p_kind:kind,p_ref:ref,p_to_dept:to,p_note:note||null,p_prio:prio}); const d=ds.find(x=>x.code===to);
       const txt=`*${S.me.department_name||"قسم"} ← ${d.name}*\n${title&&kind!=="general"?title+"\n":""}${note}`;
       sheet(`<div class="msg ok">اتبعت لـ ${esc(d.name)} وهيوصلهم تنبيه على التطبيق.</div>${waButtons(d,txt)}<button class="btn" onclick="closeSheet()">تمام</button>`); bindWa();
       pollInbox(true);
