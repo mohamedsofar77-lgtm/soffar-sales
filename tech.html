@@ -1141,6 +1141,26 @@ input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:defaul
 .stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}.stc{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.stc:hover{border-color:#185FA5}.stc-n{font-weight:800;font-size:15px}.stc-w{font-size:12px;opacity:.7}.stc-v{font-size:22px;font-weight:800;margin-top:4px}.stc-v small{font-size:12px;font-weight:400;margin-inline-start:4px}.stc-s{font-size:12px;opacity:.75}.stc-r{font-size:12px;opacity:.85}
 .chn-y{border-top:1px solid rgba(127,127,127,.25);padding-top:8px;margin-top:4px}.chn-t{font-size:13px;margin-bottom:4px}.chn-g{margin:4px 0}.chn-cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.chn-cp{border:1px solid rgba(127,127,127,.45);background:var(--surface);color:var(--ink);border-radius:16px;padding:3px 11px;font-size:13px;cursor:pointer;font-family:inherit}.chn-cp.z{opacity:.7;border-style:dashed}.chn-cp.on{background:#1d6fd8;border-color:#1d6fd8;color:#fff;opacity:1}
 .twg{border:1.5px solid #E8B8CA;border-radius:14px;padding:10px;background:var(--card);display:flex;flex-direction:column;gap:8px}.twg:not(:has(.twq:not([hidden]))){display:none}.twg-l{display:flex;flex-direction:column;gap:6px}.twg .twq{border:1px solid var(--line);border-inline-start:4px solid var(--tf,#888);border-radius:10px;padding:8px;margin:0;box-shadow:none}.twp-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.88rem;margin-bottom:6px}.twp-s{background:var(--tb);color:var(--tf);border-radius:999px;padding:1px 10px;font-weight:700}.twp-st{background:var(--tg);color:var(--tf);border-radius:999px;padding:1px 8px;font-size:.78rem}
+#ntfen{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9998;display:flex;gap:10px;align-items:center;background:#FAEEDA;color:#633806;border:1px solid #EF9F27;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:560px;margin-inline:auto}
+#ntfen .ic{font-size:26px;animation:ntfsw 1.2s infinite}#ntfen div{flex:1;display:flex;flex-direction:column}#ntfen small{font-size:.8rem}#ntfen button{background:#854F0B;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+@keyframes ntfsw{0%,100%{transform:rotate(0)}20%{transform:rotate(-15deg)}40%{transform:rotate(15deg)}60%{transform:rotate(0)}}
+#ntfb{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));inset-inline:10px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:560px;margin-inline:auto;pointer-events:none}
+.ntfb{pointer-events:auto;background:var(--nc);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:ntfdr .5s cubic-bezier(.2,1.4,.4,1)}
+.ntfb.urg{animation:ntfdr .5s cubic-bezier(.2,1.4,.4,1),ntffl .8s .5s infinite}
+@keyframes ntfdr{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}@keyframes ntffl{50%{filter:brightness(1.35)}}
+.ntfb .ntf-k{font-size:.8rem;opacity:.92}.ntfb .ntf-t{font-size:1.45rem;font-weight:800;line-height:1.3;margin:4px 0}.ntfb .ntf-b{font-size:1rem;opacity:.95;line-height:1.5}
+.ntfb .ntf-bt{display:flex;gap:8px;margin-top:10px;background:none}#ntfb .ntfb .ntf-bt button{flex:1;background:rgba(255,255,255,.2)!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;min-height:40px;display:block;border-radius:10px;padding:9px 0;font:inherit;font-weight:700;cursor:pointer}
+#ntfedge{position:fixed;inset:0;z-index:9997;pointer-events:none;border:6px solid #E24B4A;animation:ntfed 1s infinite}@keyframes ntfed{50%{border-color:transparent}}
+[data-bell].bell-hot{border-radius:50%;box-shadow:0 0 0 3px #EF9F27,0 0 16px 4px rgba(239,159,39,.6);animation:ntfsh 1.6s infinite}
+[data-bell].bell-urg{box-shadow:0 0 0 3px #E24B4A,0 0 18px 6px rgba(226,75,74,.65)}
+@keyframes ntfsh{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-16deg)}20%{transform:rotate(16deg)}30%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.ntfb,.ntfb.urg,[data-bell].bell-hot,#ntfen .ic{animation:none}}
+.ntfi{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--nc);border-radius:12px;padding:10px 12px}
+.ntfi .grow{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 260px}.ntfi b{font-size:1.02rem}.ntfi small{color:var(--muted)}
+.ntfst{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ntfst span{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.76rem;color:var(--muted)}
+.ntfst span.on{background:#EAF3DE;color:#27500A;border-color:#97C459}.ntfst span.w{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.ntflv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ntflv button{background:var(--nc);color:#fff;border:2px solid transparent;border-radius:10px;padding:8px;text-align:start;font:inherit;cursor:pointer;opacity:.82}
+.ntflv button b{display:block;font-size:.95rem}.ntflv button small{font-size:.74rem;opacity:.92}.ntflv button[aria-pressed="true"]{opacity:1;border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1198,7 +1218,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261218165118";
+const APP_VERSION = "20261218190738";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -2362,7 +2382,7 @@ function renderShell(){
     markTab(S.tab);
     show(); });
   if(NEWUI){ let f=false; try{ f=sessionStorage.getItem("soffar_simtab")==="1"; sessionStorage.removeItem("soffar_simtab"); }catch(e){} if(f) S.tab="simx"; }
-  markTab(S.tab); show(); startPolling(); startUpdateCheck(); tickerStart();
+  markTab(S.tab); show(); startPolling(); startNtf(); startUpdateCheck(); tickerStart();
   if(NEWUI&&!TECH_APP){ navCounts(); if(!S._navcT) S._navcT=setInterval(()=>{ if(!document.hidden&&NEWUI) navCounts(); },60000); }
   if(!S.me.preview&&S.fix===undefined){ S.fix=null; rpc("fx_fix_list").then(f=>{ S.fix=f; if(f&&f.open&&!document.querySelector("#sheet .sheet-bg")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) renderShell(); }).catch(()=>{}); }
 }
@@ -13325,11 +13345,65 @@ function tickerStart(){ if(TICK.on) return; TICK.on=true;
 function startPolling(){ if(S._poll) return; pollInbox(true); S._poll=setInterval(()=>{ if(!document.hidden) pollInbox(false); },45000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollInbox(false); }); }
 
+/* ===== live alerts between departments (sim first): sound, vibration, big banners, glowing bell, delivery states ===== */
+const NP={urgent:{c:"#A32D2D",ic:"🚨",l:"عاجل جدًا",d:"يرن لحد ما يستلم · تصعيد بعد ١٠ د",v:[400,150,400,150,400]},action:{c:"#BA7517",ic:"📋",l:"مطلوب إجراء",d:"رنتين + اهتزاز",v:[200,100,200]},msg:{c:"#185FA5",ic:"✉️",l:"رسالة",d:"نغمة واحدة",v:[120]},info:{c:"#3B6D11",ic:"✅",l:"معلومة",d:"صوت هادي",v:null}};
+const NTF={max:0,pend:[],ac:null,loop:null,timer:null,shown:{},hid:{}};
+const ntfOn=()=>{ try{ return localStorage.getItem("soffar_ntf")==="1"; }catch(e){ return false; } };
+function ntfAudio(){ if(!NTF.ac){ try{ NTF.ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(NTF.ac&&NTF.ac.state==="suspended") NTF.ac.resume().catch(()=>{}); return NTF.ac; }
+const NTONES={urgent:[[1320,.14],[0,.05],[990,.14],[0,.05],[1320,.14],[0,.05],[990,.14],[0,.05],[1320,.14],[0,.05],[990,.24]],action:[[880,.25],[660,.38],[0,.18],[880,.25],[660,.38]],msg:[[1046,.18],[1318,.4]],info:[[660,.2,.09]]};
+function ntfRing(p){ const ac=ntfAudio(); if(ac){ let t=ac.currentTime+.02; (NTONES[p]||NTONES.msg).forEach(([f,d,g])=>{ if(f){ const o=ac.createOscillator(), gn=ac.createGain(); o.type="sine"; o.frequency.value=f; gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(g||.28,t+.012); gn.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t+d+.03); } t+=d; }); }
+  try{ const v=NP[p]&&NP[p].v; if(v&&navigator.vibrate) navigator.vibrate(v); }catch(e){} }
+document.addEventListener("pointerdown",()=>{ if(SIM&&ntfOn()) ntfAudio(); },{capture:true,passive:true});
+function ntfEnableBar(){ let b=document.getElementById("ntfen"); if(!SIM||ntfOn()||!S.me){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement("div"); b.id="ntfen"; b.innerHTML=`<span class="ic">🔔</span><div><b>فعّل التنبيهات على الجهاز ده</b><small>عشان الرنة والاهتزاز يشتغلوا لما يوصلك طلب من قسم تاني</small></div><button type="button">فعّل</button>`; document.body.appendChild(b);
+    b.querySelector("button").onclick=async()=>{ try{ localStorage.setItem("soffar_ntf","1"); }catch(e){} ntfAudio(); ntfRing("msg");
+      try{ if(!IN_CLAUDE()&&"Notification" in window&&Notification.permission==="default") await Notification.requestPermission(); }catch(e){}
+      b.remove(); toast("التنبيهات اتفعلت على الجهاز ده"); }; } }
+const ntfAge=n=>Math.max(0,Math.floor((Date.now()-new Date(n.at).getTime())/60000));
+const ntfLeft=n=>n.prio==="urgent"&&!n.esc_of&&!n.escalated_at?Math.max(0,10-ntfAge(n)):null;
+function ntfBox(){ let w=document.getElementById("ntfb"); if(!w){ w=document.createElement("div"); w.id="ntfb"; document.body.appendChild(w);
+    w.onclick=async e=>{ const c=e.target.closest("[data-nb]"); if(!c) return; const id=+c.dataset.nb, n=NTF.shown[id]; const a=e.target.closest("[data-na]"); if(!a) return; const k=a.dataset.na;
+      if(k==="later"){ NTF.hid[id]=1; c.remove(); ntfEdge(); return; }
+      busyBtn(a,true); try{ await rpc("fx_notif_act",{p_id:id,p_act:k==="open"?"seen":"ack"}); }catch(er){ busyBtn(a,false); toast(errText(er),true); return; }
+      NTF.hid[id]=1; c.remove(); NTF.pend=NTF.pend.filter(x=>x.id!==id||k==="open"); ntfBell(); ntfEdge();
+      if(k==="ack") toast("✋ اتسجل إنك استلمت"); if(k==="open"&&n) openLink(n.link_kind,n.link_id); if(S.tab==="inbox") drawInbox(); }; } return w; }
+function ntfBanner(n){ const P=NP[n.prio]||NP.msg, w=ntfBox(); if(NTF.hid[n.id]||w.querySelector(`[data-nb="${n.id}"]`)) return; NTF.shown[n.id]=n;
+  const el=document.createElement("div"); el.className="ntfb"+(n.prio==="urgent"?" urg":""); el.dataset.nb=n.id; el.style.setProperty("--nc",P.c);
+  el.innerHTML=`<div class="ntf-k">${P.ic} ${P.l} · من ${esc(n.from_name||"النظام")}${n.from_by?` (${esc(n.from_by)})`:""} · ${new Date(n.at).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}</div><div class="ntf-t">${esc(n.title)}</div>${n.body?`<div class="ntf-b">${esc(n.body)}</div>`:""}${ntfLeft(n)!=null?`<div class="ntf-k">⏱ باقي ${ntfLeft(n)} دقيقة على التصعيد</div>`:""}
+    <div class="ntf-bt">${["urgent","action"].includes(n.prio)?`<button type="button" data-na="ack">✋ استلمت</button>`:""}${n.link_kind?`<button type="button" data-na="open">افتح</button>`:""}<button type="button" data-na="later">${["urgent","action"].includes(n.prio)?"بعدين":"تمام"}</button></div>`;
+  w.prepend(el); while(w.children.length>3) w.lastChild.remove();
+  if(!["urgent","action"].includes(n.prio)) setTimeout(()=>{ NTF.hid[n.id]=1; el.remove(); },10000); ntfEdge(); }
+function ntfEdge(){ let e=document.getElementById("ntfedge"); const on=!!document.querySelector("#ntfb .ntfb.urg"); if(!e){ e=document.createElement("div"); e.id="ntfedge"; document.body.appendChild(e); } e.hidden=!on; }
+function ntfBell(){ const p=NTF.pend, u=p.some(n=>n.prio==="urgent"); document.querySelectorAll("[data-bell]").forEach(b=>{ b.classList.toggle("bell-hot",SIM&&p.length>0); b.classList.toggle("bell-urg",SIM&&u); }); }
+async function ntfTick(){ if(!SIM||!S.me) return; let d; try{ d=await rpc("fx_notif_tick",{p_after:NTF.max||0}); }catch(e){ return; } if(!d) return;
+  const first=!NTF.max; NTF.max=Math.max(NTF.max||0,+d.max||0); NTF.pend=d.pend||[]; ntfBell(); ntfEnableBar();
+  const items=first?NTF.pend.filter(n=>n.prio==="urgent").slice(0,3):(d.items||[]);
+  if(items.length){ const top=["urgent","action","msg","info"].find(p=>items.some(n=>n.prio===p))||"msg"; if(ntfOn()) ntfRing(top);
+    const RK={info:0,msg:1,action:2,urgent:3}; items.slice(-3).sort((x,y)=>(RK[x.prio]||0)-(RK[y.prio]||0)).forEach(ntfBanner);
+    try{ if(!first&&!IN_CLAUDE()&&"Notification" in window&&Notification.permission==="granted"&&document.hidden) items.slice(-3).forEach(n=>new Notification(`${(NP[n.prio]||NP.msg).ic} ${n.title}`,{body:n.body||"",tag:"soffar-n"+n.id,requireInteraction:n.prio==="urgent"})); }catch(e){}
+    if(!first) pollInbox(true); if(S.tab==="inbox") drawInbox(); } }
+function startNtf(){ if(NTF.timer) return; ntfTick(); NTF.timer=setInterval(()=>{ ntfTick(); },IN_CLAUDE()?20000:8000);
+  NTF.loop=setInterval(()=>{ if(SIM&&ntfOn()&&NTF.pend.some(n=>n.prio==="urgent")) ntfRing("urgent"); },10000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ntfTick(); }); }
+const ntfStates=n=>{ const t=x=>x?new Date(x).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}):"";
+  return `<div class="ntfst"><span class="on">✓ اتبعت ${t(n.at)}</span><span class="${n.delivered_at?"on":""}">✓✓ وصل${n.delivered_at?" "+t(n.delivered_at):""}</span><span class="${n.seen_at?"on":""}">👁 اتقرا${n.seen_by?" · "+esc(n.seen_by):""}</span><span class="${n.ack_at?"on":["urgent","action"].includes(n.prio)?"w":""}">✋ ${n.ack_at?`استلمه ${esc(n.ack_by||"")} ${t(n.ack_at)}`:"محدش استلم لسه"}</span><span class="${n.done_at?"on":""}">🏁 اتنفذ${n.done_at?" "+t(n.done_at):""}</span></div>${n.escalated_at?`<div class="sub" style="color:#c0392b">⏫ اتصعّد ${t(n.escalated_at)} لأن محدش استلمه في ١٠ دقايق</div>`:""}`; };
+async function drawNtfTab(box){
+  if(S.inTab==="pend"){ const P=NTF.pend; box.innerHTML=P.length?P.map(n=>{ const C=NP[n.prio]||NP.msg, lf=ntfLeft(n);
+      return `<div class="ntfi" style="--nc:${C.c}" data-ni="${n.id}"><div class="grow"><b>${C.ic} ${esc(n.title)}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<small>من ${esc(n.from_name||"النظام")}${n.from_by?` (${esc(n.from_by)})`:""} · من ${ntfAge(n)} دقيقة${lf!=null?` · ⏱ باقي ${lf} دقيقة على التصعيد`:n.escalated_at?" · ⏫ اتصعّد":""}${n.seen_by?` · اتقرا: ${esc(n.seen_by)}`:""}</small></div>
+        <div class="row wrapbtns"><button class="btn sm primary" data-nx="ack">✋ استلمت</button><button class="btn sm" data-nx="done">🏁 اتنفذ</button>${n.link_kind?`<button class="btn sm" data-nx="open">افتح</button>`:""}</div></div>`; }).join(""):`<div class="state"><strong>مفيش حاجة مستنية استلامك</strong><span>أي طلب عاجل أو مطلوب فيه إجراء هيظهر هنا لحد ما حد من القسم يستلمه.</span></div>`;
+    box.onclick=async e=>{ const b=e.target.closest("[data-nx]"); if(!b) return; const it=b.closest("[data-ni]"), id=+it.dataset.ni, n=NTF.pend.find(x=>x.id===id); busyBtn(b,true);
+      try{ await rpc("fx_notif_act",{p_id:id,p_act:b.dataset.nx==="open"?"seen":b.dataset.nx}); }catch(er){ busyBtn(b,false); toast(errText(er),true); return; }
+      if(b.dataset.nx==="open"){ busyBtn(b,false); if(n) openLink(n.link_kind,n.link_id); return; }
+      NTF.hid[id]=1; const bn=document.querySelector(`#ntfb [data-nb="${id}"]`); if(bn) bn.remove(); ntfEdge(); toast(b.dataset.nx==="done"?"🏁 اتسجل إنه اتنفذ":"✋ اتسجل إنك استلمت"); await ntfTick(); drawInbox(); };
+    return; }
+  box.innerHTML=`<div class="state">بيحمّل…</div>`; let L; try{ L=await rpc("fx_notif_sent"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  box.innerHTML=(L||[]).length?L.map(n=>{ const C=NP[n.prio]||NP.msg; return `<div class="ntfi" style="--nc:${C.c}"><div class="grow"><b>${C.ic} ${esc(n.title)} ← ${esc(n.dept_name||"")}</b>${n.body?`<span>${esc(n.body)}</span>`:""}${ntfStates(n)}</div></div>`; }).join(""):`<div class="state"><strong>مبعتش حاجة الأسبوع ده</strong><span>اللي بتبعته لأقسام تانية هيظهر هنا بحالته: وصل، اتقرا، استلمه مين، اتنفذ.</span></div>`; }
 async function viewInbox(){
+  if(SIM&&!S._ntfTab){ S._ntfTab=1; if(NTF.pend.length) S.inTab="pend"; }
   const v=$("#view");
   v.innerHTML=header("التنبيهات والتحويلات", refreshBtn())+`
    <div class="row"><button class="btn primary grow" id="newmsg">+ ابعت لقسم</button>${!IN_CLAUDE()&&"Notification" in window&&Notification.permission!=="granted"?`<button class="btn grow" id="notif">فعّل تنبيهات الموبايل</button>`:""}</div>
-   <div class="bsubs" id="insubs">${[["all","الكل"],["to","تحويلات لقسمي"],["from","اللي بعته"],["alerts","التنبيهات"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.inTab===k}">${l}</button>`).join("")}</div>
+   <div class="bsubs" id="insubs">${[...(SIM?[["pend",`مستني استلامي${NTF.pend.length?` (${NTF.pend.length})`:""}`],["sent","اللي بعته · الحالة"]]:[]),["all","الكل"],["to","تحويلات لقسمي"],["from","اللي بعته"],["alerts","التنبيهات"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.inTab===k}">${l}</button>`).join("")}</div>
    <div class="stack" id="inbox"><div class="state">بيحمّل…</div></div>`;
   bindHeader();
   $("#rf").onclick=async()=>{ busyBtn($("#rf"),true); await pollInbox(true); drawInbox(); busyBtn($("#rf"),false); };
@@ -13340,6 +13414,7 @@ async function viewInbox(){
 }
 function drawInbox(){
   const box=$("#inbox"); if(!box) return;
+  if(SIM&&["pend","sent"].includes(S.inTab)){ drawNtfTab(box); return; }
   const me=S.me.department, ls=lastSeen();
   const hs=(S.inbox.handoffs||[]).filter(h=>S.inTab==="to"?h.to_dept===me:S.inTab==="from"?h.from_dept===me:S.inTab!=="alerts");
   const ns=(S.inbox.notifications||[]).filter(n=>S.inTab==="all"||S.inTab==="alerts").filter(n=>n.link_kind!=="handoff"||S.inTab==="alerts");
@@ -13447,14 +13522,16 @@ async function openSend(kind, ref, title){
   sheet(`<h2>ابعت لقسم</h2>${title&&kind!=="general"?`<div class="kv"><b>${esc(title)}</b></div>`:""}
    <div><div class="flabel">لمين؟</div><div class="reasons" id="sdept">${opts.map(d=>`<button type="button" data-k="${d.code}" aria-pressed="false">${esc(d.name)}</button>`).join("")}</div></div>
    <label><span>المطلوب</span><textarea id="snote" rows="3" placeholder="مثلاً: العميل عايز يستلم بكرة، جهّزوا الأتواب"></textarea></label>
+   ${SIM?`<div><div class="flabel">مستوى التنبيه</div><div class="ntflv" id="slv">${["urgent","action","msg","info"].map(k=>`<button type="button" data-p="${k}" style="--nc:${NP[k].c}" aria-pressed="${k==="action"}"><b>${NP[k].ic} ${NP[k].l}</b><small>${NP[k].d}</small></button>`).join("")}</div></div>`:""}
    <div class="quickmsgs" id="sq">${["جهّزوا للتسليم","محتاجين تاريخ تسليم","راجعوا الكمية","العميل مستعجل","فيه مشكلة في اللون"].map(t=>`<button type="button" class="pill">${t}</button>`).join("")}</div>
    <div id="sm"></div><div class="row"><button class="btn primary grow" id="sgo">ابعت</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
   $("#sdept").onclick=e=>{const b=e.target.closest("button");if(!b)return;to=b.dataset.k;$("#sdept").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+  let prio="action"; if($("#slv")) $("#slv").onclick=e=>{const b=e.target.closest("button");if(!b)return;prio=b.dataset.p;$("#slv").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
   $("#sq").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=$("#snote");t.value=(t.value?t.value+" — ":"")+b.textContent;};
   $("#sgo").onclick=async()=>{ const m=$("#sm"); if(!to) return m.innerHTML=`<div class="msg err">اختار القسم.</div>`; const note=$("#snote").value.trim();
     if(kind==="general"&&!note) return m.innerHTML=`<div class="msg err">اكتب المطلوب.</div>`;
     $("#sgo").disabled=true;
-    try{ await rpc("fx_send",{p_kind:kind,p_ref:ref,p_to_dept:to,p_note:note||null}); const d=ds.find(x=>x.code===to);
+    try{ await rpc("fx_send",{p_kind:kind,p_ref:ref,p_to_dept:to,p_note:note||null,...(SIM?{p_prio:prio}:{})}); const d=ds.find(x=>x.code===to);
       const txt=`*${S.me.department_name||"قسم"} ← ${d.name}*\n${title&&kind!=="general"?title+"\n":""}${note}`;
       sheet(`<div class="msg ok">اتبعت لـ ${esc(d.name)} وهيوصلهم تنبيه على التطبيق.</div>${waButtons(d,txt)}<button class="btn" onclick="closeSheet()">تمام</button>`); bindWa();
       pollInbox(true);
