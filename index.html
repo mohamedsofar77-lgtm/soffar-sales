@@ -1139,6 +1139,7 @@ input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:defaul
 @keyframes bignIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .stt{padding:6px 0}.stg2{border-bottom:1px solid var(--line,#e3e1da)}.stg2:last-child{border-bottom:0}.sth,.stl{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:10px 14px}.sth{font-weight:800;font-size:15px}.sth .chev{width:14px;opacity:.6}.sth .n,.stl .n{flex:1;display:flex;flex-direction:column}.sth small,.stl small{font-weight:400;font-size:12px;opacity:.7}.sth .v,.stl .v{white-space:nowrap}.stk{display:none}.stg2.open .stk{display:block}.stl.l1{padding-inline-start:56px}.stl.l2{padding-inline-start:86px;font-size:13px;padding-block:6px}.stl.l1 .v b{font-weight:700}.stl.l2 .v b{font-weight:600}.stl.am .n{font-style:italic}.stl:hover,.sth:hover{background:rgba(24,95,165,.06)}.stc.on{border-color:#185FA5;box-shadow:0 0 0 1px #185FA5}
 .stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}.stc{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid var(--line,#e3e1da);background:var(--card,#fff);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.stc:hover{border-color:#185FA5}.stc-n{font-weight:800;font-size:15px}.stc-w{font-size:12px;opacity:.7}.stc-v{font-size:22px;font-weight:800;margin-top:4px}.stc-v small{font-size:12px;font-weight:400;margin-inline-start:4px}.stc-s{font-size:12px;opacity:.75}.stc-r{font-size:12px;opacity:.85}
+.chn-y{border-top:1px solid rgba(127,127,127,.25);padding-top:8px;margin-top:4px}.chn-t{font-size:13px;margin-bottom:4px}.chn-g{margin:4px 0}.chn-cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.chn-cp{border:1px solid rgba(127,127,127,.45);background:var(--surface);color:var(--ink);border-radius:16px;padding:3px 11px;font-size:13px;cursor:pointer;font-family:inherit}.chn-cp.z{opacity:.7;border-style:dashed}.chn-cp.on{background:#1d6fd8;border-color:#1d6fd8;color:#fff;opacity:1}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1196,7 +1197,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261218071929";
+const APP_VERSION = "20261218131126";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1254,7 +1255,7 @@ const errClean = raw => { let m=String(raw||""); try{ const j=JSON.parse(m); if(
   m=m.replace(/\\n/g,"\n").replace(/\\"/g,'"');
   const x=m.match(/ERROR:\s*(?:[A-Z0-9]{5}:\s*)?([\s\S]*?)(?:\n|CONTEXT:|DETAIL:|HINT:|"\s*}|$)/); if(x&&x[1].trim()) m=x[1].trim();
   return m.replace(/^Failed to run sql query:?\s*/i,"").trim(); };
-const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); if(/use_sales_order/.test(raw)) return "طلب التشغيل للعميل بيتعمل من «أمر بيع جديد» بس"; if(/need_request/.test(raw)) return "الصرف للخارج (بيع أو مصبغة أو مقاول) لازم يبقى بطلب صرف معتمد: اعمله من «طلبات الصرف»"; { const pm=/perm_denied:(\w+)/.exec(raw); if(pm&&pm[1]==="st") return "المخزن ده مش من المخازن اللي ليك صلاحية عليها. اطلب من رئيس القسم يديك صلاحية على المخزن."; if(pm) return `معندكش صلاحية «${(PERM_ACTS.find(x=>x[0]===pm[1])||[0,"الإجراء ده"])[1]}» هنا. اطلب من رئيس القسم أو الموارد البشرية يديهالك.`; } let m = errClean(raw);
+const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); if(/need_chaneh/.test(raw)) return "لازم تختار درجة الشانيه لكل فتلة شانيه في المواصفة"; if(/bad_due/.test(raw)) return "تاريخ التسليم غلط — لازم يكون بين شهرين فاتوا وسنتين قدام (راجع السنة)"; if(/use_sales_order/.test(raw)) return "طلب التشغيل للعميل بيتعمل من «أمر بيع جديد» بس"; if(/need_request/.test(raw)) return "الصرف للخارج (بيع أو مصبغة أو مقاول) لازم يبقى بطلب صرف معتمد: اعمله من «طلبات الصرف»"; { const pm=/perm_denied:(\w+)/.exec(raw); if(pm&&pm[1]==="st") return "المخزن ده مش من المخازن اللي ليك صلاحية عليها. اطلب من رئيس القسم يديك صلاحية على المخزن."; if(pm) return `معندكش صلاحية «${(PERM_ACTS.find(x=>x[0]===pm[1])||[0,"الإجراء ده"])[1]}» هنا. اطلب من رئيس القسم أو الموارد البشرية يديهالك.`; } let m = errClean(raw);
   if (/[\u0600-\u06FF]/.test(m) && !/[{}]|ERROR|SQL/i.test(m)) { for (const k in ERR_AR) if (m===k) return ERR_AR[k]; return m; }
   if (/duplicate key|violates|syntax error|does not exist|invalid input|permission denied|HttpException|function .*\(/i.test(m) && !Object.keys(ERR_AR).some(k=>m.includes(k))) return "الحفظ ما اتمّش بسبب مشكلة في البيانات. جرب تاني، ولو اتكررت ابعت صورة الشاشة للإدارة.";
   if (S.me && S.me.preview && /not_allowed|preview_only/.test(m)) return "دي نسخة مراجعة وتدريب، الحفظ مقفول فيها. تقدر تجرب الشاشات براحتك."; for (const k in ERR_AR) if (m.includes(k)) return ERR_AR[k]; if (/Failed to fetch|NetworkError/i.test(m)) return "مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني."; if (/JWT|expired/i.test(m)) return "الجلسة خلصت. اخرج وادخل تاني."; return m || "حصلت مشكلة. جرب تاني."; };
@@ -9250,7 +9251,8 @@ async function viewSorder(){
     if(init){ const sv=(k,v)=>{ const e=box.querySelector(k); if(e) e.value=v||""; }; sv("[data-q]",l.qty); sv("[data-pr]",l.price); sv("[data-mk]",l.maker); sv("[data-stx]",l.spec_text); sv("[data-col]",l.color); sv("[data-ds]",l.design); }
     const q=k=>box.querySelector(k), upd=()=>{ q("[data-h]").innerHTML=kind==="yarn"?yAv(l.item):fAv(l); const v=(parseFloat(l.qty)||0)*(parseFloat(l.price)||0); q("[data-lv]").innerHTML=v?`قيمة السطر <b class="num">${money(v)}</b> ج`:""; tot(); };
     if(kind==="yarn") picker(q("[data-it]"), S.yarnAvail, x=>`${x.name} · متاح ${fmt(x.av)} كجم${x.tr?` · في الطريق ${fmt(x.tr)}${x.eta?` (يوصل ${new Date(x.eta+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"short"})})`:""}`:""}`, "اكتب نمرة أو اسم الغزل (30/1 قطن…)", p=>{ l.item=p; upd(); }, null, init&&init.item?((S.yarnAvail||[]).find(x=>x.code===init.item)||{code:init.item,name:init.item_name||init.item,av:0}):null);
-    else { const setSpec=p=>{ l.spec=p; l.choices=l._ch&&p?l._ch:{}; l._ch=null; soChoices(q("[data-ch]"),l);
+    else { l.onCh=t=>{ const c=q("[data-col]"); if(c){ c.value=t; l.color=t; upd(); } };
+      const setSpec=p=>{ l.spec=p; l.choices=l._ch&&p?l._ch:{}; l._ch=null; soChoices(q("[data-ch]"),l);
         const dl=box.querySelector("datalist"); if(dl) dl.innerHTML=[...new Set(S.stock.rows.filter(r=>p&&r.spec===p.code&&r.w==="f").map(r=>r.cn))].slice(0,60).map(c=>`<option value="${esc(c)}">`).join(""); upd(); };
       const showVers=(m,cur)=>{ const L=q("[data-verl]"), sel=q("[data-ver]"); if(!m){ L.hidden=true; return; } L.hidden=false;
         sel.innerHTML=`<option value="">— لسه، هتتحدد قبل الاعتماد —</option>`+m.vers.map(v=>`<option value="${esc(v.code)}" ${cur&&cur.code===v.code?"selected":""}>${esc(specLbl(v))}</option>`).join("");
@@ -9277,6 +9279,7 @@ async function viewSorder(){
     if(!st.cust) return m.innerHTML=`<div class="msg err">اختار العميل الأول.</div>`;
     if(!L.length) return m.innerHTML=`<div class="msg err">ضيف سطر واحد على الأقل.</div>`;
     const bad=L.findIndex(l=>!(parseFloat(l.qty)>0)||(l.kind==="yarn"?!l.item:!(l.spec||l.mat))); if(bad>=0) return m.innerHTML=`<div class="msg err">السطر ${bad+1} (${SK[L[bad].kind].l}): اختار ${L[bad].kind==="yarn"?"صنف الغزل":"الخامة"} واكتب الكمية.</div>`;
+    const badC=L.findIndex(l=>l.chn&&l.chn.some(n=>!String((l.choices||{})[n.i]||"").startsWith("08-"))); if(badC>=0) return m.innerHTML=`<div class="msg err">السطر ${badC+1}: لازم تختار درجة الشانيه لكل فتلة شانيه في المواصفة قبل الإرسال.</div>`;
     const badCh=L.findIndex(l=>l.need&&l.need.some(n=>!(l.choices||{})[n.i])); if(badCh>=0) return m.innerHTML=`<div class="msg err">السطر ${badCh+1}: اختار نسبة الشانيه (الغزل اللي من غير نسبة في التركيبة).</div>`;
     const lines=L.map(l=>({choices:l.choices&&Object.keys(l.choices).length?l.choices:undefined,kind:l.kind,item:l.item&&l.item.code,maker:l.maker||"",spec:l.spec&&l.spec.code,mat:l.mat&&l.mat.code,spec_text:l.spec_text||"",color:l.color||"",tcx:l.tcx?l.tcx[0]:"",design:l.design||"",qty:+l.qty,price:l.price===""?"":+l.price}));
     $("#sogo").disabled=true;
@@ -9289,13 +9292,32 @@ async function viewSorder(){
       toast(`اتسجل ${r.no} وراح للاعتماد`); S.soTab="pending"; goTab("sorders"); setTimeout(()=>openSorder(r.id),300); }
     catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#sogo").disabled=false; } };
 }
-async function soChoices(box,l){ box.innerHTML=""; l.need=null; if(!l.spec) return;
+async function soChoices(box,l){ box.innerHTML=""; l.need=null; l.chn=null; if(!l.spec) return;
   let d; try{ d=await rpc("fx_spec_detail",{p_code:l.spec.code}); }catch(e){ return; } if(!d) return;
-  const need=(d.yarns||[]).map((y,i)=>({...y,i})).filter(y=>!y.yarn_item&&y.yarn_type); l.need=need; if(!need.length) return;
+  const ys=(d.yarns||[]).map((y,i)=>({...y,i}));
+  const need=ys.filter(y=>!y.yarn_item&&y.yarn_type); l.need=need;
   const items=S.yarnAvail||[];
-  box.innerHTML=`<div class="msg warn stack"><b>التركيبة فيها غزل من غير نسبة — اختار النسبة للأمر ده</b>${need.map(n=>{ const opts=items.filter(x=>x.code.startsWith(n.yarn_type+"-")&&x.name.startsWith((n.yarn_count||"").replace(/\s/g,"")+" "));
-    return `<label><span>${fmt2(n.pct)}% · ${esc(n.yarn_count||"")} ${esc(n.type_name||n.yarn||"")}</span><select data-chi="${n.i}"><option value="">اختار…</option>${opts.map(o=>`<option value="${esc(o.code)}" ${(l.choices||{})[n.i]===o.code?"selected":""}>${esc(o.name)} · متاح ${fmt(o.av)} كجم</option>`).join("")}</select></label>`; }).join("")}</div>`;
-  box.onchange=e=>{ const t=e.target.closest("[data-chi]"); if(!t) return; l.choices=l.choices||{}; if(t.value) l.choices[t.dataset.chi]=t.value; else delete l.choices[t.dataset.chi]; };
+  const chn=SIM?ys.filter(y=>String(y.yarn_item||"").startsWith("08-")):[]; l.chn=chn.length?chn:null;
+  if(!need.length&&!chn.length) return;
+  l.choices=l.choices||{};
+  const tName=c=>{ const nm=(items.find(x=>x.code===c)||{}).name||c; return nm.replace(/^\S+\s+/,""); };
+  const grade=c=>{ const nm=(items.find(x=>x.code===c)||{}).name||""; const r=nm.replace(/^\S+\s+شانيه\s+\S+\s*/,""); return r||nm; };
+  const gLbl=c=>{ const m=((items.find(x=>x.code===c)||{}).name||"").match(/شانيه\s+\S+/); return m?m[0]:"شانيه"; };
+  const opts=y=>{ const p=String(y.yarn_item).split("-"); return items.filter(x=>{ const q=x.code.split("-"); return q[0]==="08"&&q[3]===p[3]; }); };
+  const summ=()=>{ const s=chn.map(y=>l.choices[y.i]?"شانيه "+grade(l.choices[y.i]):"؟"); return [...new Set(s)].length===1?s[0]:s.join(" × "); };
+  const draw=()=>{
+    const chH=chn.length?`<div class="msg warn stack so-chn"><b>درجات الشانيه — لازم تختار درجة لكل فتلة شانيه قبل الإرسال</b>${chn.map((y,k)=>{ const os=opts(y), cur=l.choices[y.i], ci=items.find(x=>x.code===cur);
+        const groups={}; os.forEach(o=>{ const t=o.code.split("-")[1]; (groups[t]=groups[t]||[]).push(o); });
+        return `<div class="chn-y"><div class="chn-t">الفتلة ${k+1} · <b class="num">${fmt2(y.pct)}%</b> من التركيبة · ${esc(y.yarn_count||"")} شانيه <span class="chip">المواصفة: ${esc(tName(y.yarn_item))}</span></div>
+          ${Object.values(groups).map(g=>`<div class="chn-g"><span class="sub">${esc(gLbl(g[0].code))}</span><div class="chn-cps">${g.map(o=>`<button type="button" class="chn-cp${cur===o.code?" on":""}${o.av>0?"":" z"}" data-chy="${y.i}" data-c="${esc(o.code)}">${esc(grade(o.code))}</button>`).join("")}</div></div>`).join("")||`<div class="sub">مفيش أصناف شانيه بنفس النمرة في الأصناف.</div>`}
+          <div class="sub">${ci?`متاح للبيع من <b>${esc(ci.name)}</b>: <b class="num">${fmt(ci.av)}</b> كجم${ci.av>0?"":" — هيتطلب شراء"}`:"لسه ما اخترتش درجة"}</div></div>`; }).join("")}
+        <div class="sub">ملخص السطر: <b>${esc(summ())}</b></div></div>`:"";
+    const nH=need.length?`<div class="msg warn stack"><b>التركيبة فيها غزل من غير نسبة — اختار النسبة للأمر ده</b>${need.map(n=>{ const os=items.filter(x=>x.code.startsWith(n.yarn_type+"-")&&x.name.startsWith((n.yarn_count||"").replace(/\s/g,"")+" "));
+      return `<label><span>${fmt2(n.pct)}% · ${esc(n.yarn_count||"")} ${esc(n.type_name||n.yarn||"")}</span><select data-chi="${n.i}"><option value="">اختار…</option>${os.map(o=>`<option value="${esc(o.code)}" ${l.choices[n.i]===o.code?"selected":""}>${esc(o.name)} · متاح ${fmt(o.av)} كجم</option>`).join("")}</select></label>`; }).join("")}</div>`:"";
+    box.innerHTML=chH+nH; };
+  draw();
+  box.onclick=e=>{ const b=e.target.closest("[data-chy]"); if(!b) return; l.choices[b.dataset.chy]=b.dataset.c; draw(); if(l.onCh&&chn.every(y=>l.choices[y.i])) l.onCh(summ()); };
+  box.onchange=e=>{ const t=e.target.closest("[data-chi]"); if(!t) return; if(t.value) l.choices[t.dataset.chi]=t.value; else delete l.choices[t.dataset.chi]; };
 }
 async function viewSorders(){
   navRecord(); const v=$("#view"); S.soTab=S.soTab||"all";
@@ -9392,6 +9414,7 @@ async function soLineSpec(o,x){
   $("#lsv").onchange=pick; if(x.spec) pick();
   $("#lsx").onclick=()=>openSorder(o.id);
   $("#lsgo").onclick=async e=>{ if(!l.spec) return $("#lsm").innerHTML=`<div class="msg err">اختار المواصفة.</div>`;
+    if(l.chn&&l.chn.some(n=>!String((l.choices||{})[n.i]||"").startsWith("08-"))) return $("#lsm").innerHTML=`<div class="msg err">لازم تختار درجة الشانيه لكل فتلة شانيه.</div>`;
     if(l.need&&l.need.some(n=>!(l.choices||{})[n.i])) return $("#lsm").innerHTML=`<div class="msg err">اختار نسبة الشانيه (الغزل اللي من غير نسبة في التركيبة).</div>`;
     busyBtn(e.target,true);
     try{ await rpc("fx_sorder_line_spec",{p_line:x.id,p_spec:l.spec.code,p_choices:Object.keys(l.choices||{}).length?l.choices:null}); toast("اتحددت المواصفة"); openSorder(o.id); if(S.tab==="sorders") viewSorders(); }
