@@ -730,7 +730,7 @@ table.stmt td{vertical-align:top} table.stmt tr.dr td{color:var(--muted);font-st
 .tdiv tr.bed-d td.sy{background:var(--indigo-soft)}.tdiv td.yy{font-size:.68rem;line-height:1.2;padding:2px;min-width:52px}.tdiv td.yy select{font-size:.68rem;padding:2px;width:100%;min-width:48px;border-radius:6px}
 .tdiv td.bad{outline:2px solid var(--danger);outline-offset:-2px}
 .tdiv{--dvc:46px}
-.tdiv th.grp{font-size:.7rem;font-weight:800;width:26px;min-width:26px;max-width:26px;padding:0}.tdiv th.grp span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.tdiv th.grp{display:table-cell!important;vertical-align:middle;font-size:.7rem;font-weight:800;width:26px;min-width:26px;max-width:26px;padding:0}.tdiv th.grp span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 .tdiv th.grp.gd{background:var(--indigo-soft);color:var(--indigo)} .tdiv th.grp.gc{background:var(--line);color:var(--ink)}
 .tdiv td.sy{width:var(--dvc);min-width:var(--dvc);height:var(--dvc);vertical-align:middle;line-height:0}
 .tdiv td.sy svg{width:calc(var(--dvc)*.62);height:calc(var(--dvc)*.62)}
@@ -1244,7 +1244,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261218233555";
+const APP_VERSION = "20261219083820";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
