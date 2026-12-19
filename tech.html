@@ -1266,7 +1266,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261219135603";
+const APP_VERSION = "20261219143032";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1651,7 +1651,7 @@ function allSections(role){
   if(NEWUI){ if(sees("planning")) L.push(["soop","رأي التخطيط في الطلبيات",ICONS.res,"التخطيط الخام"],["atqc","في الجودة",ICONS.box,"التخطيط الخام"],["rawstock","أرصدة الخام",ICONS.stock,"التخطيط الخام"]);
     if(role==="sales"||ALLD) L.push(["holds","الباقي المعلّق",ICONS.wo,"المبيعات"],["splan","طلبياتي فين",ICONS.chart,"المبيعات"],["sell","أولويات البيع",ICONS.chart,"المبيعات"]);
     if(["admin","warehouse"].includes(role)||ALLD) L.push(["stores","كل المخازن",ICONS.box,"المخازن"]);
-    if(SIM&&role!=="viewer") L.push(["transit","🚚 مخزن الترانزيت",ICONS.box,"المخازن"],["ygap","📊 فجوة الغزل (مطلوب × متاح)",ICONS.chart,"المخازن"],["agr","📝 اتفاقات التوريد",ICONS.res,"المشتريات"]);
+    if(role!=="viewer") L.push(["transit","🚚 مخزن الترانزيت",ICONS.box,"المخازن"],["ygap","📊 فجوة الغزل (مطلوب × متاح)",ICONS.chart,"المخازن"],["agr","📝 اتفاقات التوريد",ICONS.res,"المشتريات"]);
     if(role!=="viewer"&&(["admin","warehouse"].includes(role)||ALLD||["production","quality","waste_store"].includes(dp))) L.push(["waste","مخزن الفضلات",ICONS.box,"المخازن"]);
     if(S.me&&S.me.acct_admin&&!(dp==="hr"||dp==="management"||(role==="admin"&&!dp))) L.push(["hremp","ملفات الموظفين والصلاحيات",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"]);
     if(dp==="hr"||dp==="management"||(role==="admin"&&!dp)) L.push(["hratt","الحضور والانصراف",ICONS.clock,"الموارد البشرية"],["hrreq","طلبات الموظفين",ICONS.bell,"الموارد البشرية"],["hremp","ملفات الموظفين",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"]);
@@ -3719,7 +3719,7 @@ async function shiftPlan(DP,week){
       <div class="row wrapbtns"><select class="pw" style="flex:2 1 200px"><option value="">العامل</option>${W.map(w=>`<option value="${w.id}" ${+w.id===+r.worker?"selected":""}>${esc(w.name)} · ${esc(w.code||"")} · ${w.pattern} س</option>`).join("")}</select>
         <select class="ps" style="flex:1 1 170px">${slots.map(([pt,sl,l])=>`<option value="${pt}|${sl}" ${+r.pattern===+pt&&+r.slot===+sl?"selected":""}>${l}</option>`).join("")}</select>
         <button class="btn sm danger" data-del>شيل</button></div>
-      <div class="row wrapbtns"><input class="pm" style="flex:1 1 200px" placeholder="${DP==="qc"?"مكان الشغل (مثلاً فحص 3 أو باركود 1)":"أرقام الماكينات (مثلاً 1 2 5)"}" value="${esc((r.machines||[]).map(mS).join(" ").replace(/تريكو /g,""))}"><span class="sub pmc">${(r.machines||[]).map(mS).join("، ")}</span></div>
+      <div class="row wrapbtns"><input class="pm" style="flex:1 1 200px" placeholder="${DP==="qc"?"ماكينة الفحص (مثلاً مقفول 1 أو مفتوح 2)":"أرقام الماكينات (مثلاً 1 2 5)"}" value="${esc((r.machines||[]).map(mS).join(" ").replace(/تريكو /g,""))}"><span class="sub pmc">${(r.machines||[]).map(mS).join("، ")}</span></div>
       <div class="row wrapbtns">${SH_DAYS.map((dn,k)=>`<label class="dchk" style="flex-direction:row;align-items:center;gap:4px;color:var(--ink)"><input type="checkbox" data-d="${k}" ${(r.days||[0,1,2,3,4,5,6]).includes(k)?"checked":""}>${dn}</label>`).join("")}</div>
       ${used[r.worker]>1?`<div class="msg warn">العامل ده متكرر في الخطة: اتأكد إن الأيام مش متداخلة.</div>`:""}</div>`).join(""):`<div class="state"><strong>الخطة فاضية</strong>ضيف عامل، أو انسخ خطة الأسبوع اللي فات.</div>`; };
   const end=shAddD(P.week,6);
@@ -11073,7 +11073,7 @@ async function viewSOop(){
     catch(x){ busyBtn(b,false); m.innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
 /* ===== متعطل بين قسمين ===== */
 /* ---- مخزن الترانزيت + فجوة الغزل + اتفاقات التوريد (sim first) ---- */
-const TR_BR={yarn_road:["غزل في الطريق (محلي)","in"],dye_back:["راجع من المصبغة","in"],cust_pending:["تحت التسليم للعميل","out"],cust_road:["في الطريق للعميل (نقلنا)","out"],dye_road:["في الطريق للمصبغة","out"],ext_road:["عند مقاول تشغيل خارجي","out"],samples:["عينات خارج المصنع","out"],inter:["تحويل بين المخازن","out"],maint_out:["قطع غيار بتتصلّح بره","out"],ret_cust:["مرتجع من عميل","ret"],ret_dye:["مرتجع من مصبغة / مقاول","ret"],ret_sup:["مرتجع لمورد غزل","ret"]};
+const TR_BR={recv_qc:["استلام قبل الفحص (مستني الجودة)","in"],yarn_road:["غزل في الطريق (محلي)","in"],dye_back:["راجع من المصبغة","in"],cust_pending:["تحت التسليم للعميل","out"],cust_road:["في الطريق للعميل (نقلنا)","out"],dye_road:["في الطريق للمصبغة","out"],ext_road:["عند مقاول تشغيل خارجي","out"],samples:["عينات خارج المصنع","out"],inter:["تحويل بين المخازن","out"],maint_out:["قطع غيار بتتصلّح بره","out"],ret_cust:["مرتجع من عميل","ret"],ret_dye:["مرتجع من مصبغة / مقاول","ret"],ret_sup:["مرتجع لمورد غزل","ret"]};
 const TR_ST={contracted:"متعاقد عليه",ready:"جاهز عند المورد",shipped:"اتشحن",port:"في الميناء / الجمارك",on_road:"في الطريق للمصنع",received:"اتستلم"};
 const TR_OUT={stock:"يرجع المخزن",rework:"يتصلّح / يتعاد تشغيله",second:"درجة تانية",scrap:"هالك",back:"يرجع لصاحبه"};
 const AGR_ST={draft:["مسودة","#F1EFE8","#444441"],pending:["مستني اعتمادك","#FAEEDA","#633806"],approved:["معتمد","#EAF3DE","#27500A"],rejected:["مرفوض","#FCEBEB","#791F1F"],closed:["مقفول","#F1EFE8","#444441"],cancelled:["ملغي","#F1EFE8","#444441"]};
@@ -11081,18 +11081,19 @@ const trDays=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
 function trLate(eta,nb){ if(!nb) return `<span class="tr-b ok">مخزون</span>`; const d=trDays(eta,nb); return d>0?`<span class="tr-b bad">متأخر ${d} يوم عن الاحتياج</span>`:`<span class="tr-b ok">قبل الاحتياج بـ${-d} يوم</span>`; }
 async function viewTransit(){
   navRecord(); const v=$("#view"); S.trTab=S.trTab||"in";
-  const T=[["in","🧶 وارد غزل"],["out","🚚 صادر وعملاء"],["ret","↩️ مرتجعات"],["proc","🏭 عند المصابغ والمقاولين"],["gap","📊 فجوة الغزل"],["agr","📝 اتفاقات التوريد"]];
+  const T=[["in","🧶 وارد غزل"],["out","🚚 صادر وعملاء"],["ret","↩️ مرتجعات"],["proc","🏭 عند المصابغ والمقاولين"],["gap","📊 فجوة الغزل"],["agr","📝 اتفاقات التوريد"],["diff","⚖️ الفروقات والجرد"]];
   v.innerHTML=header("🚚 مخزن الترانزيت",refreshBtn())+`<div class="sub">كل حاجة خرجت من مخزن ولسه ما وصلتش مخزن تاني: غزل جاي من الموردين، قماش رايح للعملاء والمصابغ، ومرتجعات مستنية قرار.</div>
    <div class="chips tr-tabs">${T.map(([k,l])=>`<button class="chip ${S.trTab===k?"on":""}" data-trt="${k}">${l}</button>`).join("")}</div><div id="trb"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewTransit();
   v.querySelectorAll("[data-trt]").forEach(b=>b.onclick=()=>{ S.trTab=b.dataset.trt; viewTransit(); });
   const box=$("#trb");
-  try{ if(S.trTab==="gap") return trGap(box); if(S.trTab==="agr") return trAgr(box); const B=await rpc("fx_transit_board"); S.trB=B; trBoard(box,B); }
+  try{ if(S.trTab==="gap") return trGap(box); if(S.trTab==="agr") return trAgr(box); if(S.trTab==="diff") return trDiff(box); const B=await rpc("fx_transit_board"); S.trB=B; trBoard(box,B); }
   catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
-function trMoveCard(m){ const br=TR_BR[m.branch]||[m.branch];
-  const act=m.branch==="cust_pending"?`<button class="btn sm primary" data-trgo="${m.id}">خرجت للعميل</button>`:m.branch.startsWith("ret_")?`<button class="btn sm primary" data-trcl="${m.id}">قرار المرتجع</button>`:`<button class="btn sm" data-trcl="${m.id}">${m.branch==="cust_road"?"العميل استلم":"وصلت / اتقفلت"}</button>`;
-  return `<div class="tr-c ${m.days>3?"old":""}"><div class="tr-h"><b class="num">${esc(m.no||"")}</b><span>${esc(br[0])}</span>${m.days>3?`<span class="tr-b bad">من ${m.days} يوم</span>`:""}</div>
-    <div><b>${esc(m.item_name||"")}</b>${m.color?` · ${esc(m.color)}`:""}${m.party_name?` · ${esc(m.party_name)}`:""}</div>
+function trMoveCard(m){ const br=TR_BR[m.branch]||[m.branch], late=m.days>(m.lim||3);
+  const act=m.branch==="cust_pending"?`<button class="btn sm primary" data-trgo="${m.id}">خرجت للعميل</button>`:["ret_cust","ret_dye","recv_qc"].includes(m.branch)?`<button class="btn sm primary" data-trcl="${m.id}">قرار الجودة</button>`:`<button class="btn sm primary" data-trcl="${m.id}">${m.branch==="cust_road"?"العميل استلم":"استلام بالوزن"}</button>`;
+  return `<div class="tr-c ${late?"old":""}"><div class="tr-h"><b class="num">${esc(m.no||"")}</b><span>${esc(br[0])}</span>${late?`<span class="tr-b bad">من ${m.days} يوم · الحد ${m.lim||3}</span>`:`<span class="tr-b">من ${m.days} يوم</span>`}</div>
+    ${m.from||m.to?`<div class="sub">${esc(m.from||"")} ← ${esc(m.to||"")}</div>`:""}
+    <div><b>${esc(m.item_name||"")}</b>${m.color?` · ${esc(m.color)}`:""}${m.party_name?` · ${esc(m.party_name)}`:""}${m.lot?` · لوط ${esc(m.lot)}`:""}</div>
     <div class="sub">${m.qty?`<b class="num">${fmt(m.qty)}</b> كجم`:""}${m.rolls?` · <b class="num">${m.rolls}</b> توب`:""}${m.vehicle?` · عربية ${esc(m.vehicle)}`:""}${m.driver?` · ${esc(m.driver)}`:""}${m.eta?` · متوقع ${dday(m.eta)}`:""}${m.ref?` · ${esc(m.ref)}`:""}</div>
     ${m.note?`<div class="sub">${esc(m.note)}</div>`:""}<div class="row wrapbtns" style="gap:6px;margin-top:6px">${act}</div></div>`; }
 function trBoard(box,B){ const tab=S.trTab, mv=(B.moves||[]).filter(m=>(TR_BR[m.branch]||[])[1]===tab);
@@ -11118,24 +11119,49 @@ function trBoard(box,B){ const tab=S.trTab, mv=(B.moves||[]).filter(m=>(TR_BR[m.
     if(e.target.closest("#trnew")) return trNew(tab);
     const go=e.target.closest("[data-trgo]"); if(go) return trGo(+go.dataset.trgo);
     const cl=e.target.closest("[data-trcl]"); if(cl) return trClose((B.moves||[]).find(m=>m.id===+cl.dataset.trcl)); }; }
-function trNew(tab){ const brs=Object.entries(TR_BR).filter(([k,x])=>x[1]===tab||tab==="in"&&x[1]==="in");
-  sheet(`<h2 style="margin:0 0 6px">+ حركة ترانزيت</h2><div class="ex-frm">
-   <label style="grid-column:span 2">الفرع<select id="tnb">${brs.map(([k,x])=>`<option value="${k}">${x[0]}</option>`).join("")}</select></label>
+const TR_LOCS=["مخزن الغزل · كفر الدوار","مخزن الخام · كفر الدوار","مخزن المجهز · كفر الدوار","الإسكندرية","مصنع الجاهز (الملابس)","منطقة الاستلام","العميل","المورد","مقاول تشغيل خارجي","ورشة صيانة بره"];
+function trNew(tab){ const brs=Object.entries(TR_BR).filter(([k,x])=>x[1]===tab), dfl={dye_road:["مخزن الخام · كفر الدوار",""],dye_back:["","مخزن المجهز · كفر الدوار"],cust_pending:["مخزن المجهز · كفر الدوار","العميل"],recv_qc:["المورد","منطقة الاستلام"],ret_cust:["العميل","منطقة الاستلام"],yarn_road:["المورد","مخزن الغزل · كفر الدوار"]};
+  sheet(`<h2 style="margin:0 0 6px">+ إذن ترانزيت</h2><datalist id="tnll">${TR_LOCS.map(l=>`<option value="${esc(l)}">`).join("")}</datalist><div class="ex-frm">
+   <label style="grid-column:span 3">السبب<select id="tnb">${brs.map(([k,x])=>`<option value="${k}">${x[0]}</option>`).join("")}</select></label>
+   <label style="grid-column:span 2">خارجة من<input id="tnfr" list="tnll"></label><label>رايحة لـ<input id="tnto" list="tnll"></label>
    <label style="grid-column:span 2">الصنف<input id="tni" placeholder="مثلاً: ميلتون 1003111 أسود"></label><label>اللون<input id="tnc"></label>
-   <label>العميل / الجهة<input id="tnp" placeholder="الاسم"></label><label>الكمية (كجم)<input id="tnq" type="number" inputmode="decimal"></label><label>عدد الأتواب<input id="tnr" type="number"></label>
-   <label>رقم الإذن / المرجع<input id="tnf"></label><label>العربية<input id="tnv"></label><label>السواق<input id="tnd"></label><label>متوقع يوصل<input id="tne" type="date"></label>
-   <label style="grid-column:span 3">ملاحظة<input id="tnn"></label></div><div id="tnm"></div><button class="btn primary" id="tns">سجّل</button>`);
+   <label>العميل / الجهة<input id="tnp" placeholder="الاسم"></label><label>وزن الخروج (كجم)<input id="tnq" type="number" inputmode="decimal"></label><label>عدد الأتواب<input id="tnr" type="number"></label>
+   <label>لوط الغزل<input id="tnl"></label><label>رقم الإذن / أمر الصباغة<input id="tnf"></label><label>متوقع يوصل<input id="tne" type="date"></label>
+   <label>العربية<input id="tnv"></label><label>السواق<input id="tnd"></label><label></label>
+   <label style="grid-column:span 3">أرقام الأتواب (سكان أو اكتب، كل رقم في سطر · اختياري)<textarea id="tnrn" rows="3"></textarea></label>
+   <label style="grid-column:span 3">ملاحظة<input id="tnn"></label></div><div id="tnm"></div><button class="btn primary" id="tns">سجّل الإذن</button>`);
+  const df=()=>{ const d=dfl[$("#tnb").value]||["",""]; if(!$("#tnfr").value) $("#tnfr").value=d[0]; if(!$("#tnto").value) $("#tnto").value=d[1]; }; $("#tnb").onchange=()=>{ $("#tnfr").value=""; $("#tnto").value=""; df(); }; df();
   $("#tns").onclick=async e=>{ busyBtn(e.target,true);
-    try{ await rpc("fx_transit_save",{p_data:{branch:$("#tnb").value,item_name:$("#tni").value,color:$("#tnc").value,party_name:$("#tnp").value,qty:$("#tnq").value,rolls:$("#tnr").value,ref:$("#tnf").value,vehicle:$("#tnv").value,driver:$("#tnd").value,eta:$("#tne").value,note:$("#tnn").value}});
-      closeSheet(); toast("اتسجلت في الترانزيت"); viewTransit(); }catch(x){ busyBtn(e.target,false); $("#tnm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
+    try{ const r=await rpc("fx_transit_save",{p_data:{branch:$("#tnb").value,from_loc:$("#tnfr").value,to_loc:$("#tnto").value,item_name:$("#tni").value,color:$("#tnc").value,party_name:$("#tnp").value,qty:$("#tnq").value,rolls:$("#tnr").value,lot_no:$("#tnl").value,ref:$("#tnf").value,vehicle:$("#tnv").value,driver:$("#tnd").value,eta:$("#tne").value,note:$("#tnn").value,roll_nos:$("#tnrn").value.split(/[\s,،]+/).filter(Boolean)}});
+      closeSheet(); toast(`اتسجل إذن ${r.no}`); viewTransit(); }catch(x){ busyBtn(e.target,false); $("#tnm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
 function trGo(id){ sheet(`<h2 style="margin:0 0 6px">🚚 خرجت للعميل</h2><div class="ex-frm"><label>العربية<input id="tgv"></label><label>السواق<input id="tgd"></label><label>متوقع يوصل<input id="tge" type="date"></label></div><button class="btn primary" id="tgs">تمام</button>`);
   $("#tgs").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_transit_act",{p_id:id,p_act:"move",p_data:{branch:"cust_road",vehicle:$("#tgv").value,driver:$("#tgd").value,eta:$("#tge").value}}); closeSheet(); toast("اتنقلت لـ«في الطريق للعميل»"); viewTransit(); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; }
-function trClose(m){ if(!m) return; const ret=m.branch.startsWith("ret_");
-  sheet(`<h2 style="margin:0 0 6px">${ret?"قرار المرتجع":"قفل الحركة"} <span class="num">${esc(m.no)}</span></h2><div class="sub">${esc(m.item_name||"")} · ${esc(m.party_name||"")}${m.qty?` · ${fmt(m.qty)} كجم`:""}</div>
-   ${ret?`<div class="tr-o">${Object.entries(TR_OUT).map(([k,l])=>`<label><input type="radio" name="tro" value="${k}"> ${l}</label>`).join("")}</div>`:""}
-   <label class="field"><span>ملاحظة</span><input id="tcn"></label><button class="btn primary" id="tcs">${ret?"سجّل القرار":"اتقفلت"}</button>`);
-  $("#tcs").onclick=async e=>{ const o=(document.querySelector("[name=tro]:checked")||{}).value; if(ret&&!o) return toast("اختار القرار",true); busyBtn(e.target,true);
-    try{ await rpc("fx_transit_act",{p_id:m.id,p_act:"close",p_data:{outcome:o||null,note:$("#tcn").value}}); closeSheet(); toast("اتقفلت"); viewTransit(); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; }
+const TR_BLAME={driver:"السواق",dyehouse:"المصبغة",supplier:"المورد",customer:"العميل",scale:"فرق ميزان",moisture:"رطوبة / تخزين"};
+function trClose(m){ if(!m) return; const qc=["ret_cust","ret_dye","recv_qc"].includes(m.branch);
+  sheet(`<h2 style="margin:0 0 6px">${qc?"قرار الجودة":"استلام"} <span class="num">${esc(m.no)}</span></h2><div class="sub">${esc(m.item_name||"")} · ${esc(m.from||"")} ← ${esc(m.to||"")}${m.qty?` · خرج <b class="num">${fmt(m.qty)}</b> كجم`:""}${m.rolls?` · ${m.rolls} توب`:""}</div>
+   ${qc?`<div class="tr-o">${Object.entries(TR_OUT).map(([k,l])=>`<label><input type="radio" name="tro" value="${k}"> ${m.branch==="recv_qc"&&k==="stock"?"اتقبل · يدخل المخزن":m.branch==="recv_qc"&&k==="back"?"اترفض · يرجع لصاحبه":l}</label>`).join("")}</div>`:""}
+   <div class="ex-frm"><label>الوزن الفعلي في الاستلام (كجم)<input id="tci" type="number" inputmode="decimal"></label><label>الأتواب المستلمة<input id="tcr" type="number" value="${m.rolls||""}"></label><label></label></div>
+   <div id="tcd"></div><label class="field"><span>ملاحظة</span><input id="tcn"></label><div id="tcm"></div><button class="btn primary" id="tcs">${qc?"سجّل القرار":"استلم واقفل الإذن"}</button>`);
+  const dr=()=>{ const v=$("#tci").value, d=v!==""&&m.qty?Math.round((+v-m.qty)*100)/100:null;
+    $("#tcd").innerHTML=d!=null&&Math.abs(d)>0.5?`<div class="msg warn">الفرق <b class="num">${fmt2(d)}</b> كجم (${fmt2(d*100/m.qty)}%). مين المسؤول؟</div><div class="tr-o">${Object.entries(TR_BLAME).map(([k,l])=>`<label><input type="radio" name="trbl" value="${k}"> ${l}</label>`).join("")}</div>`:d!=null?`<div class="msg ok">الوزن مطابق.</div>`:""; };
+  $("#tci").oninput=dr;
+  $("#tcs").onclick=async e=>{ const o=(document.querySelector("[name=tro]:checked")||{}).value, bl=(document.querySelector("[name=trbl]:checked")||{}).value; if(qc&&!o) return toast("اختار القرار",true);
+    if(!qc&&$("#tci").value===""&&m.qty) return toast("اكتب الوزن الفعلي",true); busyBtn(e.target,true);
+    try{ const r=await rpc("fx_transit_act",{p_id:m.id,p_act:$("#tci").value!==""?"receive":"close",p_data:{outcome:o||null,in_kg:$("#tci").value,in_rolls:$("#tcr").value,blame:bl||null,note:$("#tcn").value}});
+      closeSheet(); toast(r.diff&&Math.abs(r.diff)>0.5?`اتقفل · الفرق ${fmt2(r.diff)} كجم اتسجل`:"اتقفل"); viewTransit(); }catch(x){ busyBtn(e.target,false); $("#tcm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
+async function trDiff(box){ S.trDf=S.trDf||new Date(Date.now()-30*864e5).toISOString().slice(0,10); S.trDt=S.trDt||new Date().toISOString().slice(0,10); S.trAs=S.trAs||new Date().toISOString().slice(0,10);
+  const [D,A]=await Promise.all([rpc("fx_transit_diffs",{p_from:S.trDf,p_to:S.trDt}),rpc("fx_transit_asof",{p_date:S.trAs})]);
+  const tb=(L,cols)=>`<div class="tablewrap"><table class="tr-t"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}"><div class="sub">مفيش</div></td></tr>`}</tbody></table></div>`;
+  box.innerHTML=`<h3 class="tr-sh">⚖️ فروقات الترانزيت</h3><div class="row wrapbtns"><label><small>من</small><input type="date" id="tdf" value="${S.trDf}"></label><label><small>لحد</small><input type="date" id="tdt" value="${S.trDt}"></label></div>
+   <div class="tr-k">${(D.by_blame||[]).map(b=>`<div class="${+b.kg<0?"w":""}"><small>${TR_BLAME[b.k]||esc(b.k)}</small><b class="num">${fmt(b.kg)}</b><small>${b.n} إذن</small></div>`).join("")||`<div><small>مفيش فروقات في المدة دي</small><b>✓</b></div>`}</div>
+   <h3 class="tr-sh">حسب الجهة</h3>${tb(D.by_party||[],[["الجهة",r=>esc(r.k||"—")],["أذونات",r=>r.n,"num"],["خرج",r=>fmt(r.out),"num"],["الفرق",r=>fmt(r.kg),"num"],["%",r=>r.pct!=null?fmt2(r.pct)+"%":"—","num"]])}
+   <h3 class="tr-sh">حسب السواق</h3>${tb(D.by_driver||[],[["السواق",r=>esc(r.k)],["أذونات",r=>r.n,"num"],["الفرق",r=>fmt(r.kg),"num"]])}
+   <h3 class="tr-sh">كل الفروقات</h3>${tb(D.rows||[],[["الإذن",r=>esc(r.no)],["الصنف",r=>esc(r.item||"")],["من ← لـ",r=>`${esc(r.from||"")} ← ${esc(r.to||"")}`],["خرج",r=>fmt(r.out),"num"],["وصل",r=>fmt(r.in),"num"],["الفرق",r=>fmt2(r.diff),"num"],["المسؤول",r=>TR_BLAME[r.blame]||esc(r.blame||"")],["السواق",r=>esc(r.driver||"")]])}
+   <h3 class="tr-sh">📒 جرد البضاعة في الطريق (للحسابات)</h3><label><small>في تاريخ</small> <input type="date" id="tas" value="${S.trAs}"></label>
+   <div class="tr-k"><div><small>أذونات مفتوحة</small><b class="num">${(A.moves||[]).length}</b><small>${fmt((A.moves||[]).reduce((a,x)=>a+(+x.kg||0),0))} كجم</small></div><div><small>غزل اتشحن ولسه ما وصلش</small><b class="num">${fmt((A.yarn||[]).reduce((a,x)=>a+(+x.kg||0),0))}</b><small>≈ ${fmt((A.yarn||[]).reduce((a,x)=>a+(+x.value_egp||0),0))} ج</small></div><div><small>خام عند المصابغ</small><b class="num">${fmt(A.dye_kg||0)}</b><small>كجم</small></div></div>
+   ${tb(A.moves||[],[["الإذن",r=>esc(r.no)],["السبب",r=>esc((TR_BR[r.branch]||[r.branch])[0])],["الصنف",r=>esc(r.item||"")],["من ← لـ",r=>`${esc(r.from||"")} ← ${esc(r.to||"")}`],["كجم",r=>fmt(r.kg),"num"],["من إمتى",r=>dt(r.since)]])}
+   ${tb(A.yarn||[],[["الدفعة",r=>esc(r.no)],["الصنف",r=>esc(r.item)],["المرحلة",r=>TR_ST[r.stage]||r.stage],["كجم",r=>fmt(r.kg),"num"],["القيمة ج",r=>fmt(r.value_egp),"num"]])}`;
+  $("#tdf").onchange=$("#tdt").onchange=()=>{ S.trDf=$("#tdf").value; S.trDt=$("#tdt").value; trDiff(box); }; $("#tas").onchange=()=>{ S.trAs=$("#tas").value; trDiff(box); }; }
 async function trGap(box){ const G=await rpc("fx_yarn_gap",{p_weeks:8}); const L=G.items||[], sh=L.filter(x=>+x.gap>0);
   box.innerHTML=`<div class="tr-k"><div><small>أصناف عليها احتياج</small><b class="num">${L.length}</b></div><div class="${sh.length?"w":""}"><small>أصناف ناقصة</small><b class="num">${sh.length}</b></div><div class="${sh.length?"w":""}"><small>إجمالي الناقص</small><b class="num">${fmt(sh.reduce((a,x)=>a+(+x.gap||0),0))}</b><small>كجم</small></div></div>
    <div class="sub">المطلوب = أوامر الشغل المفتوحة (بعد اللي اتصرف للمكن) + الباقي المعلّق + أوامر البيع المعتمدة اللي لسه ما اتعملهاش أمر شغل + حجوزات بيع الغزل. الوارد = اتفاقات التوريد المعتمدة + الاستيراد + أوامر الشراء المحلي. كل عمود = أسبوع، والرقم هو الرصيد في آخره.</div>
