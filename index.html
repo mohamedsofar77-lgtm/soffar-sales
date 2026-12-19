@@ -1266,7 +1266,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261219144119";
+const APP_VERSION = "20261219144959";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -3123,6 +3123,17 @@ function woQtySheet(w,done){ const q0=+w.qty_required, hold=w.split_of?(w.split_
   $("#wqs").onclick=async e=>{ const n=+$("#wqn").value, r=$("#wqr").value.trim(); if(!r) return toast("اكتب سبب التعديل",true); busyBtn(e.target,true);
     try{ const x=await rpc("fx_wo_qty_edit",{p_id:+w.id,p_qty:n,p_reason:r}); closeSheet(); toast(`الكمية اتعدّلت · الباقي المعلّق ${fmt(x.hold||0)} كجم`+(+x.short>0?` · ناقص غزل ${fmt(x.short)} كجم للباقي`:"")); done&&done(); }
     catch(er){ busyBtn(e.target,false); $("#wqp").innerHTML=`<div class="msg err">${esc(errText(er))}</div>`; } }; }
+function woDelOK(w){ return SIM&&S.me&&S.me.department==="planning"&&w&&w.status!=="split"&&["requested","waiting","on_machine"].includes(w.status)&&(w.production_type||"internal")==="internal"; }
+function woDelSheet(w,done){
+  sheet(`<h2 style="margin:0 0 4px">🗑 حذف أمر الشغل <span class="num">${esc(w.wo_no)}</span></h2>
+   <div class="sub">${esc(w.spec_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.machine_code?` · ماكينة <span class="num">${esc(w.machine_code)}</span>`:""}</div>
+   <div class="msg ${w.split_of?"ok":"warn"}">${w.split_of?`الكمية دي (<b class="num">${fmt(w.qty_required)}</b> كجم) هترجع <b>باقي معلّق</b> على <span class="num">${esc(w.split_no||"الأمر الأصلي")}</span>، وطلب العميل زي ما هو. تقدر تشغّلها تاني من «قسّم» أو «توزيع تلقائي».`:`الأمر ده مش جزء من تقسيم، فهيتلغي كله والمبيعات هيوصلها تنبيه. لو عاوز تشغّل جزء منه بس، استخدم «✏️ الكمية» بدل الحذف.`}</div>
+   <div class="sub">الحذف بيتم بس لو مفيش أي إنتاج اتسجل على الأمر ومفيش غزل اتصرف للماكينة. حجز الغزل بيتفك، وكارت التشغيل بيتلغي، والإنتاج والمكتب الفني بيوصلهم تنبيه.</div>
+   <label class="field"><span>سبب الحذف (لازم)</span><input id="wdr" placeholder="مثلاً: الماكينة اتغيرت / اللوط مش هيكفي / التخطيط اتعدّل"></label>
+   <div id="wdm"></div><div class="row"><button class="btn danger grow" id="wds">احذف الأمر</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+  $("#wds").onclick=async e=>{ const r=$("#wdr").value.trim(); if(!r) return toast("اكتب سبب الحذف",true); busyBtn(e.target,true);
+    try{ const x=await rpc("fx_wo_delete",{p_id:+w.id,p_reason:r}); closeSheet(); toast(x.part?`اتحذف ورجع ${fmt(x.qty)} كجم باقي معلّق`:"الأمر اتلغى"); done&&done(); }
+    catch(er){ busyBtn(e.target,false); $("#wdm").innerHTML=`<div class="msg err">${esc(errText(er))}</div>`; } }; }
 async function planMachineQueue(box, after, only){
   if(!canPickMachine()){ box.innerHTML=""; return; }
   let L; try{ L=await rpc("fx_wo_machine_queue")||[]; await loadMachines(); }catch(e){ box.innerHTML=""; return; }
@@ -3134,7 +3145,7 @@ async function planMachineQueue(box, after, only){
     ${(()=>{ const item=(w,cpt)=>`<div class="twq" ${NEWUI?pmqStyle(w):""} data-w="${w.id}" data-key="${esc(norm([w.wo_no,w.customer_name,w.spec_name,w.spec_code,w.color,w.machine_type,w.slit].join(" ")))}"><div class="mid">${NEWUI?(cpt?pmqMini(w):pmqHead(w)):`<div class="t"><span class="num codev">${esc(w.wo_no)}</span> <b>${esc(w.spec_name||"")}</b> <span class="num">${esc(w.spec_code||"")}</span>${w.machine_type?` <span class="chip s">${esc(w.machine_type)}</span>`:""}</div>
       <div class="m">${esc(w.customer_name||"")} · <b class="num">${fmt(w.qty_required)}</b> كجم${w.color?` · ${esc(w.color)}`:""}${w.split_of?` · <span class="chip st-waiting">جزء ${w.split_seq} من <span class="num">${esc(w.split_no||"")}</span> (إجمالي <span class="num">${fmt(w.split_total)}</span> كجم)</span> <button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button>`:["requested","waiting"].includes(w.status)?` · <button class="linkbtn" data-split="${w.id}">✂ قسّم على كذا أمر شغل</button>`:""}</div>`}
       ${w.machine_note?`<div class="msg warn" style="margin-top:6px">المكتب الفني رجّعه: ${esc(w.machine_note)}</div>`:""}${w.lot_note?`<div class="msg warn" style="margin-top:6px">الإنتاج رجّعه عشان لوط الغزل: ${esc(w.lot_note)}</div>`:w.lots_missing?`<div class="m"><span class="chip st-requested">محتاج لوط غزل</span>${w.machine_code?` · على ماكينة <span class="num">${esc(w.machine_code)}</span>`:""}</div>`:""}${(w.sibs||[]).length?`<div class="row wrapbtns" style="margin-top:6px;align-items:center;gap:6px"><small>الماكينة:</small><select data-after style="min-width:0;flex:1"><option value="">ماكينة تانية (يشتغل بالتوازي)</option>${w.sibs.map(x=>`<option value="${x.id}" data-mc="${esc(x.machine)}" ${String(w.after_wo)===String(x.id)?"selected":""}>نفس ماكينة ${esc(x.no)} (${esc(x.mname||x.machine)}) · يبدأ بعد ما يخلص</option>`).join("")}</select></div>`:""}<div class="lotbox"></div><div class="twm"></div></div>
-      <div class="row wrapbtns" style="gap:6px"><select data-ms style="min-width:0;flex:2">${woMachOpts(M,w.machine_type,"")}</select><input type="text" data-sl list="wslits" placeholder="الشق" value="${esc(w.slit||"")}" style="min-width:0;flex:1"><input type="number" data-wp inputmode="decimal" placeholder="هالك %" value="${w.auto_waste??w.waste_pct??""}" ${w.auto_waste!=null?`readonly class="wauto" title="محسوبة أوتوماتيك من هالك كل فتلة × نسبتها في المواصفة"`:""} style="min-width:0;flex:0 0 90px"><label class="wdue"><small>الإنتاج يسلّم الخام</small><input type="date" data-gd value="${esc(w.greige_due||w.due_date||"")}"></label>${woQtyOK(w)?`<button class="btn sm" data-wqty>✏️ الكمية</button>`:""}<button class="btn sm" data-lots>لوط الغزل</button><button class="btn primary sm" data-msave>احفظ</button></div></div>`;
+      <div class="row wrapbtns" style="gap:6px"><select data-ms style="min-width:0;flex:2">${woMachOpts(M,w.machine_type,"")}</select><input type="text" data-sl list="wslits" placeholder="الشق" value="${esc(w.slit||"")}" style="min-width:0;flex:1"><input type="number" data-wp inputmode="decimal" placeholder="هالك %" value="${w.auto_waste??w.waste_pct??""}" ${w.auto_waste!=null?`readonly class="wauto" title="محسوبة أوتوماتيك من هالك كل فتلة × نسبتها في المواصفة"`:""} style="min-width:0;flex:0 0 90px"><label class="wdue"><small>الإنتاج يسلّم الخام</small><input type="date" data-gd value="${esc(w.greige_due||w.due_date||"")}"></label>${woQtyOK(w)?`<button class="btn sm" data-wqty>✏️ الكمية</button>`:""}${woDelOK(w)?`<button class="btn sm" data-wdel title="حذف الأمر">🗑</button>`:""}<button class="btn sm" data-lots>لوط الغزل</button><button class="btn primary sm" data-msave>احفظ</button></div></div>`;
       if(!NEWUI) return L.map(w=>item(w,false)).join("");
       const out=[], seen={}; L.forEach(w=>{ const k=w.split_of?"s"+w.split_of:"w"+w.id; if(!seen[k]){ seen[k]=[]; out.push(seen[k]); } seen[k].push(w); });
       return out.map(g=>g.length>1&&g[0].split_of?`<div class="twg">${pmqGHead(g)}<div class="twg-l">${g.sort((x,y)=>(x.split_seq||"")<(y.split_seq||"")?-1:1).map(w=>item(w,true)).join("")}</div></div>`:g.map(w=>item(w,false)).join("")).join(""); })()}${WSLITS}</section>`;
@@ -3155,6 +3166,7 @@ async function planMachineQueue(box, after, only){
       try{ const r=await rpc("fx_wo_lot_split",{p_wo:+it.dataset.w,p_lots:lp?lp.get():null}); if(!r.split){ toast("اللوط بقى مكفي"); planMachineQueue(box,after); return; }
         await saveOne(it,ls,r.a.id); toast(`${r.a.no} (${fmt(r.a.qty)} كجم) راح الانتظار على اللوط ده · ${r.b.no} (${fmt(r.b.qty)} كجم) مستني لوط تاني`); planMachineQueue(box,after); after&&after(); }
       catch(x){ busyBtn(ls,false); it.querySelector(".twm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } return; }
+    const wd=e.target.closest("[data-wdel]"); if(wd){ const w=L.find(x=>String(x.id)===wd.closest("[data-w]").dataset.w); if(w) woDelSheet(w,()=>{ planMachineQueue(box,after); after&&after(); }); return; }
     const wq=e.target.closest("[data-wqty]"); if(wq){ const w=L.find(x=>String(x.id)===wq.closest("[data-w]").dataset.w); if(w) woQtySheet(w,()=>{ planMachineQueue(box,after); after&&after(); }); return; }
     const sp=e.target.closest("[data-split]"); if(sp){ const w=L.find(x=>String(x.id)===sp.dataset.split); if(w) woSplitSheet(w,()=>{ planMachineQueue(box,after); after&&after(); }); return; }
     const us=e.target.closest("[data-unsplit]"); if(us){ const it=us.closest("[data-w]"), m=it.querySelector(".twm");
@@ -11469,6 +11481,7 @@ function openWODetail(w){
       openWODetail(w); wmMsg("ok",`✓ اتحفظ: <b>${esc(mname)}</b>${w.slit?` · الشق ${esc(w.slit)}`:""}${w.waste_pct!=null?` · هالك ${fmt2(w.waste_pct)}%`:""}${w.greige_due?` · الإنتاج يسلّم ${dday(w.greige_due)}`:""}. الأمر بقى «في الانتظار» بلوطات الغزل، واتبعت للمكتب الفني والإنتاج.`);
       if(S.tab==="wo") viewWO(); else if(S.tab==="prod") viewProd(); }
     catch(x){ busyBtn(e.target,false); wmMsg("err",esc(errText(x))); } };
+  if(woDelOK(w)){ $("#sheet .sheet").insertAdjacentHTML("beforeend",`<button class="btn danger" id="wdel">🗑 حذف الأمر</button>`); $("#wdel").onclick=()=>woDelSheet(w,()=>{ if(S.tab==="wo") viewWO(); else if(S.tab==="prod") viewProd(); else if(S.tab==="pmq") goTab("pmq"); }); }
   if(woQtyOK(w)){ $("#sheet .sheet").insertAdjacentHTML("beforeend",`<button class="btn" id="wqty">✏️ تعديل الكمية</button>`); $("#wqty").onclick=()=>woQtySheet(w,()=>{ if(S.tab==="wo") viewWO(); else if(S.tab==="prod") viewProd(); }); }
   $("#sheet .sheet").insertAdjacentHTML("beforeend",`<button class="btn primary" id="wsend">${ICONS.send} ابعت الأمر لقسم</button>`);
   $("#wsend").onclick=()=>openSend("wo",String(w.id),`أمر ${w.wo_no} · ${w.customer_name||""} · ${w.spec_name||""} ${w.color||""} · ${fmt(w.qty_required)} كجم`);
