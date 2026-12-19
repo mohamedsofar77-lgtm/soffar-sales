@@ -1253,7 +1253,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261219122013";
+const APP_VERSION = "20261219122109";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -3066,7 +3066,7 @@ function pmqGHead(g){ const w=g[0], du=dueInfo(g.map(x=>x.greige_due||x.due_date
    <div class="tk-ch">${w.customer_name?`<span style="background:#E6F1FB;color:#0C447C">${esc(w.customer_name)}</span>`:""}${w.machine_type?`<span style="background:#EEEDFE;color:#3C3489">${esc(w.machine_type)}</span>`:""}${w.color?`<span style="background:#F1EFE8;color:#444441">${esc(w.color)}</span>`:""}</div>
    <div class="tk-nu"><div><b class="num">${fmt(tot)}</b><span>كجم إجمالي</span></div><div><b class="num" style="color:${du.c}">${du.t}</b><span>أقرب تسليم خام · ${du.l}</span></div><div><b class="num">${g.length}</b><span>أجزاء</span></div></div>
    <div class="m"><button class="linkbtn" data-unsplit="${w.split_of}" data-pno="${esc(w.split_no||"")}">فك التقسيم</button></div></div>`; }
-function woQtyOK(w){ return SIM&&S.me&&S.me.department==="planning"&&w&&w.status!=="split"&&["requested","waiting","on_machine"].includes(w.status)&&(w.production_type||"internal")==="internal"; }
+function woQtyOK(w){ return S.me&&S.me.department==="planning"&&w&&w.status!=="split"&&["requested","waiting","on_machine"].includes(w.status)&&(w.production_type||"internal")==="internal"; }
 function woQtySheet(w,done){ const q0=+w.qty_required, hold=w.split_of?(w.split_hold==null?null:+w.split_hold||0):0;
   sheet(`<h2 style="margin:0 0 4px">✏️ تعديل كمية <span class="num">${esc(w.wo_no)}</span></h2>
    <div class="sub">طلب العميل وأمر البيع مش بيتغيّروا. أي تقليل بيبقى «باقي معلّق» على الأمر الأصلي، وتقدر تشغّله بعدين. الزيادة بتتاخد من الباقي المعلّق بس.</div>
