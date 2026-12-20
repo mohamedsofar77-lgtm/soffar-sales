@@ -1279,7 +1279,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261220061608";
+const APP_VERSION = "20261220062419";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1661,11 +1661,11 @@ function allSections(role){
   if(NEWUI){ if(role==="admin"||dp==="accounts_head") L.push(["acchq","مكتب رئيس الحسابات",ICONS.user,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)) L.push(["ctree","شجرة العملاء",ICONS.grid,"إدارة الحسابات"],["costing","التكاليف",ICONS.chart,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)||["import_desk","ybuy_head"].includes(dp)) L.push(["stree","شجرة الموردين",ICONS.grid,"إدارة الحسابات"]); L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role!=="viewer") L.push(["coding","تكويد جديد",ICONS.new,"المشتريات"]); if(role==="admin"||["import_desk","ybuy_head","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
   if(NEWUI&&role==="admin"&&((IN_CLAUDE()&&(!dp||["management","followup","factory_manager"].includes(dp)))||(S.me.perms&&S.me.perms.sys&&dp==="sysadmin"))) L.push(["sup","🔒 حسابات الموردين والبنوك",ICONS.chart,"الموردين"]);
   if(NEWUI&&(sees("planning")||role==="sales"||dp==="tech_office")) L.push(["studio","استوديو تصميم الألوان",ICONS.grid,ALLD?"التخطيط الخام":role==="sales"?"المبيعات":dp==="tech_office"?"المكتب الفني":"التخطيط الخام",ALLD?"*":""]);
-  if(SIM&&(sees("planning")||role==="admin"||["ext_planning","ybuy_head","import_desk","purchasing","accounts_head"].includes(dp))) L.push(["plyarn","🧵 غزل التخطيط (تسكين الغزل)",ICONS.chart,"التخطيط الخام"]);
+  if((sees("planning")||role==="admin"||["ext_planning","ybuy_head","import_desk","purchasing","accounts_head"].includes(dp))) L.push(["plyarn","🧵 غزل التخطيط (تسكين الغزل)",ICONS.chart,"التخطيط الخام"]);
   if(NEWUI){ if(sees("planning")) L.push(["soop","رأي التخطيط في الطلبيات",ICONS.res,"التخطيط الخام"],["atqc","في الجودة",ICONS.box,"التخطيط الخام"],["rawstock","أرصدة الخام",ICONS.stock,"التخطيط الخام"]);
     if(role==="sales"||ALLD) L.push(["holds","الباقي المعلّق",ICONS.wo,"المبيعات"],["splan","طلبياتي فين",ICONS.chart,"المبيعات"],["sell","أولويات البيع",ICONS.chart,"المبيعات"]);
     if(["admin","warehouse"].includes(role)||ALLD) L.push(["stores","كل المخازن",ICONS.box,"المخازن"]);
-    if(SIM&&role!=="viewer") L.push(["srep","📒 تقارير المخازن (كارت الحركة والتحليل)",ICONS.chart,"المخازن"]);
+    if(role!=="viewer") L.push(["srep","📒 تقارير المخازن (كارت الحركة والتحليل)",ICONS.chart,"المخازن"]);
     if(role!=="viewer") L.push(["transit","🚚 مخزن الترانزيت",ICONS.box,"المخازن"],["ygap","📊 فجوة الغزل (مطلوب × متاح)",ICONS.chart,"المخازن"],["agr","📝 اتفاقات التوريد",ICONS.res,"المشتريات"]);
     if(role!=="viewer"&&(["admin","warehouse"].includes(role)||ALLD||["production","quality","waste_store"].includes(dp))) L.push(["waste","مخزن الفضلات",ICONS.box,"المخازن"]);
     if(S.me&&S.me.acct_admin&&!(dp==="hr"||dp==="management"||(role==="admin"&&!dp))) L.push(["hremp","ملفات الموظفين والصلاحيات",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"]);
@@ -1704,7 +1704,7 @@ const DEPTS=[
   steps:[...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل أو خام لأوامر البيع"]]:[]),["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["splan","طلبياتي فين","كل طلبية عميل في أنهي مرحلة"],["sell","أولويات البيع","المخزون الحر اللي يتباع الأول"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"],["studio","استوديو تصميم الألوان","تصميمات سترايب للعرض على العميل"]],
   tip:"قبل أي طلب تشغيل جديد ابحث في المخزن والحجوزات: الأرخص إنك تبيع من الموجود."},
  {id:"rawp",n:"التخطيط الخام",c:"#534AB7",t:"#EEEDFE",d:"#3C3489",lead:"من الطلب لحد ما الأمر يتحط على ماكينة بلوط غزل",
-  steps:[...(SIM?[["plyarn","غزل التخطيط","تسكين الغزل المتاح والوارد على الماكينات وأوامر التشغيل"]]:[]),...(SIM?[["flat","مصنع الياقات والأساور","أوامر الياقات والأساور: الخطة وطلب صرف الغزل"]]:[]),...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل للنسيج الخارجي والزوي والصباغة"]]:[]),["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["soop","رأي التخطيط في الطلبيات","طلبيات محتاجة إنتاج جديد مستنية رأيك","soop"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["atqc","في الجودة","اللي سلّمته للجودة ولسه في الفحص"],["rawstock","أرصدة الخام","مخزن الخام بالصنف واللون"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"],["studio","استوديو تصميم الألوان","تصميمات سترايب من ألوان المخزن مع Claude"]],
+  steps:[["plyarn","غزل التخطيط","تسكين الغزل المتاح والوارد على الماكينات وأوامر التشغيل"],...(SIM?[["flat","مصنع الياقات والأساور","أوامر الياقات والأساور: الخطة وطلب صرف الغزل"]]:[]),...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل للنسيج الخارجي والزوي والصباغة"]]:[]),["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["soop","رأي التخطيط في الطلبيات","طلبيات محتاجة إنتاج جديد مستنية رأيك","soop"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["atqc","في الجودة","اللي سلّمته للجودة ولسه في الفحص"],["rawstock","أرصدة الخام","مخزن الخام بالصنف واللون"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"],["studio","استوديو تصميم الألوان","تصميمات سترايب من ألوان المخزن مع Claude"]],
   tip:"اختار الماكينة اللي عملت نفس الخامة قبل كده، والغزل اتحجز للأمر كله حتى الباقي المعلّق."},
  {id:"prod",n:"الإنتاج",c:"#3B6D11",t:"#EAF3DE",d:"#27500A",lead:"من الماكينة لحد ما التوب يتفصل ويروح الجودة",
   steps:[...(SIM?[["flat","مصنع الياقات والأساور","التريكو المستطيل: العينات والإنتاج اليومي"]]:[]),["prod","جدول الماكينات","الأوامر اللي على المكن دلوقتي واللي بعدها","onm"],["shift","توزيع الورديات","العمال على الماكينات في كل وردية"],["iot","عدادات الماكينات","اللفات الحيّة وحالة الإنفرتر"],["plate","المتأخر","أوامر عدّت ميعاد تسليم الخام","late"],["yarnm","غزل الماكينات","صرف ورصيد وجرد الغزل اللي على المكن"],["woret","المرتجعات","غزل أو خام راجع من الماكينة"],["wrep","كفاءة العمال","إنتاج كل عامل"],["tstudy","دراسة الوقت","زمن الوقفات وأسبابها"],["wo","أوامر التشغيل","كل الأوامر"]],
@@ -1719,7 +1719,7 @@ const DEPTS=[
   steps:[["mnt","لوحة الصيانة","الأوامر المفتوحة والتغييرات الجاية على كل ماكينة"],["mntr","بلّغ عن عطل","العامل أو المشرف يبلّغ والصيانة توصلها فورًا"]],
   tip:"أي شغل على ماكينة لازم يبقى عليه أمر صيانة، والإنتاج هو اللي يأكد إن الماكينة اشتغلت."},
  {id:"store",n:"المخازن",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"الوارد والصرف والأرصدة",
-  steps:[...(NEWUI?[["ireq","طلبات الصرف","الطلبات المعتمدة المستنية صرف"]]:[]),["stores","كل المخازن","شجرة كل المخازن وأرصدتها"],...(SIM?[["srep","تقارير المخازن","كارت حركة الغزل والقماش وتحليل الغزول"]]:[]),["waste","مخزن الفضلات","فضلات القماش والغزل والكون والكرتون والشكاير"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
+  steps:[...(NEWUI?[["ireq","طلبات الصرف","الطلبات المعتمدة المستنية صرف"]]:[]),["stores","كل المخازن","شجرة كل المخازن وأرصدتها"],["srep","تقارير المخازن","كارت حركة الغزل والقماش وتحليل الغزول"],["waste","مخزن الفضلات","فضلات القماش والغزل والكون والكرتون والشكاير"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
   tip:"أي فرق في الجرد يتسجل بسبب، ومحدش يعدّل رصيد من غير حركة."},
  {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
   steps:[...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف قماش خام للمصبغة"]]:[]),["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
@@ -11119,7 +11119,7 @@ const TR_OUT={stock:"يرجع المخزن",rework:"يتصلّح / يتعاد ت
 const AGR_ST={draft:["مسودة","#F1EFE8","#444441"],pending:["مستني اعتمادك","#FAEEDA","#633806"],approved:["معتمد","#EAF3DE","#27500A"],rejected:["مرفوض","#FCEBEB","#791F1F"],closed:["مقفول","#F1EFE8","#444441"],cancelled:["ملغي","#F1EFE8","#444441"]};
 const trDays=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
 function trLate(eta,nb){ if(!nb) return `<span class="tr-b ok">مخزون</span>`; const d=trDays(eta,nb); return d>0?`<span class="tr-b bad">متأخر ${d} يوم عن الاحتياج</span>`:`<span class="tr-b ok">قبل الاحتياج بـ${-d} يوم</span>`; }
-/* ===== تقارير المخازن: كارت حركة الغزل والقماش + تحليل الغزول (نسخة المحاكاة) ===== */
+/* ===== تقارير المخازن: كارت حركة الغزل والقماش + تحليل الغزول (اتنقلت للأصلية 20/12/2026) ===== */
 const SR_T=[["yarn_raw","🧶 كارت الغزل الخام"],["yarn_dyed","🎨 كارت الغزل الألوان"],["fab_greige","🧻 كارت القماش الخام"],["fab_finished","✨ كارت القماش المجهز"],["yarn_an","📊 تحليل الغزول"]];
 const SR_KIND={opening:"رصيد افتتاحي",adjust:"تسوية جرد",receive:"استلام وارد",issue:"صرف",return:"مرتجع",transfer:"تحويل",dye_out:"خرج للصباغة",dye_in:"رجع من الصباغة",sale:"بيع"};
 const SR_ST={requested:"مطلوب",waiting:"منتظر",on_machine:"على الماكينة",split:"باقي معلّق",approved:"أمر بيع معتمد"};
@@ -11261,7 +11261,7 @@ function srAnLocal(box){ const D=S.srAD; if(!D) return srAn(box); /* إعادة 
   const P=S.srA, pos=document.activeElement&&document.activeElement.id, sel=pos==="srq"?$("#srq").selectionStart:null;
   const orig=window.__srNoFetch; window.__srNoFetch=D; srAn(box).finally(()=>{ window.__srNoFetch=orig; if(pos){ const el=document.getElementById(pos); if(el){ el.focus(); if(sel!=null&&el.setSelectionRange) try{ el.setSelectionRange(sel,sel); }catch(e){} } } }); }
 
-/* ===== غزل التخطيط: كروت الغزل والقماش + تحليل الغزل الخام والألوان بفلترة الأعمدة + تسكين الغزل المتاح والوارد (نسخة المحاكاة) ===== */
+/* ===== غزل التخطيط: كروت الغزل والقماش + تحليل الغزل الخام والألوان بفلترة الأعمدة + تسكين الغزل المتاح والوارد (اتنقلت للأصلية 20/12/2026) ===== */
 const PL_T=[["card_raw","🧶 كارت الغزل الخام","yarn_raw"],["card_dyed","🎨 كارت الغزل الألوان","yarn_dyed"],["card_greige","🧻 كارت القماش الخام","fab_greige"],["an_raw","📊 تحليل الغزل الخام"],["an_dyed","🌈 تحليل الغزل الألوان"],["holds","📦 حجوزات الوارد"]];
 const PL_STG={transit:"في الطريق",contract:"متعاقد عليه"};
 const PL_POS={g:["يكفي من المخزن","#3B6D11","#EAF3DE"],y:["يكفي بالترانزيت","#854F0B","#FAEEDA"],o:["يكفي بالمتعاقد","#993C1D","#FAECE7"],r:["عجز","#A32D2D","#FCEBEB"],n:["مفيش احتياج","#5F5E5A","#F1EFE8"]};
@@ -13915,7 +13915,7 @@ async function whLabels(box){
 S.repDays=90;
 async function viewReports(){
   const v=$("#view");
-  v.innerHTML=header("التقارير",``)+(SIM?`<button class="btn primary" id="rpsr" style="margin:6px 0">📒 تقارير المخازن: كارت حركة الغزل والقماش وتحليل الغزول</button>`:"")+`
+  v.innerHTML=header("التقارير",``)+(true?`<button class="btn primary" id="rpsr" style="margin:6px 0">📒 تقارير المخازن: كارت حركة الغزل والقماش وتحليل الغزول</button>`:"")+`
    <div class="seg" id="rpd">${[[30,"آخر شهر"],[90,"آخر 3 شهور"],[365,"آخر سنة"]].map(([d,l])=>`<button data-k="${d}" aria-pressed="${S.repDays===d}">${l}</button>`).join("")}</div>
    <div class="stack" id="rpb"><div class="state">بيحسب…</div></div>`;
   bindHeader(); if($("#rpsr")) $("#rpsr").onclick=()=>goTab("srep");
@@ -13946,7 +13946,7 @@ async function ensureDepts(){ if(!S.depts) S.depts=await rpc("fx_departments")||
 function unreadCount(){ const ls=lastSeen(); const n=(S.inbox.notifications||[]).filter(x=>x.id>ls).length;
   const h=(S.inbox.handoffs||[]).filter(x=>x.to_dept===S.me.department&&x.status==="open").length; return n+h; }
 function paintBell(){ const n=unreadCount(); document.querySelectorAll(".bell-n").forEach(b=>{ b.textContent=n>99?"99+":n; b.hidden=!n; }); }
-function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn","newsup","newcust","codereview","design"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
+function bigNotes(L){ L=(L||[]).filter(n=>["pr","pay","yarn","newsup","newcust","codereview","design","plyarn"].includes(n.link_kind)); if(!L.length) return; let seen=0; try{ seen=+localStorage.getItem("soffar_bign")||0; }catch(e){}
   L=L.filter(n=>n.id>seen).slice(0,3); if(!L.length) return; let box=document.getElementById("bign"); if(!box){ box=document.createElement("div"); box.id="bign"; document.body.appendChild(box); }
   const mark=id=>{ try{ localStorage.setItem("soffar_bign",String(Math.max(id,+localStorage.getItem("soffar_bign")||0))); }catch(e){} };
   box.innerHTML=L.map(n=>`<div class="bign ${n.level==="ok"?"ok":n.level==="warn"?"warn":""}" data-bn="${n.id}"><b>${esc(n.title)}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<small>${esc(n.dept_name||"")} · ${new Date(n.created_at).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}</small><div><button class="btn primary" data-bo="${esc(n.link_kind)}|${esc(n.link_id||"")}">افتح</button><button class="btn" data-bx>تمام</button></div></div>`).join("");
