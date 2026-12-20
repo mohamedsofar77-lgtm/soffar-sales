@@ -1209,6 +1209,12 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 .tr-t{width:100%;border-collapse:collapse;font-size:.86rem}.tr-t th,.tr-t td{border-bottom:1px solid var(--line);padding:6px;text-align:center;white-space:nowrap}.tr-t th small,.tr-t td small{display:block;color:var(--muted);font-size:.7rem;font-weight:400}.tr-t tr.bad td{background:var(--warn-soft)}.tr-t td.neg{color:var(--bad);font-weight:700}.tr-t td.num{unicode-bidi:plaintext;direction:ltr}.tr-t .tr-n{text-align:start;white-space:normal;min-width:160px}
 .tr-o{display:grid;gap:6px;margin:8px 0}.tr-o label{border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}.tr-o label:has(input:checked){border-color:var(--indigo);background:var(--indigo-soft)}
 .ag-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.ag-g div{background:var(--indigo-soft);border-radius:12px;padding:8px}.ag-g small{display:block;color:var(--muted);font-size:.74rem}.ag-l{border:1px solid var(--line);border-radius:12px;padding:8px}
+#srb{min-width:0;max-width:100%;overflow:hidden}#srb .tablewrap{overflow-x:auto;max-width:100%}
+.sr-bar{gap:8px;align-items:flex-end;margin:6px 0}.sr-bar label{display:flex;flex-direction:column;gap:2px}.sr-bar label small{color:var(--muted);font-size:.74rem}.sr-bar .sr-grow{flex:1 1 240px;min-width:0}.sr-bar .sr-grow input{width:100%}.sr-bar .sr-ck{flex-direction:row;align-items:center;gap:6px;padding-bottom:6px}
+.sr-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.sr-two>div{min-width:0}
+.tr-t tr.sr-g{cursor:pointer;background:var(--indigo-soft)}.tr-t tr.sr-g td:first-child::before{content:"◂ ";color:var(--muted)}.tr-t tr.sr-g.open td:first-child::before{content:"▾ "}.tr-t tr.sr-i td{font-size:.82rem}.tr-t tr.sr-i td:first-child{padding-inline-start:22px}
+.sr-ln{display:inline-block;margin:2px 3px;padding:1px 7px;border-radius:999px;background:var(--indigo-soft);font-size:.78rem;white-space:nowrap}.sr-ln.bad{background:var(--bad-soft,#FCEBEB);color:var(--bad)}.sr-ln.ov{background:var(--warn-soft)}
+.tr-t td small.num{white-space:nowrap}.sr-al{padding:8px 12px;border-bottom:1px solid var(--line)}.sr-al:last-child{border-bottom:0}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1266,7 +1272,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261219155734";
+const APP_VERSION = "20261220054427";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1357,7 +1363,7 @@ let SIM=false; const NEWUI=true; /* كل شاشات المحاكاة اتنقل�
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["hr_app_meta","shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["rep_list","rep_yarn_items","rep_yarn_card","rep_fab_specs","rep_fab_card","rep_yarn_analysis","hr_app_meta","shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1651,6 +1657,7 @@ function allSections(role){
   if(NEWUI){ if(sees("planning")) L.push(["soop","رأي التخطيط في الطلبيات",ICONS.res,"التخطيط الخام"],["atqc","في الجودة",ICONS.box,"التخطيط الخام"],["rawstock","أرصدة الخام",ICONS.stock,"التخطيط الخام"]);
     if(role==="sales"||ALLD) L.push(["holds","الباقي المعلّق",ICONS.wo,"المبيعات"],["splan","طلبياتي فين",ICONS.chart,"المبيعات"],["sell","أولويات البيع",ICONS.chart,"المبيعات"]);
     if(["admin","warehouse"].includes(role)||ALLD) L.push(["stores","كل المخازن",ICONS.box,"المخازن"]);
+    if(SIM&&role!=="viewer") L.push(["srep","📒 تقارير المخازن (كارت الحركة والتحليل)",ICONS.chart,"المخازن"]);
     if(role!=="viewer") L.push(["transit","🚚 مخزن الترانزيت",ICONS.box,"المخازن"],["ygap","📊 فجوة الغزل (مطلوب × متاح)",ICONS.chart,"المخازن"],["agr","📝 اتفاقات التوريد",ICONS.res,"المشتريات"]);
     if(role!=="viewer"&&(["admin","warehouse"].includes(role)||ALLD||["production","quality","waste_store"].includes(dp))) L.push(["waste","مخزن الفضلات",ICONS.box,"المخازن"]);
     if(S.me&&S.me.acct_admin&&!(dp==="hr"||dp==="management"||(role==="admin"&&!dp))) L.push(["hremp","ملفات الموظفين والصلاحيات",ICONS.user,"الموارد البشرية"],["hrorg","الهيكل التنظيمي",ICONS.grid,"الموارد البشرية"]);
@@ -1704,7 +1711,7 @@ const DEPTS=[
   steps:[["mnt","لوحة الصيانة","الأوامر المفتوحة والتغييرات الجاية على كل ماكينة"],["mntr","بلّغ عن عطل","العامل أو المشرف يبلّغ والصيانة توصلها فورًا"]],
   tip:"أي شغل على ماكينة لازم يبقى عليه أمر صيانة، والإنتاج هو اللي يأكد إن الماكينة اشتغلت."},
  {id:"store",n:"المخازن",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"الوارد والصرف والأرصدة",
-  steps:[...(NEWUI?[["ireq","طلبات الصرف","الطلبات المعتمدة المستنية صرف"]]:[]),["stores","كل المخازن","شجرة كل المخازن وأرصدتها"],["waste","مخزن الفضلات","فضلات القماش والغزل والكون والكرتون والشكاير"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
+  steps:[...(NEWUI?[["ireq","طلبات الصرف","الطلبات المعتمدة المستنية صرف"]]:[]),["stores","كل المخازن","شجرة كل المخازن وأرصدتها"],...(SIM?[["srep","تقارير المخازن","كارت حركة الغزل والقماش وتحليل الغزول"]]:[]),["waste","مخزن الفضلات","فضلات القماش والغزل والكون والكرتون والشكاير"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
   tip:"أي فرق في الجرد يتسجل بسبب، ومحدش يعدّل رصيد من غير حركة."},
  {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
   steps:[...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف قماش خام للمصبغة"]]:[]),["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
@@ -8357,7 +8364,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(NEWUI&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(NEWUI&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
   if(String(S.tab).startsWith("sec_")){ if(NEWUI&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, ireq:viewIReq, flat:viewFlat, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:()=>{ S.shDept="prod"; viewShift(); }, wrep:viewWRep,
-  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, transit:viewTransit, ygap:()=>{ S.trTab="gap"; S.tab="transit"; return viewTransit(); }, agr:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, owners:viewOwners, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, transit:viewTransit, srep:viewSrep, ygap:()=>{ S.trTab="gap"; S.tab="transit"; return viewTransit(); }, agr:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, owners:viewOwners, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -11104,6 +11111,148 @@ const TR_OUT={stock:"يرجع المخزن",rework:"يتصلّح / يتعاد ت
 const AGR_ST={draft:["مسودة","#F1EFE8","#444441"],pending:["مستني اعتمادك","#FAEEDA","#633806"],approved:["معتمد","#EAF3DE","#27500A"],rejected:["مرفوض","#FCEBEB","#791F1F"],closed:["مقفول","#F1EFE8","#444441"],cancelled:["ملغي","#F1EFE8","#444441"]};
 const trDays=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
 function trLate(eta,nb){ if(!nb) return `<span class="tr-b ok">مخزون</span>`; const d=trDays(eta,nb); return d>0?`<span class="tr-b bad">متأخر ${d} يوم عن الاحتياج</span>`:`<span class="tr-b ok">قبل الاحتياج بـ${-d} يوم</span>`; }
+/* ===== تقارير المخازن: كارت حركة الغزل والقماش + تحليل الغزول (نسخة المحاكاة) ===== */
+const SR_T=[["yarn_raw","🧶 كارت الغزل الخام"],["yarn_dyed","🎨 كارت الغزل الألوان"],["fab_greige","🧻 كارت القماش الخام"],["fab_finished","✨ كارت القماش المجهز"],["yarn_an","📊 تحليل الغزول"]];
+const SR_KIND={opening:"رصيد افتتاحي",adjust:"تسوية جرد",receive:"استلام وارد",issue:"صرف",return:"مرتجع",transfer:"تحويل",dye_out:"خرج للصباغة",dye_in:"رجع من الصباغة",sale:"بيع"};
+const SR_ST={requested:"مطلوب",waiting:"منتظر",on_machine:"على الماكينة",split:"باقي معلّق",approved:"أمر بيع معتمد"};
+const srLoc=l=>!l?"—":l==="main"?"المخزن":l==="machine"?"الماكينات":String(l).startsWith("machine:")?"ماكينة "+String(l).slice(8):l;
+const srToday=()=>new Date().toISOString().slice(0,10);
+const srMonth=()=>{ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),1,12).toISOString().slice(0,10); };
+const srKg=n=>{ const v=+n||0; return Math.abs(v)<0.05?"—":v.toLocaleString("en-US",{maximumFractionDigits:1}); };
+function srTime(){ return new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}); }
+async function srXlsx(name,sheets){ try{ const X=await hrXLSX(), wb=X.utils.book_new();
+    sheets.forEach(([t,rows])=>{ const ws=X.utils.aoa_to_sheet(rows); ws["!cols"]=(rows[0]||[]).map((_,i)=>({wch:Math.min(40,Math.max(10,...rows.slice(0,200).map(r=>String(r[i]==null?"":r[i]).length+2)))})); ws["!views"]=[{RTL:true}]; X.utils.book_append_sheet(wb,ws,t.slice(0,31)); });
+    wb.Workbook={Views:[{RTL:true}]}; const out=X.write(wb,{bookType:"xlsx",type:"array"});
+    await saveBlob(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),`${name}_${srToday()}.xlsx`); }
+  catch(e){ toast(errText(e)); } }
+async function viewSrep(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("📒 تقارير المخازن",refreshBtn())+`<div class="sub">التقارير بتتسحب من البيانات لحظة ما تفتحها، وبتتحدث لوحدها كل دقيقتين وانت فاتحها. كل تقرير بيظهر بس للأقسام المسموح لها.</div><div id="srtabs"></div><div id="srb"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>srDraw(true);
+  if(!S.srCan){ try{ S.srCan=await rpc("fx_rep_list"); }catch(e){ $("#srb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; } }
+  const T=SR_T.filter(([k])=>S.srCan[k]);
+  if(!T.length){ $("#srb").innerHTML=`<div class="state"><strong>معندكش صلاحية على أي تقرير من تقارير المخازن.</strong></div>`; return; }
+  if(!T.some(([k])=>k===S.srTab)) S.srTab=T[0][0];
+  $("#srtabs").innerHTML=`<div class="chips tr-tabs">${T.map(([k,l])=>`<button class="chip ${S.srTab===k?"on":""}" data-srt="${k}">${l}</button>`).join("")}</div>`;
+  v.querySelectorAll("[data-srt]").forEach(b=>b.onclick=()=>{ S.srTab=b.dataset.srt; viewSrep(); });
+  if(!S._srTimer){ S._srTimer=setInterval(()=>{ if(S.tab==="srep"&&!document.hidden&&!document.querySelector(".sheet.open")) srDraw(false); },120000);
+    document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&S.tab==="srep") srDraw(false); }); }
+  srDraw(true); }
+async function srDraw(loud){ const box=$("#srb"); if(!box) return; if(loud) box.innerHTML=`<div class="state">بيحمّل…</div>`;
+  try{ const t=S.srTab; if(t==="yarn_an") await srAn(box); else if(t.startsWith("yarn")) await srYarn(box,t); else await srFab(box,t); }
+  catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
+function srTbl(L,cols,cls){ return `<div class="tablewrap"><table class="tr-t ${cls||""}"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr class="${r._cls||""}" ${r._attr||""}>${cols.map(c=>`<td class="${typeof c[2]==="function"?c[2](r):(c[2]||"")}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}"><div class="sub">مفيش حركة في المدة دي</div></td></tr>`}</tbody></table></div>`; }
+function srBar(id,html){ return `<div class="row wrapbtns sr-bar" id="${id}">${html}</div>`; }
+/* ---- كارت حركة الغزل ---- */
+async function srYarn(box,st){ const K="sr_"+st; S[K]=S[K]||{from:srMonth(),to:srToday()}; const P=S[K];
+  const items=await rpc("fx_rep_yarn_items",{p_store:st}); S[K+"_items"]=items;
+  if(!items.length){ box.innerHTML=`<div class="state"><strong>مفيش أصناف في ${st==="yarn_dyed"?"مخزن الغزل المصبوغ":"مخزن الغزل الخام"} لسه.</strong>${st==="yarn_dyed"?"<div class='sub'>الأصناف هتظهر هنا أول ما رصيد الغزل المصبوغ يترفع.</div>":""}</div>`; return; }
+  if(!P.item||!items.some(i=>i.code===P.item)) P.item=(items.find(i=>+i.qty>0)||items[0]).code;
+  const it=items.find(i=>i.code===P.item)||{lots:[]};
+  const d=await rpc("fx_rep_yarn_card",{p_store:st,p_item:P.item,p_lot:P.lot||null,p_from:P.from||null,p_to:P.to||null});
+  const rows=d.rows||[];
+  box.innerHTML=srBar("srf",`<label class="sr-grow"><small>الصنف</small><input list="srdl" id="sri" value="${esc(it.code?it.code+" — "+it.name:"")}" placeholder="اكتب النمرة أو الكود أو الاسم"><datalist id="srdl">${items.map(i=>`<option value="${esc(i.code+" — "+i.name)}">${fmt(i.qty)} كجم</option>`).join("")}</datalist></label>
+     <label><small>اللوط</small><select id="srl"><option value="">كل اللوطات</option>${(it.lots||[]).map(l=>`<option ${P.lot===l?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+     <label><small>من</small><input type="date" id="srd1" value="${P.from||""}"></label><label><small>لحد</small><input type="date" id="srd2" value="${P.to||""}"></label>
+     <button class="btn sm" id="srall">من الأول</button><button class="btn sm" id="srx">⬇️ إكسل</button>`)+`
+   <h3 class="tr-sh">${esc(d.name||P.item)} <small class="num">${esc(P.item)}</small>${P.lot?` · لوط <b>${esc(P.lot)}</b>`:""} <small>· اتحدث ${srTime()}</small></h3>
+   <div class="tr-k"><div><small>رصيد أول المدة</small><b class="num">${srKg(d.opening)}</b><small>كجم</small></div><div><small>وارد</small><b class="num">${srKg(d.tin)}</b><small>كجم</small></div><div><small>منصرف</small><b class="num">${srKg(d.tout)}</b><small>كجم</small></div><div><small>رصيد آخر المدة</small><b class="num">${srKg(d.closing)}</b><small>كجم</small></div>
+     <div><small>محجوز لأوامر شغل (دلوقتي)</small><b class="num">${srKg(d.now&&d.now.res)}</b><small>كجم</small></div><div class="${(d.now&&+d.now.qty-+d.now.res<0)?"w":""}"><small>المتاح (دلوقتي)</small><b class="num">${srKg(d.now?+d.now.qty-+d.now.res:0)}</b><small>كجم</small></div></div>
+   ${d.n>rows.length?`<div class="msg">الحركات كتير (${d.n}) — ظاهر آخر ${rows.length} حركة. ضيّق المدة.</div>`:""}
+   ${srTbl(rows,[["التاريخ",r=>`<span class="num">${esc(r.d)}</span>`],["المستند",r=>esc(r.doc||"")],["الحركة",r=>esc(SR_KIND[r.kind]||r.kind||"")],["اللوط",r=>esc(r.lot||"")],["من ← لـ",r=>`${esc(srLoc(r.from))} ← ${esc(srLoc(r.to))}`],["وارد",r=>srKg(r.in),"num"],["منصرف",r=>srKg(r.out),"num"],["الرصيد",r=>srKg(r.bal),r=>"num"+(+r.bal<0?" neg":"")],["ملاحظة",r=>esc(r.note||""),"tr-n"]])}`;
+  const pick=()=>{ const q=$("#sri").value.trim(), c=q.split(" — ")[0]; const f=items.find(i=>i.code===c)||items.find(i=>(i.code+" "+i.name).includes(q)); if(f&&f.code!==P.item){ P.item=f.code; P.lot=""; srDraw(true); } };
+  $("#sri").onchange=pick; $("#srl").onchange=e=>{ P.lot=e.target.value; srDraw(true); };
+  $("#srd1").onchange=$("#srd2").onchange=()=>{ P.from=$("#srd1").value; P.to=$("#srd2").value; srDraw(true); };
+  $("#srall").onclick=()=>{ P.from=""; P.to=srToday(); srDraw(true); };
+  $("#srx").onclick=()=>srXlsx(`كارت_حركة_${st==="yarn_dyed"?"غزل_ألوان":"غزل_خام"}_${P.item.replace(/\//g,"-")}`,[["كارت الحركة",[
+      ["كارت حركة صنف — "+(st==="yarn_dyed"?"مخزن الغزل المصبوغ":"مخزن الغزل الخام")],["الصنف",P.item,d.name||""],["اللوط",P.lot||"كل اللوطات"],["من",P.from||"البداية","لحد",P.to||srToday()],
+      ["رصيد أول المدة",+d.opening||0,"وارد",+d.tin||0,"منصرف",+d.tout||0,"رصيد آخر المدة",+d.closing||0],[],
+      ["التاريخ","المستند","الحركة","اللوط","من","إلى","وارد","منصرف","الرصيد","ملاحظة"],
+      ...rows.map(r=>[r.d,r.doc||"",SR_KIND[r.kind]||r.kind||"",r.lot||"",srLoc(r.from),srLoc(r.to),+r.in||0,+r.out||0,+r.bal||0,r.note||""])]]]); }
+/* ---- كارت حركة القماش ---- */
+async function srFab(box,st){ const K="sr_"+st; S[K]=S[K]||{from:srMonth(),to:srToday()}; const P=S[K]; const fin=st==="fab_finished";
+  const specs=await rpc("fx_rep_fab_specs",{p_store:st});
+  if(!specs.length){ box.innerHTML=`<div class="state"><strong>مفيش أتواب في ${fin?"مخزن القماش المجهز":"مخزن القماش الخام"} لسه.</strong></div>`; return; }
+  if(!P.spec||!specs.some(s=>s.code===P.spec)) P.spec=specs[0].code;
+  const sp=specs.find(s=>s.code===P.spec)||{}; if(!fin) P.color="";
+  const d=await rpc("fx_rep_fab_card",{p_store:st,p_spec:P.spec,p_color:P.color||null,p_from:P.from||null,p_to:P.to||null});
+  const rows=d.rows||[], nw=d.now||{};
+  const lab=r=>r.typ==="in"?"وارد":"منصرف";
+  box.innerHTML=srBar("srf",`<label class="sr-grow"><small>المواصفة</small><input list="srdl" id="sri" value="${esc(sp.code?sp.code+" — "+sp.name:"")}" placeholder="اكتب كود أو اسم المواصفة"><datalist id="srdl">${specs.map(s=>`<option value="${esc(s.code+" — "+s.name)}">${fmt(s.kg)} كجم · ${s.n||0} توب</option>`).join("")}</datalist></label>
+     ${fin?`<label><small>اللون</small><select id="src"><option value="">كل الألوان</option>${(sp.colors||[]).map(c=>`<option value="${esc(c.k)}" ${P.color===c.k?"selected":""}>${esc(c.n||c.k||"بدون لون")}${c.kg?" · "+fmt(c.kg):""}</option>`).join("")}</select></label>`:""}
+     <label><small>من</small><input type="date" id="srd1" value="${P.from||""}"></label><label><small>لحد</small><input type="date" id="srd2" value="${P.to||""}"></label>
+     <button class="btn sm" id="srall">من الأول</button><button class="btn sm" id="srx">⬇️ إكسل</button>`)+`
+   <h3 class="tr-sh">${esc(d.name||P.spec)} <small class="num">${esc(P.spec)}</small>${P.color?` · لون <b>${esc(((sp.colors||[]).find(c=>c.k===P.color)||{}).n||P.color)}</b>`:""} <small>· اتحدث ${srTime()}</small></h3>
+   <div class="tr-k"><div><small>رصيد أول المدة</small><b class="num">${srKg(d.opening)}</b><small>${d.opening_n||0} توب</small></div><div><small>وارد</small><b class="num">${srKg(d.tin)}</b><small>${d.tin_n||0} توب</small></div><div><small>منصرف</small><b class="num">${srKg(d.tout)}</b><small>${d.tout_n||0} توب</small></div><div><small>رصيد آخر المدة</small><b class="num">${srKg(d.closing)}</b><small>${d.closing_n||0} توب</small></div>
+     <div><small>في المخزن دلوقتي</small><b class="num">${srKg(nw.kg)}</b><small>${nw.n||0} توب</small></div></div>
+   ${srTbl(rows,[["التاريخ",r=>`<span class="num">${esc(r.d)}</span>`],["الحركة",r=>`<b style="color:${r.typ==="in"?"var(--ok)":"var(--bad)"}">${lab(r)}</b>`],["السبب",r=>esc(r.reason||"")],["المستند",r=>esc(r.ref||"")],["العميل / المالك",r=>esc(r.owner_name||r.owner||"")],["أتواب",r=>r.n,"num"],["وارد كجم",r=>r.typ==="in"?srKg(r.kg):"—","num"],["منصرف كجم",r=>r.typ!=="in"?srKg(r.kg):"—","num"],["الرصيد كجم",r=>srKg(r.bal),r=>"num"+(+r.bal<0?" neg":"")],["الرصيد أتواب",r=>r.baln,"num"]])}
+   ${(nw.by_owner||[]).length>1||(nw.by_grade||[]).length>1?`<div class="sr-two"><div><h3 class="tr-sh">الرصيد الحالي حسب العميل</h3>${srTbl(nw.by_owner||[],[["العميل",r=>esc(r.name||r.owner||"مخزون المصنع")],["أتواب",r=>r.n,"num"],["كجم",r=>srKg(r.kg),"num"]])}</div>
+     <div><h3 class="tr-sh">الرصيد الحالي حسب الدرجة</h3>${srTbl(nw.by_grade||[],[["الدرجة",r=>esc(r.g||"—")],["أتواب",r=>r.n,"num"],["كجم",r=>srKg(r.kg),"num"]])}</div></div>`:""}`;
+  const pick=()=>{ const q=$("#sri").value.trim(), c=q.split(" — ")[0]; const f=specs.find(s=>s.code===c)||specs.find(s=>(s.code+" "+s.name).includes(q)); if(f&&f.code!==P.spec){ P.spec=f.code; P.color=""; srDraw(true); } };
+  $("#sri").onchange=pick; if(fin) $("#src").onchange=e=>{ P.color=e.target.value; srDraw(true); };
+  $("#srd1").onchange=$("#srd2").onchange=()=>{ P.from=$("#srd1").value; P.to=$("#srd2").value; srDraw(true); };
+  $("#srall").onclick=()=>{ P.from=""; P.to=srToday(); srDraw(true); };
+  $("#srx").onclick=()=>srXlsx(`كارت_حركة_${fin?"قماش_مجهز":"قماش_خام"}_${P.spec}`,[["كارت الحركة",[
+      ["كارت حركة — "+(fin?"مخزن القماش المجهز":"مخزن القماش الخام")],["المواصفة",P.spec,d.name||""],...(fin?[["اللون",P.color||"كل الألوان"]]:[]),["من",P.from||"البداية","لحد",P.to||srToday()],
+      ["رصيد أول المدة كجم",+d.opening||0,"أتواب",+d.opening_n||0],["وارد كجم",+d.tin||0,"أتواب",+d.tin_n||0],["منصرف كجم",+d.tout||0,"أتواب",+d.tout_n||0],["رصيد آخر المدة كجم",+d.closing||0,"أتواب",+d.closing_n||0],[],
+      ["التاريخ","الحركة","السبب","المستند","العميل / المالك","أتواب","وارد كجم","منصرف كجم","الرصيد كجم","الرصيد أتواب"],
+      ...rows.map(r=>[r.d,lab(r),r.reason||"",r.ref||"",r.owner_name||r.owner||"",+r.n||0,r.typ==="in"?+r.kg||0:0,r.typ!=="in"?+r.kg||0:0,+r.bal||0,+r.baln||0])]]]); }
+/* ---- التحليل الشامل للغزول ---- */
+const SR_GB=[["cnt","النمرة"],["fam","الخامة"],["tt","نوع الغزل"],["color","اللون"],["code","الصنف"]];
+function srCalc(i){ const avail=(+i.stock||0)-(+i.res||0), un=(+i.wo_un||0)+(+i.so_need||0); return {avail,un,gap:avail-un}; }
+async function srAn(box){ const P=S.srA=S.srA||{v:"grp",gb:"cnt",q:"",short:false};
+  const D=window.__srNoFetch||await rpc("fx_rep_yarn_analysis"); S.srAD=D;
+  const I=(D.items||[]).map(i=>Object.assign({},i,srCalc(i))), LT=D.lots||[], O=D.orders||[], nm={}; I.forEach(i=>nm[i.code]=i.name);
+  const tot=I.reduce((a,i)=>{ a.stock+=+i.stock||0; a.res+=+i.res||0; a.un+=i.un; a.short+=Math.min(0,i.gap); return a; },{stock:0,res:0,un:0,short:0});
+  /* تنبيهات */
+  const AL=[];
+  I.filter(i=>i.gap<-0.5).sort((a,b)=>a.gap-b.gap).forEach(i=>AL.push({k:"short",t:`عجز ${fmt(-i.gap)} كجم في ${i.name}`,s:`المتاح ${fmt(i.avail)} · المطلوب غير المحجوز ${fmt(i.un)}${i.first_need?` · أول احتياج ${i.first_need}`:""}`}));
+  O.forEach(o=>(o.lines||[]).forEach(l=>{ if(o.t==="WO"&&+l.res-+l.kg>0.5) AL.push({k:"over",t:`${o.no}: محجوز زيادة ${fmt(+l.res-+l.kg)} كجم من ${nm[l.it]||l.it}`,s:`الاحتياج حسب المواصفة الحالية ${fmt(l.kg)} والمحجوز ${fmt(l.res)}`});
+    else if(o.t==="WO"&&+l.res>0.5&&+l.kg-+l.res>0.5) AL.push({k:"under",t:`${o.no}: ناقص حجز ${fmt(+l.kg-+l.res)} كجم من ${nm[l.it]||l.it}`,s:`الاحتياج ${fmt(l.kg)} والمحجوز ${fmt(l.res)}`}); }));
+  LT.filter(l=>+l.res<0.5&&+l.qty>=20&&(+l.age||0)>=90&&(!l.last_out||(Date.now()-new Date(l.last_out))/864e5>60)).forEach(l=>AL.push({k:"idle",t:`لوط راكد ${l.lot} — ${nm[l.item]||l.item}`,s:`${fmt(l.qty)} كجم · في المخزن من ${l.age} يوم ومحدش حاجزه`}));
+  const ALK={short:["🔴","عجز في صنف"],over:["🟡","حجز زيادة عن الاحتياج"],under:["🟠","حجز أقل من الاحتياج"],idle:["⚪","لوط راكد"]};
+  const V=[["grp","حسب الفتلة"],["lot","حسب اللوط"],["ord","حسب الأمر"],["al",`التنبيهات (${AL.length})`]];
+  let h=`<div class="tr-k"><div><small>الرصيد</small><b class="num">${fmt(tot.stock)}</b><small>كجم</small></div><div><small>محجوز</small><b class="num">${fmt(tot.res)}</b><small>كجم</small></div><div><small>المتاح</small><b class="num">${fmt(tot.stock-tot.res)}</b><small>كجم</small></div><div><small>مطلوب ومش محجوز</small><b class="num">${fmt(tot.un)}</b><small>كجم</small></div><div class="${tot.short<0?"w":""}"><small>إجمالي العجز</small><b class="num">${fmt(-tot.short)}</b><small>${I.filter(i=>i.gap<-0.5).length} صنف</small></div></div>
+   <div class="chips">${V.map(([k,l])=>`<button class="chip ${P.v===k?"on":""}" data-srv="${k}">${l}</button>`).join("")}</div>
+   ${srBar("sraf",`${P.v==="grp"?`<label><small>جمّع حسب</small><select id="srgb">${SR_GB.map(([k,l])=>`<option value="${k}" ${P.gb===k?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
+     ${P.v!=="al"?`<label class="sr-grow"><small>بحث</small><input type="search" id="srq" value="${esc(P.q)}" placeholder="نمرة، صنف، لوط، أمر، عميل…"></label>`:""}
+     ${P.v==="grp"||P.v==="lot"?`<label class="sr-ck"><input type="checkbox" id="srsh" ${P.short?"checked":""}> ${P.v==="lot"?"المحجوز بس":"العجز بس"}</label>`:""}
+     <button class="btn sm" id="srx">⬇️ إكسل (كل التحليل)</button>`)}<div class="sub">اتحدث ${srTime()} · المتاح = الرصيد − المحجوز لأوامر الشغل. المطلوب غير المحجوز = أوامر الشغل المفتوحة (والباقي المعلّق) اللي ما اتحجزلهاش + أوامر البيع المعتمدة اللي لسه ملهاش أمر شغل.</div>`;
+  const q=norm(P.q||"");
+  const hit=s=>!q||norm(s).includes(q);
+  const numCols=[["الرصيد",r=>srKg(r.stock),"num"],["محجوز",r=>srKg(r.res),"num"],["المتاح",r=>srKg(r.avail),"num"],["أوامر شغل مش محجوزة",r=>srKg(r.wo_un),"num"],["أوامر بيع بدون أمر",r=>srKg(r.so_need),"num"],["الفائض / العجز",r=>srKg(r.gap),r=>"num"+(r.gap<-0.5?" neg":"")],["التغطية",r=>r.un>0.5?Math.round(Math.max(0,Math.min(1,r.avail/r.un))*100)+"%":"—","num"]];
+  if(P.v==="grp"){ const G={}; I.filter(i=>hit(i.code+" "+i.name+" "+(i.cnt||"")+" "+(i.fam||"")+" "+(i.tt||"")+" "+(i.color||""))).forEach(i=>{ const k=P.gb==="code"?i.code:(i[P.gb]||"—"); const g=G[k]=G[k]||{k,label:P.gb==="code"?i.name:k,items:[],stock:0,res:0,avail:0,wo_un:0,so_need:0,un:0,gap:0};
+      g.items.push(i); ["stock","res","avail","wo_un","so_need","un","gap"].forEach(f=>g[f]+=+i[f]||0); });
+    let L=Object.values(G); if(P.short) L=L.filter(g=>g.items.some(i=>i.gap<-0.5)); L.sort((a,b)=>a.gap-b.gap||String(a.k).localeCompare(String(b.k)));
+    const op=S.srOpen=S.srOpen||{};
+    const R=[]; L.forEach(g=>{ g._cls="sr-g"+(op[g.k]?" open":""); g._attr=`data-srg="${esc(g.k)}"`; g._name=`<b>${esc(g.label)}</b>${P.gb!=="code"?` <small>${g.items.length} صنف</small>`:` <small class="num">${esc(g.k)}</small>`}`; R.push(g);
+      if(op[g.k]) g.items.sort((a,b)=>a.gap-b.gap).forEach(i=>{ const lots=LT.filter(l=>l.item===i.code); R.push(Object.assign({},i,{_cls:"sr-i",_name:`${esc(i.name)} <small class="num">${esc(i.code)}</small>${lots.length?` <small>${lots.length} لوط</small>`:""}`})); }); });
+    h+=srTbl(R,[[SR_GB.find(x=>x[0]===P.gb)[1],r=>r._name,"tr-n"],...numCols]); }
+  if(P.v==="lot"){ let L=LT.filter(l=>hit(l.lot+" "+l.item+" "+(nm[l.item]||"")+" "+(l.man||"")+" "+(l.sup_name||"")+" "+(l.by||[]).map(b=>b.wo).join(" "))); if(P.short) L=L.filter(l=>+l.res>0.5);
+    h+=srTbl(L,[["الصنف",l=>`${esc(nm[l.item]||l.item)} <small class="num">${esc(l.item)}</small>`,"tr-n"],["اللوط",l=>`<b>${esc(l.lot)}</b>`],["المنتج / المورد",l=>esc(l.man||l.sup_name||"")],["الاستلام",l=>`<span class="num">${esc(l.recv||"")}</span>`],["العمر",l=>(l.age!=null?l.age+" يوم":"—"),"num"],["آخر صرف",l=>`<span class="num">${esc(l.last_out||"—")}</span>`],["الرصيد",l=>srKg(l.qty),"num"],["محجوز",l=>srKg(l.res),"num"],["المتاح",l=>srKg(+l.qty-+l.res),l=>"num"+(+l.qty-+l.res<-0.05?" neg":"")],["محجوز لـ",l=>(l.by||[]).map(b=>`${esc(b.wo)} <small class="num">${fmt(b.kg)}</small>`).join("، "),"tr-n"]]); }
+  if(P.v==="ord"){ const L=O.filter(o=>hit(o.no+" "+(o.cu||"")+" "+(o.spn||"")+" "+(o.sp||"")+" "+(o.lines||[]).map(l=>nm[l.it]||l.it).join(" ")));
+    h+=srTbl(L,[["الأمر",o=>`<b>${esc(o.no)}</b><small>${o.t==="WO"?"أمر شغل":"أمر بيع"} · ${esc(SR_ST[o.st]||o.st||"")}</small>`],["العميل",o=>esc(o.cu||"")],["المواصفة",o=>esc(o.spn||o.sp||""),"tr-n"],["الاحتياج",o=>`<span class="num">${esc(o.nd||"—")}</span>`],["احتياج الغزل",o=>srKg(o.need),"num"],["محجوز",o=>srKg(o.res),"num"],["مش محجوز",o=>srKg(Math.max(0,+o.need-+o.res)),"num"],
+      ["الأصناف",o=>(o.lines||[]).map(l=>{ const it=I.find(i=>i.code===l.it), un=Math.max(0,+l.kg-+l.res), bad=un>0.5&&it&&it.gap<-0.5, ov=+l.res-+l.kg>0.5; return `<span class="sr-ln ${bad?"bad":ov?"ov":""}">${esc(nm[l.it]||l.it)} <small class="num">${fmt(l.kg)}${+l.res?` / ${fmt(l.res)}`:""}</small></span>`; }).join(""),"tr-n"]]);
+    h+=`<div class="sub">الرقم جنب الصنف = الاحتياج / المحجوز. الأحمر = صنف عليه عجز في المخزن، والأصفر = محجوز زيادة عن الاحتياج.</div>`; }
+  if(P.v==="al"){ h+=AL.length?Object.keys(ALK).map(k=>{ const L=AL.filter(a=>a.k===k); if(!L.length) return ""; return `<h3 class="tr-sh">${ALK[k][0]} ${ALK[k][1]} <small>(${L.length})</small></h3><div class="card">${L.map(a=>`<div class="sr-al"><b>${esc(a.t)}</b><div class="sub">${esc(a.s)}</div></div>`).join("")}</div>`; }).join(""):`<div class="state">مفيش تنبيهات ✓</div>`; }
+  box.innerHTML=h;
+  box.querySelectorAll("[data-srv]").forEach(b=>b.onclick=()=>{ P.v=b.dataset.srv; srAnLocal(box); });
+  const gb=$("#srgb"); if(gb) gb.onchange=()=>{ P.gb=gb.value; S.srOpen={}; srAn(box); };
+  const sq=$("#srq"); if(sq){ let t; sq.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ P.q=sq.value; srAnLocal(box); },350); }; }
+  const sh=$("#srsh"); if(sh) sh.onchange=()=>{ P.short=sh.checked; srAnLocal(box); };
+  box.querySelectorAll("[data-srg]").forEach(r=>r.onclick=()=>{ const k=r.dataset.srg; S.srOpen[k]=!S.srOpen[k]; srAnLocal(box); });
+  $("#srx").onclick=()=>srXlsx("تحليل_الغزول",[
+    ["حسب الصنف",[["كود الصنف","اسم الصنف","النمرة","الخامة","نوع الغزل","اللون","الرصيد","محجوز","المتاح","احتياج أوامر الشغل","منه محجوز","أوامر شغل مش محجوزة","محجوز زيادة","أوامر بيع بدون أمر شغل","إجمالي غير محجوز","الفائض / العجز","أول احتياج"],
+      ...I.map(i=>[i.code,i.name,i.cnt||"",i.fam||"",i.tt||"",i.color||"",+i.stock||0,+i.res||0,i.avail,+i.wo_need||0,+i.wo_res||0,+i.wo_un||0,+i.over||0,+i.so_need||0,i.un,i.gap,i.first_need||""])]],
+    ["حسب اللوط",[["كود الصنف","اسم الصنف","اللوط","المنتج","المورد","الاستلام","العمر يوم","آخر صرف","الرصيد","محجوز","المتاح","محجوز لـ"],
+      ...LT.map(l=>[l.item,nm[l.item]||"",l.lot,l.man||"",l.sup_name||l.sup||"",l.recv||"",l.age==null?"":+l.age,l.last_out||"",+l.qty||0,+l.res||0,(+l.qty||0)-(+l.res||0),(l.by||[]).map(b=>`${b.wo}: ${b.kg}`).join(" ، ")])]],
+    ["حسب الأمر",[["النوع","الأمر","الحالة","العميل","المواصفة","تاريخ الاحتياج","كود الغزل","اسم الغزل","الاحتياج","محجوز","مش محجوز","محجوز زيادة"],
+      ...O.flatMap(o=>(o.lines||[]).map(l=>[o.t==="WO"?"أمر شغل":"أمر بيع",o.no,SR_ST[o.st]||o.st||"",o.cu||"",o.spn||o.sp||"",o.nd||"",l.it,nm[l.it]||"",+l.kg||0,+l.res||0,Math.max(0,+l.kg-+l.res),Math.max(0,+l.res-+l.kg)]))]],
+    ["التنبيهات",[["النوع","التنبيه","التفاصيل"],...AL.map(a=>[ALK[a.k][1],a.t,a.s])]]]); }
+function srAnLocal(box){ const D=S.srAD; if(!D) return srAn(box); /* إعادة الرسم من غير ما نطلب البيانات تاني */
+  const P=S.srA, pos=document.activeElement&&document.activeElement.id, sel=pos==="srq"?$("#srq").selectionStart:null;
+  const orig=window.__srNoFetch; window.__srNoFetch=D; srAn(box).finally(()=>{ window.__srNoFetch=orig; if(pos){ const el=document.getElementById(pos); if(el){ el.focus(); if(sel!=null&&el.setSelectionRange) try{ el.setSelectionRange(sel,sel); }catch(e){} } } }); }
+
 async function viewTransit(){
   navRecord(); const v=$("#view"); S.trTab=S.trTab||"in";
   const T=[["in","🧶 وارد غزل"],["out","🚚 صادر وعملاء"],["ret","↩️ مرتجعات"],["proc","🏭 عند المصابغ والمقاولين"],["gap","📊 فجوة الغزل"],["agr","📝 اتفاقات التوريد"],["diff","⚖️ الفروقات والجرد"]];
@@ -13598,10 +13747,10 @@ async function whLabels(box){
 S.repDays=90;
 async function viewReports(){
   const v=$("#view");
-  v.innerHTML=header("التقارير",``)+`
+  v.innerHTML=header("التقارير",``)+(SIM?`<button class="btn primary" id="rpsr" style="margin:6px 0">📒 تقارير المخازن: كارت حركة الغزل والقماش وتحليل الغزول</button>`:"")+`
    <div class="seg" id="rpd">${[[30,"آخر شهر"],[90,"آخر 3 شهور"],[365,"آخر سنة"]].map(([d,l])=>`<button data-k="${d}" aria-pressed="${S.repDays===d}">${l}</button>`).join("")}</div>
    <div class="stack" id="rpb"><div class="state">بيحسب…</div></div>`;
-  bindHeader();
+  bindHeader(); if($("#rpsr")) $("#rpsr").onclick=()=>goTab("srep");
   $("#rpd").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.repDays=+b.dataset.k;viewReports()};
   let d; try{ d=await rpc("fx_reports",{p_days:S.repDays}); }catch(e){ $("#rpb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const bars=(arr,label,val,unit="كجم",codeF)=>{ if(!arr||!arr.length) return `<div class="sub" style="padding:12px 16px">مفيش بيانات في الفترة دي.</div>`; const mx=Math.max(...arr.map(x=>+x[val]||0))||1;
