@@ -1279,7 +1279,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261220155557";
+const APP_VERSION = "20261220160149";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -5443,7 +5443,7 @@ async function techEdit(c,pre){
     gsm:c?c.gsm??"":(pre&&pre.gsm)||"", width:c?c.width??"":(pre&&pre.width)||"", slit:c?c.slit||"":"", note:c?c.note||"":"",
     rows:c&&(c.rows||[]).length?c.rows.map(r=>({role:r.role??"",item:r.item||"",cnt:r.cnt||"",label:r.label||"",reading:r.reading??"",feeders:r.feeders??"",beds:String(+(+r.beds||1).toFixed(3)),nd:r.needles??(c.needles?Math.round(c.needles*(+r.beds||1)):""),sl:r.sl??"",pct:r.pct_manual??""})):[{cnt:"",label:"",reading:"",feeders:"",beds:"1",sl:""}]};
   const M=m.machines||[], conv=m.conv||[];
-  const isJq=()=>{ const v=$("#t_m")?$("#t_m").value:st.machine; if(c&&c.jq&&v===c.machine) return true; const x=M.find(y=>y.code===v); return SIM&&!!x&&/jacq|جاكار/i.test(x.type||x.name||""); };
+  const isJq=()=>{ const v=$("#t_m")?$("#t_m").value:st.machine; if(c&&c.jq&&v===c.machine) return true; const x=M.find(y=>y.code===v); return !!x&&/jacq|جاكار/i.test(x.type||x.name||""); };
   let roles=(c&&c.mdiv&&c.mdiv.roles)||null;
   const loadRoles=async()=>{ roles=null; const mat=st.spec?String(st.spec).slice(0,-2):""; if(mat){ try{ const g=await rpc("fx_mat_division_get",{p_material:mat}); roles=g&&g.division&&g.division.roles||null; }catch(_){} }
     /* first time: give every yarn the matching role in order (lycra to the lycra role) */
