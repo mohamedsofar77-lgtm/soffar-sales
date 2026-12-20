@@ -1215,6 +1215,13 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 .tr-t tr.sr-g{cursor:pointer;background:var(--indigo-soft)}.tr-t tr.sr-g td:first-child::before{content:"◂ ";color:var(--muted)}.tr-t tr.sr-g.open td:first-child::before{content:"▾ "}.tr-t tr.sr-i td{font-size:.82rem}.tr-t tr.sr-i td:first-child{padding-inline-start:22px}
 .sr-ln{display:inline-block;margin:2px 3px;padding:1px 7px;border-radius:999px;background:var(--indigo-soft);font-size:.78rem;white-space:nowrap}.sr-ln.bad{background:var(--bad-soft,#FCEBEB);color:var(--bad)}.sr-ln.ov{background:var(--warn-soft)}
 .tr-t td small.num{white-space:nowrap}.sr-al{padding:8px 12px;border-bottom:1px solid var(--line)}.sr-al:last-child{border-bottom:0}
+#plb{min-width:0;max-width:100%;overflow:hidden}#plb .tablewrap{overflow-x:auto;max-width:100%}
+.pl-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.pl-o{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.pl-o:last-child{border-bottom:0}.pl-o>div:first-child{min-width:0;flex:1 1 240px}.pl-o.done{opacity:.6}
+.pg-t thead th{padding:0}.pg-h{all:unset;cursor:pointer;display:block;padding:6px;font-weight:700;white-space:nowrap}.pg-h span{color:var(--muted);font-size:.75rem}.pg-h.on{color:var(--indigo,#534AB7);background:var(--indigo-soft)}
+.pg-t tr.pg-r{cursor:pointer}.pg-t tr.pg-r:hover td{background:var(--indigo-soft)}.pg-t tfoot td{border-top:2px solid var(--line);background:var(--card,#fff)}
+.pg-pop{position:absolute;z-index:9000;background:var(--card,#fff);color:inherit;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:8px;direction:rtl}
+.pg-pop input[type=search],.pg-pop input[type=number]{width:100%}.pg-pop label small{display:block;color:var(--muted);font-size:.72rem}.pg-vals{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:2px}.pg-vals label{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;font-size:.86rem;text-align:start}.pg-vals label input{width:auto!important;margin:0;flex:0 0 auto}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1272,7 +1279,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261220054427";
+const APP_VERSION = "20261220061608";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1363,7 +1370,7 @@ let SIM=false; const NEWUI=true; /* كل شاشات المحاكاة اتنقل�
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["rep_list","rep_yarn_items","rep_yarn_card","rep_fab_specs","rep_fab_card","rep_yarn_analysis","hr_app_meta","shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["pl_data","rep_list","rep_yarn_items","rep_yarn_card","rep_fab_specs","rep_fab_card","rep_yarn_analysis","hr_app_meta","shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -1654,6 +1661,7 @@ function allSections(role){
   if(NEWUI){ if(role==="admin"||dp==="accounts_head") L.push(["acchq","مكتب رئيس الحسابات",ICONS.user,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)) L.push(["ctree","شجرة العملاء",ICONS.grid,"إدارة الحسابات"],["costing","التكاليف",ICONS.chart,"إدارة الحسابات"]); if(["admin","accounts"].includes(role)||["import_desk","ybuy_head"].includes(dp)) L.push(["stree","شجرة الموردين",ICONS.grid,"إدارة الحسابات"]); L.push(["preq","طلبات الاحتياج",ICONS.res,"المشتريات"]); if(role!=="viewer") L.push(["coding","تكويد جديد",ICONS.new,"المشتريات"]); if(role==="admin"||["import_desk","ybuy_head","management","training"].includes(dp)) L.push(["ybuy","شراء الغزل",ICONS.yarn,"الموردين"]); if(role==="admin"||["purchasing","management","training"].includes(dp)) L.push(["pur","لوحة رئيس المشتريات",ICONS.chart,"المشتريات"]); if(role==="admin"||["purchasing","management","training","maintenance_head","maintenance"].includes(dp)) L.push(["pcat","كتالوج مستلزمات التشغيل",ICONS.grid,"المشتريات"]); }
   if(NEWUI&&role==="admin"&&((IN_CLAUDE()&&(!dp||["management","followup","factory_manager"].includes(dp)))||(S.me.perms&&S.me.perms.sys&&dp==="sysadmin"))) L.push(["sup","🔒 حسابات الموردين والبنوك",ICONS.chart,"الموردين"]);
   if(NEWUI&&(sees("planning")||role==="sales"||dp==="tech_office")) L.push(["studio","استوديو تصميم الألوان",ICONS.grid,ALLD?"التخطيط الخام":role==="sales"?"المبيعات":dp==="tech_office"?"المكتب الفني":"التخطيط الخام",ALLD?"*":""]);
+  if(SIM&&(sees("planning")||role==="admin"||["ext_planning","ybuy_head","import_desk","purchasing","accounts_head"].includes(dp))) L.push(["plyarn","🧵 غزل التخطيط (تسكين الغزل)",ICONS.chart,"التخطيط الخام"]);
   if(NEWUI){ if(sees("planning")) L.push(["soop","رأي التخطيط في الطلبيات",ICONS.res,"التخطيط الخام"],["atqc","في الجودة",ICONS.box,"التخطيط الخام"],["rawstock","أرصدة الخام",ICONS.stock,"التخطيط الخام"]);
     if(role==="sales"||ALLD) L.push(["holds","الباقي المعلّق",ICONS.wo,"المبيعات"],["splan","طلبياتي فين",ICONS.chart,"المبيعات"],["sell","أولويات البيع",ICONS.chart,"المبيعات"]);
     if(["admin","warehouse"].includes(role)||ALLD) L.push(["stores","كل المخازن",ICONS.box,"المخازن"]);
@@ -1696,7 +1704,7 @@ const DEPTS=[
   steps:[...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل أو خام لأوامر البيع"]]:[]),["find","البحث","دوّر على صنف أو لون أو عميل، وشوف المتاح في المخزن والشغّال"],["cfind","البحث بالصورة","صوّر عينة العميل والبرنامج يدوّر على أقرب صنف"],["order","أمر بيع جديد","غزل أو خام أو مجهز، بالسعر والكمية والتسليم"],["sorders","أوامر البيع","تابع الأوامر المستنية تسعير أو موافقة","so"],["res","الحجوزات","الكميات المحجوزة لعملاء ولسه ماتصرفتش","res"],["samples","العينات الجديدة","عينة عميل محتاجة تطوير خامة جديدة"],["holds","الباقي المعلّق","أوامر فيها جزء مستني قرار العميل","holds"],["splan","طلبياتي فين","كل طلبية عميل في أنهي مرحلة"],["sell","أولويات البيع","المخزون الحر اللي يتباع الأول"],["ar","حسابات العملاء","المديونيات والتحصيل"],["team","فريق المبيعات","توزيع العملاء على المندوبين"],["studio","استوديو تصميم الألوان","تصميمات سترايب للعرض على العميل"]],
   tip:"قبل أي طلب تشغيل جديد ابحث في المخزن والحجوزات: الأرخص إنك تبيع من الموجود."},
  {id:"rawp",n:"التخطيط الخام",c:"#534AB7",t:"#EEEDFE",d:"#3C3489",lead:"من الطلب لحد ما الأمر يتحط على ماكينة بلوط غزل",
-  steps:[...(SIM?[["flat","مصنع الياقات والأساور","أوامر الياقات والأساور: الخطة وطلب صرف الغزل"]]:[]),...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل للنسيج الخارجي والزوي والصباغة"]]:[]),["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["soop","رأي التخطيط في الطلبيات","طلبيات محتاجة إنتاج جديد مستنية رأيك","soop"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["atqc","في الجودة","اللي سلّمته للجودة ولسه في الفحص"],["rawstock","أرصدة الخام","مخزن الخام بالصنف واللون"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"],["studio","استوديو تصميم الألوان","تصميمات سترايب من ألوان المخزن مع Claude"]],
+  steps:[...(SIM?[["plyarn","غزل التخطيط","تسكين الغزل المتاح والوارد على الماكينات وأوامر التشغيل"]]:[]),...(SIM?[["flat","مصنع الياقات والأساور","أوامر الياقات والأساور: الخطة وطلب صرف الغزل"]]:[]),...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف غزل للنسيج الخارجي والزوي والصباغة"]]:[]),["pgroups","الطلبات الجديدة","اجمع الطلبات المتشابهة في أمر واحد"],["woboard","لوحة الكروت","كل أمر كارت، وكل جزء تيكت: دوس على التيكت تفتح خطوته"],["pmq","ماكينة ولوط","اختار ماكينة مناسبة ولوط غزل مكفي","pmq"],["soop","رأي التخطيط في الطلبيات","طلبيات محتاجة إنتاج جديد مستنية رأيك","soop"],["pload","تحميل الماكينات","شوف كل ماكينة عليها كام كيلو ومين فاضية"],["wo","كل أوامر التشغيل","كل الأوامر بحالاتها","waiting"],["ext","التشغيل الخارجي","داخلي ولا خارجي، المقاولين وأسعارهم، الخيط والاستلام والفحص"],["pdash","لوحة التخطيط","الأرقام والمؤشرات"],["atqc","في الجودة","اللي سلّمته للجودة ولسه في الفحص"],["rawstock","أرصدة الخام","مخزن الخام بالصنف واللون"],["yarnm","إقفال لوطات الغزل","اعتماد قفل اللوط بعد ما يخلص"],["studio","استوديو تصميم الألوان","تصميمات سترايب من ألوان المخزن مع Claude"]],
   tip:"اختار الماكينة اللي عملت نفس الخامة قبل كده، والغزل اتحجز للأمر كله حتى الباقي المعلّق."},
  {id:"prod",n:"الإنتاج",c:"#3B6D11",t:"#EAF3DE",d:"#27500A",lead:"من الماكينة لحد ما التوب يتفصل ويروح الجودة",
   steps:[...(SIM?[["flat","مصنع الياقات والأساور","التريكو المستطيل: العينات والإنتاج اليومي"]]:[]),["prod","جدول الماكينات","الأوامر اللي على المكن دلوقتي واللي بعدها","onm"],["shift","توزيع الورديات","العمال على الماكينات في كل وردية"],["iot","عدادات الماكينات","اللفات الحيّة وحالة الإنفرتر"],["plate","المتأخر","أوامر عدّت ميعاد تسليم الخام","late"],["yarnm","غزل الماكينات","صرف ورصيد وجرد الغزل اللي على المكن"],["woret","المرتجعات","غزل أو خام راجع من الماكينة"],["wrep","كفاءة العمال","إنتاج كل عامل"],["tstudy","دراسة الوقت","زمن الوقفات وأسبابها"],["wo","أوامر التشغيل","كل الأوامر"]],
@@ -8364,7 +8372,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(NEWUI&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(NEWUI&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
   if(String(S.tab).startsWith("sec_")){ if(NEWUI&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, ireq:viewIReq, flat:viewFlat, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:()=>{ S.shDept="prod"; viewShift(); }, wrep:viewWRep,
-  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, transit:viewTransit, srep:viewSrep, ygap:()=>{ S.trTab="gap"; S.tab="transit"; return viewTransit(); }, agr:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, owners:viewOwners, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, transit:viewTransit, srep:viewSrep, plyarn:viewPlYarn, ygap:()=>{ S.trTab="gap"; S.tab="transit"; return viewTransit(); }, agr:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, owners:viewOwners, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -11138,10 +11146,10 @@ async function viewSrep(){
   if(!S._srTimer){ S._srTimer=setInterval(()=>{ if(S.tab==="srep"&&!document.hidden&&!document.querySelector(".sheet.open")) srDraw(false); },120000);
     document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&S.tab==="srep") srDraw(false); }); }
   srDraw(true); }
-async function srDraw(loud){ const box=$("#srb"); if(!box) return; if(loud) box.innerHTML=`<div class="state">بيحمّل…</div>`;
+async function srDraw(loud){ if(S.tab==="plyarn") return plDraw(loud); const box=$("#srb"); if(!box) return; if(loud) box.innerHTML=`<div class="state">بيحمّل…</div>`;
   try{ const t=S.srTab; if(t==="yarn_an") await srAn(box); else if(t.startsWith("yarn")) await srYarn(box,t); else await srFab(box,t); }
   catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
-function srTbl(L,cols,cls){ return `<div class="tablewrap"><table class="tr-t ${cls||""}"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr class="${r._cls||""}" ${r._attr||""}>${cols.map(c=>`<td class="${typeof c[2]==="function"?c[2](r):(c[2]||"")}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}"><div class="sub">مفيش حركة في المدة دي</div></td></tr>`}</tbody></table></div>`; }
+function srTbl(L,cols,cls,empty){ return `<div class="tablewrap"><table class="tr-t ${cls||""}"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr class="${r._cls||""}" ${r._attr||""}>${cols.map(c=>`<td class="${typeof c[2]==="function"?c[2](r):(c[2]||"")}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}"><div class="sub">${empty||"مفيش حركة في المدة دي"}</div></td></tr>`}</tbody></table></div>`; }
 function srBar(id,html){ return `<div class="row wrapbtns sr-bar" id="${id}">${html}</div>`; }
 /* ---- كارت حركة الغزل ---- */
 async function srYarn(box,st){ const K="sr_"+st; S[K]=S[K]||{from:srMonth(),to:srToday()}; const P=S[K];
@@ -11252,6 +11260,166 @@ async function srAn(box){ const P=S.srA=S.srA||{v:"grp",gb:"cnt",q:"",short:fals
 function srAnLocal(box){ const D=S.srAD; if(!D) return srAn(box); /* إعادة الرسم من غير ما نطلب البيانات تاني */
   const P=S.srA, pos=document.activeElement&&document.activeElement.id, sel=pos==="srq"?$("#srq").selectionStart:null;
   const orig=window.__srNoFetch; window.__srNoFetch=D; srAn(box).finally(()=>{ window.__srNoFetch=orig; if(pos){ const el=document.getElementById(pos); if(el){ el.focus(); if(sel!=null&&el.setSelectionRange) try{ el.setSelectionRange(sel,sel); }catch(e){} } } }); }
+
+/* ===== غزل التخطيط: كروت الغزل والقماش + تحليل الغزل الخام والألوان بفلترة الأعمدة + تسكين الغزل المتاح والوارد (نسخة المحاكاة) ===== */
+const PL_T=[["card_raw","🧶 كارت الغزل الخام","yarn_raw"],["card_dyed","🎨 كارت الغزل الألوان","yarn_dyed"],["card_greige","🧻 كارت القماش الخام","fab_greige"],["an_raw","📊 تحليل الغزل الخام"],["an_dyed","🌈 تحليل الغزل الألوان"],["holds","📦 حجوزات الوارد"]];
+const PL_STG={transit:"في الطريق",contract:"متعاقد عليه"};
+const PL_POS={g:["يكفي من المخزن","#3B6D11","#EAF3DE"],y:["يكفي بالترانزيت","#854F0B","#FAEEDA"],o:["يكفي بالمتعاقد","#993C1D","#FAECE7"],r:["عجز","#A32D2D","#FCEBEB"],n:["مفيش احتياج","#5F5E5A","#F1EFE8"]};
+async function viewPlYarn(){
+  navRecord(); const v=$("#view");
+  v.innerHTML=header("🧵 غزل التخطيط",refreshBtn())+`<div class="sub">كل الغزل المتاح في المخزن والجاي في الطريق والمتعاقد عليه، قصاد أوامر الشغل وأوامر البيع. دوس على أي صنف علشان تسكّن الأوامر على اللوطات أو تحجز على الوارد. الشاشة بتتحدث لوحدها كل دقيقتين.</div><div id="pltabs"></div><div id="plb"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>plDraw(true,true);
+  if(!S.srCan){ try{ S.srCan=await rpc("fx_rep_list"); }catch(e){ S.srCan={}; } }
+  const T=PL_T.filter(t=>!t[2]||S.srCan[t[2]]);
+  if(!T.some(t=>t[0]===S.plTab)) S.plTab=T.find(t=>t[0]==="an_raw")?"an_raw":T[0][0];
+  $("#pltabs").innerHTML=`<div class="chips tr-tabs">${T.map(([k,l])=>`<button class="chip ${S.plTab===k?"on":""}" data-plt="${k}">${l}${k==="holds"&&S.plD?` <small class="num">${(S.plD.pl.holds||[]).filter(h=>h.status==="open").length}</small>`:""}</button>`).join("")}</div>`;
+  v.querySelectorAll("[data-plt]").forEach(b=>b.onclick=()=>{ S.plTab=b.dataset.plt; viewPlYarn(); });
+  if(!S._plTimer){ S._plTimer=setInterval(()=>{ if(S.tab==="plyarn"&&!document.hidden&&!document.querySelector(".sheet-bg")&&!document.querySelector(".pg-pop")) plDraw(false,true); },120000);
+    document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&S.tab==="plyarn") plDraw(false,true); }); }
+  plDraw(true,false); }
+async function plLoad(force){ if(S.plD&&!force&&Date.now()-S.plD.t<60000) return S.plD;
+  const [an,pl]=await Promise.all([rpc("fx_rep_yarn_analysis"),rpc("fx_pl_data")]); S.plD={an,pl,t:Date.now()}; return S.plD; }
+async function plDraw(loud,force){ const box=$("#plb"); if(!box) return; if(loud) box.innerHTML=`<div class="state">بيحمّل…</div>`;
+  try{ const t=S.plTab;
+    if(t==="card_raw") return await srYarn(box,"yarn_raw"); if(t==="card_dyed") return await srYarn(box,"yarn_dyed"); if(t==="card_greige") return await srFab(box,"fab_greige");
+    const D=await plLoad(force||loud===true&&!S.plD); if(t==="holds") return plHolds(box,D); plAn(box,D,t==="an_dyed"?"dyed":"raw"); }
+  catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
+function plModel(D){ const I=D.an.items||[], inc=D.pl.inc||[], H=(D.pl.holds||[]).filter(h=>h.status==="open"), O=D.an.orders||[];
+  const M={}; I.forEach(i=>{ const avail=(+i.stock||0)-(+i.res||0); M[i.code]=Object.assign({},i,{avail,transit:0,contract:0,inc_held:0,first_eta:null}); });
+  inc.forEach(r=>{ const m=M[r.it]; if(!m) return; const fr=Math.max(0,(+r.kg||0)-(+r.held||0)); m[r.stage==="transit"?"transit":"contract"]+=fr; if(fr>0.5&&(!m.first_eta||r.eta<m.first_eta)) m.first_eta=r.eta; });
+  H.forEach(h=>{ if(M[h.item]) M[h.item].inc_held+=+h.kg||0; });
+  Object.values(M).forEach(m=>{ m.un=Math.max(0,(+m.wo_un||0)+(+m.so_need||0)-m.inc_held); m.pos=m.avail+m.transit+m.contract-m.un;
+    m.st=m.un<0.5?"n":m.avail>=m.un-0.5?"g":m.avail+m.transit>=m.un-0.5?"y":m.avail+m.transit+m.contract>=m.un-0.5?"o":"r"; m.stl=PL_POS[m.st][0]; });
+  return {M,inc,H,O,lots:D.an.lots||[]}; }
+function plPill(st){ const p=PL_POS[st]; return `<span class="pl-pill" style="color:${p[1]};background:${p[2]}">${p[0]}</span>`; }
+function plAn(box,D,kind){ const md=plModel(D), dy=kind==="dyed"; const P=S.plLv=S.plLv||{}; const lv=P[kind]||"item";
+  const items=Object.values(md.M).filter(m=>dy?m.store==="dyed":m.store!=="dyed");
+  const codes=new Set(items.map(i=>i.code));
+  let h=`<div class="row wrapbtns" style="gap:6px;align-items:center;margin:6px 0"><div class="seg" id="pllv"><button data-k="item" aria-pressed="${lv==="item"}">على مستوى الصنف</button><button data-k="lot" aria-pressed="${lv==="lot"}">على مستوى اللوط</button></div>
+    <span class="sub">اتحدث ${srTime()} · دوس على ▾ في أي عنوان عمود علشان تفلتر أو ترتّب${lv==="item"?" · دوس على أي صنف علشان تسكّن":""}</span></div><div id="plg"></div>`;
+  if(!items.length) h+=dy?`<div class="msg">مفيش غزل ألوان متسجّل لسه. الأصناف هتظهر هنا أول ما رصيد الغزل المصبوغ يترفع، وكل لوط هيبقى عليه الشيد والمصبغة.</div>`:"";
+  box.innerHTML=h;
+  box.querySelectorAll("#pllv button").forEach(b=>b.onclick=()=>{ P[kind]=b.dataset.k; plAn(box,D,kind); });
+  const N=(k,l,f)=>({k,l,t:"n",v:r=>+r[k]||0,h:r=>srKg(r[k]),cls:f});
+  if(lv==="item"){
+    const cols=[{k:"cnt",l:"النمرة",t:"t"},{k:"name",l:"الصنف",t:"t",cls:"tr-n",h:r=>`${esc(r.name)} <small class="num">${esc(r.code)}</small>`},{k:"fam",l:"الخامة",t:"t"},{k:"tt",l:"نوع الغزل",t:"t"},{k:"color",l:dy?"عيلة اللون":"اللون",t:"t"},
+      N("stock","الرصيد"),N("res","محجوز"),N("avail","المتاح الآن"),N("transit","في الطريق"),N("contract","متعاقد عليه"),N("inc_held","محجوز على الوارد"),N("un","مطلوب من غير غزل"),
+      {k:"pos",l:"الموقف",t:"n",v:r=>r.pos,h:r=>srKg(r.pos),cls:r=>"num"+(r.pos<-0.5?" neg":"")},{k:"stl",l:"الحالة",t:"t",h:r=>plPill(r.st)},{k:"first_need",l:"أول احتياج",t:"t",h:r=>`<span class="num">${esc(r.first_need||"—")}</span>`},{k:"first_eta",l:"أول وصول",t:"t",h:r=>`<span class="num">${esc(r.first_eta||"—")}</span>`}];
+    pgGrid($("#plg"),"pl_"+kind,items,cols,{onRow:r=>plItem(r.code),xname:dy?"تحليل_الغزل_الألوان":"تحليل_الغزل_الخام"}); }
+  else { const nm={}; items.forEach(i=>nm[i.code]=i);
+    const rows=md.lots.filter(l=>codes.has(l.item)).map(l=>{ const i=nm[l.item]||{}; return Object.assign({},l,{cnt:i.cnt,name:i.name,fam:i.fam,color:i.color,free:(+l.qty||0)-(+l.res||0),byt:(l.by||[]).map(b=>b.wo).join("، ")}); });
+    const cols=[{k:"cnt",l:"النمرة",t:"t"},{k:"name",l:"الصنف",t:"t",cls:"tr-n",h:r=>`${esc(r.name||"")} <small class="num">${esc(r.item)}</small>`},{k:"color",l:dy?"عيلة اللون":"اللون",t:"t"},
+      {k:"man",l:dy?"الشيد / الدرجة":"المنتج",t:"t"},{k:"sup_name",l:dy?"المصبغة":"المورد",t:"t"},{k:"lot",l:"اللوط",t:"t",h:r=>`<b>${esc(r.lot)}</b>`},{k:"recv",l:"الاستلام",t:"t",h:r=>`<span class="num">${esc(r.recv||"—")}</span>`},
+      {k:"age",l:"العمر (يوم)",t:"n",v:r=>+r.age||0,h:r=>r.age==null?"—":r.age},N("qty","الرصيد"),N("res","محجوز"),{k:"free",l:"المتاح",t:"n",v:r=>r.free,h:r=>srKg(r.free),cls:r=>"num"+(r.free<-0.05?" neg":"")},{k:"byt",l:"محجوز لـ",t:"t",cls:"tr-n",h:r=>(r.by||[]).map(b=>`${esc(b.wo)} <small class="num">${fmt(b.kg)}</small>`).join("، ")}];
+    pgGrid($("#plg"),"pll_"+kind,rows,cols,{onRow:r=>plItem(r.item),xname:dy?"لوطات_الغزل_الألوان":"لوطات_الغزل_الخام"}); } }
+/* ---- جدول بفلترة عناوين الأعمدة (زي الإكسل) ---- */
+function pgState(key){ if(!S.pgF){ try{ S.pgF=JSON.parse(localStorage.getItem("soffar_pgf")||"{}"); }catch(e){ S.pgF={}; } } return S.pgF[key]=S.pgF[key]||{f:{},s:null}; }
+function pgSave(){ try{ localStorage.setItem("soffar_pgf",JSON.stringify(S.pgF||{})); }catch(e){} }
+function pgVal(c,r){ return c.v?c.v(r):r[c.k]; }
+function pgPass(st,cols,r,skip){ for(const c of cols){ if(c.k===skip) continue; const f=st.f[c.k]; if(!f) continue; const v=pgVal(c,r);
+    if(c.t==="n"){ const x=+v||0; if(f.min!=null&&f.min!==""&&x<+f.min) return false; if(f.max!=null&&f.max!==""&&x>+f.max) return false; }
+    else { const s=v==null||v===""?"(فاضي)":String(v); if(f.vals&&!f.vals.includes(s)) return false; if(f.q&&!norm(s).includes(norm(f.q))) return false; } } return true; }
+function pgGrid(box,key,rows,cols,opt){ const st=pgState(key);
+  const draw=()=>{ let L=rows.filter(r=>pgPass(st,cols,r));
+    if(st.s){ const c=cols.find(x=>x.k===st.s.k); if(c){ const d=st.s.d==="desc"?-1:1; L=L.slice().sort((a,b)=>{ const x=pgVal(c,a), y=pgVal(c,b); return c.t==="n"?((+x||0)-(+y||0))*d:String(x??"").localeCompare(String(y??""),"ar")*d; }); } }
+    const act=cols.filter(c=>st.f[c.k]);
+    const chip=c=>{ const f=st.f[c.k]; let t=c.t==="n"?[f.min!=null&&f.min!==""?`≥ ${f.min}`:"",f.max!=null&&f.max!==""?`≤ ${f.max}`:""].filter(Boolean).join(" و "):f.vals?(f.vals.length<=2?f.vals.join("، "):`${f.vals.length} قيم`):`فيها «${f.q}»`; return `<button class="chip on" data-pgx="${c.k}">${esc(c.l)}: ${esc(t)} ✕</button>`; };
+    const sums=cols.map(c=>c.t==="n"&&!/عمر/.test(c.l)?L.reduce((a,r)=>a+(+pgVal(c,r)||0),0):null);
+    box.innerHTML=`<div class="row wrapbtns" style="gap:6px;align-items:center;margin:4px 0">${act.map(chip).join("")}${act.length?`<button class="chip" data-pgclr>مسح كل الفلاتر</button>`:""}<span class="sub">${L.length} من ${rows.length}</span><span style="flex:1"></span><button class="btn sm" data-pgxl>⬇️ إكسل (بالفلترة)</button></div>
+     <div class="tablewrap"><table class="tr-t pg-t"><thead><tr>${cols.map(c=>`<th><button class="pg-h ${st.f[c.k]?"on":""}" data-pgh="${c.k}">${esc(c.l)}${st.s&&st.s.k===c.k?(st.s.d==="desc"?" ↓":" ↑"):""} <span>▾</span></button></th>`).join("")}</tr></thead>
+     <tbody>${L.slice(0,800).map((r,i)=>`<tr ${opt.onRow?`class="pg-r" data-pgi="${rows.indexOf(r)}"`:""}>${cols.map(c=>`<td class="${typeof c.cls==="function"?c.cls(r):(c.cls||(c.t==="n"?"num":""))}">${c.h?c.h(r):esc(pgVal(c,r)??"")}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}"><div class="sub">مفيش نتايج بالفلترة دي</div></td></tr>`}</tbody>
+     <tfoot><tr>${cols.map((c,i)=>`<td class="num"><b>${i===0?"الإجمالي":sums[i]!=null?srKg(sums[i]):""}</b></td>`).join("")}</tr></tfoot></table></div>${L.length>800?`<div class="sub">ظاهر أول 800 سطر — ضيّق الفلترة.</div>`:""}`;
+    box.querySelectorAll("[data-pgh]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); pgPop(b,cols.find(c=>c.k===b.dataset.pgh),rows,cols,st,()=>{ pgSave(); draw(); }); });
+    box.querySelectorAll("[data-pgx]").forEach(b=>b.onclick=()=>{ delete st.f[b.dataset.pgx]; pgSave(); draw(); });
+    const clr=box.querySelector("[data-pgclr]"); if(clr) clr.onclick=()=>{ st.f={}; pgSave(); draw(); };
+    if(opt.onRow) box.querySelectorAll("[data-pgi]").forEach(tr=>tr.onclick=()=>opt.onRow(rows[+tr.dataset.pgi]));
+    box.querySelector("[data-pgxl]").onclick=()=>srXlsx(opt.xname||"جدول",[["البيانات",[cols.map(c=>c.l),...L.map(r=>cols.map(c=>{ const v=pgVal(c,r); return c.t==="n"?Math.round((+v||0)*100)/100:(v??""); }))]]]); };
+  draw(); }
+function pgPop(btn,c,rows,cols,st,done){ document.querySelectorAll(".pg-pop").forEach(x=>x.remove());
+  const f=st.f[c.k]||{}; const pop=document.createElement("div"); pop.className="pg-pop";
+  const sortB=`<div class="row" style="gap:6px"><button class="btn sm" data-ps="asc">ترتيب ${c.t==="n"?"من الأصغر":"أ ← ي"}</button><button class="btn sm" data-ps="desc">ترتيب ${c.t==="n"?"من الأكبر":"ي ← أ"}</button></div>`;
+  if(c.t==="n"){ pop.innerHTML=`<b>${esc(c.l)}</b>${sortB}<div class="row" style="gap:6px"><label><small>من</small><input type="number" id="pgmin" value="${f.min??""}"></label><label><small>لحد</small><input type="number" id="pgmax" value="${f.max??""}"></label></div>
+      <div class="row wrapbtns" style="gap:4px"><button class="chip" data-pq="gt">أكبر من صفر</button><button class="chip" data-pq="lt">أقل من صفر</button><button class="chip" data-pq="z">صفر</button></div>
+      <div class="row" style="gap:6px"><button class="btn sm primary grow" data-pok>طبّق</button><button class="btn sm" data-pclr>مسح</button></div>`; }
+  else { const vals=[...new Set(rows.filter(r=>pgPass(st,cols,r,c.k)).map(r=>{ const v=pgVal(c,r); return v==null||v===""?"(فاضي)":String(v); }))].sort((a,b)=>a.localeCompare(b,"ar")).slice(0,300);
+    const sel=new Set(f.vals||vals);
+    pop.innerHTML=`<b>${esc(c.l)}</b>${sortB}<input type="search" id="pgq" placeholder="دوّر في القيم…" value="${esc(f.q||"")}"><div class="row" style="gap:6px"><button class="chip" data-pall>الكل</button><button class="chip" data-pnone>ولا حاجة</button></div>
+      <div class="pg-vals">${vals.map(x=>`<label><input type="checkbox" value="${esc(x)}" ${sel.has(x)?"checked":""}> ${esc(x)}</label>`).join("")}</div>
+      <div class="row" style="gap:6px"><button class="btn sm primary grow" data-pok>طبّق</button><button class="btn sm" data-pclr>مسح</button></div>`;
+    const q=pop.querySelector("#pgq"); q.oninput=()=>{ const t=norm(q.value); pop.querySelectorAll(".pg-vals label").forEach(l=>l.hidden=!!t&&!norm(l.textContent).includes(t)); };
+    pop.querySelector("[data-pall]").onclick=()=>pop.querySelectorAll(".pg-vals label:not([hidden]) input").forEach(i=>i.checked=true);
+    pop.querySelector("[data-pnone]").onclick=()=>pop.querySelectorAll(".pg-vals label:not([hidden]) input").forEach(i=>i.checked=false); }
+  document.body.appendChild(pop);
+  const r=btn.getBoundingClientRect(), w=Math.min(290,window.innerWidth-16); pop.style.width=w+"px";
+  pop.style.top=(window.scrollY+r.bottom+4)+"px"; pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+"px";
+  const close=()=>{ pop.remove(); document.removeEventListener("pointerdown",out,true); };
+  const out=e=>{ if(!pop.contains(e.target)) close(); }; setTimeout(()=>document.addEventListener("pointerdown",out,true),0);
+  pop.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{ st.s={k:c.k,d:b.dataset.ps}; close(); done(); });
+  pop.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>{ const k=b.dataset.pq; st.f[c.k]=k==="gt"?{min:0.01}:k==="lt"?{max:-0.01}:{min:-0.5,max:0.5}; close(); done(); });
+  pop.querySelector("[data-pclr]").onclick=()=>{ delete st.f[c.k]; if(st.s&&st.s.k===c.k) st.s=null; close(); done(); };
+  pop.querySelector("[data-pok]").onclick=()=>{ if(c.t==="n"){ const a=pop.querySelector("#pgmin").value, b=pop.querySelector("#pgmax").value; if(a===""&&b==="") delete st.f[c.k]; else st.f[c.k]={min:a===""?null:+a,max:b===""?null:+b}; }
+    else { const all=[...pop.querySelectorAll(".pg-vals input")], on=all.filter(i=>i.checked).map(i=>i.value); if(on.length===all.length) delete st.f[c.k]; else st.f[c.k]={vals:on}; }
+    close(); done(); }; }
+/* ---- لوحة تسكين صنف ---- */
+function plItem(code){ const D=S.plD; if(!D) return; const md=plModel(D), m=md.M[code]; if(!m) return toast("الصنف ده مالوش بيانات");
+  const can=D.pl.can_edit, lots=md.lots.filter(l=>l.item===code&&(+l.qty-+l.res)>0.5), inc=md.inc.filter(r=>r.it===code), H=md.H.filter(h=>h.item===code);
+  const heldWo={}; H.forEach(h=>heldWo[h.wo_id]=(heldWo[h.wo_id]||0)+(+h.kg||0));
+  const ord=[]; md.O.forEach(o=>(o.lines||[]).forEach(l=>{ if(l.it!==code) return; const un=Math.max(0,(+l.kg||0)-(+l.res||0)-(o.t==="WO"?(heldWo[o.rid]||0):0)); if(un>0.5) ord.push({o,l,un}); }));
+  ord.sort((a,b)=>String(a.o.nd||"9999").localeCompare(String(b.o.nd||"9999")));
+  const freeInc=inc.reduce((a,r)=>a+Math.max(0,r.kg-r.held),0);
+  sheet(`<h2 style="margin:0 0 4px">${esc(m.name)} <small class="num">${esc(code)}</small></h2>
+   <div class="tr-k"><div><small>المتاح الآن</small><b class="num">${srKg(m.avail)}</b></div><div><small>في الطريق</small><b class="num">${srKg(m.transit)}</b></div><div><small>متعاقد عليه</small><b class="num">${srKg(m.contract)}</b></div><div class="${m.st==="r"?"w":""}"><small>مطلوب من غير غزل</small><b class="num">${srKg(m.un)}</b></div></div>
+   <div style="margin:4px 0">${plPill(m.st)}</div>
+   <h3 class="tr-sh">🏬 لوطات متاحة في المخزن <small>(${lots.length})</small></h3>${srTbl(lots,[["اللوط",l=>`<b>${esc(l.lot)}</b>`],["المنتج",l=>esc(l.man||l.sup_name||"")],["العمر",l=>l.age!=null?l.age+" يوم":"—","num"],["المتاح",l=>srKg(+l.qty-+l.res),"num"]],"","مفيش لوطات متاحة")}
+   <h3 class="tr-sh">🚚 الوارد (ترانزيت ومتعاقد) <small>(${inc.length})</small></h3>${srTbl(inc,[["المصدر",r=>esc(r.src)],["المرحلة",r=>`<span class="pl-pill" style="${r.stage==="transit"?"color:#854F0B;background:#FAEEDA":"color:#5F5E5A;background:#F1EFE8"}">${PL_STG[r.stage]}</span>`],["الوصول",r=>`<span class="num">${esc(r.eta||"—")}</span>`],["الكمية",r=>srKg(r.kg),"num"],["محجوز عليه",r=>srKg(r.held),"num"],["حر",r=>srKg(Math.max(0,r.kg-r.held)),"num"]],"","مفيش غزل جاي للصنف ده")}
+   <h3 class="tr-sh">📋 أوامر محتاجة الصنف ده <small>(${ord.length})</small></h3>
+   ${ord.length?`<div class="card">${ord.map((x,i)=>`<div class="pl-o"><div><b>${esc(x.o.no)}</b> <small>${x.o.t==="WO"?"أمر شغل · "+esc(SR_ST[x.o.st]||x.o.st||""):"أمر بيع معتمد من غير أمر شغل"}</small><div class="sub">${esc(x.o.cu||"")} · ${esc(x.o.spn||x.o.sp||"")} · الاحتياج ${esc(x.o.nd||"—")}</div><div>ناقص <b class="num">${fmt(x.un)}</b> كجم${+x.l.res?` · محجوز <span class="num">${fmt(x.l.res)}</span>`:""}</div></div>
+      ${can?`<div class="row wrapbtns" style="gap:6px">${x.o.t==="WO"?`<button class="btn sm primary" data-plm="${i}">🏭 سكّن من المخزن</button><button class="btn sm" data-plh="${i}" ${freeInc<0.5?"":""}>📦 احجز على الوارد</button>`:`<button class="btn sm primary" data-plw="${i}">➕ اعمل أمر تشغيل</button>`}</div>`:""}</div>`).join("")}</div>`:`<div class="state">كل الأوامر واخدة غزلها ✓</div>`}
+   ${H.length?`<h3 class="tr-sh">📦 حجوزات الوارد على الصنف <small>(${H.length})</small></h3>${srTbl(H,[["الأمر",h=>esc(h.wo)],["الكمية",h=>srKg(h.kg),"num"],["المصدر",h=>esc(h.src_label||"مش محدد")],["اللوط",h=>esc(h.lot||"لسه")],["التشغيل",h=>`<span class="num">${esc(h.need)}</span>`]])}`:""}`);
+  document.querySelectorAll("[data-plm]").forEach(b=>b.onclick=()=>{ const x=ord[+b.dataset.plm]; closeAllSheets(); openWOById(x.o.rid); });
+  document.querySelectorAll("[data-plh]").forEach(b=>b.onclick=()=>plHoldSheet(ord[+b.dataset.plh],m,inc));
+  document.querySelectorAll("[data-plw]").forEach(b=>b.onclick=async()=>{ const x=ord[+b.dataset.plw]; busyBtn(b,true);
+    try{ const r=await rpc("fx_sorder_wo",{p_line:x.o.rid,p_qty:+x.o.qty,p_note:"من شاشة غزل التخطيط"}); toast(`اتعمل أمر الشغل ${r.wo_no} · ${fmt(x.o.qty)} كجم`); closeAllSheets(); S.plD=null; plDraw(true,true); }
+    catch(e){ busyBtn(b,false); toast(errText(e),true); } }); }
+function plHoldSheet(x,m,inc){ const fr=inc.filter(r=>r.kg-r.held>0.5); const tot=fr.reduce((a,r)=>a+(r.kg-r.held),0);
+  const nd=x.o.nd&&x.o.nd>srToday()?x.o.nd:new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  sheet(`<h2 style="margin:0 0 4px">📦 احجز على الوارد · <span class="num">${esc(x.o.no)}</span></h2><div class="sub">${esc(m.name)} · ناقص على الأمر <b class="num">${fmt(x.un)}</b> كجم</div>
+   <label class="field"><span>الكمية (كجم)</span><input type="number" id="phk" inputmode="decimal" value="${Math.round(Math.min(x.un,tot||x.un))}"></label>
+   <label class="field"><span>من أنهي دفعة؟</span><select id="phs">${fr.map(r=>`<option value="${esc(r.key)}">${esc(r.src)} — ${PL_STG[r.stage]} · وصول ${esc(r.eta||"—")} · حر ${fmt(r.kg-r.held)}</option>`).join("")}<option value="">مش محدد لسه (أي غزل هيوصل من الصنف ده)</option></select></label>
+   <label class="field"><span>رقم اللوط (اختياري — ممكن يتحدد بعدين)</span><input id="phl" placeholder="سيبه فاضي لو لسه مش معروف"></label>
+   <label class="field"><span>تاريخ التشغيل على الماكينة</span><input type="date" id="phd" value="${nd}"></label>
+   <div class="msg">قبل التشغيل بـ٣ أيام هيوصل تنبيه للتخطيط ومشتريات الغزل علشان يتحدد رقم اللوط. لو الغزل وصل المخزن، التخطيط يحوّل الحجز على اللوط. ولو ما وصلش، هيتبعت طلب شراء عاجل لمشتريات الغزل لوحده.</div>
+   <div id="php"></div><div class="row"><button class="btn primary grow" id="phs2">احجز</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+  $("#phs2").onclick=async e=>{ busyBtn(e.target,true);
+    try{ await rpc("fx_pl_inc_hold",{p_wo:+x.o.rid,p_item:m.code,p_kg:+$("#phk").value,p_src:$("#phs").value||null,p_need:$("#phd").value||null,p_lot:$("#phl").value.trim()||null,p_note:null});
+      toast("اتحجز على الوارد"); closeAllSheets(); S.plD=null; plDraw(true,true); }
+    catch(er){ busyBtn(e.target,false); $("#php").innerHTML=`<div class="msg err">${esc(errText(er))}</div>`; } }; }
+/* ---- حجوزات الوارد ---- */
+function plHolds(box,D){ const P=S.plHf=S.plHf||"open"; const H=(D.pl.holds||[]).filter(h=>P==="all"||h.status==="open"); const can=D.pl.can_edit, canL=D.pl.can_lot;
+  const ST={open:"مفتوح",converted:"اتسكّن على لوط",cancelled:"اتلغى"};
+  const dd=h=>h.status!=="open"?"":h.days<0?`<span class="pl-pill" style="color:#A32D2D;background:#FCEBEB">متأخر ${-h.days} يوم</span>`:h.days<=3?`<span class="pl-pill" style="color:#854F0B;background:#FAEEDA">بعد ${h.days} يوم</span>`:`<small>بعد ${h.days} يوم</small>`;
+  box.innerHTML=`<div class="row wrapbtns" style="gap:6px;margin:6px 0"><div class="seg" id="plhf"><button data-k="open" aria-pressed="${P==="open"}">المفتوحة</button><button data-k="all" aria-pressed="${P==="all"}">الكل (آخر أسبوعين)</button></div><span class="sub">اتحدث ${srTime()}</span></div>
+   <div class="sub">الحجز على الوارد بيقفل كمية من دفعة جاية لأمر شغل. قبل التشغيل بـ٣ أيام: تنبيه بتحديد اللوط، ولو الغزل ما وصلش بيتبعت طلب شراء عاجل.</div>
+   ${H.length?`<div class="card">${H.map(h=>`<div class="pl-o ${h.status!=="open"?"done":""}"><div><b>${esc(h.wo)}</b> <small>${esc(h.cu||"")}${h.machine?` · ماكينة ${esc(h.machine)}`:""}</small> ${dd(h)}
+      <div>${esc(h.item_name||h.item)} · <b class="num">${fmt(h.kg)}</b> كجم</div>
+      <div class="sub">${esc(h.src_label||"مصدر مش محدد")}${h.eta?` · وصول ${esc(h.eta)}`:""} · اللوط: <b>${esc(h.lot||"لسه ما اتحددش")}</b> · التشغيل <span class="num">${esc(h.need)}</span> · ${ST[h.status]||h.status}${h.arrived&&h.status==="open"?` · <b style="color:var(--ok)">الغزل في المخزن ✓</b>`:""}${h.pr?` · طلب شراء عاجل <b class="num">${esc(h.pr)}</b>`:""}</div></div>
+      ${h.status==="open"?`<div class="row wrapbtns" style="gap:6px">${canL?`<button class="btn sm" data-hl="${h.id}">🏷 حدد اللوط</button>`:""}${can?`${h.arrived?`<button class="btn sm primary" data-hc="${h.id}">✅ سكّن على اللوط</button>`:""}<button class="btn sm" data-hd="${h.id}">📅 التاريخ</button>${h.pr?"":`<button class="btn sm" data-hu="${h.id}">🚨 طلب شراء عاجل</button>`}<button class="btn sm" data-hx="${h.id}">✕ إلغاء</button>`:""}</div>`:""}</div>`).join("")}</div>`:`<div class="state">مفيش حجوزات على الوارد ${P==="open"?"مفتوحة":""}</div>`}`;
+  box.querySelectorAll("#plhf button").forEach(b=>b.onclick=()=>{ S.plHf=b.dataset.k; plHolds(box,D); });
+  const find=id=>(D.pl.holds||[]).find(h=>h.id===+id);
+  const act=async(id,a,extra,okMsg)=>{ try{ const r=await rpc("fx_pl_inc_act",Object.assign({p_id:+id,p_act:a,p_lot:null,p_date:null,p_note:null},extra||{})); toast(okMsg+(r&&r.pr?` · ${r.pr}`:"")); closeAllSheets(); S.plD=null; plDraw(true,true); }catch(e){ toast(errText(e),true); } };
+  box.querySelectorAll("[data-hl]").forEach(b=>b.onclick=()=>{ const h=find(b.dataset.hl);
+    sheet(`<h2 style="margin:0 0 4px">🏷 رقم اللوط · <span class="num">${esc(h.wo)}</span></h2><div class="sub">${esc(h.item_name||h.item)} · ${fmt(h.kg)} كجم</div><label class="field"><span>رقم اللوط</span><input id="hlv" list="hldl" value="${esc(h.lot||"")}"><datalist id="hldl">${(h.lots||[]).map(l=>`<option value="${esc(l.lot)}">متاح ${fmt(l.free)}</option>`).join("")}</datalist></label><div class="row"><button class="btn primary grow" id="hls">احفظ</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+    $("#hls").onclick=()=>act(h.id,"lot",{p_lot:$("#hlv").value.trim()},"اتحفظ رقم اللوط"); });
+  box.querySelectorAll("[data-hc]").forEach(b=>b.onclick=()=>{ const h=find(b.dataset.hc); const L=(h.lots||[]).filter(l=>+l.free>0.5);
+    sheet(`<h2 style="margin:0 0 4px">✅ سكّن على اللوط · <span class="num">${esc(h.wo)}</span></h2><div class="sub">الحجز المبدئي هيتحول لحجز حقيقي على اللوط (${fmt(h.kg)} كجم).</div><label class="field"><span>اللوط اللي وصل</span><select id="hcv">${L.map(l=>`<option ${l.lot===h.lot?"selected":""} value="${esc(l.lot)}">${esc(l.lot)} — متاح ${fmt(l.free)}</option>`).join("")}</select></label><div class="row"><button class="btn primary grow" id="hcs">سكّن</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+    $("#hcs").onclick=()=>act(h.id,"convert",{p_lot:$("#hcv").value},"اتسكّن على اللوط"); });
+  box.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{ const h=find(b.dataset.hd);
+    sheet(`<h2 style="margin:0 0 4px">📅 تاريخ التشغيل · <span class="num">${esc(h.wo)}</span></h2><label class="field"><span>التاريخ</span><input type="date" id="hdv" value="${esc(h.need)}"></label><div class="row"><button class="btn primary grow" id="hds">احفظ</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+    $("#hds").onclick=()=>act(h.id,"date",{p_date:$("#hdv").value},"اتغيّر التاريخ"); });
+  box.querySelectorAll("[data-hu]").forEach(b=>b.onclick=()=>act(b.dataset.hu,"urgent",null,"اتبعت طلب شراء عاجل لمشتريات الغزل"));
+  box.querySelectorAll("[data-hx]").forEach(b=>b.onclick=()=>{ const h=find(b.dataset.hx);
+    sheet(`<h2 style="margin:0 0 4px">إلغاء الحجز · <span class="num">${esc(h.wo)}</span></h2><label class="field"><span>السبب</span><input id="hxv"></label><div class="row"><button class="btn primary grow" id="hxs">ألغي الحجز</button><button class="btn" onclick="closeSheet()">رجوع</button></div>`);
+    $("#hxs").onclick=()=>act(h.id,"cancel",{p_note:$("#hxv").value.trim()||null},"اتلغى الحجز"); }); }
 
 async function viewTransit(){
   navRecord(); const v=$("#view"); S.trTab=S.trTab||"in";
@@ -13997,6 +14165,7 @@ async function openLink(kind,id){
   try{
     if(kind==="agr"){ await goTab("transit"); trAgrOpen(+id); return; }
     if(kind==="transit"){ S.trTab="out"; await goTab("transit"); return; }
+    if(kind==="plyarn"){ S.plTab="holds"; S.plD=null; await goTab("plyarn"); return; }
     if(kind==="att"){ await goTab("hratt"); if(SIM) hrHealth(7); return; }
     if(kind==="pr"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="req"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="req"; goTab("pur"); } else goTab("preq"); return; }
     if(kind==="pay"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"){ S.ybTab="pay"; goTab("ybuy"); } else if(d==="purchasing"){ S.purTab="pay"; goTab("pur"); } else if(typeof supOK==="function"&&supOK()){ S.supTab="payreq"; goTab("sup"); } return; }
