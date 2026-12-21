@@ -1284,7 +1284,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261221070833";
+const APP_VERSION = "20261221071731";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -3571,7 +3571,7 @@ async function ymReq(box){
   const sums=()=>{ let tot=0, ts=0; box.querySelectorAll(".ymg").forEach(gd=>{ let s=0, sg=0; gd.querySelectorAll(".ymr").forEach(r=>{ const v=+r.querySelector("input").value||0, g=+r.querySelector(".ymsg").dataset.sug||0; s+=v; sg+=g;
         const df=Math.round((v-g)*10)/10, el=r.querySelector(".ymdf"); el.innerHTML=r.querySelector(".ymsg").dataset.sug===""?"":Math.abs(df)>=0.05?`<span class="chip ${df>0?"st-returned":"so-pending"}">${df>0?"+":""}${fmt2(df)}</span>`:""; });
       tot+=s; ts+=sg; gd.querySelector(".ymsum").textContent=fmt2(Math.round(s*10)/10); gd.querySelector(".ymss").textContent=fmt2(Math.round(sg*10)/10);
-      const av=ST[gd.dataset.g]; gd.querySelector(".ymst").innerHTML=av==null?"":s>av+0.05?`<span class="chip st-returned">المتاح ${fmt(av)} · ناقص ${fmt(Math.ceil(s-av))}</span>`:`<span class="chip so-approved">المتاح ${fmt(av)}</span>`;
+      const av=ST[gd.dataset.g]; gd.classList.toggle("yiss-bad",av!=null&&s>av+0.05); gd.querySelector(".ymst").innerHTML=av==null?"":s>av+0.05?`<span class="chip st-returned">المتاح ${fmt(av)} · ناقص ${fmt(Math.ceil(s-av))}</span>`:`<span class="chip so-approved">المتاح ${fmt(av)}</span>`;
       const u=UW[gd.dataset.g], w=u?+u.w:45.36, units=s>0?Math.ceil(s/w-1e-9):0, act=Math.min(av??Infinity, units*w), left=av==null?null:Math.round((av-act)*100)/100, pend=LC.find(x=>x.item+"|"+x.lot===gd.dataset.g);
       gd.querySelector(".ymround").innerHTML=(s>0&&u?`<div class="sub">هيتصرف فعليًا حوالي <b class="num">${kg2(act)}</b> كجم = <b class="num">${fmt(units)}</b> ${UNIT_AR[u.unit]||"وحدة"} (${kg2(w)} كجم) ${act>s+0.05?`<span class="chip so-pending">اتقرّب لفوق +${kg2(act-s)}</span>`:""}</div>`:"")+
         (pend?`<div class="msg">طلب إقفال اللوط (${kg2(pend.kg)} كجم على ماكينة ${esc(pend.m)}) مستني اعتماد التخطيط.</div>`:s>0&&left!=null&&left>0.05&&left<=1000?`<div class="msg warn" style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span>بعد الصرف ده هيفضل في اللوط <b class="num">${kg2(left)}</b> كجم${u?` (حوالي ${fmt(Math.round(left/w))} ${UNIT_AR[u.unit]||"وحدة"})`:""} من غير أمر شغل. الأفضل تضمّهم على أمر.</span>${can?`<button type="button" class="btn sm" data-lclose="${esc(gd.dataset.g)}" data-left="${left}">اطلب ضم الباقي</button>`:""}</div>`:""); });
@@ -3580,6 +3580,9 @@ async function ymReq(box){
   box.addEventListener("click",e=>{ const b=e.target.closest("[data-lclose]"); if(!b) return; const g=G[b.dataset.lclose]; lotCloseAsk(g, +b.dataset.left, ()=>ymReq(box)); });
   if($("#ymgo")) $("#ymgo").onclick=async e=>{ const lines=[]; box.querySelectorAll(".ymg").forEach(gd=>{ const g=G[gd.dataset.g]; gd.querySelectorAll(".ymr").forEach(r=>{ const q=+r.querySelector("input").value||0, sg=r.querySelector(".ymsg").dataset.sug; if(q>0||+sg>0) lines.push({m:r.dataset.m,wo:r.dataset.wo?+r.dataset.wo:null,item:g.item,lot:g.lot,qty:q,sug:sg===""?null:+sg,need:r.dataset.need===""?null:+r.dataset.need,bal:r.dataset.bal===""?null:+r.dataset.bal}); }); });
     if(!lines.some(l=>l.qty>0)) return $("#ymm").innerHTML=`<div class="msg err">مفيش كميات في الطلب.</div>`;
+    const over=[...box.querySelectorAll(".ymg.yiss-bad")];
+    if(over.length){ over[0].scrollIntoView({block:"center",behavior:"smooth"});
+      return $("#ymm").innerHTML=`<div class="msg err">رصيد المخزن ما يسمحش في ${over.length===1?"الصنف ده":`${over.length} أصناف`} (معلّم بالأحمر): ${over.map(gd=>{ const g=G[gd.dataset.g], av=ST[gd.dataset.g]; return `<b class="yiss-nm">${esc(g.name||g.item)}</b> لوط <b class="num yiss-nm">${esc(g.lot)}</b> · المتاح <b class="num">${kg2(av)}</b> كجم`; }).join("، ")}. قلّل الكمية للمتاح، والباقي يتطلب على لوط تاني بعد ما التخطيط يحدده.</div>`; }
     busyBtn(e.target,true);
     try{ const x=await rpc("fx_yarn_daily_create",{p_lines:JSON.stringify(lines),p_note:$("#ymn").value.trim()||null}); toast(`اتبعت الطلب ${x.req_no} للمخزن · ${fmt(x.kg)} كجم`); ymReq(box); }
     catch(x){ busyBtn(e.target,false); $("#ymm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
