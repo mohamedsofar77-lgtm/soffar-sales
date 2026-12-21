@@ -1284,7 +1284,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261221163533";
+const APP_VERSION = "20261221164821";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1307,7 +1307,7 @@ const RES_ST = {reserved:"محجوز", sold:"اتباع", cancelled:"ملغي", 
 const WO_ST = {requested:"طلب جديد", merged:"اتجمع في أمر مجمع", split:"اتقسم على أوامر شغل", waiting:"في الانتظار", on_machine:"على المكن", at_quality:"في الجودة", greige_done:"في مخزن الخام", at_dyehouse:"في المصبغة", finished:"في مخزن المجهز", delivered:"اتسلّم", partial_return:"مرتجع جزئي", returned:"مرتجع", closed:"مقفول", cancelled:"ملغي"};
 const RETURN_REASONS = ["عيب صباغة","اختلاف لون","عيب نسيج","اختلاف وزن أو عرض","تأخير في التسليم","العميل لغى","كمية زيادة"];
 const ERR_AR = {
-  ext_not_approved:"أمر التشغيل الخارجي لسه ما اتعمدش: مستني موافقة المشتريات على السعر، أو قرار الشركاء لو فيه خلاف.", fabric_spec:"اختار صنف القماش من المواصفات.", fabric_rolls:"اكتب وزن كل توب.", fabric_meters:"اكتب إجمالي الأمتار.", pur_only:"الموافقة دي لرئيس المشتريات.",
+  ext_not_approved:"أمر التشغيل الخارجي لسه ما اتعمدش: مستني موافقة المشتريات على السعر، أو قرار الشركاء لو فيه خلاف.", fabric_spec:"اختار صنف القماش من المواصفات.", fabric_rolls:"اكتب وزن كل توب.", fabric_meters:"اكتب إجمالي الأمتار.", pur_only:"الموافقة دي لرئيس المشتريات.", plan_only:"قرار جودة الغزل الراجع للتخطيط الخام.",
   bad_stage:"الأمر في مرحلة مينفعش فيها الحركة دي.", spec_required:"فيه جزء ناقص كود الصنف. كمّله من «تعديل» جنب الجزء قبل الاستلام.", dyehouse_required:"اختار المصبغة الأول.", already_received:"مينفعش تلغي أمر اتستلم منه.", already_imported:"الرصيد ده اتسجل قبل كده.",
   yarn_short:"رصيد اللوط في مخزن كفر الدوار مش مكفّي.", over_tolerance:"الصرف أكتر من 110% من الكمية المطلوبة.", request_closed:"الطلب ده اتقفل خلاص.",
   over_issued:"المرتجع أكبر من اللي اتصرف.", wo_required:"اختار أمر الشغل.", party_required:"اختار الجهة اللي هيروح لها الغزل.", machine_required:"اكتب رقم المكنة.",
@@ -8311,7 +8311,12 @@ async function viewExtAppr(){ navRecord(); extCss(); const v=$("#view");
       ${x.pur_by?`<div class="ex-note">المشتريات (${esc(x.pur_by)}): ${x.status==="pur_rejected"||x.status==="disputed"||x.pur_note?esc(x.pur_note||"موافقة"):"موافقة"}</div>`:""}${x.plan_by?`<div class="ex-note">التخطيط (${esc(x.plan_by)}): ${esc(x.plan_note||"وافق على الرفض")}</div>`:""}${x.own_by?`<div class="ex-note">الشركاء: ${esc(x.own_note||"")}</div>`:""}
       ${act(x)}</div>`; };
   const G=[["محتاج قرارك",x=>act(x)!==""],["متابعة",x=>act(x)===""&&!["approved","rejected"].includes(x.status)],["آخر ٣٠ يوم",x=>["approved","rejected"].includes(x.status)]];
-  box.innerHTML=G.map(([t,f])=>{ const L=R.filter(f); return L.length?`<h3 class="ex-sec">${t} <small class="num">${L.length}</small></h3><div class="stack">${L.map(card).join("")}</div>`:""; }).join("")||`<div class="state">مفيش أوامر تشغيل خارجي جديدة</div>`;
+  const Y=D.yqc||[], YP=Y.filter(q=>q.status==="pending"), YH=Y.filter(q=>q.status!=="pending");
+  const yHtml=Y.length?`<h3 class="ex-sec">🔍 جودة الغزل الراجع من الزوي والصباغة <small class="num">${YP.length}</small></h3><div class="sub">الغزل الراجع بيفضل في «مستني فحص» لحد قرار التخطيط الخام. المقبول بيدخل مخزن الغزل، والمرفوض بيرجع للمقاول.</div>
+    <div class="ex-tb"><table><tr><th>الأمر</th><th>المقاول</th><th>الصنف</th><th>اللوط</th><th>الكمية</th><th>القرار</th></tr>${YP.map(q=>`<tr><td>${esc(q.job||"")} <small>${q.kind==="dye"?"صباغة":"زوي"}</small></td><td>${esc(q.cname||"")}</td><td>${esc(q.iname||q.item||"")}</td><td>${esc(q.lot||"")}</td><td class="num">${fmt(q.kg)} كجم</td><td>${D.yqc_can?`<div class="row" style="gap:6px"><input class="yq_n" data-id="${q.id}" placeholder="سبب الرفض" style="width:120px"><button class="btn sm primary" data-yq="1" data-id="${q.id}">مقبول</button><button class="btn sm" style="color:#a32d2d" data-yq="0" data-id="${q.id}">مرفوض</button></div>`:"مستني التخطيط الخام"}</td></tr>`).join("")}${YH.map(q=>`<tr><td>${esc(q.job||"")}</td><td>${esc(q.cname||"")}</td><td>${esc(q.iname||q.item||"")}</td><td>${esc(q.lot||"")}</td><td class="num">${fmt(q.kg)}</td><td>${q.status==="accepted"?"✅ مقبول":"⛔ مرفوض"}${q.note?` · ${esc(q.note)}`:""}</td></tr>`).join("")}</table></div>`:"";
+  box.innerHTML=(G.map(([t,f])=>{ const L=R.filter(f); return L.length?`<h3 class="ex-sec">${t} <small class="num">${L.length}</small></h3><div class="stack">${L.map(card).join("")}</div>`:""; }).join("")||(Y.length?"":`<div class="state">مفيش أوامر تشغيل خارجي جديدة</div>`))+yHtml;
+  box.querySelectorAll("[data-yq]").forEach(b=>b.onclick=async()=>{ const id=+b.dataset.id, ok=b.dataset.yq, note=(box.querySelector(`.yq_n[data-id="${id}"]`)||{}).value||""; if(ok==="0"&&!note.trim()) return toast("اكتب سبب الرفض",true);
+    busyBtn(b,true); try{ await rpc("fx_ext_yqc",{p_data:{id,ok,note}}); toast(ok==="1"?"اتقبل ودخل مخزن الغزل":"اترفض واتبلغ المخزن"); S.yarnAvail=null; viewExtAppr(); }catch(e){ busyBtn(b,false); toast(errText(e),true); } });
   box.querySelectorAll("[data-ea]").forEach(b=>b.onclick=async()=>{ const id=+b.dataset.id, k=b.dataset.ea, note=(box.querySelector(`.ea_n[data-id="${id}"]`)||{}).value||"";
     const p=k==="pur1"?{act:"pur",ok:"1"}:k==="pur0"?{act:"pur",ok:"0"}:k==="own1"?{act:"own",ok:"1"}:k==="own0"?{act:"own",ok:"0"}:{act:k};
     if(["pur0","insist","own0"].includes(k)&&!note.trim()) return toast("اكتب السبب",true);
