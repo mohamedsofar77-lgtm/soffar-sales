@@ -1260,6 +1260,28 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 #pd0 .pd-blk{font-weight:700}#pd0 .pd-blk.gray{background:#B4B2A9;color:#2C2C2A}#pd0 .bad{color:#E24B4A;font-weight:700}#pd0 .ok{color:#639922;font-weight:700}
 #pd0 .pd-o b,#pd0 .pd-m b{color:inherit}
 .pd-hero small{color:#3C3489!important;font-weight:600}
+#pd0 .pd-q{width:22px;height:22px;border-radius:50%;border:1px solid #7F77DD;background:#EEEDFE;color:#3C3489;font-weight:700;font-size:12px;cursor:pointer;padding:0;line-height:20px;margin-inline-start:4px;vertical-align:middle}
+#pd0 .pd-flt{margin:4px 0 10px}#pd0 .pd-flt .pd-c{cursor:pointer;font-family:inherit}#pd0 .pd-c.n{background:var(--card);color:var(--ink);border-color:var(--line)}#pd0 .pd-flt .pd-c.on{outline:2px solid #534AB7;outline-offset:1px}
+#pd0 .pd-fold{padding:8px 12px}#pd0 .pd-ed{margin-inline-start:auto}
+#pd0 .pd-mcs{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+#pd0 .pd-mc{min-width:118px;text-align:right;border-radius:10px;padding:6px 9px;border:1.5px solid;cursor:pointer;font-family:inherit}#pd0 .pd-mc b{display:block;font-size:13px;color:inherit}#pd0 .pd-mc small{display:block;font-size:11px;color:inherit!important;opacity:.95}
+#pd0 .pd-mc.c{background:#EAF3DE;border-color:#97C459;color:#173404}#pd0 .pd-mc.n{background:#FAEEDA;border-color:#EF9F27;color:#412402}#pd0 .pd-mc.m{background:#FCEBEB;border-color:#F09595;color:#501313}
+#pd0 .pd-mc.on{border-width:2.5px}#pd0 .pd-mc.c.on{background:#97C459;border-color:#27500A}#pd0 .pd-mc.n.on{background:#FAC775;border-color:#854F0B}#pd0 .pd-mc.m.on{background:#F7C1C1;border-color:#A32D2D}
+#pd0 .pd-bar{display:flex;height:38px;border-radius:10px;overflow:hidden;margin:4px 0 6px;user-select:none;touch-action:none}
+#pd0 .pd-seg{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;min-width:34px;overflow:hidden;white-space:nowrap}#pd0 .pd-seg em{font-style:normal;font-weight:700}
+#pd0 .pd-hd{flex:0 0 12px;background:#fff;cursor:ew-resize;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}#pd0 .pd-hd:after{content:"⋮";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#444;font-size:14px}
+#pd0 .pd-dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+#pd0 .pd-yls{display:flex;flex-direction:column;gap:6px}#pd0 .pd-yl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 90px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+#pd0 .pd-yl small{display:block;font-size:11.5px;color:var(--muted)}#pd0 .pd-yl select{width:100%;min-height:32px;margin:0}
+#pd0 .pd-fill{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}#pd0 .pd-fill i{display:block;height:100%}#pd0 .pd-fill i.ok{background:#639922}#pd0 .pd-fill i.bad{background:#E24B4A}
+#pd0 .pd-held{color:#854F0B!important;font-weight:600}
+#pd0 .pd-stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}#pd0 .pd-stp button{border:0;background:#EEEDFE;color:#3C3489;font-weight:700;width:32px;min-height:32px;cursor:pointer;font-size:16px}#pd0 .pd-stp input{border:0;border-radius:0;text-align:center;width:90px}
+#pd0 .pd-help{border:2px solid #534AB7;background:#EEEDFE;color:#26215C;border-radius:12px;padding:10px 12px;margin-bottom:10px}#pd0 .pd-help b{color:#26215C}#pd0 .pd-help p{margin:4px 0;font-size:13px;line-height:1.7}
+#pd0 .pd-help .btn{background:#fff;color:#26215C;border:1px solid #7F77DD}
+.pd-tourhl{outline:3px solid #7F77DD!important;outline-offset:4px;border-radius:12px;position:relative;z-index:50}
+.pd-tour{position:fixed;z-index:9999;max-width:340px;background:#26215C;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);direction:rtl;font-size:13.5px;line-height:1.7}
+.pd-tour small{color:#CECBF6}.pd-tour p{margin:4px 0 8px}.pd-tour .btn{background:#fff;color:#26215C;border:0}.pd-tour .btn.primary{background:#AFA9EC;color:#26215C}
+@media(max-width:700px){#pd0 .pd-yl{grid-template-columns:minmax(0,1fr)}}
 .pd-yr{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.pd-yr .s{color:var(--muted);font-size:12px;margin-top:2px}
 </style>
 <style id="clarity">
@@ -1318,7 +1340,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261221225820";
+const APP_VERSION = "20261221232339";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -11523,7 +11545,8 @@ function pdState(g,sch,yc){ const {l0,total,due}=pdG(g); const P=g.parts||[]; co
   const issues=[]; if(!P.length) issues.push("مفيش ماكينة مناسبة"); else if(!fitOk) issues.push("ماكينة مش مناسبة للصنف"); if(P.some(p=>!(+p.qty>0))) issues.push("فيه ماكينة كميتها صفر"); if(Math.abs(sum-total)>0.5) issues.push(`توزيع الماكينات ${fmt(sum)} من ${fmt(total)} كجم`); if(!(yc[g.key]||{}).ok) issues.push("غزل ناقص أو لوط مش متختار");
   return {ready:!issues.length,issues,late,end,total,due,l0}; }
 function pdStore(){ return "pdesk_draft_"+((S.me&&S.me.person&&S.me.person.code)||"k"); }
-function pdDraftObj(){ const st=S.pd; return {v:2,groups:st.groups,at:new Date().toISOString()}; }
+function pdDraftObj(){ const st=S.pd; let h=[]; try{ h=pdHolds(); }catch(e){} return {v:2,groups:st.groups,holds:h,at:new Date().toISOString()}; }
+function pdScale(g,oldT){ const t=pdG(g).total; if(!g.parts.length||!(oldT>0)) return; g.parts.forEach(p=>p.qty=(+p.qty||0)*t/oldT); pdRound(g.parts,t); }
 function pdTouch(){ const st=S.pd; st.dirty=true; try{ localStorage.setItem(pdStore(),JSON.stringify(pdDraftObj())); }catch(e){} clearTimeout(st.tm); st.tm=setTimeout(pdSave,1200); pdSaveBadge(); }
 async function pdSave(){ const st=S.pd; if(!st||!st.dirty) return; st.saving=true; pdSaveBadge(); try{ await rpc("fx_pdesk_draft",{p_data:pdDraftObj()}); st.dirty=false; st.savedAt=new Date(); }catch(e){ st.saveErr=errText(e); } st.saving=false; pdSaveBadge(); }
 function pdSaveBadge(){ const st=S.pd, b=$("#pd_sv"); if(!b||!st) return; b.className="pd-sv "+(st.saving||st.dirty?"w":"ok");
@@ -11538,7 +11561,7 @@ async function viewPDesk(){ navRecord(); extCss(); const v=$("#view");
   bindHeader(); $("#rf").onclick=async()=>{ if(S.pd&&S.pd.dirty) await pdSave(); viewPDesk(); };
   let D; try{ D=await rpc("fx_pdesk"); }catch(e){ $("#pd0").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   { const K=(D.machines||[]).map(m=>+m.kgday).filter(x=>x>0).sort((a,b)=>a-b); if(K.length) PD_KD=K[Math.floor(K.length/2)]; }
-  const prev=S.pd; S.pd={D,tab:(prev&&prev.tab)||"orders",sel:(prev&&prev.sel)||{},groups:[],yq:(prev&&prev.yq)||{}};
+  const prev=S.pd; S.pd={D,tab:(prev&&prev.tab)||"orders",sel:(prev&&prev.sel)||{},groups:[],yq:(prev&&prev.yq)||{},open:(prev&&prev.open)||{},more:{},flt:(prev&&prev.flt)||"all"};
   const P=pdLoadPlan(D); S.pd.groups=P.groups; S.pd.fromDraft=P.fromDraft; if(P.fresh.length) pdAutoAll(S.pd.groups,P.fromDraft?P.fresh:null);
   if(P.fromDraft){ S.pd.savedAt=P.draftAt?new Date(P.draftAt):null; } if(P.fresh.length&&P.fromDraft) pdTouch();
   if(!window.__pdHide){ window.__pdHide=1; document.addEventListener("visibilitychange",()=>{ if(document.hidden&&S.pd&&S.pd.dirty) pdSave(); }); }
@@ -11558,7 +11581,7 @@ function pdPaint(){ const st=S.pd, D=st.D, box=$("#pd0"); if(!box) return; const
     ["ret","ti-arrow-back-up","راجع من الإنتاج",fmt(ret),ret?"محتاج تعديل وإعادة إرسال":"مفيش",ret?"y":""],
     ["sent","ti-send","اتبعت للإنتاج",fmt((D.sent||[]).length),"آخر ٣٠ يوم",""]];
   const head=`<div class="pd-hero2"><div class="pd-h1"><i class="ti ti-compass"></i><div><b>مكتب المخطط · البرنامج بيخطط معاك</b><small>${fmt(lines)} طلبية تشغيل · ${fmt(kg)} كجم · ${fmt(merged)} مجموعة متشابهة · ${short.length?`غزل ناقص لـ ${fmt(short.length)} صنف`:"الغزل مكفي"}</small></div></div>
-    <div class="pd-h2"><span id="pd_sv" class="pd-sv"></span><button class="btn sm" data-a="auto">✦ خطط معايا من الأول</button><button class="btn sm" data-a="reset">امسح المسودة</button></div></div>
+    <div class="pd-h2"><span id="pd_sv" class="pd-sv"></span><button class="btn sm" data-a="tour">؟ جولة</button><button class="btn sm" data-a="auto">✦ خطط معايا من الأول</button><button class="btn sm" data-a="reset">امسح المسودة</button></div></div>
     <div class="pd-tiles">${tiles.map(t=>`<button type="button" class="pd-tile ${t[5]} ${st.tab===t[0]?"on":""}" data-pt="${t[0]}"><span><i class="ti ${t[1]}"></i> ${t[2]}</span><b>${t[3]}</b><small>${t[4]}</small></button>`).join("")}</div>`;
   let body="";
   if(st.tab==="orders") body=pdOrdersHTML(G,sch,yc,stt);
@@ -11566,29 +11589,79 @@ function pdPaint(){ const st=S.pd, D=st.D, box=$("#pd0"); if(!box) return; const
   else if(st.tab==="yarn") body=pdYarnHTML(agg);
   else if(st.tab==="ret") body=pdRetHTML();
   else body=pdSentHTML();
-  box.innerHTML=head+`<div id="pd_body">${body}</div>`; pdSaveBadge();
+  box.innerHTML=head+`<div id="pd_body">${pdHelpHTML()}${body}</div>`; pdSaveBadge(); pdBarBind(box);
+  if(!st.toured){ st.toured=1; let seen=1; try{ seen=localStorage.getItem("pdesk_tour"); }catch(e){} if(!seen) setTimeout(()=>pdTour(0),700); }
   if(st.focus){ const el=box.querySelector(`[data-gk="${st.focus}"]`); st.focus=null; if(el) el.scrollIntoView({block:"center"}); }
   if(!box.__b){ box.__b=1; box.addEventListener("click",pdClick); box.addEventListener("change",pdChange); } }
 function pdYarnAgg(act){ const D=S.pd.D, m={}; act.forEach(g=>{ const {l0,total,due}=pdG(g); (l0&&l0.yarns||[]).forEach(y=>{ const a=m[y.item]=m[y.item]||{item:y.item,name:y.name||y.item,need:0,due:null,sos:new Set()}; a.need+=pdNeed(y,total); if(due&&(!a.due||due<a.due)) a.due=due; pdG(g).L.forEach(x=>a.sos.add(x.l.so)); }); });
   return Object.values(m).map(a=>{ const Y=(D.yarn||{})[a.item]||{}; const store=(Y.lots||[]).reduce((s,z)=>s+(+z.avail||0),0), tr=(Y.transit||[]).reduce((s,t)=>s+(+t.kg||0),0); return {...a,sos:[...a.sos],store,transit:Y.transit||[],tr,short:Math.max(0,a.need-store),after:Math.max(0,a.need-store-tr)}; }).sort((a,b)=>b.short-a.short); }
-function pdOrdersHTML(G,sch,yc,stt){ const st=S.pd, act=G.filter(g=>!g.off).sort(pdByDue), off=G.filter(g=>g.off);
+const PD_HELP={
+ orders:["الطلبيات والأوامر","كل كارت = أمر شغل مقترح. البرنامج جمّع الطلبيات اللي ليها نفس الخامة واللون والرسمة ومواعيدها في حدود ٣٠ يوم. الكارت الأخضر جاهز ومطوي، دوس «عدّل» لو عايز تغيّر. اختار الجاهز ودوس «أكّد وابعت للإنتاج»."],
+ mach:["الماكينات","الكروت دي الماكينات اللي تنفع للصنف. دوسة على الكارت تضيف الماكينة للأمر، ودوسة تانية تشيلها. الأخضر عليه كارت تشغيل للصنف، والأصفر محتاج كارت من المكتب الفني، و🔧 عليها صيانة."],
+ dist:["توزيع الكمية","الشريط بيبين كل ماكينة واخدة كام كيلو. اسحب الفاصل الأبيض بين لونين علشان تنقل كمية من ماكينة لماكينة، والمجموع بيفضل مظبوط لوحده. أو اكتب الرقم في الخانة."],
+ yarn:["الغزل واللوطات","البرنامج اختار أصغر لوط يكفي الأمر. الشريط الأخضر يعني اللوط مكفي، والأحمر يعني مش مكفي. اللوط اللي عليه «محجوز لـ…» مخطط تاني مسكّنه في مسودته، والكمية دي مش محسوبة في الحر."],
+ qty:["الكمية","الزرارين − و + بيغيّروا الكمية ٥٠٠ كجم. الكمية مينفعش تزيد عن الصافي اللي لسه ما اتخططش من الطلبية."],
+ lock:["التأكيد والقفل","بعد «أيوه، ابعت» الأمر بيتقفل ويروح للإنتاج، والغزل بيتحجز. لو رئيس الإنتاج أو مدير المصنع رجّعه، هيظهر في «راجع من الإنتاج» ومعاه السبب."]};
+function pdHelpBtn(k){ return `<button type="button" class="pd-q" data-a="help" data-h="${k}" aria-label="شرح">؟</button>`; }
+function pdHolds(){ const st=S.pd, out={}; const yc=pdYarnCheck(st.groups); st.groups.filter(g=>!g.off).forEach(g=>(yc[g.key]||{rows:[]}).rows.forEach(r=>{ if(r.lot) out[r.lot]=(out[r.lot]||0)+r.need; })); return Object.entries(out).map(([lot,qty])=>({lot:+lot,qty:Math.round(qty)})); }
+function pdRedist(g){ const t=pdG(g).total, P=g.parts; if(!P.length) return; const R=P.map(p=>pdRate(pdMach(p.machine))), RS=R.reduce((a,b)=>a+b,0); P.forEach((p,i)=>p.qty=t*R[i]/RS); pdRound(P,t); }
+function pdFlt(g,s){ const f=S.pd.flt||"all"; if(f==="all") return true; if(f==="late") return s.late; if(f==="short") return s.issues.some(x=>x.includes("غزل")); if(f==="ready") return s.ready&&!s.late; if(f==="bad") return !s.ready; return true; }
+function pdOrdersHTML(G,sch,yc,stt){ const st=S.pd, all=G.filter(g=>!g.off).sort(pdByDue), off=G.filter(g=>g.off);
   if(!G.length) return `<div class="state">مفيش طلبيات بيع معتمدة مستنية تخطيط دلوقتي 👌</div>`;
-  const nSel=act.filter(g=>st.sel[g.key]&&stt[g.key].ready).length;
-  const cards=act.map(g=>{ const s=stt[g.key], l0=s.l0, R=sch[g.key]||[], Y=yc[g.key]||{rows:[]}; const peers=act.filter(x=>x.gk===g.gk&&x.key!==g.key);
+  const cnt=k=>all.filter(g=>{ const f=st.flt; st.flt=k; const r=pdFlt(g,stt[g.key]); st.flt=f; return r; }).length;
+  const F=[["all","الكل",""],["late","هيتأخر","y"],["short","غزل ناقص","r"],["bad","محتاج شغل","r"],["ready","جاهز","g"]];
+  const flt=`<div class="pd-row pd-flt">${F.map(f=>`<button type="button" class="pd-c ${f[2]||"n"} ${(st.flt||"all")===f[0]?"on":""}" data-a="flt" data-f="${f[0]}">${f[1]} ${fmt(cnt(f[0]))}</button>`).join("")}${pdHelpBtn("orders")}</div>`;
+  const act=all.filter(g=>pdFlt(g,stt[g.key]));
+  const nSel=all.filter(g=>st.sel[g.key]&&stt[g.key].ready).length;
+  const cards=act.map(g=>{ const s=stt[g.key], l0=s.l0, R=sch[g.key]||[], Y=yc[g.key]||{rows:[]}; const peers=all.filter(x=>x.gk===g.gk&&x.key!==g.key);
     const chip=!s.ready?`<span class="pd-c r">${esc(s.issues[0])}</span>`:s.late?`<span class="pd-c y">هيتأخر · يخلص ${extD(pdAdd(s.end))}</span>`:`<span class="pd-c g">جاهز · يخلص ${extD(pdAdd(s.end))}</span>`;
+    const sos=pdG(g).L.map(x=>x.l.so).join(" + ");
+    const ck=`<label class="pd-ck"><input type="checkbox" data-a="sel" ${st.sel[g.key]&&s.ready?"checked":""} ${s.ready?"":"disabled"} aria-label="اختار للتأكيد"></label>`;
+    const open=st.open[g.key]!=null?st.open[g.key]:!(s.ready&&!s.late);
+    if(!open) return `<section class="card pd-g pd-fold" data-gk="${g.key}"><div class="pd-gh">${ck}<b>${esc(l0.sname||l0.spec)}</b><span class="pd-m2">${esc(sos)} · <b class="num">${fmt(s.total)}</b> كجم · ${g.parts.map(p=>esc(p.machine)).join(" + ")}</span>${chip}${g.lines.length>1?`<span class="pd-c b">مجمع</span>`:""}<button class="btn xs pd-ed" data-a="open">عدّل</button></div></section>`;
+    const C=pdCands(l0,{}), used=new Set(g.parts.map(p=>p.machine)); const showAll=st.more[g.key]; const CC=showAll?C:C.slice(0,8).concat(C.slice(8).filter(x=>used.has(x.m.code)));
+    const chips=CC.map(x=>{ const on=used.has(x.m.code); const cls=x.m.mnt?"m":x.f===3?"c":"n"; return `<button type="button" class="pd-mc ${cls} ${on?"on":""}" data-a="mtog" data-m="${esc(x.m.code)}" aria-pressed="${on}"><b>${on?"✓ ":""}${esc(x.m.code)}</b><small>${x.start<0.05?"فاضية":"تفضى "+extD(pdAdd(x.start))}${x.f===3?" · كارت ✓":" · محتاج كارت"}${x.m.mnt?" · 🔧":""}</small></button>`; }).join("");
+    const pal=["#7F77DD","#1D9E75","#D85A30","#378ADD","#D4537E","#BA7517"];
+    const tot=s.total||1;
+    const bar=g.parts.length?`<div class="pd-bar" data-bar="${g.key}">${g.parts.map((p,i)=>`<span class="pd-seg" data-i="${i}" style="flex:${Math.max(+p.qty||0,1)};background:${pal[i%pal.length]}"><b>${esc(p.machine)}</b> <em>${fmt(p.qty)}</em></span>${i<g.parts.length-1?`<i class="pd-hd" data-h="${i}" role="slider" aria-label="فاصل التوزيع" tabindex="0"></i>`:""}`).join("")}</div>
+      <div class="pd-ps">${g.parts.map((p,i)=>`<div class="pd-p"><span class="pd-dot" style="background:${pal[i%pal.length]}"></span><b>${esc(p.machine)}</b><input type="number" min="0" step="10" value="${p.qty}" data-a="pq" data-i="${i}" aria-label="كمية ${esc(p.machine)}"><small>${R[i]&&!R[i].bad?`${extD(pdAdd(R[i].start))} ← ${extD(pdAdd(R[i].end))} · ${fmt(Math.ceil(R[i].days))} يوم`:""}</small></div>`).join("")}</div>`:`<div class="msg warn">مفيش ماكينة متختارة. دوس على كارت ماكينة من فوق.</div>`;
+    const yr=Y.rows.map(r=>{ const pct=r.lo?Math.min(100,r.need/Math.max(r.free,1)*100):100; const hb=r.lo&&r.lo.held_by?`<small class="pd-held">محجوز لـ ${esc(r.lo.held_by)}: ${fmt(r.lo.held)} كجم</small>`:"";
+      return `<div class="pd-yl"><div><b>${esc(r.y.name||r.y.item)}</b><small>${fmt(r.y.pct)}% · هالك ${fmt(r.y.waste)}% · مطلوب ${fmt(r.need)} كجم</small></div>
+       <div><select data-a="lot" data-sy="${r.y.sy}" aria-label="لوط ${esc(r.y.name||"")}">${pdLotOpts(r.Y,r.lot,r.need)}</select><div class="pd-fill" title="المطلوب من الحر"><i class="${r.ok?"ok":"bad"}" style="width:${pct}%"></i></div>${hb}</div>
+       <span class="${r.ok?"ok":"bad"}">${r.ok?"✓ مكفي":r.lot?`ناقص ${fmt(Math.max(0,r.need-r.free))}`:"مفيش لوط"}</span></div>`; }).join("")||`<div class="s">المواصفة مفيهاش غزل متسجل</div>`;
     return `<section class="card pad pd-g ${s.ready?"":"bad"}" data-gk="${g.key}">
-     <div class="pd-gh"><label class="pd-ck"><input type="checkbox" data-a="sel" ${st.sel[g.key]&&s.ready?"checked":""} ${s.ready?"":"disabled"}> <b>${esc(l0.sname||l0.spec)}</b></label><span class="pd-m2">${esc(l0.color||"خام")}${l0.design?` · رسمة ${esc(l0.design)}`:""} · <b class="num">${fmt(s.total)}</b> كجم${s.due?` · أقرب ميعاد ${extD(s.due)}`:""}</span>${chip}${g.lines.length>1?`<span class="pd-c b">أمر مجمع من ${g.lines.length} طلبيات</span>`:""}</div>
-     <div class="pd-sub">الطلبيات</div><div class="pd-ls">${pdG(g).L.map(x=>`<div class="pd-l"><b>${esc(x.l.so)}</b> · ${esc(x.l.cust||"")}${x.l.due?` · قبل ${extD(x.l.due)}`:""}<label>كجم <input type="number" min="1" max="${x.l.net}" step="1" value="${x.qty}" data-a="lq" data-id="${x.id}"></label><small>من ${fmt(x.l.net)}</small>${g.lines.length>1?`<button class="btn xs" data-a="unl" data-id="${x.id}">افصلها</button>`:""}</div>`).join("")}</div>
+     <div class="pd-gh">${ck}<b>${esc(l0.sname||l0.spec)}</b><span class="pd-m2">${esc(l0.color||"خام")}${l0.design?` · رسمة ${esc(l0.design)}`:""} · <b class="num">${fmt(s.total)}</b> كجم${s.due?` · أقرب ميعاد ${extD(s.due)}`:""}</span>${chip}${g.lines.length>1?`<span class="pd-c b">أمر مجمع من ${g.lines.length} طلبيات</span>`:""}${s.ready?`<button class="btn xs pd-ed" data-a="fold">اطوي</button>`:""}</div>
+     <div class="pd-sub">١. الطلبيات والكمية ${pdHelpBtn("qty")}</div><div class="pd-ls">${pdG(g).L.map(x=>`<div class="pd-l"><b>${esc(x.l.so)}</b> · ${esc(x.l.cust||"")}${x.l.due?` · قبل ${extD(x.l.due)}`:""}<span class="pd-stp"><button type="button" data-a="qm" data-id="${x.id}" aria-label="قلل ٥٠٠">−</button><input type="number" min="1" max="${x.l.net}" step="1" value="${x.qty}" data-a="lq" data-id="${x.id}" aria-label="الكمية"><button type="button" data-a="qp" data-id="${x.id}" aria-label="زوّد ٥٠٠">+</button></span><small>من ${fmt(x.l.net)}</small>${g.lines.length>1?`<button class="btn xs" data-a="unl" data-id="${x.id}">افصلها</button>`:""}</div>`).join("")}</div>
      ${peers.length?`<div class="pd-row"><span class="pd-sub">نفس الصنف:</span>${peers.map(p=>{ const d=pdG(p).due, dd=d&&s.due?Math.abs(pdDiff(s.due,d)):0; return `<button class="btn xs" data-a="mrg" data-to="${p.key}">ادمج مع ${esc(pdG(p).L.map(x=>x.l.so).join("، "))}${dd>PD_WIN?` (فرق ${dd} يوم)`:""}</button>`; }).join("")}</div>`:""}
-     <div class="pd-sub">الماكينات والتوقيت</div><div class="pd-ps">${(g.parts||[]).map((p,i)=>`<div class="pd-p"><select data-a="pm" data-i="${i}">${pdMachOpts(l0,p.machine)}</select><label>كجم <input type="number" min="1" step="10" value="${p.qty}" data-a="pq" data-i="${i}"></label><small>${R[i]&&!R[i].bad?`من ${extD(pdAdd(R[i].start))} لـ ${extD(pdAdd(R[i].end))} · ${fmt(Math.ceil(R[i].days))} يوم`:""}</small>${(g.parts||[]).length>1?`<button class="btn xs" data-a="pdel" data-i="${i}" aria-label="شيل الماكينة">✕</button>`:""}</div>`).join("")||`<div class="msg warn">مفيش ماكينة نوعها مناسب للصنف (${esc((l0.types||[]).join(" / ")||"نوع الماكينة مش متحدد على الخامة")})</div>`}
-      <div class="pd-row"><button class="btn xs" data-a="padd">+ ماكينة كمان</button><button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div></div>
-     <div class="pd-sub">الغزل</div><div class="ex-tb"><table class="pd-yt"><tr><th>الغزلة</th><th>مطلوب</th><th>اللوط</th><th></th></tr>${Y.rows.map(r=>`<tr><td>${esc(r.y.name||r.y.item)}<br><small>${fmt(r.y.pct)}% · هالك ${fmt(r.y.waste)}%</small></td><td class="num">${fmt(r.need)}</td><td><select data-a="lot" data-sy="${r.y.sy}">${pdLotOpts(r.Y,r.lot,r.need)}</select></td><td>${r.ok?`<span class="ok">✓ مكفي</span>`:r.lot?`<span class="bad">الباقي ${fmt(Math.max(0,r.free))}</span>`:`<span class="bad">ناقص</span>`}</td></tr>`).join("")||`<tr><td colspan="4">المواصفة مفيهاش غزل متسجل</td></tr>`}</table></div>
+     <div class="pd-sub">٢. الماكينات ${pdHelpBtn("mach")}</div><div class="pd-mcs">${chips||`<div class="msg warn">مفيش ماكينة نوعها مناسب للصنف (${esc((l0.types||[]).join(" / ")||"نوع الماكينة مش متحدد على الخامة")})</div>`}${C.length>8?`<button type="button" class="btn xs" data-a="more">${showAll?"أقل":"كل الماكينات ("+C.length+")"}</button>`:""}</div>
+     <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${bar}
+     <div class="pd-sub">٣. الغزل واللوطات ${pdHelpBtn("yarn")}</div><div class="pd-yls">${yr}</div>
      ${g.err?`<div class="msg err">${esc(g.err)}</div>`:""}
-     <div class="pd-row"><button class="btn xs" data-a="off">استبعد من الخطة دلوقتي</button></div></section>`; }).join("");
-  return `<div class="ex-note">البرنامج جمّع طلبيات نفس الخامة واللون والرسمة اللي مواعيدها في حدود ${PD_WIN} يوم في أمر واحد، ووزّعه على الماكينات علشان يلحق أقرب ميعاد، واقترح اللوطات المتاحة. تقدر تغيّر أي حاجة. كل تعديل بيتحفظ مؤقتًا، ومش بيروح للإنتاج غير لما تأكد.</div>
-   ${cards}
+     <div class="pd-row">${!(yc[g.key]||{}).ok?`<button class="btn xs" data-a="tobuy">🛒 اطلب شراء الناقص</button>`:""}<button class="btn xs" data-a="off">استبعد من الخطة دلوقتي</button></div></section>`; }).join("")||`<div class="state">مفيش أوامر بالفلتر ده</div>`;
+  return `${flt}${cards}
    ${off.length?`<section class="card pad"><div class="pd-sub">مستبعد من الخطة دلوقتي</div>${off.map(g=>`<div class="pd-l">${esc(pdG(g).L.map(x=>x.l.so).join("، "))} · ${esc((pdG(g).l0||{}).sname||"")} · ${fmt(pdG(g).total)} كجم <button class="btn xs" data-a="on" data-k="${g.key}">رجّعه للخطة</button></div>`).join("")}</section>`:""}
-   <div class="pd-foot" id="pd_foot">${st.confirm?pdConfirmHTML(act,stt):`<span>${nSel?`${fmt(nSel)} أمر متختار للتأكيد`:"اختار الأوامر الجاهزة اللي عايز تبعتها"}</span><button class="btn sm" data-a="selall">اختار كل الجاهز</button><button class="btn primary" data-a="cfm" ${nSel?"":"disabled"}>أكّد وابعت للإنتاج</button>`}</div>`; }
+   <div class="pd-foot" id="pd_foot">${st.confirm?pdConfirmHTML(all,stt):`<span>${nSel?`${fmt(nSel)} أمر متختار للتأكيد`:"اختار الأوامر الجاهزة اللي عايز تبعتها"} ${pdHelpBtn("lock")}</span><button class="btn sm" data-a="selall">اختار كل الجاهز</button><button class="btn primary" data-a="cfm" ${nSel?"":"disabled"}>أكّد وابعت للإنتاج</button>`}</div>`; }
+function pdHelpHTML(){ const st=S.pd, h=PD_HELP[st.help]; if(!h) return ""; return `<div class="pd-help" role="note"><b>؟ ${esc(h[0])}</b><p>${esc(h[1])}</p><div class="pd-row"><button class="btn xs" data-a="tour">ابدأ الجولة التعريفية</button><button class="btn xs" data-a="hclose">تمام، اقفل</button></div></div>`; }
+const PD_TOUR=[[".pd-hero2","ده مكتبك: هنا ملخص الطلبيات والغزل، وحالة المسودة. «خطط معايا» بيعمل اقتراح جديد لكل الطلبيات."],
+ [".pd-tiles","الفروع الخمسة: الطلبيات، والماكينات، والغزل، والراجع من الإنتاج، واللي اتبعت. دوس على أي فرع يفتح هنا من غير ما تخرج من الصفحة."],
+ [".pd-flt","فلاتر سريعة: شوف اللي هيتأخر أو الغزل الناقص بس."],
+ ["[data-gk]","كل كارت = أمر شغل مقترح. الجاهز بيبان مطوي، ولو دوست «عدّل» بيتفتح: الكمية، والماكينات بالكروت، والتوزيع بالسحب، واللوطات."],
+ ["#pd_foot","لما تخلص، اختار الجاهز ودوس «أكّد وابعت للإنتاج». قبل كده كل حاجة مسودة ومحفوظة مؤقتًا."]];
+function pdTour(i){ document.querySelectorAll(".pd-tour,.pd-tourhl").forEach(e=>{ e.classList.remove("pd-tourhl"); if(e.classList.contains("pd-tour")) e.remove(); });
+  if(i==null||i>=PD_TOUR.length){ try{ localStorage.setItem("pdesk_tour","1"); }catch(e){} return; }
+  const [sel,txt]=PD_TOUR[i], el=document.querySelector("#pd0 "+sel); if(!el) return pdTour(i+1);
+  el.classList.add("pd-tourhl"); el.scrollIntoView({block:"center"});
+  const b=document.createElement("div"); b.className="pd-tour"; b.setAttribute("role","dialog");
+  b.innerHTML=`<small>${i+1} من ${PD_TOUR.length}</small><p>${esc(txt)}</p><div class="pd-row"><button class="btn sm primary" data-t="n">${i<PD_TOUR.length-1?"التالي":"خلاص فهمت"}</button><button class="btn sm" data-t="x">تخطي</button></div>`;
+  document.body.appendChild(b); const place=()=>{ const r=el.getBoundingClientRect(); const top=r.bottom+10+b.offsetHeight<innerHeight?r.bottom+10:Math.max(10,r.top-b.offsetHeight-10); b.style.top=top+"px"; b.style.left=Math.max(10,Math.min(innerWidth-b.offsetWidth-10,r.left+r.width/2-b.offsetWidth/2))+"px"; }; setTimeout(place,250);
+  b.querySelector('[data-t="n"]').onclick=()=>pdTour(i+1); b.querySelector('[data-t="x"]').onclick=()=>pdTour(null); }
+function pdBarBind(box){ box.querySelectorAll(".pd-hd").forEach(h=>{ h.onpointerdown=e=>{ e.preventDefault(); const bar=h.closest(".pd-bar"), g=S.pd.groups.find(x=>x.key===bar.dataset.bar); if(!g) return; const i=+h.dataset.h, W=bar.getBoundingClientRect().width, T=pdG(g).total, x0=e.clientX, a0=+g.parts[i].qty, b0=+g.parts[i+1].qty, segs=bar.querySelectorAll(".pd-seg");
+    h.setPointerCapture(e.pointerId); const rtl=getComputedStyle(bar).direction==="rtl";
+    const mv=ev=>{ let d=(ev.clientX-x0)/W*T; if(rtl) d=-d; d=Math.round(d/10)*10; d=Math.max(10-a0,Math.min(b0-10,d)); g.parts[i].qty=a0+d; g.parts[i+1].qty=b0-d;
+      [i,i+1].forEach(k=>{ segs[k].style.flex=Math.max(g.parts[k].qty,1); segs[k].querySelector("em").textContent=fmt(g.parts[k].qty); }); };
+    const up=()=>{ h.removeEventListener("pointermove",mv); h.removeEventListener("pointerup",up); h.removeEventListener("pointercancel",up); pdTouch(); pdPaint(); };
+    h.addEventListener("pointermove",mv); h.addEventListener("pointerup",up); h.addEventListener("pointercancel",up); };
+  h.onkeydown=e=>{ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return; e.preventDefault(); const bar=h.closest(".pd-bar"), g=S.pd.groups.find(x=>x.key===bar.dataset.bar), i=+h.dataset.h; const d=(e.key==="ArrowLeft"?1:-1)*100; const a=+g.parts[i].qty+d, b=+g.parts[i+1].qty-d; if(a<10||b<10) return; g.parts[i].qty=a; g.parts[i+1].qty=b; pdTouch(); pdPaint(); }; }); }
 function pdConfirmHTML(act,stt){ const st=S.pd, L=act.filter(g=>st.sel[g.key]&&stt[g.key].ready);
   return `<div class="pd-cf"><b>هتبعت ${fmt(L.length)} أمر للإنتاج:</b><ul>${L.map(g=>`<li>${esc((stt[g.key].l0||{}).sname||"")} · ${fmt(stt[g.key].total)} كجم ← ${g.parts.map(p=>`${esc(p.machine)} (${fmt(p.qty)})`).join(" + ")}${stt[g.key].late?` · <span class="bad">هيتأخر</span>`:""}</li>`).join("")}</ul>
    <div class="msg warn">بعد التأكيد الغزل بيتحجز والأمر بيروح للإنتاج ويتقفل. التعديل بعدها بس لو رئيس الإنتاج أو مدير المصنع رجّعه للتخطيط.</div>
@@ -11631,6 +11704,15 @@ async function pdClick(e){ const b=e.target.closest("[data-a],[data-pt]"); if(!b
   if(a==="auto"){ st.groups=pdGroupsFrom(st.D.lines||[]); pdAutoAll(st.groups); st.sel={}; pdTouch(); toast("البرنامج عمل خطة جديدة لكل الطلبيات"); return pdPaint(); }
   if(a==="reset"){ try{ localStorage.removeItem(pdStore()); }catch(x){} try{ await rpc("fx_pdesk_draft",{p_data:null}); }catch(x){} st.dirty=false; st.savedAt=null; st.groups=pdGroupsFrom(st.D.lines||[]); pdAutoAll(st.groups); st.sel={}; toast("اتمسحت المسودة ورجعنا للاقتراح"); return pdPaint(); }
   if(a==="sel"){ st.sel[g.key]=b.checked; return pdPaint(); }
+  if(a==="flt"){ st.flt=b.dataset.f; return pdPaint(); }
+  if(a==="open"||a==="fold"){ st.open[g.key]=a==="open"; return pdPaint(); }
+  if(a==="more"){ st.more[g.key]=!st.more[g.key]; return pdPaint(); }
+  if(a==="help"){ st.help=st.help===b.dataset.h?null:b.dataset.h; pdPaint(); const h=document.querySelector(".pd-help"); if(h) h.scrollIntoView({block:"nearest"}); return; }
+  if(a==="hclose"){ st.help=null; return pdPaint(); }
+  if(a==="tour"){ st.help=null; st.tab="orders"; pdPaint(); return pdTour(0); }
+  if(a==="tobuy"){ st.tab="yarn"; return pdPaint(); }
+  if(a==="mtog"){ const m=b.dataset.m, i=g.parts.findIndex(p=>p.machine===m); if(i>=0) g.parts.splice(i,1); else g.parts.push({machine:m,qty:0}); pdRedist(g); g.err=null; pdTouch(); return pdPaint(); }
+  if(a==="qm"||a==="qp"){ const x=g.lines.find(z=>z.id===+b.dataset.id), l=pdLine(x.id), o=pdG(g).total; x.qty=Math.max(1,Math.min(l.net,(+x.qty||0)+(a==="qp"?500:-500))); pdScale(g,o); pdTouch(); return pdPaint(); }
   if(a==="selall"){ const sch=pdSched(st.groups), yc=pdYarnCheck(st.groups); st.groups.filter(x=>!x.off).forEach(x=>{ if(pdState(x,sch,yc).ready) st.sel[x.key]=true; }); return pdPaint(); }
   if(a==="unl"){ const id=+b.dataset.id; const x=g.lines.find(z=>z.id===id); g.lines=g.lines.filter(z=>z.id!==id); const ng={key:"g"+id+"s"+Date.now()%1e5,gk:g.gk,lines:[x],parts:[],lots:{},off:false}; st.groups.push(ng); pdAutoAll(st.groups,[g.key,ng.key]); pdTouch(); return pdPaint(); }
   if(a==="mrg"){ const t=st.groups.find(z=>z.key===b.dataset.to); if(!t) return; g.lines=g.lines.concat(t.lines); st.groups=st.groups.filter(z=>z!==t); delete st.sel[t.key]; pdAutoAll(st.groups,[g.key]); pdTouch(); return pdPaint(); }
@@ -11659,9 +11741,9 @@ async function pdClick(e){ const b=e.target.closest("[data-a],[data-pt]"); if(!b
 function pdChange(e){ const t=e.target, a=t.dataset.a, st=S.pd; if(!a) return;
   if(a==="yq"){ st.yq[t.dataset.item]=+t.value||0; return; }
   const g=pdGrp(t); if(!g) return;
-  if(a==="lq"){ const x=g.lines.find(z=>z.id===+t.dataset.id), l=pdLine(x.id); x.qty=Math.max(1,Math.min(+t.value||0,l.net)); const tot=pdG(g).total, s=g.parts.reduce((q,p)=>q+(+p.qty||0),0); if(g.parts.length) g.parts[g.parts.length-1].qty=Math.max(0,Math.round((+g.parts[g.parts.length-1].qty+tot-s)*10)/10); }
+  if(a==="lq"){ const x=g.lines.find(z=>z.id===+t.dataset.id), l=pdLine(x.id), o=pdG(g).total; x.qty=Math.max(1,Math.min(+t.value||0,l.net)); pdScale(g,o); }
   else if(a==="pm"){ g.parts[+t.dataset.i].machine=t.value; }
-  else if(a==="pq"){ g.parts[+t.dataset.i].qty=Math.max(0,+t.value||0); }
+  else if(a==="pq"){ const i=+t.dataset.i,T=pdG(g).total,P=g.parts; if(P.length===1){ P[0].qty=T; } else { const v=Math.max(10,Math.min(T-10*(P.length-1),+t.value||0)); const O=P.filter((_,k)=>k!==i), os=O.reduce((q,p)=>q+(+p.qty||0),0)||1; P[i].qty=v; O.forEach(p=>p.qty=(+p.qty||0)*(T-v)/os); pdRound(O,T-v); } }
   else if(a==="lot"){ g.lots={...(g.lots||{}),[t.dataset.sy]:t.value?+t.value:null}; }
   else return;
   g.err=null; pdTouch(); pdPaint(); }
