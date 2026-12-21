@@ -1284,7 +1284,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261221071731";
+const APP_VERSION = "20261221084255";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -4009,6 +4009,7 @@ async function viewQCW(){
   /* inspectors log in with a 4-digit PIN once the admin has given the quality team PINs; the name then comes from the login */
   let staff=[]; try{ staff=await rpc("fx_staff_names",{p_dept:"quality"})||[]; }catch(e){}
   const pinReq=staff.some(x=>x.pin);
+  if(!pinReq&&!insp){ const pn=(S.me&&S.me.person&&S.me.person.name)||""; if(pn){ insp=pn.replace(/\s+/g," ").trim(); } }
   if(pinReq){ const s0=qcSessGet(); if(s0){ try{ const r=await rpc("fx_staff_ping",{p_token:s0.token}); if(!r||!r.ok) qcSessSet(null); }catch(e){} } insp=(qcSessGet()||{}).name||""; QCI.on=true; QCI.last=Date.now(); } else QCI.on=false;
   const inspHd=()=>{ const s1=pinReq&&qcSessGet(); return pinReq?(s1?`<div class="sub qcin">الفاحص: <b>${esc(s1.name)}</b> 🔒 <button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<div class="sub">الفاحص: <b>محدش داخل</b></div>`):`<div class="sub">الفاحص: <b>${esc(insp||"—")}</b></div>`; };
   const qcOut=async reason=>{ const s1=qcSessGet(); qcSessSet(null); insp=""; F.m=null; if(s1) try{ await rpc("fx_staff_logout",{p_token:s1.token,p_reason:reason||"logout"}); }catch(e){} toast(reason==="idle"?"اتعمل خروج لوحده: 15 دقيقة من غير شغل":"اتعمل خروج. الفاحص اللي بعدك يدخل باسمه."); draw(); };
@@ -4424,7 +4425,7 @@ async function viewQCW(){
       <div class="dq-f"><small><b>2</b>العامل</small><div class="qw-chips">${wl.map(x=>`<button class="dq-c ${F.w===x.id?"on":""}" data-w="${x.id}">${esc(x.name)}${x.now?` · متوزّع`:x.extra?` · مش متوزّع`:""}</button>`).join("")}<button class="dq-c ${F.w===null?"on":""}" data-w="">حسب الوردية</button></div>
         <input type="text" id="qwwk" class="dq-in" list="qwwl" placeholder="+ عامل تاني"><datalist id="qwwl">${(d.workers||[]).map(w=>`<option value="${esc(w[1])}">`).join("")}</datalist></div>
       <div class="dq-f"><small style="display:flex;align-items:center"><b>3</b>الوزن<span id="scst" class="sc-st"></span><button class="sc-gear" id="scgear" title="إعداد الميزان">⚙</button></small><div id="qwkgw"></div><div class="dq-s" id="qwkgh">كجم</div></div>
-      <div class="dq-f"><small><b>4</b>الفاحص</small>${pinReq?`<div class="dq-v">${esc(insp)} 🔒</div>${(d.qc_stations||[]).length?`<div class="qw-chips" style="margin:4px 0">${(d.qc_stations||[]).map(s=>`<button class="dq-c ${F.stn===s.code?"on":""}" data-stn="${s.code}" ${o.open&&s.kind==="closed"?"disabled title=\"التوب مفتوح\"":""}>${esc(s.name.replace("فحص ",""))}</button>`).join("")}</div>`:""}<div class="dq-s"><button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<input id="qwin" class="dq-in" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${(d.inspectors||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}
+      <div class="dq-f"><small><b>4</b>الفاحص</small>${pinReq?`<div class="dq-v">${esc(insp)} 🔒</div>${(d.qc_stations||[]).length?`<div class="qw-chips" style="margin:4px 0">${(d.qc_stations||[]).map(s=>`<button class="dq-c ${F.stn===s.code?"on":""}" data-stn="${s.code}" ${o.open&&s.kind==="closed"?"disabled title=\"التوب مفتوح\"":""}>${esc(s.name.replace("فحص ",""))}</button>`).join("")}</div>`:""}<div class="dq-s"><button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<input id="qwin" class="dq-in" list="qwil" placeholder="اسم الفاحص" value="${esc(insp)}"><datalist id="qwil">${[...new Set([...(staff||[]).map(x=>x.name),...(d.inspectors||[])].filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}
         <div class="dq-2"><label>العرض سم<input id="qwwd" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.width||"")}" style="${wd>0.03?"border-color:#c0392b":""}"></label><label>الجرام<input id="qwgs" class="num dq-in" inputmode="decimal" dir="ltr" value="${esc(F.gsm||"")}"></label></div></div>
       <div class="dq-res"><div class="dq-sum"><b>العيوب:</b>${on.length?on.map(([k,v])=>`<span style="background:${GC[TT[k].grp]||"#555"}">${esc(DEF_SHORT[k]||short(TT[k].name))} ${v}</span>`).join("")+`<b class="num">= ${tot}</b>`:`<span style="background:none;color:var(--muted)">مفيش</span>`}</div>
         <div class="dq-gl"><small>الدرجة</small><div class="qw-g">${["1","2","3"].map(g=>`<button class="g${g} ${F.grade===g?"on":""}" data-g="${g}">${GR_AR[g]}</button>`).join("")}</div>${F.gManual?`<button class="linkbtn" id="dqauto" title="رجّع اقتراح البرنامج">↺ ${GR_AR[sugg()]}</button>`:""}</div>
@@ -4444,7 +4445,7 @@ async function viewQCW(){
     B.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ F.w=b.dataset.w?+b.dataset.w:null; re(); });
     B.querySelector("#qwwk").onchange=e=>{ const n=e.target.value.trim(); const w=(d.workers||[]).find(x=>x[1]===n); if(w){ F.w=w[0]; re(); } else if(n) toast("الاسم ده مش في قايمة العمال",true); };
     B.querySelector("#scgear").onclick=()=>scaleDialog();
-    const canManual=["admin","factory_manager"].includes(S.me.role)&&!S.me.preview;
+    const canManual=!!can;
     const wpaint=()=>{ const W=document.getElementById("qwkgw"); if(!W){ SCALE.subs.delete(wpaint); return; }
       const st=document.getElementById("scst"), h=document.getElementById("qwkgh");
       if(SCALE.needEmpty&&SCALE.kg!=null&&SCALE.kg<0.5) SCALE.needEmpty=false;
@@ -4458,7 +4459,7 @@ async function viewQCW(){
         if(!W.querySelector("#qwkgm")){ W.innerHTML=`<input id="qwkgm" class="num dq-wt" inputmode="decimal" dir="ltr" placeholder="0.0" value="${esc(F.kg||"")}">`; W.querySelector("#qwkgm").oninput=e=>{ F.kg=e.target.value; wpaint(); }; }
         k=parseFloat(String(F.kg||"").replace(",",".")); }
       else { F.kgSrc=null; F.kg=""; st.className="sc-st no"; st.textContent=!scaleOk()?"المتصفح مش بيدعم":SCALE.err==="unplugged"?"الكابل اتشال":"مش متوصل";
-        W.innerHTML=`<button class="btn primary dq-scbtn" id="qwscc">🔌 وصّل الميزان</button>${canManual?`<button class="linkbtn" id="qwman" style="font-size:.75rem">إدخال يدوي (الميزان عطلان)</button>`:""}`;
+        W.innerHTML=`<button class="btn primary dq-scbtn" id="qwscc">🔌 وصّل الميزان</button>${canManual?`<button class="btn dq-scbtn" id="qwman" style="margin-top:6px">✍ الميزان عطلان: اكتب الوزن يدوي</button>`:""}`;
         W.querySelector("#qwscc").onclick=async()=>{ const ok=await scaleConnect(true); if(!ok&&(SCALE.err==="blocked"||SCALE.err==="nosupport")) scaleDialog(); };
         if(W.querySelector("#qwman")) W.querySelector("#qwman").onclick=()=>{ F.manual=true; wpaint(); setTimeout(()=>{ const i=document.getElementById("qwkgm"); if(i) i.focus(); },0); }; }
       if(h){ if(k>0&&avg){ const dv=Math.abs(k-avg)/avg; h.style.color=dv>0.2?"#c0392b":"#0f7a4a"; h.textContent=dv>0.2?"كجم · بعيد عن المتوسط ⚠":"كجم · قريب من المتوسط ✓"; } else { h.style.color=""; h.textContent="كجم"; } } };
