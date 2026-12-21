@@ -1249,6 +1249,17 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 #pd0 .pd-l input,#pd0 .pd-p input{width:90px;min-height:32px;padding:4px 6px;margin:0}
 #pd0 .pd-p select{width:auto;min-width:230px;min-height:32px;margin:0}#pd0 .pd-yt select{width:auto;min-width:190px;min-height:32px;margin:0}
 #pd0 .pd-p,#pd0 .pd-l{padding:4px 0;border-bottom:1px dashed var(--line)}#pd0 .pd-ck input{width:18px;height:18px;margin:0}
+#pd0 .pd-c{font-weight:700;font-size:12px;padding:2px 9px;border:1px solid transparent}
+#pd0 .pd-c.r{background:#F7C1C1;color:#501313;border-color:#E24B4A}#pd0 .pd-c.y{background:#FAC775;color:#412402;border-color:#BA7517}
+#pd0 .pd-c.g{background:#C0DD97;color:#173404;border-color:#639922}#pd0 .pd-c.b{background:#B5D4F4;color:#042C53;border-color:#378ADD}
+#pd0 .pd-tile span,#pd0 .pd-tile small{color:var(--muted)}#pd0 .pd-tile b{color:var(--ink)}#pd0 .pd-tile.r b{color:#E24B4A}#pd0 .pd-tile.y b{color:#EF9F27}
+#pd0 .pd-tile.on{background:#EEEDFE;border-color:#534AB7}#pd0 .pd-tile.on span,#pd0 .pd-tile.on small{color:#3C3489}#pd0 .pd-tile.on b{color:#26215C}
+#pd0 .pd-hero2 b{color:#26215C}#pd0 .pd-h1 small{color:#3C3489;font-weight:600}#pd0 .pd-hero2 .btn{background:#fff;color:#26215C;border:1px solid #7F77DD}
+#pd0 .pd-sv{font-weight:700;border:1px solid #AFA9EC}#pd0 .pd-sv.ok{color:#173404;background:#EAF3DE}#pd0 .pd-sv.w{color:#412402;background:#FAEEDA}
+#pd0 .pd-sub{color:var(--muted);font-weight:700}#pd0 .pd-m2,#pd0 .ex-note{color:var(--muted)}#pd0 .pd-l small,#pd0 .pd-p small,#pd0 .pd-tm small,#pd0 .pd-yr .s{color:var(--muted)}
+#pd0 .pd-blk{font-weight:700}#pd0 .pd-blk.gray{background:#B4B2A9;color:#2C2C2A}#pd0 .bad{color:#E24B4A;font-weight:700}#pd0 .ok{color:#639922;font-weight:700}
+#pd0 .pd-o b,#pd0 .pd-m b{color:inherit}
+.pd-hero small{color:#3C3489!important;font-weight:600}
 .pd-yr{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.pd-yr .s{color:var(--muted);font-size:12px;margin-top:2px}
 </style>
 <style id="clarity">
@@ -1307,7 +1318,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261221223850";
+const APP_VERSION = "20261221225820";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -11497,7 +11508,7 @@ function pdAutoParts(g,vload){ const {l0,total,due}=pdG(g); if(!l0||!(total>0)) 
   for(;;){ const SS=C.slice(0,k), R=SS.map(x=>pdRate(x.m)), RS=R.reduce((a,b)=>a+b,0), T=(total+SS.reduce((a,x,i)=>a+R[i]*x.start,0))/RS;
     parts=SS.map((x,i)=>({machine:x.m.code,qty:Math.max(0,R[i]*(T-x.start))})).filter(p=>p.qty>=50);
     if(T<=left||k>=Math.min(4,C.length)) break; k++; }
-  if(!parts.length) parts=[{machine:C[0].m.code,qty:total}]; pdRound(parts,total); return parts; }
+  if(!parts.length) parts=[{machine:C[0].m.code,qty:total}]; pdRound(parts,total); parts=parts.filter(p=>p.qty>0); if(parts.length) pdRound(parts,total); return parts; }
 function pdPickLot(lots,need,used){ const L=(lots||[]).map(x=>({...x,free:x.avail-(used[x.id]||0)})).filter(x=>x.free>0.5); return L.filter(x=>x.free>=need).sort((a,b)=>a.free-b.free)[0]||null; }
 function pdNeed(y,total){ return (+total||0)*(+y.pct||0)/100*(1+(+y.waste||0)/100); }
 function pdAutoLots(g,used){ const {l0,total}=pdG(g), D=S.pd.D, lots={}; (l0&&l0.yarns||[]).forEach(y=>{ const need=pdNeed(y,total), p=pdPickLot(((D.yarn||{})[y.item]||{}).lots,need,used); if(p){ lots[y.sy]=p.id; used[p.id]=(used[p.id]||0)+need; } }); return lots; }
@@ -11509,7 +11520,7 @@ function pdSched(groups){ const q={}, res={}; groups.filter(g=>!g.off).sort(pdBy
 function pdYarnCheck(groups){ const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const rows=(l0&&l0.yarns||[]).map(y=>{ const need=pdNeed(y,total), Y=(D.yarn||{})[y.item]||{}, lot=(g.lots||{})[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need; return {y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y}; }); res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
 function pdState(g,sch,yc){ const {l0,total,due}=pdG(g); const P=g.parts||[]; const sum=P.reduce((a,p)=>a+(+p.qty||0),0); const end=Math.max(0,...(sch[g.key]||[]).map(x=>x.end));
   const fitOk=P.length&&P.every(p=>{ const m=pdMach(p.machine); return m&&pdFit(m,l0)>=2; }); const late=due&&P.length&&pdAdd(end)>due;
-  const issues=[]; if(!P.length) issues.push("مفيش ماكينة مناسبة"); else if(!fitOk) issues.push("ماكينة مش مناسبة للصنف"); if(Math.abs(sum-total)>0.5) issues.push(`توزيع الماكينات ${fmt(sum)} من ${fmt(total)} كجم`); if(!(yc[g.key]||{}).ok) issues.push("غزل ناقص أو لوط مش متختار");
+  const issues=[]; if(!P.length) issues.push("مفيش ماكينة مناسبة"); else if(!fitOk) issues.push("ماكينة مش مناسبة للصنف"); if(P.some(p=>!(+p.qty>0))) issues.push("فيه ماكينة كميتها صفر"); if(Math.abs(sum-total)>0.5) issues.push(`توزيع الماكينات ${fmt(sum)} من ${fmt(total)} كجم`); if(!(yc[g.key]||{}).ok) issues.push("غزل ناقص أو لوط مش متختار");
   return {ready:!issues.length,issues,late,end,total,due,l0}; }
 function pdStore(){ return "pdesk_draft_"+((S.me&&S.me.person&&S.me.person.code)||"k"); }
 function pdDraftObj(){ const st=S.pd; return {v:2,groups:st.groups,at:new Date().toISOString()}; }
@@ -11542,10 +11553,10 @@ function pdPaint(){ const st=S.pd, D=st.D, box=$("#pd0"); if(!box) return; const
   const kg=act.reduce((a,g)=>a+stt[g.key].total,0), lines=act.reduce((a,g)=>a+g.lines.length,0);
   const pendY=(D.yreqs||[]).filter(y=>y.status==="pending").length, ret=(D.returned||[]).length;
   const tiles=[["orders","ti-stack-2","الطلبيات والأوامر",`${fmt(lines)} طلبية ← ${fmt(act.length)} أمر`,`${fmt(merged)} مجموعة متدمجة · ${fmt(ready)} جاهز`,"" ],
-    ["mach","ti-calendar-stats","الماكينات والتوقيت",`${fmt(free)} فاضية`,late?`${fmt(late)} أمر هيتأخر`:"كله في الميعاد",late?"r":""],
+    ["mach","ti-calendar-stats","الماكينات والتوقيت",late?`${fmt(late)} أمر هيتأخر`:`${fmt(free)} فاضية`,late?`${fmt(free)} ماكينة فاضية تقدر توزع عليها`:"كله في الميعاد",late?"y":""],
     ["yarn","ti-needle-thread","الغزل والاحتياج",short.length?`${fmt(short.reduce((a,x)=>a+x.short,0))} كجم ناقص`:"الغزل مكفي",pendY?`${fmt(pendY)} طلب شراء مستني اعتماد`:`${fmt(agg.length)} صنف غزل`,short.length?"r":""],
     ["ret","ti-arrow-back-up","راجع من الإنتاج",fmt(ret),ret?"محتاج تعديل وإعادة إرسال":"مفيش",ret?"y":""],
-    ["sent","ti-send","اتبعت للإنتاج",fmt((D.sent||[]).length),"آخر ١٤ يوم",""]];
+    ["sent","ti-send","اتبعت للإنتاج",fmt((D.sent||[]).length),"آخر ٣٠ يوم",""]];
   const head=`<div class="pd-hero2"><div class="pd-h1"><i class="ti ti-compass"></i><div><b>مكتب المخطط · البرنامج بيخطط معاك</b><small>${fmt(lines)} طلبية تشغيل · ${fmt(kg)} كجم · ${fmt(merged)} مجموعة متشابهة · ${short.length?`غزل ناقص لـ ${fmt(short.length)} صنف`:"الغزل مكفي"}</small></div></div>
     <div class="pd-h2"><span id="pd_sv" class="pd-sv"></span><button class="btn sm" data-a="auto">✦ خطط معايا من الأول</button><button class="btn sm" data-a="reset">امسح المسودة</button></div></div>
     <div class="pd-tiles">${tiles.map(t=>`<button type="button" class="pd-tile ${t[5]} ${st.tab===t[0]?"on":""}" data-pt="${t[0]}"><span><i class="ti ${t[1]}"></i> ${t[2]}</span><b>${t[3]}</b><small>${t[4]}</small></button>`).join("")}</div>`;
@@ -11585,7 +11596,7 @@ function pdConfirmHTML(act,stt){ const st=S.pd, L=act.filter(g=>st.sel[g.key]&&s
 function pdMachHTML(G,sch,stt){ const D=S.pd.D, act=G.filter(g=>!g.off).sort(pdByDue), rows={};
   act.forEach(g=>(g.parts||[]).forEach((p,i)=>{ const r=(sch[g.key]||[])[i]; if(!r||r.bad) return; (rows[p.machine]=rows[p.machine]||[]).push({g,p,r}); }));
   const codes=Object.keys(rows).sort(); const H=Math.max(30,...codes.flatMap(c=>rows[c].map(x=>x.r.end)))*1.02;
-  const pal=["#EEEDFE:#3C3489","#E1F5EE:#085041","#FAECE7:#712B13","#E6F1FB:#0C447C","#FBEAF0:#72243E"]; const col={}; act.forEach((g,i)=>col[g.key]=pal[i%pal.length].split(":"));
+  const pal=["#CECBF6:#26215C","#9FE1CB:#04342C","#F5C4B3:#4A1B0C","#B5D4F4:#042C53","#F4C0D1:#4B1528"]; const col={}; act.forEach((g,i)=>col[g.key]=pal[i%pal.length].split(":"));
   const bar=c=>{ const m=pdMach(c), base=(+m.load||0)/pdRate(m); return `<div class="pd-tr"><span class="pd-tm"><b>${esc(c)}</b><small>${fmt(pdRate(m))} كجم/يوم${m.kgday?"":" (متوسط)"}</small></span><div class="pd-tb">${base>0.05?`<span class="pd-blk gray" style="inset-inline-start:0;width:${base/H*100}%">شغل قديم</span>`:""}${rows[c].map(x=>`<button type="button" class="pd-blk ${stt[x.g.key].late?"late":""}" data-a="goto" data-k="${x.g.key}" style="inset-inline-start:${x.r.start/H*100}%;width:${Math.max(2,(x.r.end-x.r.start)/H*100)}%;background:${col[x.g.key][0]};color:${col[x.g.key][1]}" title="${esc(pdG(x.g).L.map(y=>y.l.so).join("، "))} · ${fmt(x.p.qty)} كجم · ${extD(pdAdd(x.r.start))} ← ${extD(pdAdd(x.r.end))}">${esc(pdG(x.g).L.map(y=>y.l.so).join("+"))}</button>`).join("")}</div></div>`; };
   const freeFit=(D.machines||[]).filter(m=>!rows[m.code]&&!(+m.load)&&!m.running&&act.some(g=>pdFit(m,pdG(g).l0)>=2));
   const ticks=[0,7,14,21,28].filter(d=>d<H).map(d=>`<span style="inset-inline-start:${d/H*100}%">${extD(pdAdd(d))}</span>`).join("");
