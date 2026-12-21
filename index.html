@@ -1222,6 +1222,11 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 .pg-t tr.pg-r{cursor:pointer}.pg-t tr.pg-r:hover td{background:var(--indigo-soft)}.pg-t tfoot td{border-top:2px solid var(--line);background:var(--card,#fff)}
 .pg-pop{position:absolute;z-index:9000;background:var(--card,#fff);color:inherit;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:8px;direction:rtl}
 .pg-pop input[type=search],.pg-pop input[type=number]{width:100%}.pg-pop label small{display:block;color:var(--muted);font-size:.72rem}.pg-vals{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:2px}.pg-vals label{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;font-size:.86rem;text-align:start}.pg-vals label input{width:auto!important;margin:0;flex:0 0 auto}
+.yiss-bad{border:2px solid #A32D2D!important;background:#FCEBEB!important}
+.yiss-bad b,.yiss-nm{color:#A32D2D}
+.yiss-bad .yiss-why b{color:#fff}
+.yiss-why{background:#A32D2D;color:#fff;border-radius:8px;padding:7px 10px;font-weight:700;line-height:1.7}
+.yiss-short{background:#FAEEDA;color:#633806;border-radius:8px;padding:6px 10px;font-size:.9rem;font-weight:700}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1279,7 +1284,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261221070042";
+const APP_VERSION = "20261221070833";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -12932,8 +12937,8 @@ function openYarnReq(r){
   sheet(`<div class="dhead"><span class="chip">${YST[r.status]}</span><h2>طلب صرف ${esc(r.no)}</h2></div>
     ${dl([["النوع",YK[r.kind]],["أمر الشغل",r.kind==="daily"?"":`<span class="num">${esc(r.wo_no)}</span>`],[r.kind==="machine"?"المكنة":"الجهة",r.kind==="machine"?esc(r.machine||""):r.kind==="daily"?"":esc(r.party_name||"")],["طلبه",`${esc(r.dept_name||"")} · ${dt(r.at)}`],["ملاحظة",esc(r.note||"")]])}
     <div class="stack">${(r.lines||[]).map(l=>{ const rem=Math.max(0,+l.qty-(+l.issued)), mx=Math.max(0,+l.qty*1.1-(+l.issued)), av=+l.avail||0, def=Math.min(rem,av);
-        return `<div class="card pad stack"><div><b>${esc(l.name)}</b><div class="sub">لوط <span class="num">${esc(l.lot)}</span> · في المخزن <span class="num">${kg2(av)}</span> كجم</div>${(l.alloc||[]).length?`<div class="sub">${l.alloc.map(a=>`ماكينة <span class="num">${esc(a.m)}</span>${a.wo?` (أمر ${esc(a.wo)})`:""}: <b class="num">${kg2(a.qty)}</b>${a.sug!=null?` <small>(مقترح البرنامج ${kg2(a.sug)})</small>`:""}`).join(" · ")}</div>`:""}</div>
-          <div class="kv"><span>المطلوب <b class="num">${kg2(l.qty)}</b></span><span>المسموح <span class="num">${r.lot_close?`لحد رصيد اللوط`:`${kg2(l.qty)}–${kg2(Math.max(l.qty*1.1,+l.qty+(+l.uw||45.36)))}`}</span></span>${r.lot_close?`<span class="chip so-pending">إقفال لوط · اعتماد التخطيط</span>`:""}<span>اتصرف <b class="num">${kg2(l.issued)}</b></span>${+l.returned?`<span>مرتجع <b class="num">${kg2(l.returned)}</b></span>`:""}</div>
+        return `<div class="card pad stack" data-lot="${esc(l.lot)}" data-av="${av}">${store&&live&&av+0.0005<rem?`<div class="yiss-short">رصيد اللوط (${kg2(av)} كجم) أقل من المطلوب (${kg2(rem)} كجم): اصرف اللي موجود بس، والباقي من لوط تاني.</div>`:""}<div><b>${esc(l.name)}</b><div class="sub">لوط <span class="num">${esc(l.lot)}</span> · في المخزن <span class="num">${kg2(av)}</span> كجم</div>${(l.alloc||[]).length?`<div class="sub">${l.alloc.map(a=>`ماكينة <span class="num">${esc(a.m)}</span>${a.wo?` (أمر ${esc(a.wo)})`:""}: <b class="num">${kg2(a.qty)}</b>${a.sug!=null?` <small>(مقترح البرنامج ${kg2(a.sug)})</small>`:""}`).join(" · ")}</div>`:""}</div>
+          <div class="kv"><span>المطلوب <b class="num">${kg2(l.qty)}</b></span><span>المسموح <span class="num">${r.lot_close?`لحد رصيد اللوط`:av+0.0005<rem?`لحد رصيد اللوط ${kg2(av)}`:`${kg2(l.qty)}–${kg2(Math.max(l.qty*1.1,+l.qty+(+l.uw||45.36)))}`}</span></span>${r.lot_close?`<span class="chip so-pending">إقفال لوط · اعتماد التخطيط</span>`:""}<span>اتصرف <b class="num">${kg2(l.issued)}</b></span>${+l.returned?`<span>مرتجع <b class="num">${kg2(l.returned)}</b></span>`:""}</div>
           ${store&&live?`<div class="stack" data-ipk="${l.id}" data-close="${r.lot_close?1:""}" data-item="${esc(l.item||"")}" data-lot="${esc(l.lot)}" data-need="${def>0?+def.toFixed(2):0}"></div><label><span>اصرف دلوقتي (كجم)</span><input type="number" step="0.01" inputmode="decimal" data-iss="${l.id}" data-max="${r.lot_close&&av<=1000?av:Math.min(Math.max(+l.qty*1.1,+l.qty+(+l.uw||45.36))-(+l.issued),av)}" data-min="${av+0.0005>=rem?rem:0}" value="${def>0?+def.toFixed(2):""}"></label><div data-lend="${l.id}" data-av="${av}" data-item="${esc(l.item||"")}" data-lot="${esc(l.lot)}"></div>`:""}</div>`; }).join("")}</div>
     ${(r.dropped||[]).length?`<div class="sub">اقترحها البرنامج والإنتاج شالها: ${r.dropped.map(x=>`ماكينة ${esc(x.m)} · ${esc(x.name||x.item)} لوط ${esc(x.lot||"—")} (${kg2(x.sug)})`).join("، ")}</div>`:""}
     ${(r.docs||[]).length?`<div class="dsec">الأذونات</div><div class="sub">${r.docs.map(d=>`${esc(d.doc)} · ${YMV[d.kind]} ${kg2(d.qty)} كجم · ${dt(d.at)}`).join("<br>")}</div>`:""}
@@ -12949,10 +12954,16 @@ function openYarnReq(r){
   if($("#yiss")) $("#yiss").onclick=async()=>{ const m=$("#yim"); const pbad=Object.values(IPK).map(x=>x.bad()).find(Boolean); if(pbad) return m.innerHTML=`<div class="msg err">${esc(pbad)}</div>`;
     const lines=[...document.querySelectorAll("[data-iss]")].map(i=>({line:+i.dataset.iss,qty:parseFloat(i.value)||0,max:+i.dataset.max,packs:IPK[i.dataset.iss]?IPK[i.dataset.iss].packs():undefined})).filter(x=>x.qty>0);
     if(!lines.length) return m.innerHTML=`<div class="msg err">اكتب الكمية اللي هتصرفها.</div>`;
-    const low=[...document.querySelectorAll("[data-iss]")].find(i=>(parseFloat(i.value)||0)>0&&(parseFloat(i.value)||0)<+i.dataset.min-0.0005); if(low){ const cd=low.closest(".card"), nm=cd?(cd.querySelector("b")||{}).textContent||"":"", lt=cd?(cd.querySelector(".sub .num")||{}).textContent||"":"";
-      document.querySelectorAll("[data-iss]").forEach(i=>i.style.outline=""); low.style.outline="2px solid #A32D2D"; if(cd) cd.scrollIntoView({block:"center",behavior:"smooth"});
-      return m.innerHTML=`<div class="msg err">سطر <b>${esc(nm)}</b> لوط <b class="num">${esc(lt)}</b>: كتبت <b class="num">${kg2(parseFloat(low.value)||0)}</b> كجم، والإنتاج طالب <b class="num">${kg2(low.dataset.min)}</b> كجم. مينفعش تصرف أقل من المطلوب: زوّد عدد الوحدات لحد ما يعدّي المطلوب (لأعلى وحدة كاملة)، أو امسح عدد الوحدات واكتب الكيلو.</div>`; }
-    const bad=lines.find(x=>x.qty>x.max+0.0005); if(bad) return m.innerHTML=`<div class="msg err">الكمية أكبر من المسموح (المطلوب + وحدة كاملة، أو 110%) أو من رصيد اللوط.</div>`;
+    document.querySelectorAll(".yiss-bad").forEach(c=>{ c.classList.remove("yiss-bad"); const t=c.querySelector(".yiss-why"); if(t) t.remove(); });
+    const flag=(inp,why)=>{ const cd=inp.closest(".card"), nm=cd?(cd.querySelector("b")||{}).textContent||"":"", lt=cd?(cd.dataset.lot||""):"";
+      if(cd){ cd.classList.add("yiss-bad"); cd.insertAdjacentHTML("afterbegin",`<div class="yiss-why">⚠ ${why}</div>`); cd.scrollIntoView({block:"center",behavior:"smooth"}); }
+      m.innerHTML=`<div class="msg err">الغلط في <b class="yiss-nm">${esc(nm)}</b> · لوط <b class="num yiss-nm">${esc(lt)}</b> (معلّم بالأحمر فوق): ${why}</div>`; };
+    const low=[...document.querySelectorAll("[data-iss]")].find(i=>(parseFloat(i.value)||0)>0&&(parseFloat(i.value)||0)<+i.dataset.min-0.0005);
+    if(low) return flag(low,`كتبت <b class="num">${kg2(parseFloat(low.value)||0)}</b> كجم، والإنتاج طالب <b class="num">${kg2(low.dataset.min)}</b> كجم. مينفعش تصرف أقل من المطلوب: زوّد عدد الوحدات لحد ما يعدّي المطلوب، أو امسح عدد الوحدات واكتب الكيلو.`);
+    const badI=[...document.querySelectorAll("[data-iss]")].find(i=>(parseFloat(i.value)||0)>+i.dataset.max+0.0005);
+    if(badI){ const cd=badI.closest(".card"), av=cd?+(cd.dataset.av||0):0, q=parseFloat(badI.value)||0, mx=+badI.dataset.max;
+      return flag(badI, q>av+0.0005?`كتبت <b class="num">${kg2(q)}</b> كجم، واللوط ده فيه <b class="num">${kg2(av)}</b> كجم بس في المخزن. اصرف <b class="num">${kg2(av)}</b> من اللوط ده، والباقي يتطلب من لوط تاني.`
+        :`كتبت <b class="num">${kg2(q)}</b> كجم، وأقصى حاجة مسموحة <b class="num">${kg2(mx)}</b> كجم (المطلوب + وحدة كاملة، أو 110%).`); }
     $("#yiss").disabled=true;
     try{ const x=await rpc("fx_yarn_issue",{p_request:r.id,p_lines:lines.map(({line,qty,packs})=>({line,qty,packs:packs&&packs.length?packs:undefined})),p_note:$("#yin").value||null}); closeSheet(); toast(`اتعمل إذن الصرف ${x.doc}${x.status==="done"?" · الطلب اكتمل":""}`); if(S.tab==="ireq"){ S.yarn=null; viewIReq(); return; } await loadYarn(); S.yTab="reqs"; viewYarn(); }
     catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#yiss").disabled=false; } };
