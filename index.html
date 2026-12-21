@@ -1284,7 +1284,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261221084255";
+const APP_VERSION = "20261221112002";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -10737,10 +10737,15 @@ function permScreens(dept){ const out=[],seen=new Set(); (DEPT_SECS[dept]||[]).f
 function permOn(){ const P=S.me&&S.me.perms; return !!(P&&P.mode&&(P.sys||(P.rows||[]).length)&&!TECH_APP); }
 /* القايمة: شاشات كل أقسام الموظف مع بعض، واللي معاهوش «استعلام» عليها تستخبى */
 function permSections(role){ const P=S.me.perms, me={...S.me}; S._permIn=true; const all=[], seen=new Set();
-  try{ const ds=P.sys?P.depts:(P.depts||[]); const ok=k=>P.sys||PERM_FREE.has(k)||(P.rows||[]).some(r=>r.s===k&&r.v);
+  try{ const ds=P.sys?P.depts:(P.depts||[]);
+    /* صلاحية على مخزن (st:...) بتفتح شاشة المخزن نفسه: مخزن الغزل الخام أو الملون ← شاشة «مخزن الغزل» */
+    const ST_SCR={yarn:["st:yarn_raw","st:yarn_dyed"]};
+    const ok=k=>P.sys||PERM_FREE.has(k)||(P.rows||[]).some(r=>r.s===k&&r.v)||(ST_SCR[k]||[]).some(sc=>(P.rows||[]).some(r=>r.s===sc&&r.v));
     for(const d of ds){ const rn=(P.roles||{})[d]; if(!rn) continue; S.me.department=d; S.me.role=rn[0]; S.me.department_name=rn[1];
       let L; try{ L=allSections(rn[0]); }catch(e){ L=[]; } L.forEach(x=>{ if(!seen.has(x[0])&&ok(x[0])){ seen.add(x[0]); all.push(x); } }); } }
   finally{ Object.assign(S.me,me); S._permIn=false; }
+  /* الشاشة تظهر تحت قسم الموظف نفسه لو موجودة في خطواته (مثلاً «طلبات الصرف» لأمين المخزن تبقى تحت المخازن مش المبيعات) */
+  try{ const hd=[P.home,...(P.depts||[])].filter(Boolean); all.forEach(x=>{ for(const dd of hd){ const g=(DEPT_SECS[dd]||[]).map(id=>DEPTS.find(y=>y.id===id)).find(y=>y&&y.steps.some(st=>st[0]===x[0])); if(g){ x[3]=g.n; break; } } }); }catch(e){}
   return all.length?all:allSections(role); }
 /* لو الشاشة اللي مفتوحة تبع قسم تاني من أقسام الموظف: الطلب يروح باسم القسم ده */
 function permDept(){ if(!permOn()) return null; const P=S.me.perms, d=curDept(); if(!d) return null;
