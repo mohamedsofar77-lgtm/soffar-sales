@@ -1357,7 +1357,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261222125344";
+const APP_VERSION = "20261222141511";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1766,6 +1766,7 @@ function allSections(role){
   if(!sees("planning")&&!["production","dyeing"].includes(dp)&&role!=="sales") L.push(["wo","أوامر التشغيل",ICONS.wo,"الإنتاج"]);
   if(sees("quality")) L.push(["qcw","محطة الجودة (فحص ووزن وتسليم)",ICONS.box,"الجودة"],["qc","دفعات مستنية الفحص",ICONS.box,"الجودة"]);
   if(!sees("quality")&&sees("warehouse")) L.push(["qcw","استلام الخام من الجودة",ICONS.box,"المخازن"]);
+  if(qcHandCan()) L.push(["qchand","📥 تسليم للمخزن (مخزن القماش الخام)",ICONS.box,"المخازن"]);
   if(role!=="viewer"&&sees("tech_office","planning","production")) L.push(["tech","المكتب الفني (كروت التشغيل)",ICONS.grid,"المكتب الفني"],["tdash","لوحة المكتب الفني",ICONS.chart,"المكتب الفني"]);
   L.push(["stock","مخزون القماش",ICONS.stock,"المخازن"]);
   if(role!=="sales") L.push(["warehouse",role==="quality"?"الجودة":"مخزن القماش · وارد وصرف",ICONS.box,"المخازن"]);
@@ -1799,7 +1800,7 @@ const DEPTS=[
   steps:[["mnt","لوحة الصيانة","الأوامر المفتوحة والتغييرات الجاية على كل ماكينة"],["mntr","بلّغ عن عطل","العامل أو المشرف يبلّغ والصيانة توصلها فورًا"]],
   tip:"أي شغل على ماكينة لازم يبقى عليه أمر صيانة، والإنتاج هو اللي يأكد إن الماكينة اشتغلت."},
  {id:"store",n:"المخازن",c:"#5F5E5A",t:"#F1EFE8",d:"#444441",lead:"الوارد والصرف والأرصدة",
-  steps:[...(NEWUI?[["ireq","طلبات الصرف","الطلبات المعتمدة المستنية صرف، وطلبات الإنتاج للماكينات"]]:[]),["yarn","مخزن الغزل (خام وملون)","طلبات الصرف والأرصدة والمرتجعات"],["stores","كل المخازن","شجرة كل المخازن وأرصدتها"],["srep","تقارير المخازن","كارت حركة الغزل والقماش وتحليل الغزول"],["waste","مخزن الفضلات","فضلات القماش والغزل والكون والكرتون والشكاير"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
+  steps:[...(NEWUI?[["ireq","طلبات الصرف","الطلبات المعتمدة المستنية صرف، وطلبات الإنتاج للماكينات"]]:[]),["yarn","مخزن الغزل (خام وملون)","طلبات الصرف والأرصدة والمرتجعات"],["stores","كل المخازن","شجرة كل المخازن وأرصدتها"],["srep","تقارير المخازن","كارت حركة الغزل والقماش وتحليل الغزول"],["waste","مخزن الفضلات","فضلات القماش والغزل والكون والكرتون والشكاير"],["stock","مخزون القماش","الأرصدة بالصنف واللون"],...(SIM?[["qchand","📥 تسليم للمخزن (مخزن القماش الخام)","أذونات محطة الجودة: تأكيد استلام الأتواب في مخزن الخام"]]:[]),["warehouse","وارد وصرف القماش","استلام من الجودة وصرف للعملاء والمصابغ"],["yarnm","غزل الماكينات وجردها","الغزل اللي على المكن"]],
   tip:"أي فرق في الجرد يتسجل بسبب، ومحدش يعدّل رصيد من غير حركة."},
  {id:"finp",n:"التخطيط المجهز",c:"#993C1D",t:"#FAECE7",d:"#712B13",lead:"من الخام الجاهز لحد القماش المصبوغ والمجهز",
   steps:[...(NEWUI?[["ireq","طلبات الصرف","اطلب صرف قماش خام للمصبغة"]]:[]),["fready","جاهز للصباغة","خام خلص ومستني يتبعت المصبغة"],["dye","الصباغة والتجهيز","أوامر عند المصابغ ومراحلها","dye"],["wofin","متابعة المجهز","الاستلام والمتأخر"]],
@@ -4098,7 +4099,8 @@ const SCALE_CSS=`
 async function viewQCW(){
   qwCss(); navRecord(); { const ov=document.getElementById("qwfull"); if(ov&&S.tab!=="qcw"){ ov.remove(); document.body.classList.remove("qw-open"); } } const v=$("#view");
   const F=S.qw=S.qw||{grade:"1",def:{},tab:"insp"};
-  v.innerHTML=header("محطة الجودة",refreshBtn())+`<div id="qwb" class="stack"><div class="state">بيحمّل…</div></div>`;
+  const QH=S.tab==="qchand"; if(QH) F.tab="hand";
+  v.innerHTML=header(QH?"تسليم للمخزن · مخزن القماش الخام":"محطة الجودة",refreshBtn())+`<div id="qwb" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewQCW();
   if(scaleOk()&&!SCALE.on&&!SCALE.busy) scaleConnect(false);
   let d; try{ d=await rpc("fx_qc_station"); }catch(e){ $("#qwb").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
@@ -4107,7 +4109,7 @@ async function viewQCW(){
   const WK={}; (d.workers||[]).forEach(w=>WK[w[0]]={id:w[0],name:w[1],code:w[2]});
   let insp=""; try{ insp=localStorage.getItem("qc_insp")||""; }catch(e){}
   /* inspectors log in with a 4-digit PIN once the admin has given the quality team PINs; the name then comes from the login */
-  let staff=[]; try{ staff=await rpc("fx_staff_names",{p_dept:"quality"})||[]; }catch(e){}
+  let staff=[]; try{ staff=await rpc("fx_staff_names",{p_dept:"quality"})||[]; }catch(e){} if(!Array.isArray(staff)) staff=[];
   const pinReq=staff.some(x=>x.pin);
   if(!pinReq&&!insp){ const pn=(S.me&&S.me.person&&S.me.person.name)||""; if(pn){ insp=pn.replace(/\s+/g," ").trim(); } }
   if(pinReq){ const s0=qcSessGet(); if(s0){ try{ const r=await rpc("fx_staff_ping",{p_token:s0.token}); if(!r||!r.ok) qcSessSet(null); }catch(e){} } insp=(qcSessGet()||{}).name||""; QCI.on=true; QCI.last=Date.now(); } else QCI.on=false;
@@ -4149,7 +4151,7 @@ async function viewQCW(){
   const short=n=>String(n||"").replace(/\s*\(.*?\)/g,"");
   const pill=g=>`<span class="qp" style="background:${GCOL[g]||"#777"}">${GR_AR[g]||""}</span>`;
   const mnum=x=>esc((String(x.name).match(/\d+(\/\d+)?/)||[x.code])[0]), mpre=x=>esc(String(x.name).replace(/\s*\d+.*$/,"")||"");
-  const tabs=()=>`<div class="qd-tabs">${[["insp","فحص"],["hand",`تسليم للمخزن${+P.rolls?` <span class="num">${P.rolls}</span>`:""}`],["roster","الوردية"],["rck",`إعادة فحص${RKN()?` <span class="num">${RKN()}</span>`:""}`],["rep","تقارير"]].map(([k,l])=>`<button class="${F.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>`;
+  const tabs=()=>S.tab==="qchand"?"":`<div class="qd-tabs">${[["insp","فحص"],["hand",`تسليم للمخزن${+P.rolls?` <span class="num">${P.rolls}</span>`:""}`],["roster","الوردية"],["rck",`إعادة فحص${RKN()?` <span class="num">${RKN()}</span>`:""}`],["rep","تقارير"]].map(([k,l])=>`<button class="${F.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>`;
   const RKN=()=>{ const k=d.rck||{}; return d.can_confirm&&!d.can?(+k.wh||0):(+k.open||0); };
   const kpis=()=>{ const g=[+T.g1||0,+T.g2||0,+T.g3||0], gt=g[0]+g[1]+g[2];
     return `<div class="qd-kp">
@@ -8599,7 +8601,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   if(NEWUI&&!TECH_APP){ const d0=curDept(); if(d0){ document.body.style.setProperty("--sc",d0.c); document.body.style.setProperty("--st",d0.t); document.body.style.setProperty("--sd",d0.d); } }
   if(NEWUI&&!TECH_APP){ const d=curDept(); if(d&&S.secOpen!=="-") document.querySelectorAll(".sgx").forEach(x=>x.classList.toggle("open",x.dataset.sgx===d.id)); }
   if(NEWUI&&!TECH_APP&&ADM_LOCK.has(S.tab)){ if(!S.adm){ admLoad().then(()=>show()); return; } if(!admOpen()){ try{ markTab(S.tab); }catch(e){} return viewAdmLock(); } }
-  if(String(S.tab).startsWith("sec_")){ if(NEWUI&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, iot:viewIoT, ext:viewExt, ireq:viewIReq, flat:viewFlat, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:()=>{ S.shDept="prod"; viewShift(); }, wrep:viewWRep,
+  if(String(S.tab).startsWith("sec_")){ if(NEWUI&&!TECH_APP){ try{ markTab(S.tab); }catch(e){} return viewSection(S.tab.slice(4)); } S.tab="home"; } navRecord(); try{ markTab(S.tab); }catch(e){} const v=$("#view"); if(v) v.onclick=null; ({home:viewHome, more:viewMore, find:viewFind, cfind:viewCFind, guide:viewGuide, inbox:viewInbox, warehouse:viewWarehouse, reports:viewReports, stock:viewStock, plan:viewPlan, order:viewSorder, sorders:viewSorders, order_legacy:viewOrder, ar:viewAR, new:viewNew, yarn:viewYarn, dye:viewDye, res:viewRes, team:viewTeam, wo:viewWO, basics:viewBasics, simx:viewSimx, fix:viewFix, users:viewUsers, samples:viewSamples, tech:viewTech, prod:viewProd, pdash:viewPDash, pgroups:viewPGroups, pmq:viewPMQ, holds:viewHolds, woboard:viewWOBoard, pload:viewPLoad, tstudy:viewTS, yarnm:viewYM, fready:viewFReady, qcw:viewQCW, qchand:()=>{ if(!qcHandCan()){ toast("الزرار ده لمخزن القماش الخام بس",true); S.tab="home"; return show(); } S.qw=S.qw||{grade:"1",def:{}}; S.qw.tab="hand"; viewQCW(); }, iot:viewIoT, ext:viewExt, ireq:viewIReq, flat:viewFlat, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:()=>{ S.shDept="prod"; viewShift(); }, wrep:viewWRep,
   plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, transit:viewTransit, srep:viewSrep, plyarn:viewPlYarn, ygap:()=>{ S.trTab="gap"; S.tab="transit"; return viewTransit(); }, agr:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, owners:viewOwners, pappr:()=>viewPurX("appr"), prcv:()=>viewPurX("rcv"), pqc:()=>viewPurX("qc"), payx:viewPayX, pdesk:viewPDesk, ybdesk:viewYbDesk, edgek:()=>{ navRecord(); const v=$("#view"); v.innerHTML=header("🖥️ سيرفر الشركة",refreshBtn())+`<div class="sub">مفتاح المزامنة بتاع سيرفر الشركة. بيظهر مرة واحدة، ومهندس الـ IT بيكتبه في برنامج التركيب. ممنوع يتبعت واتساب أو إيميل أو صورة.</div><div id="edgeK" class="stack"></div>`; bindHeader(); $("#rf").onclick=()=>show(); edgeKeyCard(); }, pext:viewExtAppr, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
@@ -10941,6 +10943,7 @@ function permCheck(name){ if(!permOn()) return; const P=S.me.perms; if(P.sys) re
   if(scr.length&&!scr.some(([sc,a])=>has(sc,a))) throw new Error("perm_denied:"+scr[0][1]);
   if(st.length&&(P.rows||[]).some(r=>String(r.s).startsWith("st:"))&&!st.some(([sc,a])=>has(sc,a))) throw new Error("perm_denied:st"); }
 /* هل الموظف يشوف المخزن ده؟ (لو مالوش مخازن متحددة = يشوف الكل) */
+function qcHandCan(){ if(!SIM||!S.me) return false; const r=S.me.role, d=S.me.department; return (r==="admin"||r==="warehouse"||["warehouse","factory_manager"].includes(d))&&stView("fab_greige"); }
 function stView(code){ if(!permOn()) return true; const P=S.me.perms; if(P.sys) return true; const R=(P.rows||[]).filter(r=>String(r.s).startsWith("st:")); if(!R.length) return true; return R.some(r=>r.s==="st:"+code&&r.v); }
 
 async function viewPerms(){ navRecord(); const v=$("#view");
@@ -11297,8 +11300,12 @@ async function viewFabStore(){
   navRecord(); const v=$("#view"), wh=S.fabWh||"greige", G=S.fabG||"";
   if(!stView(wh==="greige"?"fab_greige":"fab_finished")){ v.innerHTML=header(wh==="greige"?"مخزن القماش الخام":"مخزن القماش المجهز")+`<div class="state"><strong>معندكش صلاحية «استعلام» على المخزن ده</strong></div>`; bindHeader(); return; }
   v.innerHTML=header(wh==="greige"?"مخزن القماش الخام":"مخزن القماش المجهز",refreshBtn())+`<nav class="crumbs"><button data-cr>المخازن</button><span>‹</span><span aria-current="page">${wh==="greige"?"القماش الخام":"القماش المجهز"}</span></nav>
+   ${wh==="greige"&&qcHandCan()?`<button type="button" class="card" id="fqh" style="display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:12px 14px;border:1.5px solid #3B6D11;background:#EAF3DE;color:#173404;border-radius:12px;cursor:pointer;margin-bottom:10px"><span style="font-size:26px">📥</span><span style="flex:1"><b style="display:block;font-size:16px">تسليم للمخزن (من محطة الجودة)</b><small id="fqhs" style="color:#27500A">أذونات الجودة اللي مستنية تأكيد استلام المخزن</small></span><span style="font-size:20px">‹</span></button>`:""}
    <div class="bsubs" id="fgr"></div><div class="row" id="fact"></div><div class="search">${ICONS.search}<input type="search" id="fq" placeholder="ابحث بالصنف أو اللون"></div><div class="sub" id="fcnt"></div><div id="fbody" class="card"><div class="state">بيحمّل…</div></div><div id="freg"></div>`;
   bindHeader(); $("#rf").onclick=()=>viewFabStore(); v.querySelector("[data-cr]").onclick=()=>goTab("stores");
+  if($("#fqh")){ $("#fqh").onclick=()=>goTab("qchand");
+    rpc("fx_qc_station").then(q=>{ const el=$("#fqhs"); if(!el||!q) return; const w=(q.handovers||[]).filter(h=>!h.confirmed_at); const P=q.pending||{}; const kg=w.reduce((a,h)=>a+(+h.kg||0),0);
+      el.textContent=w.length?`${fmt(w.length)} إذن مستني تأكيد الاستلام · ${fmt(kg)} كجم`:"مفيش أذونات مستنية تأكيد دلوقتي"; }).catch(()=>{}); }
   let d; try{ d=await rpc("fx_fab_store",{p_wh:wh,p_grade:G||null})||{}; }catch(e){ $("#fbody").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const gr=d.grades||{}, tot=Object.values(gr).reduce((a,x)=>a+(+x.kg||0),0);
   $("#fgr").innerHTML=[["","الكل",tot],...GRADES.map(([g,l])=>[g,l,+(gr[g]||{}).kg||0])].map(([k,l,kg])=>`<button data-k="${k}" aria-pressed="${G===k}">${l} <span class="num">${fmt(kg)}</span></button>`).join("");
