@@ -1387,7 +1387,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223163439";
+const APP_VERSION = "20261223164442";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -2295,7 +2295,7 @@ function simRegroup(L){
  }
   if(SIM&&S.me&&S.me.role!=="admin"){ const mine=new Set((DEPT_SECS[S.me.department]||[]).map(id=>(DEPTS.find(x=>x.id===id)||{}).n).filter(Boolean));
     ["pext","pappr","pqc","payx"].forEach(k=>{ const ix=out.map((o,i)=>o[0]===k?i:-1).filter(i=>i>=0); if(ix.length<2) return; const keep=ix.find(i=>mine.has(out[i][3]))??ix[0]; ix.filter(i=>i!==keep).reverse().forEach(i=>out.splice(i,1)); }); }
-  if(SIM&&S.me&&S.me.role!=="admin"){ const al=FIN_ALLOW[S.me.department]; if(al){ const an=(DEPTS.find(x=>x.id==="acc")||{}).n; for(let i=out.length-1;i>=0;i--) if(out[i][3]===an&&!al.includes(out[i][0])) out.splice(i,1); } }
+  if(S.me&&S.me.role!=="admin"){ const al=SIM?FIN_ALLOW[S.me.department]:({stock_control:[]})[S.me.department]; if(al){ const an=(DEPTS.find(x=>x.id==="acc")||{}).n; for(let i=out.length-1;i>=0;i--) if(out[i][3]===an&&!al.includes(out[i][0])) out.splice(i,1); } }
   return out; }
 /* المحاكاة: كل قسم في إدارة الحسابات يشوف شاشاته بس (مدير الحسابات والمدير المالي والحسابات العامة يشوفوا الكل) */
 const FIN_ALLOW={acc_suppliers:["stree","payx","coding"],acc_customers:["ctree","ar","accbal","accret","coding"],costing:["costing"],treasury:["accchq","accret","payx"],acc_banks:["bankx"],acc_tax:[],credit:["ar","accbal","accret"],audit_fin:["ctree","stree","ar","accbal","accchq","accret","costing"],audit_admin:[],audit:["ctree","stree","ar","accbal","accchq","accret","costing"],stock_control:[]};
@@ -11913,7 +11913,7 @@ function pdMN(c){ const m=(S.pd&&S.pd.D&&(S.pd.D.machines||[]).find(x=>x.code===
 let PD_KD=250; const PD_WIN=30;
 function pdRate(m){ return Math.max(+(m&&m.kgday)||PD_KD,80); }
 function pdToday(){ const x=new Date(); x.setHours(0,0,0,0); return x.toISOString().slice(0,10); }
-function pdAdd(d){ const x=new Date(); x.setHours(0,0,0,0); x.setDate(x.getDate()+Math.ceil(d)); return x.toISOString().slice(0,10); }
+function pdAdd(d){ const x=new Date(); x.setHours(0,0,0,0); x.setDate(x.getDate()+Math.ceil(d)); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; } /* تاريخ محلي: toISOString كان بيرجّع يوم قبل في توقيت مصر */
 function pdDiff(a,b){ return Math.round((new Date(b)-new Date(a))/864e5); }
 function pdKey(l){ return [l.spec,(l.color||"").trim()||"خام",l.design||""].join("|"); }
 function pdLine(id){ return (S.pd.D.lines||[]).find(x=>x.id===id); }
@@ -11938,7 +11938,7 @@ function pdByDue(a,b){ return (pdG(a).due||"9999").localeCompare(pdG(b).due||"99
 function pdAutoAll(groups,only){ const vload={}, used={};
   groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ if(!only||only.includes(g.key)){ g.parts=pdAutoParts(g,vload); g.lots=pdAutoLots(g,used); } else if(true){ pdUsedAdd(g,used); } else { Object.entries(g.lots||{}).forEach(([sy,lot])=>{ const y=((pdG(g).l0||{}).yarns||[]).find(z=>String(z.sy)===String(sy)); if(y) used[lot]=(used[lot]||0)+pdNeed(y,pdG(g).total); }); }
     (g.parts||[]).forEach(p=>vload[p.machine]=(vload[p.machine]||0)+(+p.qty||0)); }); }
-function pdSched(groups){ const q={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ res[g.key]=(g.parts||[]).map(p=>{ const m=pdMach(p.machine); if(!m) return {start:0,end:0,days:0,bad:true}; const r=pdRate(m), s=q[p.machine]??((+m.load||0)/r), d=(+p.qty||0)/r; q[p.machine]=s+d; return {start:s,end:s+d,days:d}; }); }); return res; }
+function pdSched(groups){ const q={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ res[g.key]=(g.parts||[]).map(p=>{ const m=pdMach(p.machine); if(!m) return {start:0,end:0,days:0,bad:true}; const r=pdRate(m), s0=q[p.machine]??((+m.load||0)/r), d=(+p.qty||0)/r; const cd=SIM&&pdFit(m,pdG(g).l0)!==3?pdCardD():0, s=Math.max(s0,cd); q[p.machine]=s+d; return {start:s,end:s+d,days:d,ls:s0,cd}; }); }); return res; }
 function pdYarnCheck(groups){ return pdYarnCheck2(groups); const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const rows=(l0&&l0.yarns||[]).map(y=>{ const need=pdNeed(y,total), Y=(D.yarn||{})[y.item]||{}, lot=(g.lots||{})[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need; return {y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y}; }); res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
 function pdState(g,sch,yc){ const {l0,total,due}=pdG(g); const P=g.parts||[]; const sum=P.reduce((a,p)=>a+(+p.qty||0),0); const end=Math.max(0,...(sch[g.key]||[]).map(x=>x.end));
   const fitOk=P.length&&P.every(p=>{ const m=pdMach(p.machine); return m&&pdFit(m,l0)>=2; }); const late=due&&P.length&&pdAdd(end)>due;
@@ -12060,10 +12060,32 @@ function pdProCss(){ if(document.getElementById("pdprocss")) return; const c=doc
 .pp-cyc .done{background:#EAF3DE;color:#27500A}.pp-cyc .now{background:#E6F1FB;color:#0C447C;outline:2px solid #378ADD}.pp-cyc .warn{background:#FAEEDA;color:#633806}.pp-cyc .late{background:#FCEBEB;color:#791F1F}
 .pp-tl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px}.pp-row{display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:10px;align-items:center;margin:7px 0;font-size:14px}
 .pp-trk{position:relative;height:26px;background:#F4F6FA;border-radius:6px;overflow:hidden}.pp-trk span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden}
-.pp-trk .busy{background:#D3D1C7;color:#444441}.pp-due{position:absolute;top:-4px;bottom:-4px;width:3px;background:#E24B4A;z-index:2}
+.pp-trk .busy{background:#D3D1C7;color:#444441}.pp-trk .cardx{top:auto;height:6px;background:#EF9F27;z-index:1}
+.pp-alt{border:1.5px solid #FAC775;background:#FFFBF2;border-radius:12px;padding:10px 14px;margin:8px 0}.pp-alt>b{font-size:16px}.pp-ai{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #F3E3C3}.pp-ai:first-of-type{border-top:0}.pp-ai b{font-size:15px}.pp-ai small{display:block;font-size:13px;color:var(--muted)}.pp-ai .gain{color:#27500A;font-weight:800}.pp-ai .hit{color:#A32D2D}
+.pp-due{position:absolute;top:-4px;bottom:-4px;width:3px;background:#E24B4A;z-index:2}
 .pp-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-inline-start:calc(min(150px,30%) + 10px)}
 .pp-lg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:4px}.pp-lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
 @media (max-width:600px){.pp-ax span:nth-child(2),.pp-ax span:nth-child(4){display:none}.pp-k b{font-size:20px}.pp-row{grid-template-columns:86px 1fr}.pp-ax{margin-inline-start:96px}}`; document.head.appendChild(c); }
+function pdCardD(){ const c=S.pd&&S.pd.D&&S.pd.D.card; return c&&+c.n?Math.max(1,Math.ceil((+c.h||0)/24)):1; }
+function pdCardTxt(){ const c=S.pd&&S.pd.D&&S.pd.D.card; return c&&+c.n?`متوسط ${fmt2(+c.h)} ساعة من ${fmt(c.n)} كارت ← محسوب ${pdCardD()} يوم`:"محسوب يوم"; }
+function pdEnds(){ const sc=pdSched(S.pd.groups), o={}; S.pd.groups.filter(x=>!x.off).forEach(x=>{ const R=sc[x.key]||[]; o[x.key]=R.length?Math.max(...R.map(r=>r.end||0)):0; }); return o; }
+function pdTry(g,mut){ const save=JSON.stringify(g.parts), A=pdEnds(); let ok=true; try{ ok=mut(g)!==false; }catch(e){ ok=false; } const B=ok?pdEnds():null; g.parts=JSON.parse(save); if(!ok) return null;
+  const hit=S.pd.groups.filter(x=>!x.off&&x.key!==g.key&&B[x.key]-A[x.key]>0.4).map(x=>{ const d=pdG(x).due, dOff=d?pdDiff(pdAdd(0),d):null; return {x,days:B[x.key]-A[x.key],late:dOff!=null&&B[x.key]>dOff&&A[x.key]<=dOff}; });
+  return {end:B[g.key],gain:A[g.key]-B[g.key],hit}; }
+function pdAlts(g){ const {l0}=pdG(g), used=new Set(g.parts.map(p=>p.machine)), C=pdCands(l0,{}).filter(x=>!used.has(x.m.code)&&!(x.m.mnt&&x.m.mnt.stopped)), out=[];
+  const add=C.slice().sort((a,b)=>a.start-b.start).slice(0,6).map(c=>({c,t:pdTry(g,gg=>{ gg.parts.push({machine:c.m.code,qty:0,...(gg.parts[0]&&gg.parts[0].lots?{lots:{...gg.parts[0].lots}}:{})}); pdFin(gg); })})).filter(x=>x.t).sort((a,b)=>a.t.end-b.t.end)[0];
+  if(add&&add.t.gain>=0.5) out.push({k:"add",m:add.c.m.code,t:add.t,lab:`زوّد ${pdMN(add.c.m.code)}${add.c.f===3?" (عليها كارت ✓)":" (محتاجة كارت)"}`});
+  const nc=g.parts.map((p,i)=>({p,i,m:pdMach(p.machine)})).filter(x=>x.m&&pdFit(x.m,l0)!==3); const ready=C.filter(x=>x.f===3).sort((a,b)=>a.start-b.start);
+  if(nc.length&&ready.length){ const sw=nc.slice(0,ready.length).map((x,j)=>[x.p.machine,ready[j].m.code]); const t=pdTry(g,gg=>{ sw.forEach(([a,b])=>{ const pp=gg.parts.find(p=>p.machine===a); if(pp) pp.machine=b; }); pdFin(gg); });
+    if(t&&t.gain>=0.5) out.push({k:"swap",sw,t,lab:`بدّل ${sw.map(([a,b])=>`${pdMN(a)} بـ ${pdMN(b)}`).join("، ")} (عليها كارت جاهز)`}); }
+  const tf=pdTry(g,gg=>{ pdFin(gg); }); if(tf&&tf.gain>=0.5) out.push({k:"fin",t:tf,lab:"وزّع بحيث الماكينات تخلص مع بعض"});
+  return out.sort((a,b)=>a.t.end-b.t.end).slice(0,3); }
+function pdAltsHTML(g,s,dueOff){ const A=pdAlts(g); S.pd.alts=S.pd.alts||{}; S.pd.alts[g.key]=A; const best=A[0], cur=Math.ceil(s.end), lateBest=best&&dueOff!=null?Math.ceil(best.t.end)-dueOff:null;
+  const item=(a,i)=>{ const h=a.t.hit, nl=h.filter(x=>x.late); return `<div class="pp-ai"><div><b>${esc(a.lab)}</b><small>يخلص <b>${extD(pdAdd(a.t.end))}</b> · <span class="gain">أسرع ${fmt(Math.round(a.t.gain*10)/10)} يوم</span>${dueOff!=null?(Math.ceil(a.t.end)<=dueOff?" · في الميعاد":` · لسه متأخر ${fmt(Math.ceil(a.t.end)-dueOff)} يوم`):""}</small>
+     <small>${h.length?`<span class="hit">لو طبّقته: ${fmt(h.length)} أمر تاني هيتأخر لحد ${fmt(Math.round(Math.max(...h.map(x=>x.days))*10)/10)} يوم${nl.length?`، ومنهم ${fmt(nl.length)} هيعدّي ميعاد العميل (${esc(nl.map(x=>pdG(x.x).L.map(y=>y.l.so).join("+")).join("، "))})`:""}</span>`:"مش هيأخّر أي أمر تاني"}</small></div><button class="btn sm primary" data-a="alt" data-i="${i}">طبّق</button></div>`; };
+  return `<div class="pp-alt"><b>✦ بدائل جاهزة</b> <small class="sub">كل بديل محسوب من حمل الماكينات الحالي، ومعاه أثره على باقي الأوامر</small>
+    ${A.length?A.map(item).join(""):`<div class="sub" style="padding:6px 0">مفيش بديل يقرّب التاريخ بنص يوم أو أكتر من الماكينات المتاحة.</div>`}
+    ${dueOff!=null&&(lateBest==null?cur>dueOff:lateBest>0)?`<div class="sub" style="padding-top:6px;border-top:1px solid #F3E3C3">📞 الميعاد الواقعي للعميل: <b>${extD(pdAdd(best?best.t.end:s.end))}</b>. ابعت للمبيعات تتفق مع العميل.</div>`:""}</div>`; }
 function pdNeedCard(g,l0){ return (g.parts||[]).filter(p=>{ const m=pdMach(p.machine); return m&&pdFit(m,l0)!==3; }); }
 function pdProHead(g,s,R,l0){ pdProCss(); const today=pdAdd(0), dueOff=s.due?pdDiff(today,s.due):null, endD=pdAdd(s.end), lateD=dueOff!=null?Math.ceil(s.end)-dueOff:0;
   const nc=pdNeedCard(g,l0), firstFree=R.length?Math.min(...R.filter(r=>r&&!r.bad).map(r=>r.start)):null;
@@ -12078,15 +12100,16 @@ function pdProHead(g,s,R,l0){ pdProCss(); const today=pdAdd(0), dueOff=s.due?pdD
     ["","الإنتاج",g.parts.length?`${prodS} ← ${extD(endD)}`:"مفيش ماكينة"],["","الجودة","بعد كل توب"],["","مخزن الخام","استلام الأتواب"],...(dyed?[["","المصبغة",esc(l0.color)]]:[]),[lateD>0?"late":"","التسليم",s.due?`قبل ${extD(s.due)}`:"—"]];
   return `<div class="pp-k">${k.map(x=>`<div class="${x[2]}"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>
    <div class="pp-why ${wc}"><i class="ti ${wc==="g"?"ti-circle-check":wc==="y"?"ti-alert-triangle":"ti-alert-circle"}"></i><div><b>${wc==="g"?"الوضع":"ليه؟"}</b> ${why}</div></div>
+   ${(lateD>0||nc.length)&&g.parts.length?pdAltsHTML(g,s,dueOff):""}
    <div class="pd-sub" style="border:0;padding:0;margin:12px 0 4px">دورة الأوردر</div><div class="pp-cyc">${C.map(x=>`<div class="${x[0]}"><b>${x[1]}</b>${esc(x[2])}</div>`).join("")}</div>`; }
 function pdTimeline(g,s,R,l0,pal){ const today=pdAdd(0), dueOff=s.due?pdDiff(today,s.due):null;
   const ends=R.filter(r=>r&&!r.bad).map(r=>r.end); const span=Math.max(3,Math.ceil(Math.max(...ends,dueOff||0,1))+1), x=d=>Math.max(0,Math.min(100,100*d/span));
   const rows=g.parts.map((p,i)=>{ const r=R[i]; if(!r||r.bad) return `<div class="pp-row"><b>${esc(pdMN(p.machine))}</b><div class="pp-trk"><span style="inset-inline-start:0;width:100%;background:#FCEBEB;color:#791F1F">مش محسوبة</span></div></div>`;
     const m=pdMach(p.machine), card=m&&pdFit(m,l0)!==3;
-    return `<div class="pp-row"><b>${esc(pdMN(p.machine))}${card?` <small style="color:#854F0B">· محتاج كارت</small>`:""}</b><div class="pp-trk">${r.start>0.05?`<span class="busy" style="inset-inline-start:0;width:${x(r.start)}%">شغل قبله</span>`:""}<span style="inset-inline-start:${x(r.start)}%;width:${Math.max(2,x(r.end)-x(r.start))}%;background:${pal[i%pal.length]}">${fmt(p.qty)} كجم · ${fmt(Math.ceil(r.days))} يوم</span>${dueOff!=null&&dueOff>=0?`<i class="pp-due" style="inset-inline-start:${x(dueOff)}%"></i>`:""}</div></div>`; }).join("");
+    return `<div class="pp-row"><b>${esc(pdMN(p.machine))}${card?` <small style="color:#854F0B">· محتاج كارت</small>`:""}</b><div class="pp-trk">${(r.ls??r.start)>0.05?`<span class="busy" style="inset-inline-start:0;width:${x(r.ls??r.start)}%">شغل قبله</span>`:""}${r.cd?`<span class="cardx" style="inset-inline-start:0;width:${x(r.cd)}%"></span>`:""}<span style="inset-inline-start:${x(r.start)}%;width:${Math.max(2,x(r.end)-x(r.start))}%;background:${pal[i%pal.length]}">${fmt(p.qty)} كجم · ${fmt(Math.ceil(r.days))} يوم</span>${dueOff!=null&&dueOff>=0?`<i class="pp-due" style="inset-inline-start:${x(dueOff)}%"></i>`:""}</div></div>`; }).join("");
   const ticks=[0,0.25,0.5,0.75,1].map(f=>extD(pdAdd(Math.round(span*f))));
   return `<div class="pd-sub" style="border:0;padding:0;margin:12px 0 4px">الماكينات على الأيام</div><div class="pp-tl"><div class="pp-ax">${ticks.map(t=>`<span>${t}</span>`).join("")}</div>${rows}
-   <div class="pp-lg"><span><i style="background:#D3D1C7"></i>شغل قبله على الماكينة</span><span><i style="background:${pal[0]}"></i>جزء الأمر ده</span>${dueOff!=null?(dueOff>=0?`<span><i style="background:#E24B4A;width:3px"></i>ميعاد العميل</span>`:`<span style="color:#A32D2D">ميعاد العميل عدّى من ${fmt(-dueOff)} يوم</span>`):""}</div></div>`; }
+   <div class="pp-lg"><span><i style="background:#D3D1C7"></i>شغل قبله على الماكينة</span><span><i style="background:${pal[0]}"></i>جزء الأمر ده</span>${g.parts.some((p,i)=>R[i]&&R[i].cd)?`<span><i style="background:#EF9F27"></i>كارت المكتب الفني (${pdCardTxt()})</span>`:""}${dueOff!=null?(dueOff>=0?`<span><i style="background:#E24B4A;width:3px"></i>ميعاد العميل</span>`:`<span style="color:#A32D2D">ميعاد العميل عدّى من ${fmt(-dueOff)} يوم</span>`):""}</div></div>`; }
 function pdHelpHTML(){ const st=S.pd, h=PD_HELP[st.help]; if(!h) return ""; return `<div class="pd-help" role="note"><b>؟ ${esc(h[0])}</b><p>${esc(h[1])}</p><div class="pd-row"><button class="btn xs" data-a="tour">ابدأ الجولة التعريفية</button><button class="btn xs" data-a="hclose">تمام، اقفل</button></div></div>`; }
 const PD_TOUR=[[".pd-hero2","ده مكتبك: هنا ملخص الطلبيات والغزل، وحالة المسودة. «خطط معايا» بيعمل اقتراح جديد لكل الطلبيات."],
  [".pd-tiles","الفروع الخمسة: الطلبيات، والماكينات، والغزل، والراجع من الإنتاج، واللي اتبعت. دوس على أي فرع يفتح هنا من غير ما تخرج من الصفحة."],
@@ -12223,6 +12246,9 @@ function pdGrp(el){ const s=el.closest("[data-gk]"); return s&&S.pd.groups.find(
 async function pdClick(e){ const b=e.target.closest("[data-a],[data-pt]"); if(!b||b.tagName==="SELECT"||b.tagName==="INPUT"&&b.type!=="checkbox") return; const st=S.pd, a=b.dataset.a;
   if(b.dataset.pt){ st.tab=b.dataset.pt; return pdPaint(); }
   const g=pdGrp(b);
+  if(a==="alt"&&g){ const A=(st.alts||{})[g.key]||[], x=A[+b.dataset.i]; if(!x) return; pdUndoPush(g);
+    if(x.k==="add") g.parts.push({machine:x.m,qty:0,...(g.parts[0]&&g.parts[0].lots?{lots:{...g.parts[0].lots}}:{})}); else if(x.k==="swap") x.sw.forEach(([m1,m2])=>{ const pp=g.parts.find(p=>p.machine===m1); if(pp) pp.machine=m2; });
+    pdFin(g); g.err=null; pdTouch(); toast("البديل اتطبّق · تقدر ترجع بزرار «رجوع» في التوزيع"); return pdPaint(); }
   if(a==="auto"){ st.groups=pdGroupsFrom(st.D.lines||[]); pdAutoAll(st.groups); st.sel={}; pdTouch(); toast("البرنامج عمل خطة جديدة لكل الطلبيات"); return pdPaint(); }
   if(a==="reset"){ try{ localStorage.removeItem(pdStore()); }catch(x){} try{ await rpc("fx_pdesk_draft",{p_data:null}); }catch(x){} st.dirty=false; st.savedAt=null; st.groups=pdGroupsFrom(st.D.lines||[]); pdAutoAll(st.groups); st.sel={}; toast("اتمسحت المسودة ورجعنا للاقتراح"); return pdPaint(); }
   if(a==="sel"){ st.sel[g.key]=b.checked; return pdPaint(); }
