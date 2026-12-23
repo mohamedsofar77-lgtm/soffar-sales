@@ -1373,7 +1373,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223132521";
+const APP_VERSION = "20261223132946";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -11699,7 +11699,41 @@ async function srDraw(loud){ if(S.tab==="plyarn") return plDraw(loud); const box
 function srTbl(L,cols,cls,empty){ return `<div class="tablewrap"><table class="tr-t ${cls||""}"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr class="${r._cls||""}" ${r._attr||""}>${cols.map(c=>`<td class="${typeof c[2]==="function"?c[2](r):(c[2]||"")}">${c[1](r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}"><div class="sub">${empty||"مفيش حركة في المدة دي"}</div></td></tr>`}</tbody></table></div>`; }
 function srBar(id,html){ return `<div class="row wrapbtns sr-bar" id="${id}">${html}</div>`; }
 /* ---- كارت حركة الغزل ---- */
-async function srYarn(box,st){ const K="sr_"+st; S[K]=S[K]||{from:srMonth(),to:srToday()}; const P=S[K];
+/* المحاكاة: كارت الغزل · الصنف من غير اللون، واللون خانة لوحده (الكل أو لون معيّن) */
+async function srYarn2(box,st){ const K="sr2_"+st; S[K]=S[K]||{from:srMonth(),to:srToday(),color:""}; const P=S[K];
+  const items=await rpc("fx_rep_yarn_items",{p_store:st}); S["sr_"+st+"_items"]=items;
+  if(!items.length){ box.innerHTML=`<div class="state"><strong>مفيش أصناف في ${st==="yarn_dyed"?"مخزن الغزل المصبوغ":"مخزن الغزل الخام"} لسه.</strong>${st==="yarn_dyed"?"<div class='sub'>الأصناف هتظهر هنا أول ما رصيد الغزل المصبوغ يترفع.</div>":""}</div>`; return; }
+  const BM={}; items.forEach(i=>{ const k=i.base||i.code; const b=BM[k]=BM[k]||{base:k,name:i.bname||i.name,qty:0,cols:[]}; b.qty+=+i.qty||0; b.cols.push(i); });
+  const B=Object.values(BM).sort((a,b)=>a.base.localeCompare(b.base));
+  if(!P.base||!BM[P.base]) P.base=(B.find(b=>b.qty>0)||B[0]).base;
+  const b=BM[P.base]; if(P.color&&!b.cols.some(c=>c.code===P.color)) P.color="";
+  const sel=P.color?b.cols.filter(c=>c.code===P.color):b.cols; const lots=[...new Set(sel.flatMap(c=>c.lots||[]))].sort();
+  if(P.lot&&!lots.includes(P.lot)) P.lot="";
+  const d=await rpc("fx_rep_yarn_card",{p_store:st,p_item:P.color||P.base,p_lot:P.lot||null,p_from:P.from||null,p_to:P.to||null});
+  const rows=d.rows||[], all=!P.color&&b.cols.length>1, cn=P.color?(b.cols.find(c=>c.code===P.color)||{}).cname:"";
+  box.innerHTML=srBar("srf",`<label class="sr-grow"><small>الصنف</small><input list="srdl" id="sri" value="${esc(b.base+" — "+b.name)}" placeholder="اكتب النمرة أو الكود أو اسم الصنف"><datalist id="srdl">${B.map(x=>`<option value="${esc(x.base+" — "+x.name)}">${fmt(x.qty)} كجم${x.cols.length>1?` · ${x.cols.length} لون`:""}</option>`).join("")}</datalist></label>
+     <label><small>اللون</small><select id="src"><option value="">الكل (${fmt(b.cols.length)} ${b.cols.length===1?"لون":"ألوان"})</option>${b.cols.map(c=>`<option value="${esc(c.code)}" ${P.color===c.code?"selected":""}>${esc(c.cname||c.color||c.code)} · ${fmt(c.qty)} كجم</option>`).join("")}</select></label>
+     <label><small>اللوط</small><select id="srl"><option value="">كل اللوطات</option>${lots.map(l=>`<option ${P.lot===l?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+     <label><small>من</small><input type="date" id="srd1" value="${P.from||""}"></label><label><small>لحد</small><input type="date" id="srd2" value="${P.to||""}"></label>
+     <button class="btn sm" id="srall">من الأول</button><button class="btn sm" id="srx">⬇️ إكسل</button>`)+`
+   <h3 class="tr-sh">${esc(b.name)} · ${P.color?esc(cn||""):all?"كل الألوان":esc((b.cols[0]||{}).cname||"")} <small class="num">${esc(P.color||b.base)}</small>${P.lot?` · لوط <b>${esc(P.lot)}</b>`:""} <small>· اتحدث ${srTime()}</small></h3>
+   ${all&&(d.by_color||[]).length?`<div class="chips" style="margin:4px 0 8px">${d.by_color.map(c=>`<button type="button" class="chip s" data-col="${esc(c.item)}">${esc(c.color||"")} · <b class="num">${fmt(c.qty)}</b> كجم</button>`).join("")}</div>`:""}
+   <div class="tr-k"><div><small>رصيد أول المدة</small><b class="num">${srKg(d.opening)}</b><small>كجم</small></div><div><small>وارد</small><b class="num">${srKg(d.tin)}</b><small>كجم</small></div><div><small>منصرف</small><b class="num">${srKg(d.tout)}</b><small>كجم</small></div><div><small>رصيد آخر المدة</small><b class="num">${srKg(d.closing)}</b><small>كجم</small></div>
+     <div><small>محجوز لأوامر شغل (دلوقتي)</small><b class="num">${srKg(d.now&&d.now.res)}</b><small>كجم</small></div><div><small>محجوز للعملاء (دلوقتي)</small><b class="num">${srKg(d.now&&d.now.cust)}</b><small>كجم${d.now&&d.now.cust_list&&d.now.cust_list.length?` · ${d.now.cust_list.length} عميل`:""}</small></div><div class="${(d.now&&+d.now.qty-+d.now.res-+(d.now.cust||0)<0)?"w":""}"><small>المتاح (دلوقتي)</small><b class="num">${srKg(d.now?+d.now.qty-+d.now.res-+(d.now.cust||0):0)}</b><small>كجم</small></div></div>
+    ${d.now&&d.now.cust_list&&d.now.cust_list.length?`<details class="tr-cust"><summary class="sub">الغزل المحجوز للعملاء (${d.now.cust_list.length})</summary><div class="tbl"><table><thead><tr><th>العميل</th><th>أمر البيع</th><th>اللوط</th><th>الباقي محجوز</th></tr></thead><tbody>${d.now.cust_list.map(x=>`<tr><td>${esc(x.cust||"")}</td><td class="num">${esc(x.so||"—")}</td><td class="num">${esc(x.lot||"")}</td><td class="num">${srKg(x.kg)}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+   ${d.n>rows.length?`<div class="msg">الحركات كتير (${d.n}) — ظاهر آخر ${rows.length} حركة. ضيّق المدة.</div>`:""}
+   ${srTbl(rows,[["التاريخ",r=>`<span class="num">${esc(r.d)}</span>`],["المستند",r=>esc(r.doc||"")],["الحركة",r=>esc(SR_KIND[r.kind]||r.kind||"")],...(all?[["اللون",r=>esc(r.color||"")]]:[]),["اللوط",r=>esc(r.lot||"")],["من ← لـ",r=>`${esc(srLoc(r.from))} ← ${esc(srLoc(r.to))}`],["وارد",r=>srKg(r.in),"num"],["منصرف",r=>srKg(r.out),"num"],["الرصيد",r=>srKg(r.bal),r=>"num"+(+r.bal<0?" neg":"")],["ملاحظة",r=>esc(r.note||""),"tr-n"]])}`;
+  const pick=()=>{ const q=$("#sri").value.trim(), c=q.split(" — ")[0]; const f=BM[c]||B.find(x=>(x.base+" "+x.name).includes(q)); if(f&&f.base!==P.base){ P.base=f.base; P.color=""; P.lot=""; srDraw(true); } };
+  $("#sri").onchange=pick; $("#src").onchange=e=>{ P.color=e.target.value; P.lot=""; srDraw(true); }; $("#srl").onchange=e=>{ P.lot=e.target.value; srDraw(true); };
+  box.querySelectorAll("[data-col]").forEach(x=>x.onclick=()=>{ P.color=x.dataset.col; P.lot=""; srDraw(true); });
+  $("#srd1").onchange=$("#srd2").onchange=()=>{ P.from=$("#srd1").value; P.to=$("#srd2").value; srDraw(true); };
+  $("#srall").onclick=()=>{ P.from=""; P.to=srToday(); srDraw(true); };
+  $("#srx").onclick=()=>srXlsx(`كارت_حركة_${st==="yarn_dyed"?"غزل_ألوان":"غزل_خام"}_${(P.color||P.base).replace(/\//g,"-")}`,[["كارت الحركة",[
+      ["كارت حركة صنف — "+(st==="yarn_dyed"?"مخزن الغزل المصبوغ":"مخزن الغزل الخام")],["الصنف",b.base,b.name],["اللون",P.color?cn||P.color:"كل الألوان"],["اللوط",P.lot||"كل اللوطات"],["من",P.from||"البداية","لحد",P.to||srToday()],
+      ["رصيد أول المدة",+d.opening||0,"وارد",+d.tin||0,"منصرف",+d.tout||0,"رصيد آخر المدة",+d.closing||0],[],
+      ["التاريخ","المستند","الحركة","اللون","اللوط","من","إلى","وارد","منصرف","الرصيد","ملاحظة"],
+      ...rows.map(r=>[r.d,r.doc||"",SR_KIND[r.kind]||r.kind||"",r.color||"",r.lot||"",srLoc(r.from),srLoc(r.to),+r.in||0,+r.out||0,+r.bal||0,r.note||""])]]]); }
+async function srYarn(box,st){ if(SIM) return srYarn2(box,st); const K="sr_"+st; S[K]=S[K]||{from:srMonth(),to:srToday()}; const P=S[K];
   const items=await rpc("fx_rep_yarn_items",{p_store:st}); S[K+"_items"]=items;
   if(!items.length){ box.innerHTML=`<div class="state"><strong>مفيش أصناف في ${st==="yarn_dyed"?"مخزن الغزل المصبوغ":"مخزن الغزل الخام"} لسه.</strong>${st==="yarn_dyed"?"<div class='sub'>الأصناف هتظهر هنا أول ما رصيد الغزل المصبوغ يترفع.</div>":""}</div>`; return; }
   if(!P.item||!items.some(i=>i.code===P.item)) P.item=(items.find(i=>+i.qty>0)||items[0]).code;
@@ -11843,13 +11877,13 @@ function pdAutoParts(g,vload){ const {l0,total,due}=pdG(g); if(!l0||!(total>0)) 
   if(!parts.length) parts=[{machine:C[0].m.code,qty:total}]; pdRound(parts,total); parts=parts.filter(p=>p.qty>0); if(parts.length) pdRound(parts,total); return parts; }
 function pdPickLot(lots,need,used){ const L=(lots||[]).map(x=>({...x,free:x.avail-(used[x.id]||0)})).filter(x=>x.free>0.5); return L.filter(x=>x.free>=need).sort((a,b)=>a.free-b.free)[0]||null; }
 function pdNeed(y,total){ return (+total||0)*(+y.pct||0)/100*(1+(+y.waste||0)/100); }
-function pdAutoLots(g,used){ if(SIM) return pdAutoLots2(g,used); const {l0,total}=pdG(g), D=S.pd.D, lots={}; (l0&&l0.yarns||[]).forEach(y=>{ const need=pdNeed(y,total), p=pdPickLot(((D.yarn||{})[y.item]||{}).lots,need,used); if(p){ lots[y.sy]=p.id; used[p.id]=(used[p.id]||0)+need; } }); return lots; }
+function pdAutoLots(g,used){ return pdAutoLots2(g,used); const {l0,total}=pdG(g), D=S.pd.D, lots={}; (l0&&l0.yarns||[]).forEach(y=>{ const need=pdNeed(y,total), p=pdPickLot(((D.yarn||{})[y.item]||{}).lots,need,used); if(p){ lots[y.sy]=p.id; used[p.id]=(used[p.id]||0)+need; } }); return lots; }
 function pdByDue(a,b){ return (pdG(a).due||"9999").localeCompare(pdG(b).due||"9999"); }
 function pdAutoAll(groups,only){ const vload={}, used={};
-  groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ if(!only||only.includes(g.key)){ g.parts=pdAutoParts(g,vload); g.lots=pdAutoLots(g,used); } else if(SIM){ pdUsedAdd(g,used); } else { Object.entries(g.lots||{}).forEach(([sy,lot])=>{ const y=((pdG(g).l0||{}).yarns||[]).find(z=>String(z.sy)===String(sy)); if(y) used[lot]=(used[lot]||0)+pdNeed(y,pdG(g).total); }); }
+  groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ if(!only||only.includes(g.key)){ g.parts=pdAutoParts(g,vload); g.lots=pdAutoLots(g,used); } else if(true){ pdUsedAdd(g,used); } else { Object.entries(g.lots||{}).forEach(([sy,lot])=>{ const y=((pdG(g).l0||{}).yarns||[]).find(z=>String(z.sy)===String(sy)); if(y) used[lot]=(used[lot]||0)+pdNeed(y,pdG(g).total); }); }
     (g.parts||[]).forEach(p=>vload[p.machine]=(vload[p.machine]||0)+(+p.qty||0)); }); }
 function pdSched(groups){ const q={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ res[g.key]=(g.parts||[]).map(p=>{ const m=pdMach(p.machine); if(!m) return {start:0,end:0,days:0,bad:true}; const r=pdRate(m), s=q[p.machine]??((+m.load||0)/r), d=(+p.qty||0)/r; q[p.machine]=s+d; return {start:s,end:s+d,days:d}; }); }); return res; }
-function pdYarnCheck(groups){ if(SIM) return pdYarnCheck2(groups); const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const rows=(l0&&l0.yarns||[]).map(y=>{ const need=pdNeed(y,total), Y=(D.yarn||{})[y.item]||{}, lot=(g.lots||{})[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need; return {y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y}; }); res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
+function pdYarnCheck(groups){ return pdYarnCheck2(groups); const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const rows=(l0&&l0.yarns||[]).map(y=>{ const need=pdNeed(y,total), Y=(D.yarn||{})[y.item]||{}, lot=(g.lots||{})[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need; return {y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y}; }); res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
 function pdState(g,sch,yc){ const {l0,total,due}=pdG(g); const P=g.parts||[]; const sum=P.reduce((a,p)=>a+(+p.qty||0),0); const end=Math.max(0,...(sch[g.key]||[]).map(x=>x.end));
   const fitOk=P.length&&P.every(p=>{ const m=pdMach(p.machine); return m&&pdFit(m,l0)>=2; }); const late=due&&P.length&&pdAdd(end)>due;
   const issues=[]; if(!P.length) issues.push("مفيش ماكينة مناسبة"); else if(!fitOk) issues.push("ماكينة مش مناسبة للصنف"); if(P.some(p=>!(+p.qty>0))) issues.push("فيه ماكينة كميتها صفر"); if(Math.abs(sum-total)>0.5) issues.push(`توزيع الماكينات ${fmt(sum)} من ${fmt(total)} كجم`); if(!(yc[g.key]||{}).ok) issues.push("غزل ناقص أو لوط مش متختار");
@@ -11944,8 +11978,8 @@ function pdOrdersHTML(G,sch,yc,stt){ const st=S.pd, all=G.filter(g=>!g.off).sort
      <div class="pd-sub">١. الطلبيات والكمية ${pdHelpBtn("qty")}</div><div class="pd-ls">${pdG(g).L.map(x=>`<div class="pd-l"><b>${esc(x.l.so)}</b> · ${esc(x.l.cust||"")}${x.l.due?` · قبل ${extD(x.l.due)}`:""}<span class="pd-stp"><button type="button" data-a="qm" data-id="${x.id}" aria-label="قلل ٥٠٠">−</button><input type="number" min="1" max="${x.l.net}" step="1" value="${x.qty}" data-a="lq" data-id="${x.id}" aria-label="الكمية"><button type="button" data-a="qp" data-id="${x.id}" aria-label="زوّد ٥٠٠">+</button></span><small>من ${fmt(x.l.net)}</small>${g.lines.length>1?`<button class="btn xs" data-a="unl" data-id="${x.id}">افصلها</button>`:""}</div>`).join("")}</div>
      ${peers.length?`<div class="pd-row"><span class="pd-sub">نفس الصنف:</span>${peers.map(p=>{ const d=pdG(p).due, dd=d&&s.due?Math.abs(pdDiff(s.due,d)):0; return `<button class="btn xs" data-a="mrg" data-to="${p.key}">ادمج مع ${esc(pdG(p).L.map(x=>x.l.so).join("، "))}${dd>PD_WIN?` (فرق ${dd} يوم)`:""}</button>`; }).join("")}</div>`:""}
      <div class="pd-sub">٢. الماكينات ${pdHelpBtn("mach")}</div><div class="pd-mcs">${chips||`<div class="msg warn">مفيش ماكينة نوعها مناسب للصنف (${esc((l0.types||[]).join(" / ")||"نوع الماكينة مش متحدد على الخامة")})</div>`}${C.length>8?`<button type="button" class="btn xs" data-a="more">${showAll?"أقل":"كل الماكينات ("+C.length+")"}</button>`:""}</div>
-     <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${SIM&&g.parts.length>0?bar.replace(/^<div class="pd-bar"[^]*?<\/div>/,pdBar2(g,R,pal)):bar}
-     <div class="pd-sub">٣. الغزل واللوطات ${pdHelpBtn("yarn")}</div><div class="pd-yls">${SIM?pdYarnUI(g,Y,pal):yr}</div>
+     <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${g.parts.length>0?bar.replace(/^<div class="pd-bar"[^]*?<\/div>/,pdBar2(g,R,pal)):bar}
+     <div class="pd-sub">٣. الغزل واللوطات ${pdHelpBtn("yarn")}</div><div class="pd-yls">${pdYarnUI(g,Y,pal)}</div>
      ${g.err?`<div class="msg err">${esc(g.err)}</div>`:""}
      <div class="pd-row">${!(yc[g.key]||{}).ok?`<button class="btn xs" data-a="tobuy">🛒 اطلب شراء الناقص</button>`:""}<button class="btn xs" data-a="off">استبعد من الخطة دلوقتي</button></div></section>`; }).join("")||`<div class="state">مفيش أوامر بالفلتر ده</div>`;
   return `${flt}${cards}
@@ -11967,7 +12001,7 @@ function pdTour(i){ document.querySelectorAll(".pd-tour,.pd-tourhl").forEach(e=>
   b.querySelector('[data-t="n"]').onclick=()=>pdTour(i+1); b.querySelector('[data-t="x"]').onclick=()=>pdTour(null); }
 
 
-/* ===== المحاكاة: اختيار اللوطات لكل ماكينة ===== */
+/* ===== اختيار اللوطات لكل ماكينة ===== */
 function pdPL(g,p){ return (p&&p.lots)||g.lots||{}; }
 function pdUsedAdd(g,used){ const {l0}=pdG(g); const ys=(l0&&l0.yarns)||[]; (g.parts||[]).forEach(p=>ys.forEach(y=>{ const lot=pdPL(g,p)[y.sy]; if(lot) used[lot]=(used[lot]||0)+pdNeed(y,+p.qty||0); })); }
 function pdYarnCheck2(groups){ const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const ys=(l0&&l0.yarns)||[]; const P=(g.parts&&g.parts.length)?g.parts:[{machine:null,qty:total}];
@@ -11990,7 +12024,7 @@ function pdYarnUI(g,Y,pal){ const P=g.parts||[]; if(!Y.rows.length) return `<div
    Object.keys(by).map(pi=>{ const rr=by[pi], p=P[pi], ok=rr.every(r=>r.ok);
      return `<div class="pd-ym ${ok?"":"bad"}"><div class="pd-ymh"><span class="pd-dot" style="background:${pal[pi%pal.length]}"></span><b>${p?esc(pdMN(p.machine)):"كل الكمية"}</b> · <span class="num">${fmt(rr[0].pq)}</span> كجم <span class="${ok?"ok":"bad"}">${ok?"✓ الغزل مكفي":"ناقص غزل أو لوط مش متختار"}</span></div>${rr.map(r=>row(r,pi)).join("")}</div>`; }).join("")+
    (P.length>1?`<div class="pd-row">${same?`<span class="pd-c g">كل الماكينات على نفس اللوطات</span>`:`<button type="button" class="btn xs" data-a="lotsame">نفس لوطات ${esc(pdMN(P[0].machine))} لكل الماكينات</button>`}</div>`:""); }
-/* ===== المحاكاة: شريط توزيع الكمية الجديد (لمس + ماوس) ===== */
+/* ===== شريط توزيع الكمية (لمس + ماوس) ===== */
 function pdUndoPush(g){ const st=S.pd; st.undo=st.undo||{}; const u=st.undo[g.key]=st.undo[g.key]||[]; u.push(g.parts.map(p=>({m:p.machine,q:+p.qty||0}))); if(u.length>20) u.shift(); }
 function pdFin(g){ const t=pdG(g).total, P=g.parts; if(!P.length) return; const R=pdSched(S.pd.groups)[g.key]||[];
   const M=P.map((p,i)=>({r:pdRate(pdMach(p.machine)),s:(R[i]&&!R[i].bad)?R[i].start:0}));
@@ -12041,7 +12075,7 @@ function pdBar2Bind(box){ box.querySelectorAll(".pd-b2").forEach(bar=>{ const g=
   });
   segs.forEach(sg=>sg.onclick=()=>{ const inp=bar.closest(".pd-g")&&bar.closest(".pd-g").querySelector(`input[data-a="pq"][data-i="${sg.dataset.i}"]`); if(inp){ inp.focus(); inp.select&&inp.select(); } });
 }); }
-function pdBarBind(box){ if(SIM) pdBar2Bind(box); box.querySelectorAll(".pd-hd").forEach(h=>{ h.onpointerdown=e=>{ e.preventDefault(); const bar=h.closest(".pd-bar"), g=S.pd.groups.find(x=>x.key===bar.dataset.bar); if(!g) return; const i=+h.dataset.h, W=bar.getBoundingClientRect().width, T=pdG(g).total, x0=e.clientX, a0=+g.parts[i].qty, b0=+g.parts[i+1].qty, segs=bar.querySelectorAll(".pd-seg");
+function pdBarBind(box){ pdBar2Bind(box); box.querySelectorAll(".pd-hd").forEach(h=>{ h.onpointerdown=e=>{ e.preventDefault(); const bar=h.closest(".pd-bar"), g=S.pd.groups.find(x=>x.key===bar.dataset.bar); if(!g) return; const i=+h.dataset.h, W=bar.getBoundingClientRect().width, T=pdG(g).total, x0=e.clientX, a0=+g.parts[i].qty, b0=+g.parts[i+1].qty, segs=bar.querySelectorAll(".pd-seg");
     h.setPointerCapture(e.pointerId); const rtl=getComputedStyle(bar).direction==="rtl";
     const mv=ev=>{ let d=(ev.clientX-x0)/W*T; if(rtl) d=-d; d=Math.round(d/10)*10; d=Math.max(10-a0,Math.min(b0-10,d)); g.parts[i].qty=a0+d; g.parts[i+1].qty=b0-d;
       [i,i+1].forEach(k=>{ segs[k].style.flex=Math.max(g.parts[k].qty,1); segs[k].querySelector("em").textContent=fmt(g.parts[k].qty); }); };
@@ -12108,14 +12142,14 @@ async function pdClick(e){ const b=e.target.closest("[data-a],[data-pt]"); if(!b
   if(a==="pundo"){ const u=(st.undo||{})[g.key]; const sn=u&&u.pop(); if(sn&&sn.length){ g.parts=sn.map(x=>({...(g.parts.find(p=>p.machine===x.m)||{machine:x.m}),qty:x.q})); pdTouch(); } return pdPaint(); }
   if(a==="lotsame"){ const L0={...pdPL(g,g.parts[0])}; g.parts.forEach(p=>p.lots={...L0}); g.lots={...L0}; pdTouch(); return pdPaint(); }
   if(a==="lotauto"){ pdAutoAll(st.groups.map(x=>x),null); pdTouch(); return pdPaint(); }
-  if(a==="pauto"){ if(SIM) pdUndoPush(g); pdAutoAll(st.groups,[g.key]); pdTouch(); return pdPaint(); }
+  if(a==="pauto"){ pdUndoPush(g); pdAutoAll(st.groups,[g.key]); pdTouch(); return pdPaint(); }
   if(a==="off"){ g.off=true; delete st.sel[g.key]; pdTouch(); return pdPaint(); }
   if(a==="on"){ const x=st.groups.find(z=>z.key===b.dataset.k); x.off=false; pdAutoAll(st.groups,[x.key]); pdTouch(); return pdPaint(); }
   if(a==="goto"){ st.tab="orders"; st.focus=b.dataset.k; return pdPaint(); }
   if(a==="cfm"){ st.confirm=true; return pdPaint(); }
   if(a==="nocfm"){ st.confirm=false; return pdPaint(); }
   if(a==="go"){ const sch=pdSched(st.groups), yc=pdYarnCheck(st.groups); const L=st.groups.filter(x=>!x.off&&st.sel[x.key]&&pdState(x,sch,yc).ready);
-    const payload={groups:L.map(x=>({key:x.key,lines:x.lines.map(z=>({id:z.id,qty:+z.qty})),parts:x.parts.map(p=>({machine:p.machine,qty:+p.qty,lots:Object.entries((SIM&&p.lots)||x.lots||{}).filter(([,v])=>v).map(([sy,lot])=>({sy:+sy,lot:+lot}))}))}))};
+    const payload={groups:L.map(x=>({key:x.key,lines:x.lines.map(z=>({id:z.id,qty:+z.qty})),parts:x.parts.map(p=>({machine:p.machine,qty:+p.qty,lots:Object.entries(p.lots||x.lots||{}).filter(([,v])=>v).map(([sy,lot])=>({sy:+sy,lot:+lot}))}))}))};
     busyBtn(b,true); try{ const r=await rpc("fx_pdesk_commit",{p_data:payload}); const res=r.results||[]; const okK=new Set(res.filter(z=>z.ok).map(z=>z.key));
       st.groups=st.groups.filter(x=>!okK.has(x.key)); res.filter(z=>!z.ok).forEach(z=>{ const x=st.groups.find(y=>y.key===z.key); if(x) x.err=errText({message:z.err}); }); okK.forEach(k=>delete st.sel[k]); st.confirm=false; pdTouch(); await pdSave();
       toast(`اتبعت ${fmt(okK.size)} أمر للإنتاج${okK.size<L.length?` · ${fmt(L.length-okK.size)} فيهم مشكلة، شوف الكارت`:""}`,okK.size<L.length); viewPDesk(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } return; }
@@ -12134,7 +12168,7 @@ function pdChange(e){ const t=e.target, a=t.dataset.a, st=S.pd; if(!a) return;
   if(a==="lq"){ const x=g.lines.find(z=>z.id===+t.dataset.id), l=pdLine(x.id), o=pdG(g).total; x.qty=Math.max(1,Math.min(+t.value||0,l.net)); pdScale(g,o); }
   else if(a==="pm"){ g.parts[+t.dataset.i].machine=t.value; }
   else if(a==="pq"){ const i=+t.dataset.i,T=pdG(g).total,P=g.parts; if(P.length===1){ P[0].qty=T; } else { const v=Math.max(10,Math.min(T-10*(P.length-1),+t.value||0)); const O=P.filter((_,k)=>k!==i), os=O.reduce((q,p)=>q+(+p.qty||0),0)||1; P[i].qty=v; O.forEach(p=>p.qty=(+p.qty||0)*(T-v)/os); pdRound(O,T-v); } }
-  else if(a==="lot"){ if(SIM&&t.dataset.pi!=null){ const p=g.parts[+t.dataset.pi]; if(p){ p.lots={...pdPL(g,p),[t.dataset.sy]:t.value?+t.value:null}; if(+t.dataset.pi===0) g.lots={...p.lots}; } } else g.lots={...(g.lots||{}),[t.dataset.sy]:t.value?+t.value:null}; }
+  else if(a==="lot"){ if(t.dataset.pi!=null){ const p=g.parts[+t.dataset.pi]; if(p){ p.lots={...pdPL(g,p),[t.dataset.sy]:t.value?+t.value:null}; if(+t.dataset.pi===0) g.lots={...p.lots}; } } else g.lots={...(g.lots||{}),[t.dataset.sy]:t.value?+t.value:null}; }
   else return;
   g.err=null; pdTouch(); pdPaint(); }
 
