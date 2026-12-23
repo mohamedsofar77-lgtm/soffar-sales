@@ -1357,7 +1357,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223112253";
+const APP_VERSION = "20261223112531";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -11103,6 +11103,7 @@ const APP_GROUPS=[["الملاك",[["management","الملاك"],["followup","ا
  ["التخطيط والمتابعة",[["planning","تخطيط الخام"],["dyeing","تخطيط المجهز"],["ext_planning","التشغيل الخارجي"]]],["المصنع",[["factory_manager","مدير المصنع"]]],["الإنتاج",[["production","مسؤول التشغيل"],["shift_head","رئيس وردية"]]],
  ["المكتب الفني",[["tech_office","المكتب الفني"]]],["الجودة",[["quality","الجودة"]]],["الصيانة",[["maintenance","الصيانة"],["maintenance_head","رئيس الصيانة"]]],["المخازن",[["warehouse","المخازن"],["waste_store","مخزن الفضلات"]]],
  ["المشتريات",[["purchasing","رئيس المشتريات"],["import_desk","الاستيراد وشراء الغزل"],["ybuy_head","رئيس شراء الغزل"]]],["الشئون الإدارية والموارد البشرية",[["hr","الموارد البشرية"]]]];
+if(SIM) APP_GROUPS.push(["المراجعة",[["audit","المراجعة"],["stock_control","مراقبة المخزون"]]]); /* المحاكاة: قسم المراجعة */
 function appDeptOpts(sel,ok){ return APP_GROUPS.map(([g,L])=>{ const o=L.filter(([c])=>ok(c)); return o.length?`<optgroup label="${esc(g)}">${o.map(([c,l])=>`<option value="${c}" ${c===sel?"selected":""}>${esc(l)}</option>`).join("")}</optgroup>`:""; }).join(""); }
 function appDeptName(c){ for(const [g,L] of APP_GROUPS){ const x=L.find(y=>y[0]===c); if(x) return x[1]===g?g:`${g} · ${x[1]}`; } return c; }
 /* ===== الموارد البشرية: طلبات الموظفين وحسابات تطبيق العامل ===== */
