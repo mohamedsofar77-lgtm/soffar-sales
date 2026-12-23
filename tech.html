@@ -1162,15 +1162,16 @@ input.wauto{background:var(--chip,rgba(0,0,0,.04));font-weight:700;cursor:defaul
 .ntfst span.on{background:#EAF3DE;color:#27500A;border-color:#97C459}.ntfst span.w{background:#FAEEDA;color:#633806;border-color:#EF9F27}
 .ntflv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ntflv button{background:var(--nc);color:#fff;border:2px solid transparent;border-radius:10px;padding:8px;text-align:start;font:inherit;cursor:pointer;opacity:.82}
 .ntflv button b{display:block;font-size:.95rem}.ntflv button small{font-size:.74rem;opacity:.92}.ntflv button[aria-pressed="true"]{opacity:1;border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
-/* المحاكاة: الجرس ظاهر دايمًا، وزرار «حدّث النسخة» في سطر لوحده على الموبايل */
-body.sim .hero .appbar .row .bell{flex:0 0 auto}
+/* الجرس ظاهر دايمًا، وزرار «حدّث النسخة» في سطر لوحده على الموبايل */
+html body .hero .appbar .row .bell{flex:0 0 auto}
 @media (max-width:700px){
- body.sim.simui .hero .appbar{flex-wrap:nowrap;align-items:flex-start}
- body.sim.simui .hero .appbar .row{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;min-width:0;row-gap:6px}
- body.sim .hero .appbar .row .bell{order:-1}
- body.sim .hero .appbar .row>*{flex-shrink:0}
- body.sim .hero .appbar .row .updchip{order:99;flex:1 1 100%;text-align:center;margin-top:2px}
+ html body.simui.simui .hero .appbar{flex-wrap:nowrap;align-items:flex-start}
+ html body.simui.simui .hero .appbar .row{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;min-width:0;row-gap:6px}
+ html body.simui.simui .hero .appbar .row .bell{order:-1}
+ html body.simui.simui .hero .appbar .row>*{flex-shrink:0}
+ html body.simui.simui .hero .appbar .row .updchip{order:99;flex:1 1 100%;text-align:center;margin-top:2px}
 }
+#ntffab .hx{position:absolute;top:-8px;inset-inline-end:-8px;width:24px;height:24px;border-radius:50%;background:#2c2f36;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;border:2px solid #fff}#ntffab .hx:hover{background:#A32D2D}
 #ntffab.drag{cursor:grabbing;animation:none;transform:scale(1.08);transition:none}#ntffab.moved .lb{white-space:nowrap}
 #ntffab.idle{background:#8a9099;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:none;opacity:.92}
 #ntffab.idle .bi{font-size:28px;filter:grayscale(1)}
@@ -1386,7 +1387,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223150404";
+const APP_VERSION = "20261223150831";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -15084,15 +15085,18 @@ async function drawNtfTab(box){
   box.innerHTML=`<div class="state">بيحمّل…</div>`; let L; try{ L=await rpc("fx_notif_sent"); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   box.innerHTML=(L||[]).length?L.map(n=>{ const C=NP[n.prio]||NP.msg; return `<div class="ntfi" style="--nc:${C.c}"><div class="grow"><b>${C.ic} ${esc(n.title)} ← ${esc(n.dept_name||"")}</b>${n.body?`<span>${esc(n.body)}</span>`:""}${ntfStates(n)}</div></div>`; }).join(""):`<div class="state"><strong>مبعتش حاجة الأسبوع ده</strong><span>اللي بتبعته لأقسام تانية هيظهر هنا بحالته: وصل، اتقرا، استلمه مين، اتنفذ.</span></div>`; }
 
-/* المحاكاة: الجرس العائم بيتسحب بالماوس أو بالصباع لأي مكان، ومكانه بيتحفظ */
+/* الجرس العائم بيتسحب بالماوس أو بالصباع لأي مكان، ومكانه بيتحفظ، وممكن يتخفى لحد تنبيه جديد */
+const ntfHideX=()=>`<span class="hx" role="button" tabindex="0" aria-label="اخفي الجرس لحد ما ييجي تنبيه جديد" title="اخفي الجرس لحد ما ييجي تنبيه جديد">✕</span>`;
+function ntfHide(f){ const mx=(NTF.pend||[]).reduce((a,n)=>Math.max(a,+n.id||0),0); try{ localStorage.setItem("ntffab_hide",JSON.stringify({at:mx})); }catch(e){} f.hidden=true; toast("الجرس اتخفى · هيظهر تاني أول ما ييجي تنبيه جديد، والتنبيهات موجودة في الجرس اللي فوق"); }
+
 function ntfPosApply(f){ let p=null; try{ p=JSON.parse(localStorage.getItem("ntffab_pos")||"null"); }catch(e){} if(!p) return;
   const w=f.offsetWidth||70, h=f.offsetHeight||70, x=Math.max(6,Math.min(innerWidth-w-6,p.x*innerWidth)), y=Math.max(6,Math.min(innerHeight-h-6,p.y*innerHeight));
   f.style.left=x+"px"; f.style.top=y+"px"; f.style.right="auto"; f.style.bottom="auto"; f.classList.add("moved"); }
 function ntfDrag(f){ if(f._drag) return; f._drag=1; f.style.touchAction="none"; f.title=f.title||"اسحبه لأي مكان";
   setTimeout(()=>ntfPosApply(f),0); addEventListener("resize",()=>ntfPosApply(f));
   const oc=f.onclick; let moved=false;
-  f.onclick=e=>{ if(moved){ e.preventDefault(); e.stopPropagation(); moved=false; return; } oc&&oc(e); };
-  f.addEventListener("pointerdown",e=>{ if(e.button>0) return; const r=f.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top, x0=e.clientX, y0=e.clientY; let on=false, raf=0, lx=0, ly=0;
+  f.onclick=e=>{ if(e.target.closest(".hx")){ e.preventDefault(); e.stopPropagation(); return ntfHide(f); } if(moved){ e.preventDefault(); e.stopPropagation(); moved=false; return; } oc&&oc(e); };
+  f.addEventListener("pointerdown",e=>{ if(e.button>0||e.target.closest(".hx")) return; const r=f.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top, x0=e.clientX, y0=e.clientY; let on=false, raf=0, lx=0, ly=0;
     try{ f.setPointerCapture(e.pointerId); }catch(x){} moved=false;
     const mv=ev=>{ if(!on&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6) return; if(!on){ on=true; moved=true; f.classList.add("drag"); }
       lx=Math.max(6,Math.min(innerWidth-r.width-6,ev.clientX-dx)); ly=Math.max(6,Math.min(innerHeight-r.height-6,ev.clientY-dy));
@@ -15100,14 +15104,18 @@ function ntfDrag(f){ if(f._drag) return; f._drag=1; f.style.touchAction="none"; 
     const up=()=>{ f.removeEventListener("pointermove",mv); f.removeEventListener("pointerup",up); f.removeEventListener("pointercancel",up); f.classList.remove("drag");
       if(on){ f._dragEnd=Date.now(); try{ localStorage.setItem("ntffab_pos",JSON.stringify({x:lx/innerWidth,y:ly/innerHeight})); }catch(x){} } };
     f.addEventListener("pointermove",mv); f.addEventListener("pointerup",up); f.addEventListener("pointercancel",up); });
-  f.addEventListener("dblclick",e=>{ e.preventDefault(); if(Date.now()-(f._dragEnd||0)<1500) return; try{ localStorage.removeItem("ntffab_pos"); }catch(x){} ["left","top","right","bottom"].forEach(k=>f.style[k]=""); f.classList.remove("moved"); toast("الجرس رجع مكانه الأصلي"); }); }
-function ntfFab(){ let f=document.getElementById("ntffab"); const P=NTF.pend; if(!S.me||(!P.length&&!SIM)){ if(f) f.hidden=true; return; }
-  if(!P.length){ if(!f){ f=document.createElement("button"); f.id="ntffab"; f.type="button"; f.onclick=()=>ntfSheet(); document.body.appendChild(f); if(SIM) ntfDrag(f); } f.hidden=false; f.classList.remove("urg"); f.classList.add("idle"); f.style.removeProperty("--nc"); f.setAttribute("aria-label","صندوق التنبيهات · مفيش تنبيهات مستنياك"); f.title="مفيش تنبيهات مستنياك"; f.innerHTML=`<span class="bi">🔔</span>`; return; }
+  f.addEventListener("keydown",e=>{ if(e.target.closest&&e.target.closest(".hx")&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); e.stopPropagation(); ntfHide(f); } });
+  f.addEventListener("dblclick",e=>{ e.preventDefault(); if(e.target.closest(".hx")) return; if(Date.now()-(f._dragEnd||0)<1500) return; try{ localStorage.removeItem("ntffab_pos"); }catch(x){} ["left","top","right","bottom"].forEach(k=>f.style[k]=""); f.classList.remove("moved"); toast("الجرس رجع مكانه الأصلي"); }); }
+function ntfFab(){ let f=document.getElementById("ntffab"); const P=NTF.pend; if(!S.me){ if(f) f.hidden=true; return; }
+  const mx=P.reduce((a,n)=>Math.max(a,+n.id||0),0); let hd=null; try{ hd=JSON.parse(localStorage.getItem("ntffab_hide")||"null"); }catch(e){}
+  if(hd&&mx>(+hd.at||0)){ hd=null; try{ localStorage.removeItem("ntffab_hide"); }catch(e){} }
+  if(hd){ if(f) f.hidden=true; return; }
+  if(!P.length){ if(!f){ f=document.createElement("button"); f.id="ntffab"; f.type="button"; f.onclick=()=>ntfSheet(); document.body.appendChild(f); ntfDrag(f); } f.hidden=false; f.classList.remove("urg"); f.classList.add("idle"); f.style.removeProperty("--nc"); f.setAttribute("aria-label","صندوق التنبيهات · مفيش تنبيهات مستنياك"); f.title="مفيش تنبيهات مستنياك"; f.innerHTML=`<span class="bi">🔔</span>${ntfHideX()}`; return; }
   if(f){ f.classList.remove("idle"); f.title=""; f.setAttribute("aria-label","صندوق التنبيهات"); }
-  if(!f){ f=document.createElement("button"); f.id="ntffab"; f.type="button"; f.setAttribute("aria-label","صندوق التنبيهات"); f.onclick=()=>ntfSheet(); document.body.appendChild(f); if(SIM) ntfDrag(f); }
+  if(!f){ f=document.createElement("button"); f.id="ntffab"; f.type="button"; f.setAttribute("aria-label","صندوق التنبيهات"); f.onclick=()=>ntfSheet(); document.body.appendChild(f); ntfDrag(f); }
   const u=P.filter(n=>n.prio==="urgent").length, a=P.length-u, top=u?"urgent":"action";
   f.hidden=false; f.style.setProperty("--nc",NP[top].c); f.classList.toggle("urg",u>0);
-  f.innerHTML=`<span class="bi">🔔</span><span class="n">${P.length>99?"99+":P.length}</span><span class="lb">${[u?`${u} عاجل`:"",a?`${a} إجراء`:""].filter(Boolean).join(" · ")}</span>`; }
+  f.innerHTML=`<span class="bi">🔔</span><span class="n">${P.length>99?"99+":P.length}</span><span class="lb">${[u?`${u} عاجل`:"",a?`${a} إجراء`:""].filter(Boolean).join(" · ")}</span>${ntfHideX()}`; }
 async function ntfSheet(tab){ NTF.st=tab||NTF.st||"pend";
   sheet(`<div class="ntfsh"><h2>🔔 صندوق التنبيهات <small>· ${esc(S.me.department_name||"")}</small></h2><div class="ntfpush" id="ntfpush" hidden></div><div class="ntfcnt" id="ntfcnt"></div>
     <div class="ntftabs" id="ntftabs"><button type="button" data-t="pend">مستني استلامي</button><button type="button" data-t="sent">اللي بعته · الحالة</button></div>
