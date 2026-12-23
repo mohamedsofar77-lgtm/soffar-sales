@@ -1267,6 +1267,8 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 #pd0 .pd-mc{min-width:140px;text-align:right;border-radius:10px;padding:6px 9px;border:1.5px solid;cursor:pointer;font-family:inherit}#pd0 .pd-mc b{display:block;font-size:13px;color:inherit}#pd0 .pd-mc small{display:block;font-size:11px;color:inherit!important;opacity:.95}
 #pd0 .pd-mc.c{background:#EAF3DE;border-color:#97C459;color:#173404}#pd0 .pd-mc.n{background:#FAEEDA;border-color:#EF9F27;color:#412402}#pd0 .pd-mc.m{background:#FCEBEB;border-color:#F09595;color:#501313}
 #pd0 .pd-mc.on{border-width:2.5px}#pd0 .pd-mc.c.on{background:#97C459;border-color:#27500A}#pd0 .pd-mc.n.on{background:#FAC775;border-color:#854F0B}#pd0 .pd-mc.m.on{background:#F7C1C1;border-color:#A32D2D}
+#pd0 .pd-ym{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:8px 10px;margin:6px 0;display:flex;flex-direction:column;gap:6px}#pd0 .pd-ym.bad{border-color:#F09595;background:rgba(226,75,74,.04)}
+#pd0 .pd-ymh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}#pd0 .pd-ymh .ok{color:#3B6D11;font-size:12px}#pd0 .pd-ymh .bad{color:#A32D2D;font-size:12px}
 #pd0 .pd-b2{position:relative;margin:30px 0 4px;user-select:none;-webkit-user-select:none}
 #pd0 .pd-b2t{display:flex;height:52px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 #pd0 .pd-seg2{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:12px;line-height:1.25;overflow:hidden;white-space:nowrap;transition:flex-grow .18s ease;position:relative}
@@ -1371,7 +1373,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223125016";
+const APP_VERSION = "20261223125330";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -11840,13 +11842,13 @@ function pdAutoParts(g,vload){ const {l0,total,due}=pdG(g); if(!l0||!(total>0)) 
   if(!parts.length) parts=[{machine:C[0].m.code,qty:total}]; pdRound(parts,total); parts=parts.filter(p=>p.qty>0); if(parts.length) pdRound(parts,total); return parts; }
 function pdPickLot(lots,need,used){ const L=(lots||[]).map(x=>({...x,free:x.avail-(used[x.id]||0)})).filter(x=>x.free>0.5); return L.filter(x=>x.free>=need).sort((a,b)=>a.free-b.free)[0]||null; }
 function pdNeed(y,total){ return (+total||0)*(+y.pct||0)/100*(1+(+y.waste||0)/100); }
-function pdAutoLots(g,used){ const {l0,total}=pdG(g), D=S.pd.D, lots={}; (l0&&l0.yarns||[]).forEach(y=>{ const need=pdNeed(y,total), p=pdPickLot(((D.yarn||{})[y.item]||{}).lots,need,used); if(p){ lots[y.sy]=p.id; used[p.id]=(used[p.id]||0)+need; } }); return lots; }
+function pdAutoLots(g,used){ if(SIM) return pdAutoLots2(g,used); const {l0,total}=pdG(g), D=S.pd.D, lots={}; (l0&&l0.yarns||[]).forEach(y=>{ const need=pdNeed(y,total), p=pdPickLot(((D.yarn||{})[y.item]||{}).lots,need,used); if(p){ lots[y.sy]=p.id; used[p.id]=(used[p.id]||0)+need; } }); return lots; }
 function pdByDue(a,b){ return (pdG(a).due||"9999").localeCompare(pdG(b).due||"9999"); }
 function pdAutoAll(groups,only){ const vload={}, used={};
-  groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ if(!only||only.includes(g.key)){ g.parts=pdAutoParts(g,vload); g.lots=pdAutoLots(g,used); } else { Object.entries(g.lots||{}).forEach(([sy,lot])=>{ const y=((pdG(g).l0||{}).yarns||[]).find(z=>String(z.sy)===String(sy)); if(y) used[lot]=(used[lot]||0)+pdNeed(y,pdG(g).total); }); }
+  groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ if(!only||only.includes(g.key)){ g.parts=pdAutoParts(g,vload); g.lots=pdAutoLots(g,used); } else if(SIM){ pdUsedAdd(g,used); } else { Object.entries(g.lots||{}).forEach(([sy,lot])=>{ const y=((pdG(g).l0||{}).yarns||[]).find(z=>String(z.sy)===String(sy)); if(y) used[lot]=(used[lot]||0)+pdNeed(y,pdG(g).total); }); }
     (g.parts||[]).forEach(p=>vload[p.machine]=(vload[p.machine]||0)+(+p.qty||0)); }); }
 function pdSched(groups){ const q={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ res[g.key]=(g.parts||[]).map(p=>{ const m=pdMach(p.machine); if(!m) return {start:0,end:0,days:0,bad:true}; const r=pdRate(m), s=q[p.machine]??((+m.load||0)/r), d=(+p.qty||0)/r; q[p.machine]=s+d; return {start:s,end:s+d,days:d}; }); }); return res; }
-function pdYarnCheck(groups){ const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const rows=(l0&&l0.yarns||[]).map(y=>{ const need=pdNeed(y,total), Y=(D.yarn||{})[y.item]||{}, lot=(g.lots||{})[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need; return {y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y}; }); res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
+function pdYarnCheck(groups){ if(SIM) return pdYarnCheck2(groups); const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const rows=(l0&&l0.yarns||[]).map(y=>{ const need=pdNeed(y,total), Y=(D.yarn||{})[y.item]||{}, lot=(g.lots||{})[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need; return {y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y}; }); res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
 function pdState(g,sch,yc){ const {l0,total,due}=pdG(g); const P=g.parts||[]; const sum=P.reduce((a,p)=>a+(+p.qty||0),0); const end=Math.max(0,...(sch[g.key]||[]).map(x=>x.end));
   const fitOk=P.length&&P.every(p=>{ const m=pdMach(p.machine); return m&&pdFit(m,l0)>=2; }); const late=due&&P.length&&pdAdd(end)>due;
   const issues=[]; if(!P.length) issues.push("مفيش ماكينة مناسبة"); else if(!fitOk) issues.push("ماكينة مش مناسبة للصنف"); if(P.some(p=>!(+p.qty>0))) issues.push("فيه ماكينة كميتها صفر"); if(Math.abs(sum-total)>0.5) issues.push(`توزيع الماكينات ${fmt(sum)} من ${fmt(total)} كجم`); if(!(yc[g.key]||{}).ok) issues.push("غزل ناقص أو لوط مش متختار");
@@ -11942,7 +11944,7 @@ function pdOrdersHTML(G,sch,yc,stt){ const st=S.pd, all=G.filter(g=>!g.off).sort
      ${peers.length?`<div class="pd-row"><span class="pd-sub">نفس الصنف:</span>${peers.map(p=>{ const d=pdG(p).due, dd=d&&s.due?Math.abs(pdDiff(s.due,d)):0; return `<button class="btn xs" data-a="mrg" data-to="${p.key}">ادمج مع ${esc(pdG(p).L.map(x=>x.l.so).join("، "))}${dd>PD_WIN?` (فرق ${dd} يوم)`:""}</button>`; }).join("")}</div>`:""}
      <div class="pd-sub">٢. الماكينات ${pdHelpBtn("mach")}</div><div class="pd-mcs">${chips||`<div class="msg warn">مفيش ماكينة نوعها مناسب للصنف (${esc((l0.types||[]).join(" / ")||"نوع الماكينة مش متحدد على الخامة")})</div>`}${C.length>8?`<button type="button" class="btn xs" data-a="more">${showAll?"أقل":"كل الماكينات ("+C.length+")"}</button>`:""}</div>
      <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${SIM&&g.parts.length>0?bar.replace(/^<div class="pd-bar"[^]*?<\/div>/,pdBar2(g,R,pal)):bar}
-     <div class="pd-sub">٣. الغزل واللوطات ${pdHelpBtn("yarn")}</div><div class="pd-yls">${yr}</div>
+     <div class="pd-sub">٣. الغزل واللوطات ${pdHelpBtn("yarn")}</div><div class="pd-yls">${SIM?pdYarnUI(g,Y,pal):yr}</div>
      ${g.err?`<div class="msg err">${esc(g.err)}</div>`:""}
      <div class="pd-row">${!(yc[g.key]||{}).ok?`<button class="btn xs" data-a="tobuy">🛒 اطلب شراء الناقص</button>`:""}<button class="btn xs" data-a="off">استبعد من الخطة دلوقتي</button></div></section>`; }).join("")||`<div class="state">مفيش أوامر بالفلتر ده</div>`;
   return `${flt}${cards}
@@ -11963,6 +11965,30 @@ function pdTour(i){ document.querySelectorAll(".pd-tour,.pd-tourhl").forEach(e=>
   document.body.appendChild(b); const place=()=>{ const r=el.getBoundingClientRect(); const top=r.bottom+10+b.offsetHeight<innerHeight?r.bottom+10:Math.max(10,r.top-b.offsetHeight-10); b.style.top=top+"px"; b.style.left=Math.max(10,Math.min(innerWidth-b.offsetWidth-10,r.left+r.width/2-b.offsetWidth/2))+"px"; }; setTimeout(place,250);
   b.querySelector('[data-t="n"]').onclick=()=>pdTour(i+1); b.querySelector('[data-t="x"]').onclick=()=>pdTour(null); }
 
+
+/* ===== المحاكاة: اختيار اللوطات لكل ماكينة ===== */
+function pdPL(g,p){ return (p&&p.lots)||g.lots||{}; }
+function pdUsedAdd(g,used){ const {l0}=pdG(g); const ys=(l0&&l0.yarns)||[]; (g.parts||[]).forEach(p=>ys.forEach(y=>{ const lot=pdPL(g,p)[y.sy]; if(lot) used[lot]=(used[lot]||0)+pdNeed(y,+p.qty||0); })); }
+function pdYarnCheck2(groups){ const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const ys=(l0&&l0.yarns)||[]; const P=(g.parts&&g.parts.length)?g.parts:[{machine:null,qty:total}];
+  const rows=[]; P.forEach((p,pi)=>ys.forEach(y=>{ const need=pdNeed(y,+p.qty||0), Y=(D.yarn||{})[y.item]||{}, lot=pdPL(g,p)[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need;
+    rows.push({y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y,pi,machine:p.machine,pq:+p.qty||0}); }));
+  res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
+function pdAutoLots2(g,used){ const {l0,total}=pdG(g), D=S.pd.D, ys=(l0&&l0.yarns)||[], P=g.parts||[], lots={};
+  ys.forEach(y=>{ const LL=((D.yarn||{})[y.item]||{}).lots, needT=pdNeed(y,total), one=pdPickLot(LL,needT,used);
+    if(one){ lots[y.sy]=one.id; used[one.id]=(used[one.id]||0)+needT; P.forEach(p=>p.lots={...(p.lots||{}),[y.sy]:one.id}); }
+    else P.forEach((p,i)=>{ const n=pdNeed(y,+p.qty||0), q=pdPickLot(LL,n,used); p.lots={...(p.lots||{})}; if(q){ p.lots[y.sy]=q.id; used[q.id]=(used[q.id]||0)+n; if(i===0) lots[y.sy]=q.id; } else delete p.lots[y.sy]; }); });
+  return lots; }
+function pdYarnUI(g,Y,pal){ const P=g.parts||[]; if(!Y.rows.length) return `<div class="s">المواصفة مفيهاش غزل متسجل</div>`;
+  const by={}; Y.rows.forEach(r=>(by[r.pi]=by[r.pi]||[]).push(r));
+  const row=(r,pi)=>{ const pct=r.lo?Math.min(100,r.need/Math.max(r.free,1)*100):100; const hb=r.lo&&r.lo.held_by?`<small class="pd-held">محجوز لـ ${esc(r.lo.held_by)}: ${fmt(r.lo.held)} كجم</small>`:"";
+    return `<div class="pd-yl"><div><b>${esc(r.y.name||r.y.item)}</b><small>${fmt(r.y.pct)}% · هالك ${fmt(r.y.waste)}% · مطلوب ${fmt(r.need)} كجم</small></div>
+     <div><select data-a="lot" data-sy="${r.y.sy}" data-pi="${pi}" aria-label="لوط ${esc(r.y.name||"")} على ${esc(r.machine?pdMN(r.machine):"")}">${pdLotOpts(r.Y,r.lot,r.need)}</select><div class="pd-fill" title="المطلوب من الحر"><i class="${r.ok?"ok":"bad"}" style="width:${pct}%"></i></div>${hb}</div>
+     <span class="${r.ok?"ok":"bad"}">${r.ok?"✓ مكفي":r.lot?`ناقص ${fmt(Math.max(0,r.need-r.free))}`:"مفيش لوط"}</span></div>`; };
+  const same=P.length>1&&P.every(p=>JSON.stringify(pdPL(g,p))===JSON.stringify(pdPL(g,P[0])));
+  return `<div class="pd-hint">كل ماكينة بتاخد لوطاتها لوحدها حسب كميتها. لو اللوط مكفي كل الماكينات، الأحسن تشتغل كلها من نفس اللوط عشان اللون يطلع واحد.</div>`+
+   Object.keys(by).map(pi=>{ const rr=by[pi], p=P[pi], ok=rr.every(r=>r.ok);
+     return `<div class="pd-ym ${ok?"":"bad"}"><div class="pd-ymh"><span class="pd-dot" style="background:${pal[pi%pal.length]}"></span><b>${p?esc(pdMN(p.machine)):"كل الكمية"}</b> · <span class="num">${fmt(rr[0].pq)}</span> كجم <span class="${ok?"ok":"bad"}">${ok?"✓ الغزل مكفي":"ناقص غزل أو لوط مش متختار"}</span></div>${rr.map(r=>row(r,pi)).join("")}</div>`; }).join("")+
+   (P.length>1?`<div class="pd-row">${same?`<span class="pd-c g">كل الماكينات على نفس اللوطات</span>`:`<button type="button" class="btn xs" data-a="lotsame">نفس لوطات ${esc(pdMN(P[0].machine))} لكل الماكينات</button>`}</div>`:""); }
 /* ===== المحاكاة: شريط توزيع الكمية الجديد (لمس + ماوس) ===== */
 function pdUndoPush(g){ const st=S.pd; st.undo=st.undo||{}; const u=st.undo[g.key]=st.undo[g.key]||[]; u.push(g.parts.map(p=>({m:p.machine,q:+p.qty||0}))); if(u.length>20) u.shift(); }
 function pdFin(g){ const t=pdG(g).total, P=g.parts; if(!P.length) return; const R=pdSched(S.pd.groups)[g.key]||[];
@@ -12079,6 +12105,8 @@ async function pdClick(e){ const b=e.target.closest("[data-a],[data-pt]"); if(!b
   if(a==="pdel"){ g.parts.splice(+b.dataset.i,1); const t=pdG(g).total, s=g.parts.reduce((x,p)=>x+(+p.qty||0),0); if(g.parts.length) g.parts[g.parts.length-1].qty=Math.round((+g.parts[g.parts.length-1].qty+t-s)*10)/10; pdTouch(); return pdPaint(); }
   if(a==="peq"||a==="prate"||a==="pfin"){ pdUndoPush(g); const t=pdG(g).total; if(a==="peq"){ g.parts.forEach(p=>p.qty=t/g.parts.length); pdRound(g.parts,t); } else if(a==="prate") pdRedist(g); else pdFin(g); pdTouch(); return pdPaint(); }
   if(a==="pundo"){ const u=(st.undo||{})[g.key]; const sn=u&&u.pop(); if(sn&&sn.length){ g.parts=sn.map(x=>({...(g.parts.find(p=>p.machine===x.m)||{machine:x.m}),qty:x.q})); pdTouch(); } return pdPaint(); }
+  if(a==="lotsame"){ const L0={...pdPL(g,g.parts[0])}; g.parts.forEach(p=>p.lots={...L0}); g.lots={...L0}; pdTouch(); return pdPaint(); }
+  if(a==="lotauto"){ pdAutoAll(st.groups.map(x=>x),null); pdTouch(); return pdPaint(); }
   if(a==="pauto"){ if(SIM) pdUndoPush(g); pdAutoAll(st.groups,[g.key]); pdTouch(); return pdPaint(); }
   if(a==="off"){ g.off=true; delete st.sel[g.key]; pdTouch(); return pdPaint(); }
   if(a==="on"){ const x=st.groups.find(z=>z.key===b.dataset.k); x.off=false; pdAutoAll(st.groups,[x.key]); pdTouch(); return pdPaint(); }
@@ -12086,7 +12114,7 @@ async function pdClick(e){ const b=e.target.closest("[data-a],[data-pt]"); if(!b
   if(a==="cfm"){ st.confirm=true; return pdPaint(); }
   if(a==="nocfm"){ st.confirm=false; return pdPaint(); }
   if(a==="go"){ const sch=pdSched(st.groups), yc=pdYarnCheck(st.groups); const L=st.groups.filter(x=>!x.off&&st.sel[x.key]&&pdState(x,sch,yc).ready);
-    const payload={groups:L.map(x=>({key:x.key,lines:x.lines.map(z=>({id:z.id,qty:+z.qty})),parts:x.parts.map(p=>({machine:p.machine,qty:+p.qty,lots:Object.entries(x.lots||{}).filter(([,v])=>v).map(([sy,lot])=>({sy:+sy,lot:+lot}))}))}))};
+    const payload={groups:L.map(x=>({key:x.key,lines:x.lines.map(z=>({id:z.id,qty:+z.qty})),parts:x.parts.map(p=>({machine:p.machine,qty:+p.qty,lots:Object.entries((SIM&&p.lots)||x.lots||{}).filter(([,v])=>v).map(([sy,lot])=>({sy:+sy,lot:+lot}))}))}))};
     busyBtn(b,true); try{ const r=await rpc("fx_pdesk_commit",{p_data:payload}); const res=r.results||[]; const okK=new Set(res.filter(z=>z.ok).map(z=>z.key));
       st.groups=st.groups.filter(x=>!okK.has(x.key)); res.filter(z=>!z.ok).forEach(z=>{ const x=st.groups.find(y=>y.key===z.key); if(x) x.err=errText({message:z.err}); }); okK.forEach(k=>delete st.sel[k]); st.confirm=false; pdTouch(); await pdSave();
       toast(`اتبعت ${fmt(okK.size)} أمر للإنتاج${okK.size<L.length?` · ${fmt(L.length-okK.size)} فيهم مشكلة، شوف الكارت`:""}`,okK.size<L.length); viewPDesk(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } return; }
@@ -12105,7 +12133,7 @@ function pdChange(e){ const t=e.target, a=t.dataset.a, st=S.pd; if(!a) return;
   if(a==="lq"){ const x=g.lines.find(z=>z.id===+t.dataset.id), l=pdLine(x.id), o=pdG(g).total; x.qty=Math.max(1,Math.min(+t.value||0,l.net)); pdScale(g,o); }
   else if(a==="pm"){ g.parts[+t.dataset.i].machine=t.value; }
   else if(a==="pq"){ const i=+t.dataset.i,T=pdG(g).total,P=g.parts; if(P.length===1){ P[0].qty=T; } else { const v=Math.max(10,Math.min(T-10*(P.length-1),+t.value||0)); const O=P.filter((_,k)=>k!==i), os=O.reduce((q,p)=>q+(+p.qty||0),0)||1; P[i].qty=v; O.forEach(p=>p.qty=(+p.qty||0)*(T-v)/os); pdRound(O,T-v); } }
-  else if(a==="lot"){ g.lots={...(g.lots||{}),[t.dataset.sy]:t.value?+t.value:null}; }
+  else if(a==="lot"){ if(SIM&&t.dataset.pi!=null){ const p=g.parts[+t.dataset.pi]; if(p){ p.lots={...pdPL(g,p),[t.dataset.sy]:t.value?+t.value:null}; if(+t.dataset.pi===0) g.lots={...p.lots}; } } else g.lots={...(g.lots||{}),[t.dataset.sy]:t.value?+t.value:null}; }
   else return;
   g.err=null; pdTouch(); pdPaint(); }
 
