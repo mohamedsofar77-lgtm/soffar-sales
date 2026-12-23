@@ -1374,7 +1374,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223142202";
+const APP_VERSION = "20261223142908";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -12303,13 +12303,31 @@ function plAn(box,D,kind){ const md=plModel(D), dy=kind==="dyed"; const P=S.plLv
     const cols=[{k:"cnt",l:"النمرة",t:"t"},{k:"name",l:"الصنف",t:"t",cls:"tr-n",h:r=>`${esc(r.name||"")} <small class="num">${esc(r.item)}</small>`},{k:"color",l:dy?"عيلة اللون":"اللون",t:"t"},
       {k:"man",l:dy?"الشيد / الدرجة":"المنتج",t:"t"},{k:"sup_name",l:dy?"المصبغة":"المورد",t:"t"},{k:"lot",l:"اللوط",t:"t",h:r=>`<b>${esc(r.lot)}</b>`},{k:"recv",l:"الاستلام",t:"t",h:r=>`<span class="num">${esc(r.recv||"—")}</span>`},
       {k:"age",l:"العمر (يوم)",t:"n",v:r=>+r.age||0,h:r=>r.age==null?"—":r.age},N("qty","الرصيد"),N("res","محجوز"),{k:"free",l:"المتاح",t:"n",v:r=>r.free,h:r=>srKg(r.free),cls:r=>"num"+(r.free<-0.05?" neg":"")},{k:"byt",l:"محجوز لـ",t:"t",cls:"tr-n",h:r=>(r.by||[]).map(b=>`${esc(b.wo)} <small class="num">${fmt(b.kg)}</small>`).join("، ")}];
-    { const gk="pll_"+kind, gs=pgState(gk), q=(gs.f.name&&gs.f.name.q)||""; const names=[...new Set(rows.map(r=>r.name).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"ar"));
+    if(SIM){ const gk="pll_"+kind, gs=pgState(gk); try{ if(!localStorage.getItem("plq_mig1")){ delete gs.f.name; pgSave(); localStorage.setItem("plq_mig1","1"); } }catch(e){}
+      const BN=(S.ybn||{})[kind]; if(!BN){ S.ybn=S.ybn||{}; rpc("fx_rep_yarn_items",{p_store:dy?"yarn_dyed":"yarn_raw"}).then(L=>{ const m={}; (L||[]).forEach(x=>m[x.code]={b:x.bname||x.name,c:x.cname||""}); S.ybn[kind]=m; if(document.body.contains(box)) plAn(box,D,kind); }).catch(()=>{ S.ybn[kind]={}; }); }
+      rows.forEach(r=>{ const x=(BN||{})[r.item]; r.bname=x&&x.b||r.name||""; r.cname=x&&x.c||r.color||""; });
+      const Q=S.plQ=S.plQ||{}, q0=Q[kind]=Q[kind]||{q:"",cols:[]};
+      const bnames=[...new Set(rows.map(r=>r.bname).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"ar"));
+      const byQ=rows.filter(r=>!q0.q||norm(r.bname+" "+r.item).includes(norm(q0.q)));
+      const colsAv=[...new Set(byQ.map(r=>r.cname).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"ar"));
+      q0.cols=q0.cols.filter(c=>colsAv.includes(c));
+      const shown=byQ.filter(r=>!q0.cols.length||q0.cols.includes(r.cname));
+      const sb=document.createElement("div"); sb.className="stack"; sb.style.cssText="gap:6px;margin:4px 0 2px";
+      sb.innerHTML=`<div class="row wrapbtns" style="gap:6px;align-items:flex-end"><label class="sr-grow" style="flex:1 1 320px;max-width:520px"><small>ابحث باسم الصنف (من غير اللون)</small><input type="search" id="plq" list="plqdl" value="${esc(q0.q)}" placeholder="اكتب النمرة أو اسم الصنف · مثال: 24/1 قطن ممشط كومباكت"><datalist id="plqdl">${bnames.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>${q0.q||q0.cols.length?`<button class="btn sm" id="plqx">مسح البحث والألوان</button>`:""}</div>
+        ${colsAv.length>1||q0.cols.length?`<div class="row wrapbtns" style="gap:6px;align-items:center"><small class="sub">${dy?"اللون":"اللون"}:</small><button type="button" class="chip ${q0.cols.length?"":"on"}" data-plc="">كل الألوان (${fmt(colsAv.length)})</button>${colsAv.map(c=>`<button type="button" class="chip ${q0.cols.includes(c)?"on":""}" data-plc="${esc(c)}">${q0.cols.includes(c)?"✓ ":""}${esc(c)}</button>`).join("")}</div>`:""}`;
+      $("#plg").before(sb);
+      const go=()=>{ plAn(box,D,kind); setTimeout(()=>{ const i=$("#plq"); if(i&&document.activeElement!==i&&S._plqF){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } S._plqF=0; },0); };
+      let tm; $("#plq").oninput=e=>{ clearTimeout(tm); tm=setTimeout(()=>{ q0.q=e.target.value.trim(); S._plqF=1; go(); },350); }; $("#plq").onchange=e=>{ clearTimeout(tm); q0.q=e.target.value.trim(); go(); };
+      if($("#plqx")) $("#plqx").onclick=()=>{ q0.q=""; q0.cols=[]; go(); };
+      sb.querySelectorAll("[data-plc]").forEach(b=>b.onclick=()=>{ const c=b.dataset.plc; if(!c) q0.cols=[]; else q0.cols=q0.cols.includes(c)?q0.cols.filter(x=>x!==c):q0.cols.concat(c); go(); });
+      pgGrid($("#plg"),"pll_"+kind,shown,cols,{onRow:r=>plItem(r.item),xname:dy?"لوطات_الغزل_الألوان":"لوطات_الغزل_الخام"}); } else
+{     { const gk="pll_"+kind, gs=pgState(gk), q=(gs.f.name&&gs.f.name.q)||""; const names=[...new Set(rows.map(r=>r.name).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"ar"));
       const sb=document.createElement("div"); sb.className="row wrapbtns"; sb.style.cssText="gap:6px;align-items:center;margin:4px 0 2px";
       sb.innerHTML=`<label class="sr-grow" style="flex:1 1 320px;max-width:520px"><small>ابحث باسم الصنف</small><input type="search" id="plq" list="plqdl" value="${esc(q)}" placeholder="اكتب النمرة أو اسم الصنف · مثال: 20/1 قطن مسرح"><datalist id="plqdl">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>${q?`<button class="btn sm" id="plqx">مسح البحث</button>`:""}`;
       $("#plg").before(sb);
       const go=v=>{ v=(v||"").trim(); if(v) gs.f.name={q:v}; else delete gs.f.name; pgSave(); plAn(box,D,kind); setTimeout(()=>{ const i=$("#plq"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },0); };
       let tm; $("#plq").oninput=e=>{ clearTimeout(tm); tm=setTimeout(()=>go(e.target.value),350); }; $("#plq").onchange=e=>{ clearTimeout(tm); go(e.target.value); }; if($("#plqx")) $("#plqx").onclick=()=>go(""); }
-    pgGrid($("#plg"),"pll_"+kind,rows,cols,{onRow:r=>plItem(r.item),xname:dy?"لوطات_الغزل_الألوان":"لوطات_الغزل_الخام"}); } }
+    pgGrid($("#plg"),"pll_"+kind,rows,cols,{onRow:r=>plItem(r.item),xname:dy?"لوطات_الغزل_الألوان":"لوطات_الغزل_الخام"}); } } }
 /* ---- جدول بفلترة عناوين الأعمدة (زي الإكسل) ---- */
 function pgState(key){ if(!S.pgF){ try{ S.pgF=JSON.parse(localStorage.getItem("soffar_pgf")||"{}"); }catch(e){ S.pgF={}; } } return S.pgF[key]=S.pgF[key]||{f:{},s:null}; }
 function pgSave(){ try{ localStorage.setItem("soffar_pgf",JSON.stringify(S.pgF||{})); }catch(e){} }
