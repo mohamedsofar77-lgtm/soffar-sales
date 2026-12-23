@@ -1267,6 +1267,20 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 #pd0 .pd-mc{min-width:140px;text-align:right;border-radius:10px;padding:6px 9px;border:1.5px solid;cursor:pointer;font-family:inherit}#pd0 .pd-mc b{display:block;font-size:13px;color:inherit}#pd0 .pd-mc small{display:block;font-size:11px;color:inherit!important;opacity:.95}
 #pd0 .pd-mc.c{background:#EAF3DE;border-color:#97C459;color:#173404}#pd0 .pd-mc.n{background:#FAEEDA;border-color:#EF9F27;color:#412402}#pd0 .pd-mc.m{background:#FCEBEB;border-color:#F09595;color:#501313}
 #pd0 .pd-mc.on{border-width:2.5px}#pd0 .pd-mc.c.on{background:#97C459;border-color:#27500A}#pd0 .pd-mc.n.on{background:#FAC775;border-color:#854F0B}#pd0 .pd-mc.m.on{background:#F7C1C1;border-color:#A32D2D}
+#pd0 .pd-b2{position:relative;margin:30px 0 4px;user-select:none;-webkit-user-select:none}
+#pd0 .pd-b2t{display:flex;height:52px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+#pd0 .pd-seg2{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:12px;line-height:1.25;overflow:hidden;white-space:nowrap;transition:flex-grow .18s ease;position:relative}
+#pd0 .pd-b2.drag .pd-seg2{transition:none}
+#pd0 .pd-seg2 em{font-style:normal;font-weight:800;font-size:13px}#pd0 .pd-seg2 small{opacity:.9;font-size:10.5px}
+#pd0 .pd-seg2.late{box-shadow:inset 0 0 0 3px #E24B4A}#pd0 .pd-seg2.late small{background:#E24B4A;border-radius:6px;padding:0 5px;opacity:1}
+#pd0 .pd-kn{position:absolute;top:-6px;bottom:-6px;width:48px;margin-inline-start:-24px;display:flex;align-items:center;justify-content:center;cursor:ew-resize;touch-action:none;z-index:2;outline:none}
+#pd0 .pd-kn:before{content:"";position:absolute;top:6px;bottom:6px;width:3px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+#pd0 .pd-kn span{position:relative;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.12);transition:transform .12s ease}
+#pd0 .pd-kn span:after{content:"⟷";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#444}
+#pd0 .pd-kn:hover span,#pd0 .pd-kn:focus-visible span{transform:scale(1.12)}#pd0 .pd-kn.on span{transform:scale(1.3);box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 3px var(--accent,#3C3489)}
+#pd0 .pd-bub{position:absolute;bottom:calc(100% + 8px);transform:translateX(-50%);background:#1f2430;color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;white-space:nowrap;z-index:5;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#pd0 .pd-bub .bad{color:#ffb4b4;font-weight:700}#pd0 .pd-bub i{display:block;font-style:normal;color:#9FE1CB;font-weight:700}
+#pd0 .pd-pre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}#pd0 .pd-hint{font-size:11.5px;color:var(--muted,#666);margin:2px 0 8px}
 #pd0 .pd-bar{display:flex;height:38px;border-radius:10px;overflow:hidden;margin:4px 0 6px;user-select:none;touch-action:none}
 #pd0 .pd-seg{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;min-width:34px;overflow:hidden;white-space:nowrap}#pd0 .pd-seg em{font-style:normal;font-weight:700}
 #pd0 .pd-hd{flex:0 0 12px;background:#fff;cursor:ew-resize;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}#pd0 .pd-hd:after{content:"⋮";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#444;font-size:14px}
@@ -1357,7 +1371,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223123400";
+const APP_VERSION = "20261223125016";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -11927,7 +11941,7 @@ function pdOrdersHTML(G,sch,yc,stt){ const st=S.pd, all=G.filter(g=>!g.off).sort
      <div class="pd-sub">١. الطلبيات والكمية ${pdHelpBtn("qty")}</div><div class="pd-ls">${pdG(g).L.map(x=>`<div class="pd-l"><b>${esc(x.l.so)}</b> · ${esc(x.l.cust||"")}${x.l.due?` · قبل ${extD(x.l.due)}`:""}<span class="pd-stp"><button type="button" data-a="qm" data-id="${x.id}" aria-label="قلل ٥٠٠">−</button><input type="number" min="1" max="${x.l.net}" step="1" value="${x.qty}" data-a="lq" data-id="${x.id}" aria-label="الكمية"><button type="button" data-a="qp" data-id="${x.id}" aria-label="زوّد ٥٠٠">+</button></span><small>من ${fmt(x.l.net)}</small>${g.lines.length>1?`<button class="btn xs" data-a="unl" data-id="${x.id}">افصلها</button>`:""}</div>`).join("")}</div>
      ${peers.length?`<div class="pd-row"><span class="pd-sub">نفس الصنف:</span>${peers.map(p=>{ const d=pdG(p).due, dd=d&&s.due?Math.abs(pdDiff(s.due,d)):0; return `<button class="btn xs" data-a="mrg" data-to="${p.key}">ادمج مع ${esc(pdG(p).L.map(x=>x.l.so).join("، "))}${dd>PD_WIN?` (فرق ${dd} يوم)`:""}</button>`; }).join("")}</div>`:""}
      <div class="pd-sub">٢. الماكينات ${pdHelpBtn("mach")}</div><div class="pd-mcs">${chips||`<div class="msg warn">مفيش ماكينة نوعها مناسب للصنف (${esc((l0.types||[]).join(" / ")||"نوع الماكينة مش متحدد على الخامة")})</div>`}${C.length>8?`<button type="button" class="btn xs" data-a="more">${showAll?"أقل":"كل الماكينات ("+C.length+")"}</button>`:""}</div>
-     <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${bar}
+     <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${SIM&&g.parts.length>0?bar.replace(/^<div class="pd-bar"[^]*?<\/div>/,pdBar2(g,R,pal)):bar}
      <div class="pd-sub">٣. الغزل واللوطات ${pdHelpBtn("yarn")}</div><div class="pd-yls">${yr}</div>
      ${g.err?`<div class="msg err">${esc(g.err)}</div>`:""}
      <div class="pd-row">${!(yc[g.key]||{}).ok?`<button class="btn xs" data-a="tobuy">🛒 اطلب شراء الناقص</button>`:""}<button class="btn xs" data-a="off">استبعد من الخطة دلوقتي</button></div></section>`; }).join("")||`<div class="state">مفيش أوامر بالفلتر ده</div>`;
@@ -11948,7 +11962,59 @@ function pdTour(i){ document.querySelectorAll(".pd-tour,.pd-tourhl").forEach(e=>
   b.innerHTML=`<small>${i+1} من ${PD_TOUR.length}</small><p>${esc(txt)}</p><div class="pd-row"><button class="btn sm primary" data-t="n">${i<PD_TOUR.length-1?"التالي":"خلاص فهمت"}</button><button class="btn sm" data-t="x">تخطي</button></div>`;
   document.body.appendChild(b); const place=()=>{ const r=el.getBoundingClientRect(); const top=r.bottom+10+b.offsetHeight<innerHeight?r.bottom+10:Math.max(10,r.top-b.offsetHeight-10); b.style.top=top+"px"; b.style.left=Math.max(10,Math.min(innerWidth-b.offsetWidth-10,r.left+r.width/2-b.offsetWidth/2))+"px"; }; setTimeout(place,250);
   b.querySelector('[data-t="n"]').onclick=()=>pdTour(i+1); b.querySelector('[data-t="x"]').onclick=()=>pdTour(null); }
-function pdBarBind(box){ box.querySelectorAll(".pd-hd").forEach(h=>{ h.onpointerdown=e=>{ e.preventDefault(); const bar=h.closest(".pd-bar"), g=S.pd.groups.find(x=>x.key===bar.dataset.bar); if(!g) return; const i=+h.dataset.h, W=bar.getBoundingClientRect().width, T=pdG(g).total, x0=e.clientX, a0=+g.parts[i].qty, b0=+g.parts[i+1].qty, segs=bar.querySelectorAll(".pd-seg");
+
+/* ===== المحاكاة: شريط توزيع الكمية الجديد (لمس + ماوس) ===== */
+function pdUndoPush(g){ const st=S.pd; st.undo=st.undo||{}; const u=st.undo[g.key]=st.undo[g.key]||[]; u.push(g.parts.map(p=>({m:p.machine,q:+p.qty||0}))); if(u.length>20) u.shift(); }
+function pdFin(g){ const t=pdG(g).total, P=g.parts; if(!P.length) return; const R=pdSched(S.pd.groups)[g.key]||[];
+  const M=P.map((p,i)=>({r:pdRate(pdMach(p.machine)),s:(R[i]&&!R[i].bad)?R[i].start:0}));
+  let lo=0, hi=Math.max(...M.map(m=>m.s))+t/M.reduce((a,m)=>a+m.r,0)+1;
+  for(let k=0;k<60;k++){ const T=(lo+hi)/2, q=M.reduce((a,m)=>a+Math.max(0,T-m.s)*m.r,0); if(q>t) hi=T; else lo=T; }
+  const Q=M.map(m=>Math.max(0,(hi-m.s)*m.r)); const drop=P.filter((p,i)=>Q[i]<50).map(p=>pdMN(p.machine));
+  if(drop.length&&drop.length<P.length){ g.parts=P.filter((p,i)=>Q[i]>=50); const Q2=Q.filter(q=>q>=50); g.parts.forEach((p,i)=>p.qty=Q2[i]); toast(`${drop.join("، ")} اتشالت من التوزيع: مش هتلحق تشتغل قبل الباقيين ما يخلصوا`); }
+  else P.forEach((p,i)=>p.qty=Math.max(10,Q[i])); pdRound(g.parts,t); }
+function pdBar2(g,R,pal){ const P=g.parts, T=P.reduce((a,p)=>a+(+p.qty||0),0)||1, due=pdG(g).due; let cum=0;
+  const late=i=>due&&R[i]&&!R[i].bad&&pdAdd(R[i].end)>due;
+  const segs=P.map((p,i)=>`<span class="pd-seg2 ${late(i)?"late":""}" data-i="${i}" style="flex:${Math.max(+p.qty||0,0.0001)} 1 0;background:${pal[i%pal.length]}"><b>${esc(pdMN(p.machine))}</b><em>${fmt(p.qty)}</em><small>${R[i]&&!R[i].bad?"يخلص "+extD(pdAdd(R[i].end)):""}</small></span>`).join("");
+  const hs=P.slice(0,-1).map((p,i)=>{ cum+=(+p.qty||0); return `<i class="pd-kn" data-h="${i}" role="slider" tabindex="0" aria-label="فاصل بين ${esc(pdMN(p.machine))} و ${esc(pdMN(P[i+1].machine))}" aria-valuenow="${Math.round(+p.qty||0)}" style="inset-inline-start:${(cum/T*100).toFixed(3)}%"><span></span></i>`; }).join("");
+  const u=((S.pd.undo||{})[g.key]||[]).length;
+  return `<div class="pd-b2" data-bar="${g.key}" data-due="${due||""}"><div class="pd-b2t">${segs}</div>${hs}<div class="pd-bub" hidden></div></div>
+   ${P.length>1?`<div class="pd-pre"><button type="button" class="btn xs" data-a="peq">بالتساوي</button><button type="button" class="btn xs" data-a="prate">حسب سرعة الماكينة</button><button type="button" class="btn xs" data-a="pfin">⏱ أسرع تسليم · يخلصوا مع بعض</button><button type="button" class="btn xs" data-a="pundo" ${u?"":"disabled"}>↶ رجوع${u?" ("+u+")":""}</button></div>
+   <div class="pd-hint">اسحب الدايرة اللي بين أي ماكينتين بصباعك أو بالماوس. دوس مرتين على الدايرة يخلّي الماكينتين يخلصوا مع بعض. السحب بيقف لوحده عند «بالتساوي» و«يخلصوا مع بعض». الماكينة اللي هتخلص بعد ميعاد العميل بتتعلّم بالأحمر.</div>`:""}`; }
+function pdBar2Bind(box){ box.querySelectorAll(".pd-b2").forEach(bar=>{ const g=S.pd.groups.find(x=>x.key===bar.dataset.bar); if(!g) return;
+  const due=bar.dataset.due||null, segs=[...bar.querySelectorAll(".pd-seg2")], hs=[...bar.querySelectorAll(".pd-kn")], bub=bar.querySelector(".pd-bub");
+  const R0=pdSched(S.pd.groups)[g.key]||[], rate=g.parts.map(p=>pdRate(pdMach(p.machine))), st0=g.parts.map((p,i)=>R0[i]&&!R0[i].bad?R0[i].start:0);
+  const endOf=(i,q)=>st0[i]+q/rate[i];
+  const paint=(Q,hi)=>{ const T=Q.reduce((a,b)=>a+b,0)||1; let c=0;
+    Q.forEach((q,i)=>{ const sg=segs[i]; sg.style.flex=`${Math.max(q,0.0001)} 1 0`; sg.querySelector("em").textContent=fmt(Math.round(q)); const e=pdAdd(endOf(i,q)); sg.querySelector("small").textContent="يخلص "+extD(e); sg.classList.toggle("late",!!(due&&e>due)); });
+    hs.forEach((h,i)=>{ c+=Q[i]; h.style.insetInlineStart=(c/T*100).toFixed(3)+"%"; h.setAttribute("aria-valuenow",Math.round(Q[i])); });
+    if(hi!=null){ const h=hs[hi], br=bar.getBoundingClientRect(), hr=h.getBoundingClientRect(); const ea=pdAdd(endOf(hi,Q[hi])), eb=pdAdd(endOf(hi+1,Q[hi+1]));
+      bub.hidden=false; bub.innerHTML=`<div><b>${esc(pdMN(g.parts[hi].machine))}</b> ${fmt(Math.round(Q[hi]))} كجم · <span class="${due&&ea>due?"bad":""}">${extD(ea)}</span></div><div><b>${esc(pdMN(g.parts[hi+1].machine))}</b> ${fmt(Math.round(Q[hi+1]))} كجم · <span class="${due&&eb>due?"bad":""}">${extD(eb)}</span></div>${bub.dataset.tag?`<i>${esc(bub.dataset.tag)}</i>`:""}`;
+      bub.style.left=Math.max(70,Math.min(br.width-70,hr.left-br.left+hr.width/2))+"px"; } };
+  hs.forEach(h=>{ const i=+h.dataset.h;
+    const finPt=(S)=>{ const a=(S/rate[i+1]+st0[i+1]-st0[i])/(1/rate[i]+1/rate[i+1]); return Math.max(10,Math.min(S-10,a)); };
+    let last=0;
+    h.onpointerdown=e=>{ e.preventDefault(); const now=Date.now(); const Q0=g.parts.map(p=>+p.qty||0), S2=Q0[i]+Q0[i+1];
+      if(now-last<320){ pdUndoPush(g); g.parts[i].qty=Math.round(finPt(S2)/10)*10; g.parts[i+1].qty=Math.round((S2-g.parts[i].qty)*10)/10; last=0; pdTouch(); toast("الماكينتين هيخلصوا مع بعض"); return pdPaint(); }
+      last=now; h.setPointerCapture(e.pointerId); h.classList.add("on"); bar.classList.add("drag");
+      const W=bar.getBoundingClientRect().width, T=Q0.reduce((a,b)=>a+b,0)||1, x0=e.clientX, rtl=getComputedStyle(bar).direction==="rtl";
+      const mags=[[S2/2,"بالتساوي"],[finPt(S2),"يخلصوا مع بعض"]], rad=Math.max(T*0.02,20); let Q=Q0.slice(), raf=0, px=null, moved=false, tag="";
+      const step=()=>{ raf=0; if(px==null) return; let d=(px-x0)/W*T; if(rtl) d=-d; let a=Q0[i]+d; let t="";
+        for(const [m,l] of mags){ if(Math.abs(a-m)<rad){ a=m; t=l; break; } }
+        if(!t) a=Math.round(a/10)*10; a=Math.max(10,Math.min(S2-10,a));
+        if(t&&t!==tag){ try{ navigator.vibrate&&navigator.vibrate(12); }catch(x){} } tag=t; bub.dataset.tag=t;
+        Q[i]=a; Q[i+1]=S2-a; paint(Q,i); };
+      const mv=ev=>{ if(Math.abs(ev.clientX-x0)>2) moved=true; px=ev.clientX; if(!raf) raf=requestAnimationFrame(step); };
+      const up=()=>{ h.removeEventListener("pointermove",mv); h.removeEventListener("pointerup",up); h.removeEventListener("pointercancel",up); if(raf) cancelAnimationFrame(raf);
+        h.classList.remove("on"); bar.classList.remove("drag"); bub.hidden=true; bub.dataset.tag="";
+        if(moved){ pdUndoPush(g); g.parts[i].qty=Math.round(Q[i]*10)/10; g.parts[i+1].qty=Math.round(Q[i+1]*10)/10; g.parts[i+1].qty=Math.round((Q0[i]+Q0[i+1]-g.parts[i].qty)*10)/10; pdTouch(); pdPaint(); } };
+      h.addEventListener("pointermove",mv); h.addEventListener("pointerup",up); h.addEventListener("pointercancel",up); paint(Q,i); };
+    h.onkeydown=e=>{ if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return; e.preventDefault(); const a0=+g.parts[i].qty||0, S2=a0+(+g.parts[i+1].qty||0);
+      let a=e.key==="Home"?finPt(S2):e.key==="End"?S2/2:a0+(e.key==="ArrowLeft"?1:-1)*(e.shiftKey?100:10); a=Math.round(Math.max(10,Math.min(S2-10,a))/10)*10;
+      pdUndoPush(g); g.parts[i].qty=a; g.parts[i+1].qty=Math.round((S2-a)*10)/10; pdTouch(); pdPaint(); setTimeout(()=>{ const n=document.querySelector(`.pd-b2[data-bar="${g.key}"] .pd-kn[data-h="${i}"]`); n&&n.focus(); },0); };
+  });
+  segs.forEach(sg=>sg.onclick=()=>{ const inp=bar.closest(".pd-g")&&bar.closest(".pd-g").querySelector(`input[data-a="pq"][data-i="${sg.dataset.i}"]`); if(inp){ inp.focus(); inp.select&&inp.select(); } });
+}); }
+function pdBarBind(box){ if(SIM) pdBar2Bind(box); box.querySelectorAll(".pd-hd").forEach(h=>{ h.onpointerdown=e=>{ e.preventDefault(); const bar=h.closest(".pd-bar"), g=S.pd.groups.find(x=>x.key===bar.dataset.bar); if(!g) return; const i=+h.dataset.h, W=bar.getBoundingClientRect().width, T=pdG(g).total, x0=e.clientX, a0=+g.parts[i].qty, b0=+g.parts[i+1].qty, segs=bar.querySelectorAll(".pd-seg");
     h.setPointerCapture(e.pointerId); const rtl=getComputedStyle(bar).direction==="rtl";
     const mv=ev=>{ let d=(ev.clientX-x0)/W*T; if(rtl) d=-d; d=Math.round(d/10)*10; d=Math.max(10-a0,Math.min(b0-10,d)); g.parts[i].qty=a0+d; g.parts[i+1].qty=b0-d;
       [i,i+1].forEach(k=>{ segs[k].style.flex=Math.max(g.parts[k].qty,1); segs[k].querySelector("em").textContent=fmt(g.parts[k].qty); }); };
@@ -12011,7 +12077,9 @@ async function pdClick(e){ const b=e.target.closest("[data-a],[data-pt]"); if(!b
   if(a==="mrg"){ const t=st.groups.find(z=>z.key===b.dataset.to); if(!t) return; g.lines=g.lines.concat(t.lines); st.groups=st.groups.filter(z=>z!==t); delete st.sel[t.key]; pdAutoAll(st.groups,[g.key]); pdTouch(); return pdPaint(); }
   if(a==="padd"){ const used=new Set(g.parts.map(p=>p.machine)); const c=pdCands(pdG(g).l0,{}).find(x=>!used.has(x.m.code)); if(!c) return toast("مفيش ماكينة مناسبة تانية",true); g.parts.push({machine:c.m.code,qty:0}); const t=pdG(g).total, n=g.parts.length; g.parts.forEach(p=>p.qty=t/n); pdRound(g.parts,t); pdTouch(); return pdPaint(); }
   if(a==="pdel"){ g.parts.splice(+b.dataset.i,1); const t=pdG(g).total, s=g.parts.reduce((x,p)=>x+(+p.qty||0),0); if(g.parts.length) g.parts[g.parts.length-1].qty=Math.round((+g.parts[g.parts.length-1].qty+t-s)*10)/10; pdTouch(); return pdPaint(); }
-  if(a==="pauto"){ pdAutoAll(st.groups,[g.key]); pdTouch(); return pdPaint(); }
+  if(a==="peq"||a==="prate"||a==="pfin"){ pdUndoPush(g); const t=pdG(g).total; if(a==="peq"){ g.parts.forEach(p=>p.qty=t/g.parts.length); pdRound(g.parts,t); } else if(a==="prate") pdRedist(g); else pdFin(g); pdTouch(); return pdPaint(); }
+  if(a==="pundo"){ const u=(st.undo||{})[g.key]; const sn=u&&u.pop(); if(sn&&sn.length){ g.parts=sn.map(x=>({...(g.parts.find(p=>p.machine===x.m)||{machine:x.m}),qty:x.q})); pdTouch(); } return pdPaint(); }
+  if(a==="pauto"){ if(SIM) pdUndoPush(g); pdAutoAll(st.groups,[g.key]); pdTouch(); return pdPaint(); }
   if(a==="off"){ g.off=true; delete st.sel[g.key]; pdTouch(); return pdPaint(); }
   if(a==="on"){ const x=st.groups.find(z=>z.key===b.dataset.k); x.off=false; pdAutoAll(st.groups,[x.key]); pdTouch(); return pdPaint(); }
   if(a==="goto"){ st.tab="orders"; st.focus=b.dataset.k; return pdPaint(); }
