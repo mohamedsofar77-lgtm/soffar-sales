@@ -1357,7 +1357,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223073140";
+const APP_VERSION = "20261223081454";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1416,7 +1416,7 @@ const errClean = raw => { let m=String(raw||""); try{ const j=JSON.parse(m); if(
   m=m.replace(/\\n/g,"\n").replace(/\\"/g,'"');
   const x=m.match(/ERROR:\s*(?:[A-Z0-9]{5}:\s*)?([\s\S]*?)(?:\n|CONTEXT:|DETAIL:|HINT:|"\s*}|$)/); if(x&&x[1].trim()) m=x[1].trim();
   return m.replace(/^Failed to run sql query:?\s*/i,"").trim(); };
-const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); if(/need_chaneh/.test(raw)) return "لازم تختار درجة الشانيه لكل فتلة شانيه في المواصفة"; if(/bad_due/.test(raw)) return "تاريخ التسليم غلط — لازم يكون بين شهرين فاتوا وسنتين قدام (راجع السنة)"; if(/use_sales_order/.test(raw)) return "طلب التشغيل للعميل بيتعمل من «أمر بيع جديد» بس"; if(/need_request/.test(raw)) return "الصرف للخارج (بيع أو مصبغة أو مقاول) لازم يبقى بطلب صرف معتمد: اعمله من «طلبات الصرف»"; { const pm=/perm_denied:(\w+)/.exec(raw); if(pm&&pm[1]==="st") return "المخزن ده مش من المخازن اللي ليك صلاحية عليها. اطلب من رئيس القسم يديك صلاحية على المخزن."; if(pm) return `معندكش صلاحية «${(PERM_ACTS.find(x=>x[0]===pm[1])||[0,"الإجراء ده"])[1]}» هنا. اطلب من رئيس القسم أو الموارد البشرية يديهالك.`; } let m = errClean(raw);
+const errText = e => { const raw = (e && (e.message||e.error_description)) || String(e||""); if(/need_chaneh/.test(raw)) return "لازم تختار درجة الشانيه لكل فتلة شانيه في المواصفة"; if(/bad_due/.test(raw)) return "تاريخ التسليم غلط — لازم يكون بين شهرين فاتوا وسنتين قدام (راجع السنة)"; if(/reserve_needs_so/.test(raw)) return "الحجز بيتعمل برقم أمر بيع (Sales Order) بس"; if(/over_line_qty/.test(raw)) return "الكمية أكبر من الباقي في بند أمر البيع (مسموح لحد +10%)"; if(/sorder_not_approved/.test(raw)) return "أمر البيع لسه مااتعتمدش"; if(/use_sales_order/.test(raw)) return "طلب التشغيل للعميل بيتعمل من «أمر بيع جديد» بس"; if(/need_request/.test(raw)) return "الصرف للخارج (بيع أو مصبغة أو مقاول) لازم يبقى بطلب صرف معتمد: اعمله من «طلبات الصرف»"; { const pm=/perm_denied:(\w+)/.exec(raw); if(pm&&pm[1]==="st") return "المخزن ده مش من المخازن اللي ليك صلاحية عليها. اطلب من رئيس القسم يديك صلاحية على المخزن."; if(pm) return `معندكش صلاحية «${(PERM_ACTS.find(x=>x[0]===pm[1])||[0,"الإجراء ده"])[1]}» هنا. اطلب من رئيس القسم أو الموارد البشرية يديهالك.`; } let m = errClean(raw);
   if (/[\u0600-\u06FF]/.test(m) && !/[{}]|ERROR|SQL/i.test(m)) { for (const k in ERR_AR) if (m===k) return ERR_AR[k]; return m; }
   if (/duplicate key|violates|syntax error|does not exist|invalid input|permission denied|HttpException|function .*\(/i.test(m) && !Object.keys(ERR_AR).some(k=>m.includes(k))) return "الحفظ ما اتمّش بسبب مشكلة في البيانات. جرب تاني، ولو اتكررت ابعت صورة الشاشة للإدارة.";
   if (S.me && S.me.preview && /not_allowed|preview_only/.test(m)) return "دي نسخة مراجعة وتدريب، الحفظ مقفول فيها. تقدر تجرب الشاشات براحتك."; for (const k in ERR_AR) if (m.includes(k)) return ERR_AR[k]; if (/Failed to fetch|NetworkError/i.test(m)) return "مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني."; if (/JWT|expired/i.test(m)) return "الجلسة خلصت. اخرج وادخل تاني."; return m || "حصلت مشكلة. جرب تاني."; };
@@ -10616,8 +10616,69 @@ document.addEventListener("keydown",e=>{ const h=$("#sheet"); if(!h||!h.querySel
   if(e.key==="Escape"){ shGuard(closeAllSheets); return; }
   if(e.altKey&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){ e.preventDefault(); (e.key==="ArrowRight")?shBack():shFwd(); } });
 
+/* الحجز برقم أمر بيع بس (المحاكاة): بنختار بند أمر بيع معتمد على نفس الصنف، والعميل بييجي من أمر البيع */
+async function soLinesFor(spec,w){ return await rpc("fx_sorder_open_lines",{p_spec:spec,p_wh:w==="g"?"greige":"finished"})||[]; }
+const soLineRow=(l,sel)=>`<div class="row-i click ${sel?"sel":""}" data-sl="${l.id}" role="button" tabindex="0"><div class="mid"><div class="t"><b class="num">${esc(l.so_no||"")}</b> · ${esc(l.cust_name||l.cust||"")}</div><div class="m">${l.color?`اللون المطلوب ${esc(l.color)} · `:""}البند <span class="num">${fmt(l.qty)}</span> كجم · اتحجز/اتطلب <span class="num">${fmt(l.taken)}</span> · الباقي <b class="num">${fmt2(l.rem)}</b> كجم${l.due?` · التسليم ${esc(l.due)}`:""}</div></div></div>`;
+const noSoHTML=()=>`<div class="msg err">مفيش أمر بيع معتمد على الصنف ده لسه. الحجز بيتعمل برقم أمر بيع (Sales Order) بس.</div><div class="row"><button class="btn primary grow" id="nso">افتح أمر بيع جديد</button><button class="btn" onclick="closeSheet()">قفل</button></div>`;
+async function openReserveSO(r){
+  sheet(`<div class="state">بيحمّل أوامر البيع…</div>`);
+  let L; try{ L=await soLinesFor(r.spec,r.w); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
+  const head=`<h2>حجز ${esc(r.sname)}</h2><div class="kv"><span class="chip ${r.w}">${r.w==="g"?"خام":"مجهز"}</span><span class="num">${esc(r.spec)}</span><b>${esc(r.cn||"بدون لون")}</b></div>
+   <div class="avail-box"><span>المتاح دلوقتي</span><span><span class="num">${fmt2(Math.max(0,r.av))}</span> كجم</span></div>`;
+  if(!L.length){ sheet(head+noSoHTML()); $("#nso").onclick=()=>{ closeAllSheets(); goTab("order"); }; return; }
+  let pick=L.length===1?L[0]:null; const avail=Math.max(0,r.av);
+  sheet(head+`<div class="flabel">أمر البيع (Sales Order)</div><div class="card top-list" id="sol"></div>
+   <label><span>الكمية (كجم)</span><input type="number" id="rq" min="0" step="0.01" inputmode="decimal"></label>
+   <div><div class="flabel">صور الديزاين أو العينة (اختياري)</div><div id="rimg"></div></div><div id="rmsg"></div>
+   <div class="row"><button class="btn primary grow" id="rgo">احجز</button><button class="btn" id="rx">إلغاء</button></div>`);
+  const rip=imgPicker($("#rimg"),"صورة الديزاين");
+  const setQ=()=>{ if(pick) $("#rq").value=Math.floor(Math.min(+pick.rem||+pick.max,avail)*100)/100; };
+  const draw=()=>{ $("#sol").innerHTML=L.map(l=>soLineRow(l,pick&&pick.id===l.id)).join(""); $("#sol").querySelectorAll("[data-sl]").forEach(el=>el.onclick=()=>{ pick=L.find(l=>String(l.id)===el.dataset.sl); setQ(); draw(); }); };
+  draw(); setQ(); $("#rx").onclick=closeSheet;
+  $("#rgo").onclick=async()=>{ const q=parseFloat($("#rq").value), m=$("#rmsg");
+    if(!pick) return m.innerHTML=`<div class="msg err">اختار أمر البيع الأول.</div>`;
+    if(!(q>0)) return m.innerHTML=`<div class="msg err">اكتب الكمية بالكيلو.</div>`;
+    if(q>avail+0.001) return m.innerHTML=`<div class="msg err">المتاح <span class="num">${fmt2(avail)}</span> كجم بس. الناقص بيتطلب تشغيله من أمر البيع نفسه.</div>`;
+    if(q>+pick.max+0.001) return m.innerHTML=`<div class="msg err">الباقي في بند أمر البيع <span class="num">${fmt2(pick.rem)}</span> كجم (مسموح لحد <span class="num">${fmt2(pick.max)}</span>).</div>`;
+    $("#rgo").disabled=true;
+    try{ const x=await rpc("fx_sorder_reserve",{p_line:pick.id,p_ckey:r.ck,p_qty:q});
+      if(x&&x.ok===false){ r.av=x.available; m.innerHTML=`<div class="msg err">المتاح اتغير وبقى <span class="num">${fmt2(x.available)}</span> كجم.</div>`; $("#rgo").disabled=false; return; }
+      if(rip.get().length) await uploadImages("reservation",x.id,rip.get(),"ديزاين"); S.stock=null;
+      sheet(`<div class="msg ok">اتحجز <span class="num">${fmt2(q)}</span> كجم على أمر البيع <b class="num">${esc(pick.so_no)}</b> لـ ${esc(pick.cust_name||"")} · رقم الحجز <span class="num">${x.id}</span></div><button class="btn primary" id="dok">تمام</button>`); $("#dok").onclick=()=>{ closeSheet(); show(); };
+    }catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; $("#rgo").disabled=false; } };
+}
+async function openMultiReserveSO(spec,w){
+  const rows=S.stock.rows.map((r,i)=>[r,i]).filter(([r])=>r.spec===spec&&r.w===w&&r.free&&r.av>=0.5).sort((a,b)=>b[0].av-a[0].av);
+  if(!rows.length) return toast("مفيش ألوان متاحة في الصنف ده",true);
+  sheet(`<div class="state">بيحمّل أوامر البيع…</div>`);
+  let L; try{ L=await soLinesFor(spec,w); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
+  const r0=rows[0][0], head=`<h2>حجز أكتر من لون</h2><div class="kv"><span class="chip ${w}">${WH_AR(w)}</span><b>${esc(r0.sname)}</b>${cd(spec)}</div>`;
+  if(!L.length){ sheet(head+noSoHTML()); $("#nso").onclick=()=>{ closeAllSheets(); goTab("order"); }; return; }
+  let pick=L.length===1?L[0]:null;
+  sheet(head+`<div class="flabel">أمر البيع (Sales Order)</div><div class="card top-list" id="sol"></div>
+   <div class="mlist">${rows.map(([r,i])=>`<div class="mline"><div class="mid">${swatch(r)}<div><div class="t">${esc(r.cn||"بدون لون")} ${swKey(r)}</div><div class="m">متاح <span class="num">${fmt2(r.av)}</span> كجم</div></div></div>
+     <input type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" placeholder="كجم"></div>`).join("")}</div>
+   <div><div class="flabel">صور الديزاين (اختياري)</div><div id="mimg"></div></div>
+   <div id="mm"></div><div class="row"><button class="btn primary grow" id="mgo">احجز الألوان</button><button class="btn" onclick="closeSheet()">إلغاء</button></div>`);
+  const ip=imgPicker($("#mimg"),"صورة العينة");
+  const draw=()=>{ $("#sol").innerHTML=L.map(l=>soLineRow(l,pick&&pick.id===l.id)).join(""); $("#sol").querySelectorAll("[data-sl]").forEach(el=>el.onclick=()=>{ pick=L.find(l=>String(l.id)===el.dataset.sl); draw(); }); };
+  draw();
+  $("#mgo").onclick=async()=>{ const m=$("#mm"); if(!pick) return m.innerHTML=`<div class="msg err">اختار أمر البيع الأول.</div>`;
+    const lines=[...document.querySelectorAll(".mline input")].map(x=>({r:S.stock.rows[+x.dataset.i],q:parseFloat(x.value)})).filter(x=>x.q>0);
+    if(!lines.length) return m.innerHTML=`<div class="msg err">اكتب كمية لون واحد على الأقل.</div>`;
+    const over=lines.find(x=>x.q>x.r.av+0.001); if(over) return m.innerHTML=`<div class="msg err">${esc(over.r.cn)}: المتاح <span class="num">${fmt2(over.r.av)}</span> كجم بس.</div>`;
+    const tot=lines.reduce((a,x)=>a+x.q,0); if(tot>+pick.max+0.001) return m.innerHTML=`<div class="msg err">الإجمالي <span class="num">${fmt2(tot)}</span> كجم أكبر من الباقي في بند أمر البيع (<span class="num">${fmt2(pick.rem)}</span> كجم، مسموح لحد <span class="num">${fmt2(pick.max)}</span>).</div>`;
+    $("#mgo").disabled=true; const ok=[], bad=[]; const imgs=ip.get();
+    for(const x of lines){ try{ const res=await rpc("fx_sorder_reserve",{p_line:pick.id,p_ckey:x.r.ck,p_qty:x.q});
+        if(res.ok){ ok.push(x); if(imgs.length) await uploadImages("reservation",res.id,imgs,"ديزاين"); } else bad.push(`${x.r.cn}: المتاح بقى ${fmt2(res.available)}`); }
+      catch(e){ bad.push(`${x.r.cn}: ${errText(e)}`); } }
+    S.stock=null;
+    sheet(`<div class="msg ${bad.length?"err":"ok"}">اتحجز ${ok.length} لون على أمر البيع <b class="num">${esc(pick.so_no)}</b> لـ ${esc(pick.cust_name||"")} بإجمالي <span class="num">${fmt2(ok.reduce((a,x)=>a+x.q,0))}</span> كجم.${bad.length?`<br>متحجزش: ${bad.map(esc).join("، ")}`:""}</div><button class="btn primary" id="dok">تمام</button>`);
+    $("#dok").onclick=()=>{ closeSheet(); show(); }; };
+}
 /* ============ reserve ============ */
 async function openReserve(r){
+  if(SIM) return openReserveSO(r);
   sheet(`<div class="state">بيحمّل العملاء…</div>`);
   try{ await ensureCustomers(); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div><button class="btn" onclick="closeSheet()">قفل</button>`); return; }
   let cust=null;
@@ -14010,6 +14071,7 @@ function shareText(rows, heading){
 
 /* ============ multi-color reserve ============ */
 async function openMultiReserve(spec, w){
+  if(SIM) return openMultiReserveSO(spec, w);
   const rows=S.stock.rows.map((r,i)=>[r,i]).filter(([r])=>r.spec===spec&&r.w===w&&r.free&&r.av>=0.5).sort((a,b)=>b[0].av-a[0].av);
   if(!rows.length) return toast("مفيش ألوان متاحة في الصنف ده",true);
   sheet(`<div class="state">بيحمّل العملاء…</div>`);
