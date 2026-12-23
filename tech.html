@@ -1387,7 +1387,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261223175944";
+const APP_VERSION = "20261223180256";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -11938,7 +11938,7 @@ function pdByDue(a,b){ return (pdG(a).due||"9999").localeCompare(pdG(b).due||"99
 function pdAutoAll(groups,only){ const vload={}, used={};
   groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ if(!only||only.includes(g.key)){ g.parts=pdAutoParts(g,vload); g.lots=pdAutoLots(g,used); } else if(true){ pdUsedAdd(g,used); } else { Object.entries(g.lots||{}).forEach(([sy,lot])=>{ const y=((pdG(g).l0||{}).yarns||[]).find(z=>String(z.sy)===String(sy)); if(y) used[lot]=(used[lot]||0)+pdNeed(y,pdG(g).total); }); }
     (g.parts||[]).forEach(p=>vload[p.machine]=(vload[p.machine]||0)+(+p.qty||0)); }); }
-function pdSched(groups){ const q={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ res[g.key]=(g.parts||[]).map(p=>{ const m=pdMach(p.machine); if(!m) return {start:0,end:0,days:0,bad:true}; const r=pdRate(m), s0=q[p.machine]??((+m.load||0)/r), d=(+p.qty||0)/r; const cd=SIM&&pdFit(m,pdG(g).l0)!==3?pdCardD():0, s=Math.max(s0,cd); q[p.machine]=s+d; return {start:s,end:s+d,days:d,ls:s0,cd}; }); }); return res; }
+function pdSched(groups){ const q={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ res[g.key]=(g.parts||[]).map(p=>{ const m=pdMach(p.machine); if(!m) return {start:0,end:0,days:0,bad:true}; const r=pdRate(m), s0=q[p.machine]??((+m.load||0)/r), d=(+p.qty||0)/r; const cd=pdFit(m,pdG(g).l0)!==3?pdCardD():0, s=Math.max(s0,cd); q[p.machine]=s+d; return {start:s,end:s+d,days:d,ls:s0,cd}; }); }); return res; }
 function pdYarnCheck(groups){ return pdYarnCheck2(groups); const D=S.pd.D, used={}, res={}; groups.filter(g=>!g.off).sort(pdByDue).forEach(g=>{ const {l0,total}=pdG(g); const rows=(l0&&l0.yarns||[]).map(y=>{ const need=pdNeed(y,total), Y=(D.yarn||{})[y.item]||{}, lot=(g.lots||{})[y.sy], lo=(Y.lots||[]).find(z=>String(z.id)===String(lot)); const free=lo?lo.avail-(used[lo.id]||0):0; if(lo) used[lo.id]=(used[lo.id]||0)+need; return {y,need,lot,lo,free,ok:!!lo&&free+0.5>=need,Y}; }); res[g.key]={rows,ok:rows.every(r=>r.ok)}; }); return res; }
 function pdState(g,sch,yc){ const {l0,total,due}=pdG(g); const P=g.parts||[]; const sum=P.reduce((a,p)=>a+(+p.qty||0),0); const end=Math.max(0,...(sch[g.key]||[]).map(x=>x.end));
   const fitOk=P.length&&P.every(p=>{ const m=pdMach(p.machine); return m&&pdFit(m,l0)>=2; }); const late=due&&P.length&&pdAdd(end)>due;
@@ -12018,7 +12018,7 @@ function pdOrdersHTML(G,sch,yc,stt){ const st=S.pd, all=G.filter(g=>!g.off).sort
     const sos=pdG(g).L.map(x=>x.l.so).join(" + ");
     const ck=`<label class="pd-ck"><input type="checkbox" data-a="sel" ${st.sel[g.key]&&s.ready?"checked":""} ${s.ready?"":"disabled"} aria-label="اختار للتأكيد"></label>`;
     const open=st.open[g.key]!=null?st.open[g.key]:!(s.ready&&!s.late);
-    if(!open) return `<section class="card pd-g pd-fold${SIM?" pdpro":""}" data-gk="${g.key}"><div class="pd-gh">${ck}<b>${esc(l0.sname||l0.spec)}</b><span class="pd-m2">${esc(sos)} · <b class="num">${fmt(s.total)}</b> كجم · ${g.parts.map(p=>esc(pdMN(p.machine))).join(" + ")}</span>${chip}${g.lines.length>1?`<span class="pd-c b">مجمع</span>`:""}<button class="btn xs pd-ed" data-a="open">عدّل</button></div></section>`;
+    if(!open) return `<section class="card pd-g pd-fold pdpro" data-gk="${g.key}"><div class="pd-gh">${ck}<b>${esc(l0.sname||l0.spec)}</b><span class="pd-m2">${esc(sos)} · <b class="num">${fmt(s.total)}</b> كجم · ${g.parts.map(p=>esc(pdMN(p.machine))).join(" + ")}</span>${chip}${g.lines.length>1?`<span class="pd-c b">مجمع</span>`:""}<button class="btn xs pd-ed" data-a="open">عدّل</button></div></section>`;
     const C=pdCands(l0,{}), used=new Set(g.parts.map(p=>p.machine)); const showAll=st.more[g.key]; const CC=showAll?C:C.slice(0,8).concat(C.slice(8).filter(x=>used.has(x.m.code)));
     const chips=CC.map(x=>{ const on=used.has(x.m.code); const cls=x.m.mnt?"m":x.f===3?"c":"n"; return `<button type="button" class="pd-mc ${cls} ${on?"on":""}" data-a="mtog" data-m="${esc(x.m.code)}" aria-pressed="${on}"><b>${on?"✓ ":""}${esc(pdMN(x.m.code))}</b><small>${x.start<0.05?"فاضية":"تفضى "+extD(pdAdd(x.start))}${x.f===3?" · كارت ✓":" · محتاج كارت"}${x.m.mnt?" · 🔧":""}</small></button>`; }).join("");
     const pal=["#7F77DD","#1D9E75","#D85A30","#378ADD","#D4537E","#BA7517"];
@@ -12029,20 +12029,20 @@ function pdOrdersHTML(G,sch,yc,stt){ const st=S.pd, all=G.filter(g=>!g.off).sort
       return `<div class="pd-yl"><div><b>${esc(r.y.name||r.y.item)}</b><small>${fmt(r.y.pct)}% · هالك ${fmt(r.y.waste)}% · مطلوب ${fmt(r.need)} كجم</small></div>
        <div><select data-a="lot" data-sy="${r.y.sy}" aria-label="لوط ${esc(r.y.name||"")}">${pdLotOpts(r.Y,r.lot,r.need)}</select><div class="pd-fill" title="المطلوب من الحر"><i class="${r.ok?"ok":"bad"}" style="width:${pct}%"></i></div>${hb}</div>
        <span class="${r.ok?"ok":"bad"}">${r.ok?"✓ مكفي":r.lot?`ناقص ${fmt(Math.max(0,r.need-r.free))}`:"مفيش لوط"}</span></div>`; }).join("")||`<div class="s">المواصفة مفيهاش غزل متسجل</div>`;
-    return `<section class="card pad pd-g ${s.ready?"":"bad"}${SIM?" pdpro":""}" data-gk="${g.key}">
+    return `<section class="card pad pd-g ${s.ready?"":"bad"} pdpro" data-gk="${g.key}">
      <div class="pd-gh">${ck}<b>${esc(l0.sname||l0.spec)}</b><span class="pd-m2">${esc(l0.color||"خام")}${l0.design?` · رسمة ${esc(l0.design)}`:""} · <b class="num">${fmt(s.total)}</b> كجم${s.due?` · أقرب ميعاد ${extD(s.due)}`:""}</span>${chip}${g.lines.length>1?`<span class="pd-c b">أمر مجمع من ${g.lines.length} طلبيات</span>`:""}${s.ready?`<button class="btn xs pd-ed" data-a="fold">اطوي</button>`:""}</div>
-     ${SIM?pdProHead(g,s,R,l0):""}
+     ${pdProHead(g,s,R,l0)}
      <div class="pd-sub">١. الطلبيات والكمية ${pdHelpBtn("qty")}</div><div class="pd-ls">${pdG(g).L.map(x=>`<div class="pd-l"><b>${esc(x.l.so)}</b> · ${esc(x.l.cust||"")}${x.l.due?` · قبل ${extD(x.l.due)}`:""}<span class="pd-stp"><button type="button" data-a="qm" data-id="${x.id}" aria-label="قلل ٥٠٠">−</button><input type="number" min="1" max="${x.l.net}" step="1" value="${x.qty}" data-a="lq" data-id="${x.id}" aria-label="الكمية"><button type="button" data-a="qp" data-id="${x.id}" aria-label="زوّد ٥٠٠">+</button></span><small>من ${fmt(x.l.net)}</small>${g.lines.length>1?`<button class="btn xs" data-a="unl" data-id="${x.id}">افصلها</button>`:""}</div>`).join("")}</div>
-     ${peers.length&&!SIM?`<div class="pd-row"><span class="pd-sub">نفس الصنف:</span>${peers.map(p=>{ const d=pdG(p).due, dd=d&&s.due?Math.abs(pdDiff(s.due,d)):0; return `<button class="btn xs" data-a="mrg" data-to="${p.key}">ادمج مع ${esc(pdG(p).L.map(x=>x.l.so).join("، "))}${dd>PD_WIN?` (فرق ${dd} يوم)`:""}</button>`; }).join("")}</div>`:""}
+     ${peers.length&&false?`<div class="pd-row"><span class="pd-sub">نفس الصنف:</span>${peers.map(p=>{ const d=pdG(p).due, dd=d&&s.due?Math.abs(pdDiff(s.due,d)):0; return `<button class="btn xs" data-a="mrg" data-to="${p.key}">ادمج مع ${esc(pdG(p).L.map(x=>x.l.so).join("، "))}${dd>PD_WIN?` (فرق ${dd} يوم)`:""}</button>`; }).join("")}</div>`:""}
      <div class="pd-sub">٢. الماكينات ${pdHelpBtn("mach")}</div><div class="pd-mcs">${chips||`<div class="msg warn">مفيش ماكينة نوعها مناسب للصنف (${esc((l0.types||[]).join(" / ")||"نوع الماكينة مش متحدد على الخامة")})</div>`}${C.length>8?`<button type="button" class="btn xs" data-a="more">${showAll?"أقل":"كل الماكينات ("+C.length+")"}</button>`:""}</div>
-     <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${SIM&&g.parts.length?pdTimeline(g,s,R,l0,pal):""}${g.parts.length>0?bar.replace(/^<div class="pd-bar"[^]*?<\/div>/,pdBar2(g,R,pal)):bar}
+     <div class="pd-sub">توزيع الكمية ${pdHelpBtn("dist")} <button class="btn xs" data-a="pauto">✦ وزّع تلقائي</button></div>${g.parts.length?pdTimeline(g,s,R,l0,pal):""}${g.parts.length>0?bar.replace(/^<div class="pd-bar"[^]*?<\/div>/,pdBar2(g,R,pal)):bar}
      <div class="pd-sub">٣. الغزل واللوطات ${pdHelpBtn("yarn")}</div><div class="pd-yls">${pdYarnUI(g,Y,pal)}</div>
      ${g.err?`<div class="msg err">${esc(g.err)}</div>`:""}
      <div class="pd-row">${!(yc[g.key]||{}).ok?`<button class="btn xs" data-a="tobuy">🛒 اطلب شراء الناقص</button>`:""}<button class="btn xs" data-a="off">استبعد من الخطة دلوقتي</button></div></section>`; }).join("")||`<div class="state">مفيش أوامر بالفلتر ده</div>`;
   return `${flt}${cards}
    ${off.length?`<section class="card pad"><div class="pd-sub">مستبعد من الخطة دلوقتي</div>${off.map(g=>`<div class="pd-l">${esc(pdG(g).L.map(x=>x.l.so).join("، "))} · ${esc((pdG(g).l0||{}).sname||"")} · ${fmt(pdG(g).total)} كجم <button class="btn xs" data-a="on" data-k="${g.key}">رجّعه للخطة</button></div>`).join("")}</section>`:""}
    <div class="pd-foot" id="pd_foot">${st.confirm?pdConfirmHTML(all,stt):`<span>${nSel?`${fmt(nSel)} أمر متختار للتأكيد`:"اختار الأوامر الجاهزة اللي عايز تبعتها"} ${pdHelpBtn("lock")}</span><button class="btn sm" data-a="selall">اختار كل الجاهز</button><button class="btn primary" data-a="cfm" ${nSel?"":"disabled"}>أكّد وابعت للإنتاج</button>`}</div>`; }
-/* المحاكاة: كارت المخطط الاحترافي — أرقام كبيرة، دورة الأوردر، ليه متأخر، والماكينات على الأيام */
+/* كارت المخطط الاحترافي (منقول للأصلية) — أرقام كبيرة، دورة الأوردر، ليه متأخر، والماكينات على الأيام */
 function pdProCss(){ if(document.getElementById("pdprocss")) return; const c=document.createElement("style"); c.id="pdprocss"; c.textContent=`
 .pdpro{font-size:16px;line-height:1.6;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(20,30,60,.10),0 1px 3px rgba(20,30,60,.08);padding:16px 18px;margin-bottom:18px;background:var(--card,#fff)}
 .pdpro.bad{border-color:#F09595;box-shadow:0 6px 18px rgba(163,45,45,.12)}
@@ -15389,6 +15389,7 @@ async function openLink(kind,id){
     else if(kind==="so"){ openSO(+id); }
     else if(kind==="sorder"){ openSorder(+id); }
     else if(kind==="yrecode"){ S.yTab="recode"; goTab("yarn"); }
+    else if(kind==="tcreq"){ goTab("tech"); }
     else if(kind==="mwip"){ S.ymTab=id?"count":"bal"; S.ymCount=+id||null; goTab("yarnm"); }
     else if(kind==="lotclose"){ S.ymTab="close"; S.ymCloseF="all"; goTab("yarnm"); }
     else if(kind==="lotend"){ S.ymTab="req"; goTab("yarnm"); }
