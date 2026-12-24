@@ -1387,7 +1387,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261224140253";
+const APP_VERSION = "20261224150700";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -1479,7 +1479,7 @@ let SIM=false; const NEWUI=true; /* كل شاشات المحاكاة اتنقل�
 if(/^#(no)?sim$/.test(location.hash)){ SIM=location.hash==="#sim"; try{ if(SIM) localStorage.setItem(SIMKEY,"1"); else localStorage.removeItem(SIMKEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 /* a dropped connection is retried twice for reads (opening screens); saves are never repeated on their own */
 const CONN_RX=/Connector call failed|Failed to fetch|NetworkError|network error|timed? ?out|ECONN|50[234]|Load failed|server_unavailable|مش بيرد دلوقتي/i;
-const READ_FX=new Set(["pl_data","rep_list","rep_yarn_items","rep_yarn_card","rep_fab_specs","rep_fab_card","rep_yarn_analysis","hr_app_meta","shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
+const READ_FX=new Set(["scale_live","scale_list","pl_data","rep_list","rep_yarn_items","rep_yarn_card","rep_fab_specs","rep_fab_card","rep_yarn_analysis","hr_app_meta","shift_plan_get","acc_customers","acc_cheques","acc_supp","acc_flag","hr_att_raw","hr_att_devices","hr_req_list","hr_acc_list","hr_bal","hr_list","hr_emp","waste","fab_store","stores_summary","so_op_list","wo_stuck","fabric_types","chaneh_photos","gsearch","colorway_sets","pay_reqs","pay_suppliers","pur_board","pur_items","pur_import_queue","sup_suggest","sup_yarn_items","sup_bank","sup_transfers","sup_board","sup_statement","sup_imports","sup_cheques","sup_banks","sup_calendar","ext_board","ext_contractors","ext_contractor","ext_tables","ext_decide","ext_wo_options","ext_order","ext_report","qc_handover_rolls","iot_board","qc_station","workers","shift_board","worker_report","worker_detail","ar_brief", "ar_my_access", "ar_queue", "ar_statement", "ar_summary", "att_counts", "coding", "color_prints", "colors", "cust_card", "customer_detail", "customer_sales", "customers", "departments", "dye_codes", "dye_gaps", "dye_loss_report", "dye_master", "dye_orders", "dye_procs", "dye_ready", "dyehouses", "feedback_list", "files", "fix_list", "image", "images", "inbox", "keys", "machines", "master", "mat_div_list", "mat_division_get", "me", "moves", "new_customers", "plan", "plan_dash", "planf_ready", "price_lookup", "prices", "prod_board", "qc_batches", "quality_pending", "reports", "reservations", "roll", "sales_customers", "sales_team", "sample_get", "samples", "settings", "so_list", "so_sources", "sorder_cost_get", "sorder_get", "sorder_line_spec", "sorder_list", "sorder_lots", "sorder_stock", "spec_detail", "specs", "stock", "stock_detail", "supplier_detail", "tcx_dyes", "tcx_list", "tech_card_get", "tech_cards", "tech_dash", "tech_design_get", "tech_design_list", "tech_designs", "tech_for_spec", "tech_master", "tech_wo_queue", "training", "users", "whoami", "wo_designs", "wo_groups", "wo_machine_options", "wo_machine_queue", "wo_status_opts", "wo_yarn_opts", "ts_board", "ts_get", "yarn_daily_plan", "mwip_board", "mwip_count_get", "yarn_sug_report", "yarn_packs", "mret_list", "yarn_lot_units", "lot_close_list", "work_orders", "yarn_avail", "yarn_gaps", "yarn_holds", "yarn_lot_get", "yarn_market", "yarn_master", "yarn_moves", "yarn_reqs", "yarn_stock", "mat_division_log"]);
 const CONN_MSG="الاتصال بقاعدة البيانات اتقطع لحظة. دوس «جرّب تاني».";
 async function rpc(name, args){
   const write=!READ_FX.has(name.replace(/^fxs?_/,""));
@@ -4148,11 +4148,53 @@ const DEF_IMG={"hole": "<svg viewBox=\"0 0 120 84\" preserveAspectRatio=\"xMidYM
 const DEF_SVG_DEFS="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<pattern id=\"kn\" width=\"8\" height=\"7\" patternUnits=\"userSpaceOnUse\"><rect width=\"8\" height=\"7\" fill=\"#eef1f4\"/>\n<path d=\"M1.2 0 C1.2 3.6 2.8 5.8 4 7 M6.8 0 C6.8 3.6 5.2 5.8 4 7\" fill=\"none\" stroke=\"#aebac6\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></pattern>\n<pattern id=\"knd\" width=\"8\" height=\"7\" patternUnits=\"userSpaceOnUse\"><rect width=\"8\" height=\"7\" fill=\"#c9d1da\"/>\n<path d=\"M1.2 0 C1.2 3.6 2.8 5.8 4 7 M6.8 0 C6.8 3.6 5.2 5.8 4 7\" fill=\"none\" stroke=\"#7d8a98\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></pattern>\n<pattern id=\"knt\" width=\"8\" height=\"5\" patternUnits=\"userSpaceOnUse\"><rect width=\"8\" height=\"5\" fill=\"#dfe5ea\"/>\n<path d=\"M1.4 0 C1.4 2.6 3 4.2 4 5 M6.6 0 C6.6 2.6 5 4.2 4 5\" fill=\"none\" stroke=\"#95a3b1\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></pattern>\n<pattern id=\"knb\" width=\"12\" height=\"10\" patternUnits=\"userSpaceOnUse\"><rect width=\"12\" height=\"10\" fill=\"#eef1f4\"/>\n<path d=\"M1.6 0 C1.6 5 4 8.4 6 10 M10.4 0 C10.4 5 8 8.4 6 10\" fill=\"none\" stroke=\"#aebac6\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></pattern>\n<radialGradient id=\"oilg\"><stop offset=\"0\" stop-color=\"#6b5330\" stop-opacity=\".75\"/><stop offset=\".7\" stop-color=\"#8a6d42\" stop-opacity=\".45\"/><stop offset=\"1\" stop-color=\"#8a6d42\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"dirtg\"><stop offset=\"0\" stop-color=\"#6d6d6d\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#6d6d6d\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"rustg\"><stop offset=\"0\" stop-color=\"#b5541c\" stop-opacity=\".85\"/><stop offset=\".6\" stop-color=\"#c97a3a\" stop-opacity=\".45\"/><stop offset=\"1\" stop-color=\"#c97a3a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"holeg\"><stop offset=\".55\" stop-color=\"#2b2f36\"/><stop offset=\"1\" stop-color=\"#58606b\"/></radialGradient>\n<filter id=\"blur1\"><feGaussianBlur stdDeviation=\"1.2\"/></filter>\n</defs></svg>";
 function qwCss(){ if(!document.getElementById("qwdefs")){ const dv=document.createElement("div"); dv.id="qwdefs"; dv.innerHTML=DEF_SVG_DEFS; document.body.appendChild(dv); }
   if(!document.getElementById("qwcss")){ const st=document.createElement("style"); st.id="qwcss"; st.textContent=QCW_CSS; document.head.appendChild(st); } }
-/* ===== الميزان (YH-T7E / XK3190) عن طريق COM / Web Serial ===== */
-const SCALE={port:null,reader:null,on:false,busy:false,kg:null,stable:false,fmt:"",raw:"",buf:"",at:0,hist:[],subs:new Set(),err:"",baud:9600,auto:true,tries:0,frames:0};
+/* ===== الميزان (YH-T7E / XK3190): كابل COM (Web Serial) أو WiFi (صندوق ESP32 عن طريق السيرفر) أو Bluetooth (BLE) ===== */
+const SCALE={mode:"usb",dev:"",ble:null,port:null,reader:null,on:false,busy:false,kg:null,stable:false,fmt:"",raw:"",buf:"",at:0,hist:[],subs:new Set(),err:"",baud:9600,auto:true,tries:0,frames:0};
+try{ const md=localStorage.getItem("scale_mode"); if(["usb","wifi","ble"].includes(md)) SCALE.mode=md; SCALE.dev=localStorage.getItem("scale_dev")||""; }catch(e){}
 try{ const b=localStorage.getItem("scale_baud"); if(b==="auto") SCALE.auto=true; else if(+b){ SCALE.baud=+b; SCALE.auto=false; } }catch(e){}
 const SC_BAUDS=[9600,4800,2400,1200,19200];
-const scaleOk=()=>typeof navigator!=="undefined"&&"serial" in navigator;
+const scaleUsbOk=()=>typeof navigator!=="undefined"&&"serial" in navigator;
+const scaleBleOk=()=>typeof navigator!=="undefined"&&!!navigator.bluetooth;
+const scaleOk=()=>SCALE.mode==="wifi"?true:SCALE.mode==="ble"?scaleBleOk():scaleUsbOk();
+const SC_MODES={usb:"🔌 كابل USB",wifi:"📶 WiFi",ble:"🔵 Bluetooth"};
+const scaleNoSupMsg=()=>SCALE.mode==="ble"?"الـ Bluetooth بيشتغل من Chrome على أندرويد أو على الكمبيوتر، مش من آيفون ولا من جوه Claude. افتح البرنامج من اللينك: "+APP_URL:"الكابل بيشتغل من Chrome أو Edge على الكمبيوتر المتوصل بالميزان. على الموبايل أو التابلت اختار WiFi أو Bluetooth من ⚙.";
+/* قراية جاهزة (وزن + ثابت ولا لأ) جاية من صندوق WiFi */
+function scaleSet(kg,st,raw,fmt){ const now=Date.now(); SCALE.kg=Math.round(kg*1000)/1000; SCALE.at=now; SCALE.fmt=fmt||SCALE.fmt; SCALE.frames++;
+  if(raw!=null) SCALE.raw=String(raw).slice(-160); SCALE.hist.push([now,SCALE.kg]); SCALE.hist=SCALE.hist.filter(h=>now-h[0]<=1500); SCALE.stable=!!st; scaleEmit(); }
+const scSetupCode=t=>["SFR1",SUPABASE_URL,SUPABASE_KEY,t.id,t.token].join("|");
+const NUS_S="6e400001-b5a3-f393-e0a9-e50e24dcca9e", NUS_TX="6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+async function scaleWifiStart(){
+  if(!SCALE.dev){ SCALE.err="nodev"; scaleEmit(); return false; }
+  SCALE.on=true; SCALE.err=""; SCALE.kg=null; SCALE.stable=false; SCALE.hist=[]; SCALE.openAt=Date.now(); scaleEmit();
+  const gen=SCALE.gen=(SCALE.gen||0)+1, wait=MCP?1200:600;
+  (async()=>{ while(SCALE.on&&SCALE.gen===gen&&SCALE.mode==="wifi"){
+      try{ const r=await rpc("fx_scale_live",{p_id:SCALE.dev}); if(SCALE.gen!==gen) break;
+        SCALE.rssi=r.rssi; SCALE.fw=r.fw; SCALE.devName=r.name;
+        if(r.age_ms!=null&&r.age_ms<4000&&r.kg!=null){ SCALE.err=""; scaleSet(+r.kg,r.stable,r.raw,"WiFi · "+(r.name||SCALE.dev)); }
+        else if(SCALE.err!=="offline"||SCALE.kg!=null){ SCALE.err="offline"; SCALE.kg=null; SCALE.stable=false; scaleEmit(); } }
+      catch(e){ SCALE.err=String(e.message||e); scaleEmit(); await new Promise(z=>setTimeout(z,2000)); }
+      await new Promise(z=>setTimeout(z,document.hidden?3000:wait)); } })();
+  return true;
+}
+async function scaleBleOpen(dev){
+  SCALE.ble=dev; const srv=await dev.gatt.connect(); let ch=null;
+  try{ ch=await (await srv.getPrimaryService(NUS_S)).getCharacteristic(NUS_TX); SCALE.fmt="Bluetooth (صندوق صفار)"; }
+  catch(e){ ch=await (await srv.getPrimaryService(0xffe0)).getCharacteristic(0xffe1); SCALE.fmt="Bluetooth (HM-10)"; }
+  const dec=new TextDecoder("latin1"); SCALE.on=true; SCALE.err=""; SCALE.buf=""; SCALE.hist=[]; SCALE.kg=null; SCALE.stable=false; SCALE.openAt=Date.now();
+  ch.addEventListener("characteristicvaluechanged",ev=>{ if(SCALE.ble===dev) scaleFeed(dec.decode(ev.target.value)); });
+  await ch.startNotifications(); SCALE.devName=dev.name||"Bluetooth"; scaleEmit();
+  if(!dev._sfr){ dev._sfr=1; dev.addEventListener("gattserverdisconnected",async()=>{ if(SCALE.ble!==dev||SCALE.mode!=="ble") return; SCALE.on=false; SCALE.kg=null; SCALE.stable=false; SCALE.err="bleoff"; scaleEmit();
+    for(let i=0;i<20&&SCALE.ble===dev&&!SCALE.on;i++){ await new Promise(z=>setTimeout(z,3000)); try{ await scaleBleOpen(dev); }catch(x){} } }); }
+}
+async function scaleBleConnect(pick){
+  if(!scaleBleOk()){ SCALE.err="nosupport"; scaleEmit(); return false; }
+  let dev=null;
+  if(pick) dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"SOFFAR"},{services:[NUS_S]},{services:[0xffe0]}],optionalServices:[NUS_S,0xffe0]});
+  else if(navigator.bluetooth.getDevices){ const L=await navigator.bluetooth.getDevices(); let id=""; try{ id=localStorage.getItem("scale_ble")||""; }catch(e){} dev=L.find(d=>d.id===id)||null; }
+  if(!dev) return false;
+  try{ localStorage.setItem("scale_ble",dev.id); }catch(e){}
+  await scaleBleOpen(dev); return true;
+}
 function scaleEmit(){ SCALE.subs.forEach(f=>{ try{ f(); }catch(e){} }); }
 function scaleParse(buf){
   let m, last=null;
@@ -4199,10 +4241,15 @@ async function scaleOpen(){
   })();
 }
 async function scaleClose(keepPort){
+  if(SCALE.mode!=="usb"){ SCALE.on=false; SCALE.gen=(SCALE.gen||0)+1; const b=SCALE.ble; if(!keepPort) SCALE.ble=null; try{ if(b&&b.gatt.connected) b.gatt.disconnect(); }catch(e){} SCALE.kg=null; SCALE.stable=false; scaleEmit(); return; }
   SCALE.on=false; try{ if(SCALE.reader) await SCALE.reader.cancel(); }catch(e){} try{ if(SCALE.port) await SCALE.port.close(); }catch(e){}
   SCALE.reader=null; if(!keepPort) SCALE.port=null; SCALE.kg=null; SCALE.stable=false; scaleEmit();
 }
 async function scaleConnect(pick){
+  if(SCALE.mode==="wifi"){ if(SCALE.on) return true; const ok=await scaleWifiStart(); if(!ok&&pick) scaleDialog(); return ok; }
+  if(SCALE.mode==="ble"){ if(SCALE.busy) return false; SCALE.busy=true;
+    try{ if(SCALE.on) await scaleClose(true); const ok=await scaleBleConnect(pick); SCALE.busy=false; return ok; }
+    catch(e){ SCALE.busy=false; SCALE.on=false; SCALE.err=e&&e.name==="NotFoundError"?"":e&&e.name==="SecurityError"?"blocked":String(e&&e.message||e); scaleEmit(); return false; } }
   if(!scaleOk()){ SCALE.err="nosupport"; scaleEmit(); return false; }
   if(SCALE.busy) return false; SCALE.busy=true;
   try{
@@ -4219,6 +4266,8 @@ async function scaleConnect(pick){
 }
 // لو مفيش أي قراية مفهومة في 3 ثواني: جرّب السرعة اللي بعدها (لو الاختيار أوتوماتيك)
 setInterval(async()=>{
+  if(SCALE.mode==="wifi") return;
+  if(SCALE.mode==="ble"){ if(SCALE.on&&SCALE.at&&Date.now()-SCALE.at>2500&&SCALE.kg!=null){ SCALE.stable=false; SCALE.kg=null; scaleEmit(); } return; }
   if(!SCALE.on||SCALE.busy||!SCALE.auto) return;
   const quiet=!SCALE.at||Date.now()-SCALE.at>3000;
   if(quiet&&Date.now()-(SCALE.openAt||0)>3000){
@@ -4227,39 +4276,58 @@ setInterval(async()=>{
     SCALE.busy=false; scaleEmit(); }
   else if(SCALE.at&&Date.now()-SCALE.at>2000&&(SCALE.stable||SCALE.kg!=null)){ SCALE.stable=false; SCALE.kg=null; scaleEmit(); }
 },1000);
-if(scaleOk()){ try{ navigator.serial.addEventListener("disconnect",e=>{ if(e.target===SCALE.port){ SCALE.on=false; SCALE.port=null; SCALE.kg=null; SCALE.stable=false; SCALE.err="unplugged"; scaleEmit(); } });
-  navigator.serial.addEventListener("connect",()=>{ if(!SCALE.on) scaleConnect(false); }); }catch(e){} }
+if(scaleUsbOk()){ try{ navigator.serial.addEventListener("disconnect",e=>{ if(e.target===SCALE.port&&SCALE.mode==="usb"){ SCALE.on=false; SCALE.port=null; SCALE.kg=null; SCALE.stable=false; SCALE.err="unplugged"; scaleEmit(); } });
+  navigator.serial.addEventListener("connect",()=>{ if(!SCALE.on&&SCALE.mode==="usb") scaleConnect(false); }); }catch(e){} }
 const scaleRawShow=s=>esc(s.replace(/[\x00-\x1f\x7f-\xff]/g,c=>({"\r":"⏎","\n":"↵"}[c]||"‹"+c.charCodeAt(0).toString(16).padStart(2,"0")+"›")));
 function scaleDialog(){
   const old=document.getElementById("scdlg"); if(old) old.remove();
   const w=document.createElement("div"); w.id="scdlg"; document.body.appendChild(w);
+  let L=null, Lerr="", tok=null;
+  const loadL=async()=>{ try{ L=await rpc("fx_scale_list"); Lerr=""; }catch(e){ Lerr=errText(e); } paint(); };
   const paint=()=>{ if(!document.body.contains(w)){ SCALE.subs.delete(paint); return; }
+    const M=SCALE.mode, live=SCALE.at&&Date.now()-SCALE.at<(M==="wifi"?5000:2000);
+    const st=SCALE.on?(live?"متوصل وبيقرا ✓":M==="wifi"&&SCALE.err==="offline"?"الصندوق مش باعت (مفصول أو مفيش نت)":"متوصل · مستني بيانات…"):SCALE.err==="bleoff"?"الـ Bluetooth فصل · بيحاول يرجع":"مش متوصل";
     w.innerHTML=`<div class="scd"><div class="scd-h"><b>إعداد الميزان</b><button class="btn sm" id="scx">قفل</button></div>
-    ${!scaleOk()?`<div class="msg err">المتصفح ده مايقدرش يكلّم الميزان. افتح البرنامج على الكمبيوتر من Chrome أو Edge من اللينك: <span class="num">${esc(APP_URL)}</span></div>`:""}
-    ${SCALE.err==="blocked"?`<div class="msg err">الشاشة دي مش مسموح لها تفتح الـ COM. افتح البرنامج من اللينك في Chrome أو Edge: <span class="num">${esc(APP_URL)}</span></div>`:""}
-    <div class="scd-g"><div><small>الحالة</small><b>${SCALE.on?(SCALE.at&&Date.now()-SCALE.at<2000?"متوصل وبيقرا ✓":"متوصل · مستني بيانات…"):"مش متوصل"}</b></div>
+    <div class="scd-m">${Object.entries(SC_MODES).map(([k,l])=>`<button class="btn sm ${M===k?"primary":""}" data-scm="${k}">${l}</button>`).join("")}</div>
+    <div class="sub">${M==="usb"?"الميزان متوصل بكابل في الكمبيوتر ده (Chrome أو Edge).":M==="wifi"?"صندوق صغير جنب الميزان بيبعت الوزن على النت، وأي جهاز في الشركة يقدر يقراه (كمبيوتر أو موبايل أو تابلت).":"الجهاز ده بيكلّم الميزان على طول بالـ Bluetooth (Chrome على أندرويد أو الكمبيوتر)."}</div>
+    ${!scaleOk()?`<div class="msg err">${esc(scaleNoSupMsg())}</div>`:""}
+    ${SCALE.err==="blocked"?`<div class="msg err">الشاشة دي مش مسموح لها تكلّم الميزان من هنا. افتح البرنامج من اللينك في Chrome: <span class="num">${esc(APP_URL)}</span></div>`:""}
+    <div class="scd-g"><div><small>الحالة</small><b>${st}</b></div>
       <div><small>القراية</small><b class="num">${SCALE.kg!=null?SCALE.kg.toFixed(2)+" كجم":"—"}</b></div>
       <div><small>ثابت؟</small><b>${SCALE.kg==null?"—":SCALE.stable?"ثابت ✓":"بيتحرك"}</b></div>
-      <div><small>السرعة (Baud)</small><b class="num">${SCALE.baud}${SCALE.auto?" (أوتوماتيك)":""}</b></div>
-      <div><small>شكل البيانات</small><b>${esc(SCALE.fmt||"—")}</b></div><div><small>قرايات</small><b class="num">${SCALE.frames}</b></div></div>
-    <label class="scd-l">السرعة <select id="scb"><option value="auto" ${SCALE.auto?"selected":""}>أوتوماتيك (بيجرّب لوحده)</option>${SC_BAUDS.map(b=>`<option value="${b}" ${!SCALE.auto&&SCALE.baud===b?"selected":""}>${b}</option>`).join("")}</select></label>
-    <div class="scd-b"><button class="btn primary" id="scc">${SCALE.port?"اختار ميزان تاني":"🔌 وصّل الميزان"}</button>${SCALE.on?`<button class="btn" id="scd">افصل</button>`:""}</div>
-    <div class="scd-raw"><small>البيانات الخام اللي جاية من الميزان (صوّرها لو القراية مش مظبوطة)</small><pre dir="ltr">${SCALE.raw?scaleRawShow(SCALE.raw):"لسه مفيش بيانات"}</pre></div>
-    ${SCALE.err&&!["blocked","nosupport","unplugged"].includes(SCALE.err)?`<div class="msg err">${esc(SCALE.err)}</div>`:""}${SCALE.err==="unplugged"?`<div class="msg err">كابل الميزان اتشال. رجّعه وهيتوصل لوحده.</div>`:""}</div>`;
+      ${M==="usb"?`<div><small>السرعة (Baud)</small><b class="num">${SCALE.baud}${SCALE.auto?" (أوتوماتيك)":""}</b></div>`:`<div><small>الجهاز</small><b>${esc(SCALE.devName||SCALE.dev||"—")}</b></div>`}
+      <div><small>شكل البيانات</small><b>${esc(SCALE.fmt||"—")}</b></div><div><small>${M==="wifi"?"قوة الإشارة":"قرايات"}</small><b class="num">${M==="wifi"?(SCALE.rssi!=null?`<bdi dir="ltr">${SCALE.rssi} dBm</bdi>`:"—"):SCALE.frames}</b></div></div>
+    ${M==="usb"?`<label class="scd-l">السرعة <select id="scb"><option value="auto" ${SCALE.auto?"selected":""}>أوتوماتيك (بيجرّب لوحده)</option>${SC_BAUDS.map(b=>`<option value="${b}" ${!SCALE.auto&&SCALE.baud===b?"selected":""}>${b}</option>`).join("")}</select></label>`:""}
+    ${M==="wifi"?`<div class="scd-w"><small>اختار الميزان</small>${Lerr?`<div class="msg err">${esc(Lerr)}</div>`:!L?`<div class="sub">بيحمّل…</div>`:!(L.items||[]).length?`<div class="sub">مفيش موازين WiFi متسجلة لسه.${L.owner?" سجّل واحد من تحت.":" اطلب من المالك يسجّل الصندوق."}</div>`
+      :(L.items||[]).map(x=>`<div class="scd-dv ${SCALE.dev===x.id?"on":""}"><button class="btn sm ${SCALE.dev===x.id?"primary":""}" data-scdv="${esc(x.id)}" ${x.active?"":"disabled"}>${SCALE.dev===x.id?"✓ ":""}${esc(x.name)} <bdi class="num" dir="ltr">(${esc(x.id)})</bdi></button>
+        <span class="chip ${x.online?"st-approved":"st-waiting"}">${x.online?"شغال":"مفصول"}</span>${x.online&&x.kg!=null?`<b class="num">${fmt2(x.kg)} كجم</b>`:""}
+        ${L.owner?`<button class="btn sm" data-sctk="${esc(x.id)}" title="مفتاح جديد للصندوق">🔑</button><button class="btn sm" data-scof="${esc(x.id)}" data-v="${x.active?"off":"on"}">${x.active?"وقّف":"شغّل"}</button>`:""}</div>`).join("")}
+      ${tok?`<div class="msg warn"><b>كود إعداد الصندوق ${esc(tok.id)}</b>: بيظهر مرة واحدة بس. انسخه والصقه في صفحة إعداد الصندوق (192.168.4.1) ومتبعتهوش لحد. لو ضاع، اعمل 🔑 مفتاح جديد.<pre dir="ltr" class="num" style="user-select:all;white-space:pre-wrap;word-break:break-all">${esc(scSetupCode(tok))}</pre><button class="btn sm" id="sccp">انسخ</button></div>`:""}
+      ${L&&L.owner?`<details class="scd-add"><summary>➕ سجّل صندوق ميزان جديد (للمالك)</summary><div class="row wrapbtns" style="gap:6px;margin-top:6px"><input id="scnid" placeholder="الكود: QC-1" dir="ltr" style="width:110px"><input id="scnnm" placeholder="الاسم: ميزان الجودة 1" style="flex:1;min-width:140px"><button class="btn sm primary" id="scnadd">سجّل</button></div></details>`:""}</div>`:""}
+    <div class="scd-b"><button class="btn primary" id="scc">${M==="wifi"?(SCALE.on?"🔄 اتصل تاني":"📶 ابدأ القراية"):M==="ble"?(SCALE.on?"اختار ميزان تاني":"🔵 دوّر على الميزان"):SCALE.port?"اختار ميزان تاني":"🔌 وصّل الميزان"}</button>${SCALE.on?`<button class="btn" id="scd">افصل</button>`:""}</div>
+    ${M!=="wifi"||SCALE.raw?`<div class="scd-raw"><small>البيانات الخام اللي جاية من الميزان (صوّرها لو القراية مش مظبوطة)</small><pre dir="ltr">${SCALE.raw?scaleRawShow(SCALE.raw):"لسه مفيش بيانات"}</pre></div>`:""}
+    ${SCALE.err&&!["blocked","nosupport","unplugged","offline","bleoff","nodev"].includes(SCALE.err)?`<div class="msg err">${esc(SCALE.err)}</div>`:""}${SCALE.err==="unplugged"?`<div class="msg err">كابل الميزان اتشال. رجّعه وهيتوصل لوحده.</div>`:""}${SCALE.err==="nodev"?`<div class="msg err">اختار الميزان من القايمة الأول.</div>`:""}</div>`;
     w.querySelector("#scx").onclick=()=>{ SCALE.subs.delete(paint); w.remove(); };
-    w.querySelector("#scb").onchange=async e=>{ const v=e.target.value; SCALE.auto=v==="auto"; if(!SCALE.auto) SCALE.baud=+v; try{ localStorage.setItem("scale_baud",v); }catch(x){} if(SCALE.port){ await scaleClose(true); try{ await scaleOpen(); }catch(x){ SCALE.err=String(x.message||x); } } paint(); };
-    w.querySelector("#scc").onclick=()=>scaleConnect(true);
+    w.querySelectorAll("[data-scm]").forEach(b=>b.onclick=async()=>{ const m=b.dataset.scm; if(m===SCALE.mode) return; await scaleClose(false); SCALE.mode=m; SCALE.err=""; SCALE.raw=""; SCALE.fmt=""; try{ localStorage.setItem("scale_mode",m); }catch(x){} if(m==="wifi"&&!L) loadL(); paint(); });
+    const sb=w.querySelector("#scb"); if(sb) sb.onchange=async e=>{ const v=e.target.value; SCALE.auto=v==="auto"; if(!SCALE.auto) SCALE.baud=+v; try{ localStorage.setItem("scale_baud",v); }catch(x){} if(SCALE.port){ await scaleClose(true); try{ await scaleOpen(); }catch(x){ SCALE.err=String(x.message||x); } } paint(); };
+    w.querySelectorAll("[data-scdv]").forEach(b=>b.onclick=async()=>{ SCALE.dev=b.dataset.scdv; try{ localStorage.setItem("scale_dev",SCALE.dev); }catch(x){} await scaleClose(false); await scaleWifiStart(); paint(); });
+    w.querySelectorAll("[data-sctk]").forEach(b=>b.onclick=async()=>{ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent="متأكد؟ الصندوق القديم هيقف"; return; } try{ tok=await rpc("fx_scale_admin",{p_act:"token",p_id:b.dataset.sctk,p_name:null}); }catch(e){ toast(errText(e),true); } paint(); });
+    w.querySelectorAll("[data-scof]").forEach(b=>b.onclick=async()=>{ try{ await rpc("fx_scale_admin",{p_act:b.dataset.v,p_id:b.dataset.scof,p_name:null}); }catch(e){ toast(errText(e),true); } loadL(); });
+    const ad=w.querySelector("#scnadd"); if(ad) ad.onclick=async()=>{ try{ tok=await rpc("fx_scale_admin",{p_act:"add",p_id:w.querySelector("#scnid").value,p_name:w.querySelector("#scnnm").value}); toast("اتسجل الميزان"); loadL(); }catch(e){ toast(errText(e),true); } };
+    const cp=w.querySelector("#sccp"); if(cp) cp.onclick=()=>{ try{ navigator.clipboard.writeText(scSetupCode(tok)).then(()=>toast("اتنسخ"),()=>toast("علّم المفتاح وانسخه بإيدك",true)); }catch(x){ toast("علّم المفتاح وانسخه بإيدك",true); } };
+    w.querySelector("#scc").onclick=async()=>{ if(SCALE.mode==="wifi"){ await scaleClose(false); await scaleConnect(true); } else await scaleConnect(true); paint(); };
     if(w.querySelector("#scd")) w.querySelector("#scd").onclick=()=>scaleClose(false);
   };
-  SCALE.subs.add(paint); paint();
+  SCALE.subs.add(paint); paint(); if(SCALE.mode==="wifi") loadL();
 }
 const SCALE_CSS=`
-#scdlg{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+#scdlg{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px}
 .scd{background:var(--card,#fff);color:inherit;border-radius:14px;max-width:560px;width:100%;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .scd-h{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}
 .scd-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.scd-g>div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}.scd-g small{display:block;color:var(--muted);font-size:.72rem}
 .scd-l{display:flex;gap:8px;align-items:center}.scd-l select{flex:1;padding:6px;border-radius:8px}
 .scd-b{display:flex;gap:8px}.scd-b .btn{flex:1}
+.scd-m{display:flex;gap:6px}.scd-m .btn{flex:1}.scd-w{display:flex;flex-direction:column;gap:6px}.scd-w>small{color:var(--muted)}.scd-dv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:6px}.scd-dv.on{border-color:var(--accent,#1f5fbf)}.scd{max-height:92vh;overflow:auto}
 .scd-raw pre{background:#0f172a;color:#9ef5c0;border-radius:8px;padding:8px;font-size:.78rem;white-space:pre-wrap;word-break:break-all;max-height:120px;overflow:auto;margin:4px 0 0}
 .dq-wro{display:flex;align-items:center;justify-content:center;min-height:2.2em;border:2px solid #1f3f8f;border-radius:12px;background:#f4f7ff;cursor:default;user-select:none}
 .dq-wro.st{border-color:#0f7a4a;background:#eafaf1;color:#0f7a4a}.dq-wro.mv{border-color:#d08700;background:#fff8e6;color:#8a5a00}.dq-wro.off{color:#9aa3ad}
@@ -4422,7 +4490,7 @@ async function viewQCW(){
       const SHt=$("#sheet"), refresh=async()=>{ await reload(); hoSheet(id,false); };
       /* live scale: the selected pallet's gross weight follows the scale; "وزّن" takes it once it's steady */
       const hpPaint=()=>{ const box=document.getElementById("hpsc"); if(!box){ SCALE.subs.delete(hpPaint); return; }
-        box.innerHTML=!scaleOk()?`<div class="msg warn">الوزن الأوتوماتيك بيشتغل من Chrome أو Edge على الكمبيوتر المتوصل بالميزان. من هنا اكتب الوزن بإيدك.</div>`
+        box.innerHTML=!scaleOk()?`<div class="row wrapbtns" style="align-items:center;gap:8px"><div class="msg warn" style="flex:1">${esc(scaleNoSupMsg())} أو اكتب الوزن بإيدك.</div><button class="btn sm" id="hpset" title="إعدادات الميزان">⚙</button></div>`
           :!SCALE.on?`<div class="row wrapbtns" style="align-items:center;gap:8px"><span class="qp" style="background:#6b6b6b">الميزان مش متوصل</span><button class="btn sm primary" id="hpcon">🔌 وصّل الميزان</button><button class="btn sm" id="hpset" title="إعدادات الميزان">⚙</button></div>`
           :`<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><span class="qp" style="background:${SCALE.stable?"#0f7a4a":"#b7791f"}">${SCALE.kg==null?"مستني الميزان":SCALE.stable?"ثابت ✓":"بيتحرك…"}</span><b class="num" style="font-size:1.6rem">${SCALE.kg!=null?SCALE.kg.toFixed(2):"—"}</b> كجم<button class="btn sm" id="hpset" title="إعدادات الميزان">⚙</button></div>`;
         const c=box.querySelector("#hpcon"); if(c) c.onclick=async()=>{ await scaleConnect(true); refresh(); };
