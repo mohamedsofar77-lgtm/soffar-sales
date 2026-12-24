@@ -1387,7 +1387,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261224102534";
+const APP_VERSION = "20261224105942";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -4283,7 +4283,7 @@ async function viewQCW(){
   let insp=""; try{ insp=localStorage.getItem("qc_insp")||""; }catch(e){}
   /* inspectors log in with a 4-digit PIN once the admin has given the quality team PINs; the name then comes from the login */
   let staff=[]; try{ staff=await rpc("fx_staff_names",{p_dept:"quality"})||[]; }catch(e){} if(!Array.isArray(staff)) staff=[];
-  const pinReq=staff.some(x=>x.pin);
+  const pinReq=staff.some(x=>x.pin&&!x.hr);
   if(!pinReq&&!insp){ const pn=(S.me&&S.me.person&&S.me.person.name)||""; if(pn){ insp=pn.replace(/\s+/g," ").trim(); } }
   if(pinReq){ const s0=qcSessGet(); if(s0){ try{ const r=await rpc("fx_staff_ping",{p_token:s0.token}); if(!r||!r.ok) qcSessSet(null); }catch(e){} } insp=(qcSessGet()||{}).name||""; QCI.on=true; QCI.last=Date.now(); } else QCI.on=false;
   const inspHd=()=>{ const s1=pinReq&&qcSessGet(); return pinReq?(s1?`<div class="sub qcin">الفاحص: <b>${esc(s1.name)}</b> 🔒 <button class="linkbtn" data-qcout>خروج / تسليم الوردية</button></div>`:`<div class="sub">الفاحص: <b>محدش داخل</b></div>`):`<div class="sub">الفاحص: <b>${esc(insp||"—")}</b></div>`; };
@@ -4463,7 +4463,7 @@ async function viewQCW(){
       const sups=staff.filter(x=>x.pin&&["shift_sup","head"].includes(x.qrole));
       pinSheet(`تصحيح التوب <span class="num">${esc(r.no)}</span>`,sups,`<div class="sub">رجع من المخزن: ${esc(r.wh_reason||"")} · وزنه في السيستم <b class="num">${esc(String(r.kg))}</b> كجم</div>
         <label class="hp-in">الوزن بعد ما اتوزن تاني كجم<input type="number" inputmode="decimal" step="0.1" data-x="kg" value="${esc(String(r.kg))}"></label><input type="text" data-x="note" placeholder="ملاحظة (اختياري)">
-        <div class="sub">موافقة مشرف الوردية: يختار اسمه ويكتب رقمه السري.</div>`,
+        <div class="sub">موافقة مشرف الوردية أو مدير الفحص: يختار اسمه ويكتب كلمة السر بتاعته اللي بيدخل بيها التطبيق.</div>`,
         async(sid,pin,ex)=>{ const x=await rpc("fx_qc_return_fix",{p_data:{roll:r.id,kg:ex.kg??r.kg,note:ex.note||null,qc_token:(qcSessGet()||{}).token||null,sup:sid,pin}}); if(x&&x.error) return x;
           closeSheet(); toast("اتصحّح ورجع مخزن الجودة"); if(x.changed&&x.roll) showRollLabel(x.roll); viewQCW(); }); });
   };
@@ -4503,15 +4503,22 @@ async function viewQCW(){
   /* name + 4-digit PIN of a supervisor, asked on the same screen */
   const pinSheet=(title,people,extra,go,after)=>{ let pick=null, pin="", first=true;
     const paint=()=>{ (first?sheet:sheetRe)(`<div class="sheet-h"><h3>${title}</h3></div><div class="stack">${extra||""}
-      ${people.length?(pick?`<div class="sub">الرقم السري يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-pb>مش أنا</button></div>
+      ${people.length?(pick&&pick.hr?(pick.me?`<div class="sub">حضرتك داخل بحسابك يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-pb>مش أنا</button></div><button type="button" class="btn primary" data-hrok="1">✅ وافق</button>`
+         :`<div class="sub">كلمة السر بتاعة <b>${esc(pick.name)}</b> (اللي بيدخل بيها التطبيق) · <button class="linkbtn" data-pb>مش أنا</button></div>
+        <input type="password" id="hrpw" autocomplete="off" placeholder="كلمة السر" style="font-size:16px"><button type="button" class="btn primary" data-hrok="1">✅ وافق</button>`)
+       :pick?`<div class="sub">الرقم السري يا <b>${esc(pick.name)}</b> · <button class="linkbtn" data-pb>مش أنا</button></div>
         <div class="qcl-dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div>
         <div class="qcl-pad">${["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button type="button" data-k="${k}" class="${k==="✓"?"ok":""}">${k}</button>`).join("")}</div>`
        :`<div class="qcl-names">${people.map(x=>`<button type="button" data-pid="${x.id}">${esc(x.name)}<small style="display:block;font-weight:400;font-size:.8rem">${QR_AR[x.qrole]||""}</small></button>`).join("")}</div>`)
-       :`<div class="msg warn">مفيش حد عنده الصلاحية دي لسه. أدمن السيستم يحدد الأدوار من صفحة «المستخدمين والأرقام السرية».</div>`}
+       :`<div class="msg warn">مفيش مشرف أو مدير فحص في قسم الجودة لسه. الموارد البشرية تحدد وظيفة الموظف (مشرف فحص الخام أو مدير فحص الخام) وقسمه في التطبيق «الجودة».</div>`}
       <div id="psm"></div></div>${sheetClose}`);
       const H=$("#sheet"); H.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{ pick=people.find(x=>String(x.id)===b.dataset.pid); pin=""; keep(); paint(); });
       const pb=H.querySelector("[data-pb]"); if(pb) pb.onclick=()=>{ keep(); pick=null; pin=""; paint(); };
-      H.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>key(b.dataset.k)); first=false; restore(); if(after) after(); };
+      H.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>key(b.dataset.k));
+      const hb=H.querySelector("[data-hrok]"), hp=H.querySelector("#hrpw"); const hrGo=async()=>{ keep(); const pw=hp?hp.value:""; if(hp&&!pw){ $("#psm").innerHTML=`<div class="msg err">اكتب كلمة السر</div>`; return; } busyBtn(hb,true);
+        try{ const r=await go(pick.id,pw,ex); if(r&&r.error){ paint(); $("#psm").innerHTML=`<div class="msg err">${esc(r.error)}</div>`; } }catch(x){ paint(); $("#psm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
+      if(hb) hb.onclick=hrGo; if(hp){ hp.onkeydown=e=>{ if(e.key==="Enter") hrGo(); }; setTimeout(()=>hp.focus(),30); }
+      first=false; restore(); if(after) after(); };
     let ex={}; const keep=()=>{ $("#sheet").querySelectorAll("[data-x]").forEach(i=>{ ex[i.dataset.x]=i.type==="radio"?(i.checked?i.value:ex[i.dataset.x]):i.value; }); };
     const restore=()=>{ $("#sheet").querySelectorAll("[data-x]").forEach(i=>{ const v=ex[i.dataset.x]; if(v==null) return; if(i.type==="radio") i.checked=i.value===v; else i.value=v; }); };
     const key=async k=>{ if(!pick) return; keep(); if(k==="⌫"){ pin=pin.slice(0,-1); paint(); return; }
@@ -11499,6 +11506,7 @@ async function hrEmpExtra(code){
 const PERM_ACTS=[["v","استعلام"],["a","إضافة"],["e","تعديل"],["d","حذف"],["ap","اعتماد"],["pr","طباعة وتصدير"]];
 const DEPT_SECS=(x=>{ if(SIM){ x.management=["mgmt"]; x.followup=["mgmt"]; } x.purchasing=["pur"]; x.ybuy_head=["ypur"]; x.import_desk=["ypur"]; x.fin_qc=["qc"]; x.safety=[]; x.it=[]; { ["acc_suppliers","acc_customers","treasury","acc_banks","acc_tax","credit"].forEach(k=>x[k]=["acc"]); x.finance_head=["acc","audit"]; x.audit_fin=["audit","acc"]; x.audit_admin=["audit"]; } x.stock_control=["audit"]; x.audit=["audit"]; return x; })({sales:["sales"],planning:["rawp"],ext_planning:["rawp"],factory_manager:["rawp","prod"],production:["prod"],shift_head:["prod"],tech_office:["tech"],quality:["qc"],maintenance:["mnt"],maintenance_head:["mnt"],warehouse:["store"],waste_store:["store"],dyeing:["finp"],accounts:["acc"],accounts_head:["acc"],costing:["acc"],purchasing:["supp"],import_desk:["supp"],ybuy_head:["supp"],hr:["hr"],management:["admin"],followup:["admin"]});
 const PERM_OWN=["management","followup","training","review"];
+const QC_PS=[["qc:sup","✅ موافقة مشرف الوردية (تصحيح التوب وإعادة الفحص)"],["qc:head","🏅 اعتماد إعادة الفحص (رئيس قسم الجودة)"]];
 const PERM_FREE=new Set(["home","more","guide","inbox","reports","basics","find","cfind","simx"]); /* صفحات عامة لكل الناس */
 function permScreens(dept){ const out=[],seen=new Set(); (DEPT_SECS[dept]||[]).forEach(id=>{ const d=DEPTS.find(x=>x.id===id); (d?d.steps:[]).forEach(([k,l])=>{ if(!seen.has(k)&&!PERM_FREE.has(k)){ seen.add(k); out.push([k,l]); } }); }); return out; }
 function permOn(){ const P=S.me&&S.me.perms; return !!(P&&P.mode&&(P.sys||(P.rows||[]).length)&&!TECH_APP); }
@@ -11550,6 +11558,7 @@ async function permSheet(code){ sheet(`<div class="state">بيحمّل الصل�
   let depts=[...new Set([E.home,...(D.rows||[]).map(r=>r.dept)].filter(Boolean))];
   const fresh=!(D.rows||[]).length;
   if(fresh&&E.home) permScreens(E.home).forEach(([k])=>M.set(key(E.home,k),{dept:E.home,s:k,v:true,a:true,e:true,d:true,ap:true,pr:true}));
+  if(fresh&&E.home==="quality"){ const qk=/مدير/.test(E.job||"")?"qc:head":/مشرف/.test(E.job||"")?"qc:sup":null; if(qk) M.set(key("quality",qk),{dept:"quality",s:qk,v:true,a:false,e:false,d:false,ap:true,pr:false}); }
   const canEdit=!D.sys||D.owner||D.super, lockD=d=>PERM_OWN.includes(d)&&!D.owner;
   const get=(d,s)=>M.get(key(d,s))||{dept:d,s,v:false,a:false,e:false,d:false,ap:false,pr:false};
   const idHTML=()=>NEWUI?`<div class="recbox pm-id"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>القسم الأساسي</b><select id="pm_home" ${canEdit?"":"disabled"}><option value="">من غير قسم (تطبيق العامل بس)</option>${appDeptOpts(ID.home,c=>{ const x=DN[c]; return x&&(!x.own||D.owner); })}</select>
@@ -11560,11 +11569,11 @@ async function permSheet(code){ sheet(`<div class="state">بيحمّل الصل�
       ${ID.role?`<div class="sub" style="margin-top:6px">هيظهر في المبيعات باسمه: <b>${esc(E.name||"")}</b> · ${ID.role==="mgr"?"مدير مبيعات (يشوف شغل كل المندوبين ويعتمد)":"مسؤول مبيعات"}</div>
         ${!ID.sales0&&free.length?`<div class="row" style="gap:8px;align-items:center;margin-top:6px"><small>ياخد عملاء مين؟</small><select id="pm_from"><option value="">عملاء جداد (ولا حد)</option>${free.map(x=>`<option value="${esc(x.code)}" ${ID.from===x.code?"selected":""}>${esc(x.name)} · ${fmt(x.cust)} عميل</option>`).join("")}</select></div>`:""}`
       :`<div class="sub" style="margin-top:6px">${ID.sales0?"لو حفظت كده اسمه في المبيعات هيتقفل (مش هيتمسح)، والأوامر القديمة تفضل باسمه.":"مالوش دور في المبيعات."}</div>`}</td></tr>`; };
-  const draw=()=>{ if(NEWUI&&ID.home&&!depts.includes(ID.home)) depts.unshift(ID.home); $("#pm_id").innerHTML=idHTML(); $("#pm_b").innerHTML=depts.map(d=>{ const sc=permScreens(d).concat(STD.includes(d)?ST.map(x=>["st:"+x.code,"🏬 "+x.name+(x.loc?" · "+x.loc:"")]):[]), dn=NEWUI?appDeptName(d):((DN[d]||{}).name||d), lk=lockD(d)||!canEdit;
+  const draw=()=>{ if(NEWUI&&ID.home&&!depts.includes(ID.home)) depts.unshift(ID.home); $("#pm_id").innerHTML=idHTML(); $("#pm_b").innerHTML=depts.map(d=>{ const sc=permScreens(d).concat(d==="quality"?QC_PS:[]).concat(STD.includes(d)?ST.map(x=>["st:"+x.code,"🏬 "+x.name+(x.loc?" · "+x.loc:"")]):[]), dn=NEWUI?appDeptName(d):((DN[d]||{}).name||d), lk=lockD(d)||!canEdit;
       return `<section class="pm-dept" data-d="${esc(d)}"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(dn)}${d===(NEWUI?ID.home:E.home)?` <span class="chip">القسم الأساسي</span>`:""}</b>
         ${lk?`<span class="sub">${lockD(d)?"أقسام الملاك بيعدّلها المالك بس":""}</span>`:`<span class="row wrapbtns"><button class="btn sm" data-q="all">كل الصلاحيات</button><button class="btn sm" data-q="view">استعلام بس</button><button class="btn sm" data-q="none">امسح</button>${d!==(NEWUI?ID.home:E.home)?`<button class="btn sm" data-q="rm" style="color:#a32d2d">شيل القسم</button>`:""}</span>`}</div>
        ${sc.length?`<div class="ex-tb"><table class="pm-t">${NEWUI&&d==="sales"?salesHTML():""}<tr><th>الشاشة</th>${PERM_ACTS.map(([a,l])=>`<th>${lk?l:`<button type="button" class="linkbtn" data-col="${a}">${l}</button>`}</th>`).join("")}${lk?"":"<th></th>"}</tr>
-        ${sc.map(([k,l],i)=>{ const r=get(d,k); return `${String(k).startsWith("st:")&&!String((sc[i-1]||[""])[0]).startsWith("st:")?`<tr class="pm-st"><td colspan="${PERM_ACTS.length+2}"><b>المخازن</b> <small class="sub">صلاحية كل مخزن لوحده. لو مختارتش ولا مخزن، الموظف بيشتغل على كل المخازن.</small>${canEdit?` <button type="button" class="linkbtn" data-newst>＋ مخزن جديد</button>`:""}</td></tr>`:""}<tr><td>${esc(l)}</td>${PERM_ACTS.map(([a])=>`<td><input type="checkbox" data-s="${esc(k)}" data-a="${a}" ${r[a]?"checked":""} ${lk?"disabled":""} aria-label="${esc(l)} ${a}"></td>`).join("")}${lk?"":`<td><button type="button" class="linkbtn" data-row="${esc(k)}">الكل</button></td>`}</tr>`; }).join("")}</table></div>`:`<div class="sub">القسم ده مالوش شاشات خاصة.</div>`}</section>`; }).join("");
+        ${sc.map(([k,l],i)=>{ const r=get(d,k); return `${String(k).startsWith("qc:")&&!String((sc[i-1]||[""])[0]).startsWith("qc:")?`<tr class="pm-st"><td colspan="${PERM_ACTS.length+2}"><b>موافقات الجودة</b> <small class="sub">علّم «اعتماد» للي له حق الموافقة. اللي مش متعلّم له مش هيظهر اسمه في شاشة موافقة المشرف.</small></td></tr>`:""}${String(k).startsWith("st:")&&!String((sc[i-1]||[""])[0]).startsWith("st:")?`<tr class="pm-st"><td colspan="${PERM_ACTS.length+2}"><b>المخازن</b> <small class="sub">صلاحية كل مخزن لوحده. لو مختارتش ولا مخزن، الموظف بيشتغل على كل المخازن.</small>${canEdit?` <button type="button" class="linkbtn" data-newst>＋ مخزن جديد</button>`:""}</td></tr>`:""}<tr><td>${esc(l)}</td>${PERM_ACTS.map(([a])=>`<td><input type="checkbox" data-s="${esc(k)}" data-a="${a}" ${r[a]?"checked":""} ${lk?"disabled":""} aria-label="${esc(l)} ${a}"></td>`).join("")}${lk?"":`<td><button type="button" class="linkbtn" data-row="${esc(k)}">الكل</button></td>`}</tr>`; }).join("")}</table></div>`:`<div class="sub">القسم ده مالوش شاشات خاصة.</div>`}</section>`; }).join("");
     const opts=(D.depts||[]).filter(x=>!depts.includes(x.code)&&!(x.own&&!D.owner)&&DEPT_SECS[x.code]);
     $("#pm_add").innerHTML=canEdit&&opts.length?`<div class="row" style="gap:8px;margin-top:10px"><select id="pm_ad" class="grow"><option value="">＋ ضيف قسم تاني للموظف…</option>${NEWUI?appDeptOpts("",c=>opts.some(x=>x.code===c)):opts.map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join("")}</select></div>`:"";
     if($("#pm_ad")) $("#pm_ad").onchange=e=>{ const d=e.target.value; if(!d) return; depts.push(d); permScreens(d).forEach(([k])=>M.set(key(d,k),{dept:d,s:k,v:true,a:false,e:false,d:false,ap:false,pr:false})); draw(); }; };
