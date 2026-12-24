@@ -1387,7 +1387,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261224113012";
+const APP_VERSION = "20261224122629";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -8824,9 +8824,22 @@ function purReqTk(q,head){ const st=PUR_ST[q.status]||PUR_ST.new, L=q.lines||[];
     nums:L.slice(0,3).map(l=>[`${fmt(l.qty)} ${esc(l.unit||"")}`,esc(String(l.name).slice(0,26))]),attrs:`data-pq="${q.id}" role="button" tabindex="0"`}); }
 
 /* ---------- طلبات الاحتياج (كل الأقسام) ---------- */
+/* المشتريات الأخرى: أي حاجة تخص الغزل أو القماش مكانها «مشتريات الغزل والقماش» بس */
+function purNoYarn(d){ if(!d) return d; const me=(S.me&&S.me.department)||"", YK=["yarn","fabric"];
+  d.requests=(d.requests||[]).filter(q=>q.route_to!=="yarn"||(q.dept===me&&!["purchasing"].includes(me)));
+  d.orders=(d.orders||[]).filter(o=>o.route!=="yarn");
+  if(d.qc) d.qc=d.qc.filter(x=>!YK.includes(x.kind));
+  if(!["planning","followup","dyeing"].includes(me)) d.short=null;
+  if(d.kpi){ ["y_new","y_po","y_late","y_transit","yarn_short","import"].forEach(k=>{ if(k in d.kpi) d.kpi[k]=0; });
+    const td=(x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"))(new Date()), op=d.orders.filter(o=>["open","partial"].includes(o.status)), L=o=>o.lines||[];
+    d.kpi.po_open=op.length; d.kpi.late=op.filter(o=>o.due&&String(o.due)<td).length;
+    d.kpi.po_val=Math.round(op.reduce((a,o)=>a+L(o).reduce((b,l)=>b+Math.max(0,(+l.qty||0)-(+l.received||0))*(+l.price||0),0),0));
+    d.kpi.uninv=Math.round(d.orders.reduce((a,o)=>a+L(o).reduce((b,l)=>b+Math.max(0,(+l.received||0)-(+l.invoiced||0))*(+l.price||0),0),0));
+    if("appr" in d.kpi&&d.kpi.appr!=null) d.kpi.appr=d.orders.filter(o=>o.status==="pending").length; }
+  return d; }
 async function viewPreq(){
   navRecord(); const v=$("#view"); const mine=PURX&&S.me&&S.me.role!=="admin"&&!["purchasing","import_desk","ybuy_head"].includes(S.me.department); v.innerHTML=purHdr(mine?"🛒 طلبات الشراء":"طلبات الاحتياج")+`<div class="sub">${mine?"اطلب اللي قسمك محتاجه وتابع طلبك: اتعمل أمر شراء، في الطريق، وصل.":"أي قسم يطلب اللي محتاجه، والطلب بيروح لرئيس قسم المشتريات."}</div><div id="pq0"><div class="state">بيحمّل…</div></div>`; bindHeader(); $("#rf").onclick=()=>viewPreq();
-  let d; try{ d=await rpc("fx_pur_board"); S.purD=d; }catch(e){ $("#pq0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
+  let d; try{ d=purNoYarn(await rpc("fx_pur_board")); S.purD=d; }catch(e){ $("#pq0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
   const box=$("#pq0"), R=d.requests||[], SH=d.short||[];
   box.innerHTML=`<div class="ex-bar"><button class="btn primary" id="pqn">+ طلب احتياج</button></div>
    ${SH.length?`<h3 class="ex-sec">عجز غزل بعد الحجوزات واللي في الطريق</h3><div class="ex-tb"><table><tr><th>الصنف</th><th>الرصيد</th><th>محجوز</th><th>في الطريق</th><th>العجز</th><th>اتطلب</th><th></th></tr>${SH.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${fmt(x.stock)}</td><td class="num">${fmt(x.reserved)}</td><td class="num">${fmt(x.transit)}</td><td class="num no"><b>${fmt(x.short)}</b></td><td class="num">${fmt(x.requested)}</td><td>${+x.requested>=+x.short?"✓":`<button class="btn" data-sh="${esc(x.item_code)}">اطلب</button>`}</td></tr>`).join("")}</table></div>`:""}
@@ -8885,9 +8898,9 @@ async function viewPur(){
   const T=PURX?[["req","الطلبات"],["appr","مستني موافقة"],["po","أوامر الشراء"],["qc","الوارد والفحص"],["pay","طلبات الدفع"]]:[["req","الطلبات"],["po","أوامر الشراء"],["pay","طلبات الدفع"]];
   v.innerHTML=purHdr("لوحة رئيس المشتريات")+`<div class="sub">كل طلبات الأقسام في مكان واحد. رئيس القسم بيقرر ويعتمد.</div><div id="pk0"></div><div class="qd-tabs ex-tabs">${T.map(([k,l])=>`<button class="${t===k?"on":""}" data-pt="${k}">${l}</button>`).join("")}</div><div id="pb0"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>{ S.purI=null; viewPur(); }; v.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{ S.purTab=b.dataset.pt; viewPur(); });
-  let d; try{ d=await rpc("fx_pur_board"); S.purD=d; }catch(e){ $("#pb0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
+  let d; try{ d=purNoYarn(await rpc("fx_pur_board")); S.purD=d; }catch(e){ $("#pb0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
   if(!d.can||!d.can.head){ $("#pb0").innerHTML=`<div class="msg warn">اللوحة دي لرئيس قسم المشتريات. اعمل طلبك من «طلبات الاحتياج».</div>`; return; }
-  const k=d.kpi||{}; $("#pk0").innerHTML=`<div class="ex-k">${extK(+k.new?"y":"g",fmt(k.new),"طلب جديد",+k.auto?`${k.auto} تلقائي من الصيانة`:"")}${extK("b",fmt(k.po_open),"أمر شراء مفتوح",`${fmt(k.po_val)} ج باقي`)}${extK(+k.late?"r":"g",fmt(k.late),"أمر متأخر")}${extK("t",fmt(k.import),"طلب عند الاستيراد")}${extK(+k.uninv?"y":"g",fmt(k.uninv),"ج مستلم من غير فاتورة")}${extK("t",`${fmt(k.y_new)} · ${fmt(k.y_po)}`,"شراء الغزل: طلب جديد · أمر مفتوح",+k.y_late?`${k.y_late} متأخر · متابعة بس`:"متابعة بس")}</div>`;
+  const k=d.kpi||{}; $("#pk0").innerHTML=`<div class="ex-k">${extK(+k.new?"y":"g",fmt(k.new),"طلب جديد",+k.auto?`${k.auto} تلقائي من الصيانة`:"")}${extK("b",fmt(k.po_open),"أمر شراء مفتوح",`${fmt(k.po_val)} ج باقي`)}${extK(+k.late?"r":"g",fmt(k.late),"أمر متأخر")}${extK(+k.uninv?"y":"g",fmt(k.uninv),"ج مستلم من غير فاتورة")}</div>`;
   const box=$("#pb0");
   if(PURX){ const pk=$("#pk0"); if(pk) pk.insertAdjacentHTML("beforeend",`<div class="ex-k">${extK(+k.appr?"r":"g",fmt(k.appr),"مستني موافقة","رئيس الحسابات أو المالك")}${extK(+k.qc?"y":"g",fmt(k.qc),"وارد عند الجودة","قبل ما يدخل المخزن")}${extK("b",fmt(k.month),"مشتريات الشهر ج","أوامر معتمدة")}</div>`); }
   if(t==="pay") return payBoard(box,"purchasing");
@@ -8929,7 +8942,7 @@ async function viewPayX(){ navRecord(); extCss(); const v=$("#view"); v.innerHTM
 async function viewPurX(mode){
   navRecord(); const v=$("#view"), T={appr:["موافقات المشتريات","أوامر الشراء اللي محتاجة موافقة قبل ما تتبعت للمورد. رئيس الحسابات بيوافق على الأوامر اللي ناقصها عروض أسعار بس، والمالك على الكل."],rcv:["استلام المشتريات","أوامر الشراء المعتمدة الجاية للمخزن. الغزل وأي بند تعلّم عليه «محتاج فحص» بيروح للجودة الأول، والباقي بيدخل المخزن على طول."],qc:["فحص وارد المشتريات","الغزل والخامات اللي وصلت ومستنية قرارك. المقبول بيدخل المخزن، والمرفوض بيرجع للمورد."]}[mode];
   v.innerHTML=purHdr(T[0])+`<div class="sub">${T[1]}</div><div id="px0"><div class="state">بيحمّل…</div></div>`; bindHeader(); $("#rf").onclick=()=>viewPurX(mode);
-  let d; try{ d=await rpc("fx_pur_board"); S.purD=d; }catch(e){ $("#px0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
+  let d; try{ d=await rpc("fx_pur_board"); if(S.tab==="pappr") d=purNoYarn(d); S.purD=d; }catch(e){ $("#px0").innerHTML=`<div class="msg err">${esc(purErr(e))}</div>`; return; }
   const box=$("#px0"), can=d.can||{};
   if(mode==="appr"){ if(!can.approve_q) return box.innerHTML=`<div class="msg warn">الشاشة دي لرئيس قسم الحسابات والمالك.</div>`; purPoList(box,(d.orders||[]).filter(o=>o.status==="pending"),"مفيش أوامر مستنية موافقة"); }
   if(mode==="rcv"){ if(!can.receive) return box.innerHTML=`<div class="msg warn">الاستلام لأمين المخزن.</div>`; purPoList(box,(d.orders||[]).filter(o=>["open","partial"].includes(o.status)),"مفيش أوامر شراء جاية"); }
