@@ -1388,7 +1388,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261225074729";
+const APP_VERSION = "20261225080349";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -6904,7 +6904,7 @@ async function extReport(box){
 }
 
 /* ============ تكويد العملاء والموردين الجدد (محاكاة) ============ */
-const SUPK_AR={yarn:"غزل",dye:"صباغة",knit:"تريكو خارجي",spare:"قطع غيار",supply:"مستلزمات",service:"خدمات",foreign:"استيراد",other:"أخرى"};
+const SUPK_AR={yarn:"غزل",fabric:"قماش",dye:"صباغة",knit:"تريكو خارجي",spare:"قطع غيار",supply:"مستلزمات",service:"خدمات",foreign:"استيراد",other:"أخرى"};
 function codErr(e){ const m=String(e&&e.message||e||""); return /supplier_not_coded/.test(m)?"المورد ده لسه بكود مؤقت. لازم يتكوّد الأول قبل أي دفع.":/code_taken/.test(m)?"الكود ده مستخدم لمورد أو عميل تاني":/bad_code/.test(m)?"الكود لازم يكون أرقام بس":/already_coded/.test(m)?"اتكوّد خلاص":/not_allowed/.test(m)?"مش من صلاحيتك":/bad_name/.test(m)?"اكتب الاسم":/bad_phone/.test(m)?"اكتب رقم تليفون صحيح":errText(e); }
 async function viewCoding(){
   navRecord(); extCss(); const v=$("#view"), t=S.cdTab||"sup";
@@ -6924,28 +6924,37 @@ async function viewCoding(){
     box.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>custCodeSheet(C.find(x=>x.code===b.dataset.cc),nc.next)); return; }
   if(t==="done"){ const D=d.done||[];
     box.innerHTML=D.length?`<div class="ex-tb"><table><tr><th>المورد</th><th>الكود المؤقت</th><th>الكود النهائي</th><th>النوع</th><th>كوّده</th><th>إمتى</th></tr>${D.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${esc(x.old||"")}</td><td class="num"><b>${esc(x.code)}</b></td><td>${x.origin==="import"?"استيراد":"محلي"}</td><td>${esc(x.by||"")}</td><td>${dt(x.at)}</td></tr>`).join("")}</table></div>`:`<div class="state"><strong>مفيش تكويد في آخر 60 يوم</strong></div>`; return; }
-  box.innerHTML=(L.length?`<div class="tk-grid">${L.map(s=>{ const imp=s.origin==="import", can=s.can!=null?!!s.can:(imp?d.can_import:d.can_local);
+  const LO=S.cdO&&S.cdO!=="all"?L.filter(x=>(x.origin==="import")===(S.cdO==="import")):L, canImpReq=d.can_req_import!==false;
+  box.innerHTML=`<div class="row wrapbtns" style="gap:8px;margin:0 0 10px;align-items:center">${[["all","الكل"],["local","🇪🇬 محلي"],["import","🌍 استيراد"]].map(([k,l])=>`<button class="btn sm ${(S.cdO||"all")===k?"primary":""}" data-cdo="${k}">${l}</button>`).join("")}
+     <span style="flex:1"></span><button class="btn sm" data-cdn="local">+ كوّد مورد محلي جديد</button>${canImpReq?`<button class="btn sm" data-cdn="import">+ كوّد مورد استيراد جديد</button>`:""}</div>`+(LO.length?`<div class="tk-grid">${LO.map(s=>{ const imp=s.origin==="import", can=s.can!=null?!!s.can:(imp?d.can_import:d.can_local);
     return tkt({pal:imp?["#185FA5","#E6F1FB","#0C447C"]:["#BA7517","#FAEEDA","#633806"],no:esc(s.name),st:`<span class="num">${esc(s.code)}</span>`,
       chips:[[imp?"استيراد":"محلي",imp?"#E6F1FB":"#FAEEDA",imp?"#0C447C":"#633806"],[esc(SUPK_AR[s.kind]||s.kind||""),"#F1EFE8","#444441"],...(s.dups?[[`ممكن يكون متكرر (${s.dups.length})`,"#FCEBEB","#791F1F"]]:[]),...(s.mine?[["طلبك","#EAF3DE","#27500A"]]:[])],
-      nums:[[s.po,"أمر شراء عليه"],[esc(s.currency||""),"العملة"]],next:`طلب ${esc(s.by||"")} · ${dt(s.at)}${can?" · <b>مستني تكويدك</b>":" · مستني التكويد"}`,attrs:`data-cs="${esc(s.code)}" role="button" tabindex="0"`}); }).join("")}</div>`:`<div class="state"><strong>مفيش موردين مستنيين تكويد</strong><span>لو محتاج مورد جديد اضغط «+» فوق.</span></div>`)
-    +`<div class="row" style="margin-top:10px"><button class="btn" id="cd_new2">+ طلب مورد جديد</button></div>`;
-  $("#cd_new2").onclick=()=>supReqNew({},()=>viewCoding());
+      nums:[[s.po,"أمر شراء عليه"],[esc(s.currency||""),"العملة"]],next:`طلب ${esc(s.by||"")} · ${dt(s.at)}${can?" · <b>مستني تكويدك</b>":" · مستني التكويد"}`,attrs:`data-cs="${esc(s.code)}" role="button" tabindex="0"`}); }).join("")}</div>`:`<div class="state"><strong>مفيش موردين مستنيين تكويد</strong><span>لو محتاج مورد جديد اضغط «كوّد مورد جديد» فوق.</span></div>`);
+  box.querySelectorAll("[data-cdo]").forEach(b=>b.onclick=()=>{ S.cdO=b.dataset.cdo; viewCoding(); });
+  box.querySelectorAll("[data-cdn]").forEach(b=>b.onclick=()=>supNewFlow(b.dataset.cdn,b.dataset.cdn==="import"?"yarn":(d.ybuy?"yarn":"other"),()=>viewCoding()));
   box.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>supCodeSheet(L.find(x=>x.code===b.dataset.cs),d));
 }
 function supReqNew(pre,done){
-  const d=S.cdD||{}; const canImp=d.can_req_import!==false;
-  sheet(`<h2 style="margin:0 0 4px">طلب مورد جديد</h2><div class="ex-note">المورد بياخد كود مؤقت وتقدر تعمله أمر شراء على طول. الكود النهائي بيدّيه صاحب الصلاحية، ومفيش دفع قبله.</div>
-   <div class="ex-frm"><label style="grid-column:span 2">اسم المورد<input id="sr_n" value="${esc(pre.name||"")}"></label><label>محلي ولا استيراد<select id="sr_o"><option value="local">محلي</option>${canImp?`<option value="import" ${pre.origin==="import"?"selected":""}>استيراد / خارجي</option>`:""}</select></label>
+  const d=S.cdD||{}; const canImp=pre.lock?pre.origin==="import":d.can_req_import!==false;
+  sheet(`<h2 style="margin:0 0 4px">${pre.lock?`كوّد مورد ${pre.origin==="import"?"استيراد":"محلي"} جديد`:"طلب مورد جديد"}</h2><div class="ex-note">المورد بياخد كود مؤقت وتقدر تعمله أمر شراء على طول. الكود النهائي بيدّيه صاحب الصلاحية، ومفيش دفع قبله.</div>
+   <div class="ex-frm"><label style="grid-column:span 2">اسم المورد<input id="sr_n" value="${esc(pre.name||"")}"></label><label>محلي ولا استيراد<select id="sr_o" ${pre.lock?"disabled":""}>${pre.lock&&pre.origin==="import"?"":`<option value="local">محلي</option>`}${canImp?`<option value="import" ${pre.origin==="import"?"selected":""}>استيراد / خارجي</option>`:""}</select></label>
    <label>النوع<select id="sr_k">${Object.entries(SUPK_AR).filter(([k])=>k!=="foreign").map(([k,l])=>`<option value="${k}" ${pre.kind===k?"selected":""}>${l}</option>`).join("")}</select></label><label>التليفون<input id="sr_p" inputmode="tel"></label><label>المسؤول<input id="sr_c"></label>
    <label id="sr_cw">البلد<input id="sr_ct" placeholder="الصين / الهند / تركيا…"></label><label>العملة<select id="sr_cu"><option>EGP</option><option>USD</option><option>EUR</option></select></label><label>أيام السداد<input id="sr_d" type="number"></label>
-   <label style="grid-column:span 3">ملاحظة<input id="sr_m" placeholder="بيورّد إيه، مين رشّحه…"></label></div><div id="sr_dup"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="sr_s">ابعت للتكويد</button></div>`);
+   <label style="grid-column:span 3">ملاحظة<input id="sr_m" placeholder="بيورّد إيه، مين رشّحه…"></label></div><div id="sr_dup"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="sr_s">${pre.lock?"احفظ وكمّل التكويد":"ابعت للتكويد"}</button></div>`);
   const sync=()=>{ const imp=$("#sr_o").value==="import"; $("#sr_cw").style.display=imp?"":"none"; $("#sr_cu").value=imp?"USD":"EGP"; }; $("#sr_o").onchange=sync; sync();
   let force=false;
   $("#sr_s").onclick=async()=>{ try{ const r=await rpc("fx_supplier_request",{p_data:{name:$("#sr_n").value,origin:$("#sr_o").value,kind:$("#sr_k").value,phone:$("#sr_p").value,contact:$("#sr_c").value,country:$("#sr_o").value==="import"?$("#sr_ct").value:"",currency:$("#sr_cu").value,pay_days:$("#sr_d").value,note:$("#sr_m").value,force}});
       if(r&&r.ok===false&&r.dups){ force=true; $("#sr_dup").innerHTML=`<div class="msg warn"><b>فيه موردين شبهه:</b> ${r.dups.map(x=>`${esc(x.name)} <span class="num">${esc(x.code)}</span>${x.new?" (مؤقت)":""}`).join(" · ")}<br>لو هو واحد منهم استخدمه. لو مورد تاني فعلاً اضغط «ابعت للتكويد» تاني.</div>`; return; }
       toast(`اتسجل بكود مؤقت ${r.code}، والتكويد وصله إشعار`); closeAllSheets(); if(done) done(r); }catch(e){ toast(codErr(e),true); } };
 }
-function supCodeSheet(s,d){
+/* كوّد مورد جديد (محلي أو استيراد): كود مؤقت، وبعدين التكويد النهائي على طول لو من صلاحيتك، ورجوع للمكان اللي جيت منه */
+function supNewFlow(origin,kind,back){
+  supReqNew({origin,kind,lock:true},async r=>{
+    let d=null; try{ d=await rpc("fx_new_suppliers"); S.cdD=d; }catch(e){}
+    const x=d&&(d.list||[]).find(y=>y.code===r.code), can=x&&(x.can!=null?!!x.can:(origin==="import"?d.can_import:d.can_local));
+    if(can) supCodeSheet(x,d,code=>back(code)); else { toast("المورد اتسجل بكود مؤقت لحد ما صاحب الصلاحية يكوّده"); back(r.code); } });
+}
+function supCodeSheet(s,d,after){
   const imp=s.origin==="import", can=s.can!=null?!!s.can:(imp?d.can_import:d.can_local);
   sheet(`<h2 style="margin:0 0 4px">${esc(s.name)} <span class="ex-chip" style="background:${imp?"#E6F1FB":"#FAEEDA"};color:${imp?"#0C447C":"#633806"}">${imp?"استيراد":"محلي"}</span></h2>
    <div class="ex-note">الكود المؤقت <b class="num">${esc(s.code)}</b> · طلب ${esc(s.by||"")} · ${dt(s.at)}${s.phone?` · <span class="num">${esc(s.phone)}</span>`:""}${s.contact?` · ${esc(s.contact)}`:""}${s.country?` · ${esc(s.country)}`:""}${s.note?`<br>${esc(s.note)}`:""}</div>
@@ -6958,8 +6967,8 @@ function supCodeSheet(s,d){
      <h3 class="ex-sec">أو دمج مع مورد موجود</h3><div class="ex-frm"><label style="grid-column:span 2">كود المورد الموجود<input id="sc_m" inputmode="numeric" value="${esc(s.dups&&s.dups[0]?s.dups[0].code:"")}"></label><button class="btn" id="sc_ms">ادمج</button></div>`
    :`<div class="msg">مستني التكويد من ${imp?"رئيس شراء الغزل أو رئيس الحسابات أو الإدارة أو المتابعة":"رئيس الحسابات أو رئيس شراء الغزل"}. هيوصلك إشعار أول ما يتكوّد.</div>`}`);
   if(!can) return;
-  $("#sc_s").onclick=async()=>{ try{ const r=await rpc("fx_supplier_code_new",{p_old:s.code,p_code:$("#sc_c").value,p_data:{name:$("#sc_n").value,kind:$("#sc_k").value,currency:$("#sc_cu").value,pay_days:$("#sc_d").value}}); toast(`اتكوّد ${r.code}`); closeAllSheets(); viewCoding(); }catch(e){ toast(codErr(e),true); } };
-  $("#sc_ms").onclick=async()=>{ const tg=$("#sc_m").value.trim(); if(!tg) return toast("اكتب كود المورد الموجود",true); try{ await rpc("fx_supplier_merge",{p_old:s.code,p_target:tg}); toast("اتدمج"); closeAllSheets(); viewCoding(); }catch(e){ toast(/bad_merge/.test(String(e&&e.message))?"لازم الدمج يكون في مورد متكوّد":codErr(e),true); } };
+  $("#sc_s").onclick=async()=>{ try{ const r=await rpc("fx_supplier_code_new",{p_old:s.code,p_code:$("#sc_c").value,p_data:{name:$("#sc_n").value,kind:$("#sc_k").value,currency:$("#sc_cu").value,pay_days:$("#sc_d").value}}); toast(`اتكوّد ${r.code}`); closeAllSheets(); if(after) after(r.code); else viewCoding(); }catch(e){ toast(codErr(e),true); } };
+  $("#sc_ms").onclick=async()=>{ const tg=$("#sc_m").value.trim(); if(!tg) return toast("اكتب كود المورد الموجود",true); try{ await rpc("fx_supplier_merge",{p_old:s.code,p_target:tg}); toast("اتدمج"); closeAllSheets(); if(after) after(tg); else viewCoding(); }catch(e){ toast(/bad_merge/.test(String(e&&e.message))?"لازم الدمج يكون في مورد متكوّد":codErr(e),true); } };
 }
 function custCodeSheet(c,next){
   sheet(`<h2 style="margin:0 0 4px">تكويد العميل ${esc(c.name)}</h2><div class="ex-note">الكود المؤقت <b class="num">${esc(c.code)}</b> · <span class="num">${esc(c.phone||"")}</span>${c.sales?` · المندوب ${esc(c.sales)}`:""} · ${c.orders} أمر بيع</div>
@@ -9043,6 +9052,7 @@ async function purPoNewYb(st){
   let Y=[], F=[]; try{ Y=await purItems("yarn"); }catch(e){} try{ await ensureSpecs(); F=S.specs||[]; }catch(e){}
   const dirOf=()=>st.ptype==="yarn"?Y.map(x=>({c:x.c,n:x.n})):F.map(x=>({c:x.code,n:x.name||""}));
   const imp=()=>st.origin==="import";
+  const SPo=()=>SP.filter(x=>(x.origin||(x.kind==="foreign"?"import":"local"))===st.origin);
   const supRank=x=>{ const t=(x.type||"")+" "+(x.kind||""); return (imp()&&x.kind==="foreign"?4:0)+(st.ptype==="yarn"&&/غزول|yarn/.test(t)?2:0)+(st.ptype==="fabric"&&/نسيج|قماش|foreign/.test(t)?2:0); };
   const sync=()=>{ const g=k=>{ const e=document.getElementById(k); return e?e.value:undefined; };
     if(g("yp_s")!=null) st.sup=g("yp_s"); if(g("yp_d")!=null) st.due=g("yp_d"); if(g("yp_n")!=null) st.note=g("yp_n"); if(g("yp_c")!=null) st.cur=g("yp_c"); if(g("yp_fx")!=null) st.fx=g("yp_fx");
@@ -9055,7 +9065,7 @@ async function purPoNewYb(st){
     sheet(`<h2 style="margin:0 0 8px">أمر شراء مباشر</h2>
     <div class="yp-seg"><div><small>نوع الأمر</small><div class="row" style="gap:6px">${[["yarn","🧶 غزل"],["fabric","🧵 قماش"]].map(([k,l])=>`<button type="button" class="btn sm ${st.ptype===k?"primary":""}" data-ypt="${k}">${l}</button>`).join("")}</div></div>
      <div><small>المورد</small><div class="row" style="gap:6px">${[["local","🇪🇬 محلي"],["import","🌍 مستورد"]].map(([k,l])=>`<button type="button" class="btn sm ${st.origin===k?"primary":""}" data-ypo="${k}">${l}</button>`).join("")}</div></div></div>
-    <div class="ex-frm"><label style="grid-column:span 2">المورد <button type="button" class="linkbtn" id="yp_ns">+ مورد جديد</button><select id="yp_s">${SP.slice().sort((a,b)=>supRank(b)-supRank(a)).map(x=>`<option value="${esc(x.code)}" ${st.sup===x.code?"selected":""}>${esc(x.name)}${x.type?` · ${esc(x.type)}`:""}</option>`).join("")}</select></label>
+    <div class="ex-frm"><label style="grid-column:span 2">${imp()?"المورد (موردين الاستيراد)":"المورد (الموردين المحليين)"} <button type="button" class="linkbtn" id="yp_ns">+ كوّد مورد ${imp()?"استيراد":"محلي"} جديد</button><select id="yp_s">${!SPo().length?`<option value="">مفيش موردين ${imp()?"استيراد":"محليين"} · اضغط «كوّد مورد جديد»</option>`:""}${SPo().slice().sort((a,b)=>supRank(b)-supRank(a)).map(x=>`<option value="${esc(x.code)}" ${st.sup===x.code?"selected":""}>${esc(x.name)}${x.new?" (كود مؤقت)":x.type?` · ${esc(x.type)}`:""}</option>`).join("")}</select></label>
      <label>ميعاد التوريد<input id="yp_d" type="date" value="${esc(st.due)}"></label>
      ${imp()?`<label>العملة<select id="yp_c">${["USD","EUR","EGP"].map(c=>`<option ${st.cur===c?"selected":""}>${c}</option>`).join("")}</select></label><label>سعر الصرف (جنيه)<input id="yp_fx" type="number" step="0.01" value="${esc(st.fx)}"></label>`:""}</div>
     <h3 class="ex-sec">البنود <small style="font-weight:400">· الصنف من ${st.ptype==="yarn"?"دليل أكواد الغزل":"دليل أكواد القماش"}</small></h3>
@@ -9077,7 +9087,7 @@ async function purPoNewYb(st){
       st.L.forEach((l,i)=>{ const n=document.querySelector(`[data-ypnm="${i}"]`); if(n) n.textContent=l.code?(l.dname?"✓ "+l.dname:"⚠️ الكود ده مش في الدليل"):""; }); };
     const sh=document.querySelector(".sheet"); sh.addEventListener("input",tot); sh.addEventListener("change",tot); tot();
     sh.querySelectorAll("[data-ypt]").forEach(b=>b.onclick=()=>{ sync(); if(st.ptype===b.dataset.ypt) return; st.ptype=b.dataset.ypt; st.L=st.L.map(l=>({...l,code:"",name:"",newc:false,unit:"كجم"})); paint(); });
-    sh.querySelectorAll("[data-ypo]").forEach(b=>b.onclick=()=>{ sync(); st.origin=b.dataset.ypo; paint(); });
+    sh.querySelectorAll("[data-ypo]").forEach(b=>b.onclick=()=>{ sync(); if(st.origin===b.dataset.ypo) return; st.origin=b.dataset.ypo; st.sup=""; paint(); });
     sh.querySelectorAll("[data-ypn]").forEach(b=>b.onclick=()=>{ sync(); const l=st.L[+b.dataset.ypn]; l.newc=true; l.code=""; paint(); });
     sh.querySelectorAll("[data-ypx]").forEach(b=>b.onclick=()=>{ sync(); st.L[+b.dataset.ypx].newc=false; paint(); });
     sh.querySelectorAll("[data-ypd]").forEach(b=>b.onclick=()=>{ sync(); st.L.splice(+b.dataset.ypd,1); paint(); });
@@ -9085,8 +9095,9 @@ async function purPoNewYb(st){
     sh.querySelectorAll("[data-ypy]").forEach(b=>b.onclick=async()=>{ sync(); const i=+b.dataset.ypy; busyBtn(b,true);
       try{ await loadYarn(); }catch(e){ busyBtn(b,false); return toast(errText(e),true); }
       yNewItem(async code=>{ if(code){ S.purI&&(S.purI.yarn=null); st.L[i].code=code; st.L[i].newc=false; } await purPoNewYb(st); }); });
-    const ns=$("#yp_ns"); if(ns) ns.onclick=()=>{ sync(); closeAllSheets(); supReqNew({kind:st.ptype==="yarn"?"yarn":"supply"},async r=>{ S.purD=await rpc("fx_pur_board").catch(()=>S.purD); if(r&&r.code) st.sup=r.code; await purPoNewYb(st); }); };
+    const ns=$("#yp_ns"); if(ns) ns.onclick=()=>{ sync(); closeAllSheets(); supNewFlow(st.origin,st.ptype==="yarn"?"yarn":"fabric",async code=>{ S.purD=await rpc("fx_pur_board").catch(()=>S.purD); if(code) st.sup=code; await purPoNewYb(st); }); };
     $("#yp_sv").onclick=async e=>{ sync(); const fx=+st.fx||0;
+      if(!(st.sup||$("#yp_s").value)) return toast("اختار المورد أو كوّد مورد جديد",true);
       if(imp()&&!(fx>0)) return toast("اكتب سعر الصرف",true);
       for(const [i,l] of st.L.entries()){ const n=`البند ${i+1}: `;
         if(!l.newc&&!l.code) return toast(n+"اختار الصنف من الدليل، أو دوس «صنف جديد»",true);
