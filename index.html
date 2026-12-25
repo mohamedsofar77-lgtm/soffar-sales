@@ -1394,7 +1394,26 @@ body.simui .state{font-weight:600}
   body.simui .side-brand .bnm b{font-size:18px}
 }
 </style>
-<style>.totals.tot4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:640px){.totals.tot4{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
+<style>.totals.tot4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:640px){.totals.tot4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== ألوان أعمق وخط أوضح ===== */
+:root{--ink:#080b14;--muted:#2f3647;--line:#c3c8d4;--ok:#1f6b3f;--warn:#9a430f;--bad:#a11b14;--indigo:#1f3380}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e15;--surface:#151924;--ink:#f9fafd;--muted:#d6dbe7;--line:#3b4259;--soft:#1c2130;--card:#151924;--ok:#8fe3b4;--warn:#ffb98a;--bad:#ffa39c;--indigo:#c1cdfa;--indigo-soft:#222a48;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0e15;--surface:#151924;--ink:#f9fafd;--muted:#d6dbe7;--line:#3b4259;--soft:#1c2130;--card:#151924;--ok:#8fe3b4;--warn:#ffb98a;--bad:#ffa39c;--indigo:#c1cdfa;--indigo-soft:#222a48;color-scheme:dark}
+body{font-weight:500;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+b,strong,th,h1,h2,h3,h4{font-weight:700}
+.sub,small,.muted{color:var(--muted)}
+input,select,textarea{color:var(--ink);border-color:var(--line)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+html.uiz body{zoom:var(--uiz)}
+html.uiz .sheet{max-height:calc(92vh / var(--uiz))}
+@media (min-width:900px){html.uiz .sheet{max-height:calc(88vh / var(--uiz))}}
+html.uiz .sheet.dvfull{height:calc(100dvh / var(--uiz));max-height:none}
+html.uiz .pdfv{height:calc(76vh / var(--uiz))}
+html.uiz .qh-list{max-height:calc(52vh / var(--uiz))}
+.disp-b b{font-family:var(--f-display);font-size:15px;letter-spacing:-.5px}
+.disp-seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.disp-seg .btn{min-height:44px;min-width:96px}
+.disp-prev{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;background:var(--bg)}
+</style></head>
 <body>
 <div id="app"></div>
 
@@ -1408,7 +1427,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261225183051";
+const APP_VERSION = "20261225214501";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -6065,11 +6084,62 @@ async function viewSimx(){
   <section class="card pad sub">الأرقام اللي جنب كل ملاحظة بيانات بتتحسب لحظيًا من النسخة الأصلية؛ لما تتصلح في الأصلية تتقفل هنا لوحدها.</section>`;
 }
 function greet(){ const h=new Date().getHours(); return h<12?"صباح الخير":"مساء الخير"; }
+/* ===== شكل الشاشة: الوضع الليلي/النهاري + حجم الخط + حارس وضوح الخطوط ===== */
+const DISP_K="soffar_disp";
+function dispGet(){ let d={}; try{ d=JSON.parse(localStorage.getItem(DISP_K)||"{}")||{}; }catch(e){} if(!["auto","light","dark"].includes(d.theme)) d.theme="auto"; if(![1,1.1,1.2,1.3].includes(+d.z)) d.z=innerWidth>=900?1.1:1; d.z=+d.z; return d; }
+function dispIsDark(){ const t=document.documentElement.getAttribute("data-theme"); if(t==="dark") return true; if(t==="light") return false; return matchMedia("(prefers-color-scheme: dark)").matches; }
+function dispApply(){ const d=dispGet(), H=document.documentElement;
+  if(d.theme==="auto"){ if(H.dataset.dispSet){ H.removeAttribute("data-theme"); delete H.dataset.dispSet; } } else { H.setAttribute("data-theme",d.theme); H.dataset.dispSet="1"; }
+  H.style.setProperty("--uiz",String(d.z)); H.classList.toggle("uiz",d.z!==1);
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content",dispIsDark()?"#0d1018":"#22337a");
+  cgReset(); cgQueue(document.body); }
+function dispSave(p){ const d=Object.assign(dispGet(),p); try{ localStorage.setItem(DISP_K,JSON.stringify(d)); }catch(e){} dispApply(); }
+function dispSheet(){ const d=dispGet();
+  sheet(`<h2 style="margin:0 0 6px">شكل الشاشة</h2><div class="sub">الإعداد ده على الجهاز ده بس.</div>
+   <h3 class="ex-sec">الوضع</h3><div class="disp-seg">${[["light","☀️ نهاري"],["dark","🌙 ليلي"],["auto","🔄 زي الجهاز"]].map(([k,l])=>`<button type="button" class="btn ${d.theme===k?"primary":""}" data-dth="${k}">${l}</button>`).join("")}</div>
+   <h3 class="ex-sec">حجم الخط</h3><div class="disp-seg">${[[1,"عادي"],[1.1,"كبير"],[1.2,"أكبر"],[1.3,"كبير جدًا"]].map(([k,l])=>`<button type="button" class="btn ${d.z===k?"primary":""}" data-dz="${k}" style="font-size:${Math.round(15*k)}px">${l}</button>`).join("")}</div>
+   <div class="disp-prev"><b>مثال:</b> أمر شغل <span class="num">WO-2612-0042</span> · سمر ميلتون · <span class="num">4,800</span> كجم · <span class="chip st-waiting">مستني</span><div class="sub">النص الصغير والتفاصيل بيبانوا كده.</div></div>`);
+  const sh=document.querySelector(".sheet");
+  sh.querySelectorAll("[data-dth]").forEach(b=>b.onclick=()=>{ dispSave({theme:b.dataset.dth}); dispSheet(); });
+  sh.querySelectorAll("[data-dz]").forEach(b=>b.onclick=()=>{ dispSave({z:+b.dataset.dz}); dispSheet(); }); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-disp]")){ e.preventDefault(); dispSheet(); } });
+/* حارس الوضوح: أي خلفية فاتحة في الوضع الليلي بتتغمّق، وأي كتابة باهتة على خلفيتها بتتظبط */
+const CG_SKIP='img,svg,canvas,video,picture,iframe,input[type=color],.sw,.swx,.swx *,.pp-big,.pp-real,.pp-tsw,.pp-solid,.pp-stage,.pp-ill,[data-nocg],[data-nocg] *,.lightbox,.lightbox *,.ybc-bar,.bar,.bar *';
+function cgP(s){ if(!s) return null; let m=s.match(/^rgba?\(([^)]+)\)/); if(m){ const p=m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [p[0],p[1],p[2],p.length>3?p[3]:1]; }
+  m=s.match(/^color\(srgb ([^)]+)\)/); if(m){ const p=m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); return [p[0]*255,p[1]*255,p[2]*255,p.length>3?p[3]:1]; } return null; }
+function cgL(c){ const f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]); }
+function cgCR(a,b){ const x=cgL(a),y=cgL(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+function cgHSL(c){ let [r,g,b]=c.map(v=>v/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), h=0,s=0,l=(mx+mn)/2; if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h/=6; } return [h,s,l]; }
+function cgRGB(h,s,l){ const k=t=>{ t=(t+1)%1; const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q; return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return s===0?[l*255,l*255,l*255]:[k(h+1/3)*255,k(h)*255,k(h-1/3)*255]; }
+const cgStr=c=>`rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+let CG_BG=new WeakMap(), CG_Q=[], CG_T=0;
+function cgReset(){ document.querySelectorAll("[data-cg]").forEach(el=>{ const o=JSON.parse(el.dataset.cg||"{}"); for(const k in o){ el.style.removeProperty(k); if(o[k]) el.style.setProperty(k,o[k][0],o[k][1]); } el.removeAttribute("data-cg"); }); CG_BG=new WeakMap(); }
+function cgSet(el,prop,val){ const o=el.dataset.cg?JSON.parse(el.dataset.cg):{}; if(!(prop in o)){ const v=el.style.getPropertyValue(prop); o[prop]=v?[v,el.style.getPropertyPriority(prop)]:null; el.dataset.cg=JSON.stringify(o); } el.style.setProperty(prop,val,"important"); }
+function cgBgOf(el){ let e=el; while(e&&e.nodeType===1){ const b=CG_BG.get(e); if(b) return b; e=e.parentElement; } return dispIsDark()?[27,30,41,1]:[255,255,255,1]; }
+function cgRun(root){ if(!root||root.nodeType!==1||!root.isConnected) return; const dark=dispIsDark();
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT); let el=root, n=0;
+  while(el){ n++;
+    if(!el.matches(CG_SKIP)){ const cs=getComputedStyle(el);
+      if(cs.display!=="none"){
+        let bg=cgP(cs.backgroundColor);
+        if(bg&&bg[3]>=.35){
+          if(dark&&cgL(bg)>.42&&!cs.backgroundImage.includes("url(")&&cs.textShadow==="none"&&el.textContent.trim()){ const [h,s]=cgHSL(bg); const nb=cgRGB(h,Math.min(s,.55),s<.08?.15:.19); cgSet(el,"background-color",cgStr(nb)); const bc=cgP(cs.borderTopColor); if(bc&&cgL(bc)>.45&&parseFloat(cs.borderTopWidth)>0){ const [bh,bs]=cgHSL(bc); cgSet(el,"border-color",cgStr(cgRGB(bh,Math.min(bs,.5),.32))); } bg=[...nb,1]; }
+          if(bg[3]>=.6) CG_BG.set(el,bg); }
+        let own=false; for(const t of el.childNodes) if(t.nodeType===3&&t.nodeValue.trim()){ own=true; break; }
+        if(own&&cs.textShadow==="none"){ const fg=cgP(cs.color); if(fg&&fg[3]>.2){ const eb=cgBgOf(el), need=parseFloat(cs.fontSize)>=20?3.2:4.5;
+          if(cgCR(fg,eb)<need){ const [h,s]=cgHSL(fg), bl=cgL(eb)<.25; let l=bl?.78:.24, c=cgRGB(h,Math.min(s,.7),l); for(let i=0;i<6&&cgCR(c,eb)<need;i++){ l=bl?Math.min(.97,l+.05):Math.max(.04,l-.05); c=cgRGB(h,Math.min(s,.7),l); } cgSet(el,"color",cgStr(c)); } } } } }
+    el=w.nextNode(); if(n>6000) break; } }
+function cgQueue(node){ if(!node) return; CG_Q.push(node); if(CG_T) return; CG_T=requestAnimationFrame(()=>{ CG_T=0; const L=CG_Q.splice(0); const roots=L.filter(x=>x&&x.nodeType===1&&!L.some(y=>y!==x&&y.nodeType===1&&y.contains(x))); roots.forEach(cgRun); }); }
+new MutationObserver(ms=>{ for(const m of ms) for(const nd of m.addedNodes) if(nd.nodeType===1) cgQueue(nd); else if(nd.nodeType===3&&nd.parentElement) cgQueue(nd.parentElement); }).observe(document.documentElement,{childList:true,subtree:true});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ if(dispGet().theme==="auto") dispApply(); });
+new MutationObserver(()=>{ const d=dispGet(), H=document.documentElement; if(d.theme!=="auto"&&H.getAttribute("data-theme")!==d.theme){ H.setAttribute("data-theme",d.theme); } cgReset(); cgQueue(document.body); }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(document.body) dispApply(); else document.addEventListener("DOMContentLoaded",dispApply);
+
 function header(title, extra=""){
   const today = new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `${SIM?simBar():""}<header class="hero">
     <div class="appbar"><div class="brandx"><span class="logo" aria-hidden="true">ص</span><span class="bnm"><b>${TECH_APP?"المكتب الفني":"صفار جروب"}</b><small dir="ltr">${TECH_APP?"SOFFAR · TECH OFFICE":"SOFFAR GROUP"}</small></span></div>
-    <div class="row">${extra}${updChipHTML()}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
+    <div class="row">${extra}${updChipHTML()}${simAllowed()?`<div class="vsw" role="group" aria-label="النسخة"><button type="button" class="${SIM?"":"on real"}" data-vsw="real">النسخة الأصلية</button><button type="button" class="${SIM?"on sim":""}" data-vsw="sim">نسخة المحاكاة</button></div>${SIM?`<button class="icon-btn simic" data-sim aria-label="ملاحظات المحاكاة" title="ملاحظات المحاكاة">${ICONS.flask}</button>`:""}`:""}<button class="icon-btn disp-b" data-disp aria-label="شكل الشاشة: ليلي ونهاري وحجم الخط" title="شكل الشاشة: ليلي ونهاري وحجم الخط"><b>Aa</b></button><button class="icon-btn bell" data-bell aria-label="التنبيهات" title="التنبيهات">${ICONS.bell}<span class="bell-n" hidden></span></button><button class="icon-btn" data-fb aria-label="ملاحظة على التطبيق" title="ملاحظة على التطبيق">${ICONS.note}</button>${S.me.owner&&IN_CLAUDE()?"":`<button class="icon-btn" id="logout" aria-label="خروج" title="خروج">${ICONS.out}</button>`}</div></div>
     <div class="hero-in"><div class="ht"><div class="hnav"><button type="button" id="navb" aria-label="الصفحة اللي قبلها" title="الصفحة اللي قبلها" ${NAV.i<=0?"disabled":""}>${ICONS.back}<span>رجوع</span></button><button type="button" id="navf" aria-label="الصفحة اللي بعدها" title="الصفحة اللي بعدها" ${NAV.i>=NAV.stack.length-1?"disabled":""}><span>قدّام</span>${ICONS.fwd}</button></div><h1>${title}</h1><div class="hello">${today}${S.me.dev||!S.me.full_name?"":` · ${esc(S.me.full_name)}`}</div></div>
     <span class="role">${ICONS.user}${esc(S.me.sales_name?S.me.sales_name+(isTraining()?" · تدريب":""):(S.me.department_name||ROLE_AR[S.me.realRole||S.me.role]||""))}${S.me.preview?" · مراجعة وتدريب":""}</span></div>
   </header>
