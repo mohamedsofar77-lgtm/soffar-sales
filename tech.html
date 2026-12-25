@@ -1427,7 +1427,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261225214501";
+const APP_VERSION = "20261225220508";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -8996,7 +8996,7 @@ function purReqTk(q,head){ const st=PUR_ST[q.status]||PUR_ST.new, L=q.lines||[];
 /* ---------- طلبات الاحتياج (كل الأقسام) ---------- */
 /* المشتريات الأخرى: أي حاجة تخص الغزل أو القماش مكانها «مشتريات الغزل والقماش» بس */
 function purNoYarn(d){ if(!d) return d; const me=(S.me&&S.me.department)||"", YK=["yarn","fabric"];
-  d.requests=(d.requests||[]).filter(q=>q.route_to!=="yarn"||(q.dept===me&&!["purchasing"].includes(me)));
+  d.requests=(d.requests||[]).filter(q=>q.route_to!=="yarn"||(q.dept===me&&!["purchasing","management","followup"].includes(me)));
   d.orders=(d.orders||[]).filter(o=>o.route!=="yarn");
   if(d.qc) d.qc=d.qc.filter(x=>!YK.includes(x.kind));
   if(!["planning","followup","dyeing"].includes(me)) d.short=null;
@@ -9044,11 +9044,12 @@ function purReqSheet(q,can){
     ${SIM&&yarnR?`<div class="ex-note">اختار البنود اللي فوق، وبعدين القرار: أمر شراء محلي، أو اتفاق توريد جديد، أو استيراد، أو موجود في المخزن، أو في الطريق (تربطه بأمر أو اتفاق أو شحنة جاية).</div>`:""}<div class="ex-bar" style="margin-top:6px;flex-wrap:wrap"><button class="btn primary" id="pd_po">🛒 أمر شراء محلي</button>${SIM&&yarnR?`<button class="btn" id="pd_ag">📝 اتفاق توريد</button>`:""}${yarnR?`<button class="btn" id="pd_im">🌍 ${SIM?"طلب استيراد":"حوّل للاستيراد"}</button>`:""}<button class="btn" id="pd_st">📦 موجود في المخزن</button>${SIM&&yarnR?`<button class="btn" id="pd_tr">🚚 في الطريق (اربط)</button>`:""}<button class="btn" id="pd_rj" style="color:#a32d2d">ارفض</button></div>`:""}`);
   if(PURX&&head&&!yarnR) purQuotesBind(q,can,open);
   document.querySelectorAll("[data-unl]").forEach(b=>b.onclick=async()=>{ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent="متأكد؟"; return; } try{ await rpc("fx_ybdesk_link",{p_data:{kind:"unlink",line_id:+b.dataset.unl}}); toast("اتفك الربط ورجع البند جديد"); purReopen(q.id,can); }catch(e){ toast(purErr(e),true); } });
+  { const W=(q.lines||[]).filter(l=>l.route==="import"&&!l.imp); if(SIM&&yarnR&&head&&W.length){ const sh=document.querySelector(".sheet"); sh.insertAdjacentHTML("beforeend",`<div class="impg-cur" style="margin-top:10px"><div class="impg-ch">➡️ الخطوة الجاية: ملف استيراد</div><div class="sub">الطلب ده اتحول للاستيراد ولسه ما اتعملوش ملف. افتحي ملف الاستيراد، والطلب هيتربط بيه، والتخطيط هيعرف ميعاد الوصول أول ما الشحنة تتشحن.</div><button class="btn primary" id="pd_imf" style="margin-top:8px">🌍 افتحي ملف الاستيراد للطلب ده</button></div>`); $("#pd_imf").onclick=()=>impgFromReq(W,W.map(l=>l.id),q.no); } }
   if(!(head&&open.length)) return;
   const ids=()=>[...document.querySelectorAll(".pl_c:checked")].map(x=>+x.value);
   const act=async(a,msg)=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); if(a==="reject"&&!$("#pd_n").value.trim()) return toast("اكتب سبب الرفض",true);
     try{ await rpc("fx_pur_act",{p_data:{act:a,line_ids:L,note:$("#pd_n").value}}); toast(msg); closeAllSheets(); purRefresh(); }catch(e){ toast(purErr(e),true); } };
-  if($("#pd_im")) $("#pd_im").onclick=()=>act("import","اتحول للاستيراد: اعمل البروفورما من تبويب «الاستيراد»"); $("#pd_st").onclick=()=>act("stock","اترد على القسم: موجود في المخزن"); $("#pd_rj").onclick=()=>act("reject","الطلب اترفض");
+  if($("#pd_im")) $("#pd_im").onclick=()=>{ if(SIM&&yarnR){ const L=ids(); if(!L.length) return toast("اختار بند",true); return impgFromReq((q.lines||[]).filter(l=>L.includes(l.id)),L,q.no); } act("import","اتحول للاستيراد: اعمل البروفورما من تبويب «الاستيراد»"); }; $("#pd_st").onclick=()=>act("stock","اترد على القسم: موجود في المخزن"); $("#pd_rj").onclick=()=>act("reject","الطلب اترفض");
   $("#pd_po").onclick=()=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); purPoNew((q.lines||[]).filter(l=>L.includes(l.id)),q.kind); };
   if($("#pd_ag")) $("#pd_ag").onclick=async()=>{ const L=ids(); if(!L.length) return toast("اختار بند",true);
     try{ S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); }
@@ -9170,7 +9171,7 @@ async function purPoNewYb(st){
       if(q("unit")) l.unit=q("unit").value; if(q("grade")) l.grade=q("grade").value; }); };
   const total=()=>st.L.reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0);
   const paint=()=>{ const D=dirOf(), cu=imp()?st.cur:"ج";
-    sheet(`<h2 style="margin:0 0 8px">أمر شراء مباشر</h2>
+    sheet(`<h2 style="margin:0 0 8px">${SIM&&imp()?"🌍 ملف استيراد جديد":"أمر شراء مباشر"}</h2>${st.reqNo?`<div class="ex-note">من طلب الاحتياج <b class="num">${esc(st.reqNo)}</b> · الطلب هيتربط بالملف لوحده.</div>`:""}
     <div class="yp-seg"><div><small>نوع الأمر</small><div class="row" style="gap:6px">${[["yarn","🧶 غزل"],["fabric","🧵 قماش"]].map(([k,l])=>`<button type="button" class="btn sm ${st.ptype===k?"primary":""}" data-ypt="${k}">${l}</button>`).join("")}</div></div>
      <div><small>المورد</small><div class="row" style="gap:6px">${[["local","🇪🇬 محلي"],["import","🌍 مستورد"]].map(([k,l])=>`<button type="button" class="btn sm ${st.origin===k?"primary":""}" data-ypo="${k}">${l}</button>`).join("")}</div></div></div>
     <div class="ex-frm"><label style="grid-column:span 2">المورد (موردين ${st.ptype==="yarn"?"الغزل":"القماش"} ${imp()?"الاستيراد":"المحليين"}) <button type="button" class="linkbtn" id="yp_ns">+ كوّد مورد ${imp()?"استيراد":"محلي"} جديد</button><select id="yp_s">${!SPo().length?`<option value="">مفيش موردين ${st.ptype==="yarn"?"غزل":"قماش"} ${imp()?"استيراد":"محليين"} · اضغط «كوّد مورد جديد»</option>`:""}${SPo().slice().sort((a,b)=>supRank(b)-supRank(a)).map(x=>`<option value="${esc(x.code)}" ${st.sup===x.code?"selected":""}>${esc(x.name)}${x.new?" (كود مؤقت)":x.type?` · ${esc(x.type)}`:""}</option>`).join("")}</select></label>
@@ -9215,7 +9216,7 @@ async function purPoNewYb(st){
       const L=st.L.map(l=>({kind:st.ptype,code:l.newc?"":l.code,name:l.newc?l.name.trim():l.dname,qty:l.qty,unit:st.ptype==="fabric"?l.unit:"كجم",grade:st.ptype==="fabric"?l.grade:"",
         price:imp()?((+l.price)*fx).toFixed(4):l.price,price_fc:imp()?l.price:"",need_code:!!l.newc}));
       busyBtn(e.target,true);
-      if(SIM&&imp()){ try{ const r=await rpc("fx_impg_new",{p_data:{supplier:st.sup||$("#yp_s").value,currency:st.cur,fx:st.fx,due:st.due,note:st.note,lines:L.map(l=>({kind:l.kind,code:l.code,name:l.name,qty:l.qty,unit:l.unit==="كجم"?"kg":l.unit==="متر"?"m":l.unit,grade:l.grade,price_fc:l.price_fc,need_code:l.need_code}))}});
+      if(SIM&&imp()){ try{ const r=await rpc("fx_impg_new",{p_data:{req_line_ids:st.link||[],supplier:st.sup||$("#yp_s").value,currency:st.cur,fx:st.fx,due:st.due,note:st.note,lines:L.map(l=>({kind:l.kind,code:l.code,name:l.name,qty:l.qty,unit:l.unit==="كجم"?"kg":l.unit==="متر"?"m":l.unit,grade:l.grade,price_fc:l.price_fc,need_code:l.need_code}))}});
           toast("ملف الاستيراد اتفتح · كمّلي بيانات البروفورما"); closeAllSheets(); impgSheet(r.id); }catch(x){ busyBtn(e.target,false); toast(impgErr(x),true); } return; }
       try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:st.sup||$("#yp_s").value,due:st.due,kind:"local",note:st.note,lines:L,route:"yarn",origin:st.origin,ptype:st.ptype,currency:imp()?st.cur:"EGP",fx:imp()?st.fx:""}});
         toast(r&&r.pending?"أمر الشراء اتعمل ومستني موافقة الشريك":"أمر الشراء اتعمل"+(L.some(l=>l.need_code)?" · واتبعت طلب تكويد للصنف الجديد":"")); S.yarnAvail=null; closeAllSheets(); if(YBT.has(S.tab)){ S.ybTab="po"; viewYbuy(); } else { S.purTab="po"; viewPur(); } }
@@ -11888,6 +11889,7 @@ async function viewYbCases(){ navRecord(); extCss(); const v=$("#view"); if(SIM)
     if(a[0]==="r"){ try{ S.purD=await rpc("fx_pur_board"); }catch(e){ return toast(errText(e),true); } const q=(S.purD.requests||[]).find(x=>x.id==a[1]); if(q) purReqSheet(q,S.purD.can||{}); return; }
     if(a[0]==="p"){ const r=box.querySelector(`[data-ybpay="${a[1]}"]`); if(r) r.click(); return; }
     if(a[0]==="f"){ goTab("ybmoney"); return; }
+    if(a[0]==="w"){ const q=(D.imp_wait||[]).find(x=>String(x.id)===a[1]); if(q) impgFromReq(q.lines||[],(q.lines||[]).map(l=>l.id),q.no); return; }
     if(a[0]==="c"){ const c=C.find(x=>x.t===a[1]&&String(x.id)===a[2]); if(c) ybcSheet(c); } });
   box.querySelectorAll("[data-ybpay]").forEach(b=>b.onclick=async e=>{ if(e.target.closest("[data-yq]")) return; let L; try{ L=await rpc("fx_pay_reqs",{p_route:"yarn"}); }catch(x){ return toast(errText(x),true); } const arr=Array.isArray(L)?L:(L.items||L.list||[]); const r=arr.find(x=>x.id==b.dataset.ybpay); if(r) payReqSheet(r,"yarn",()=>viewYbCases()); else toast("الطلب مش لاقيه",true); });
   box.querySelectorAll("[data-ybc]").forEach(b=>b.onclick=()=>{ const [t,id]=b.dataset.ybc.split(":"); const c=C.find(x=>x.t===t&&String(x.id)===id); if(c) ybcSheet(c); });
@@ -11919,6 +11921,7 @@ async function ybcDo(c,k){ if(!k) return; if(k==="impg") return impgSheet(c.id);
   let K=c._K; if(!K){ try{ K=c._K=await rpc("fx_yb_costs",{p_t:c.t,p_id:c.id}); }catch(e){ return toast(errText(e),true); } }
   ybCostForm(c,k,K,()=>ybcSheet(c)); }
 function ybTasks(D,C){ const T=[], t0=ybToday(), due=d=>d?new Date(d):t0;
+  (D.imp_wait||[]).forEach(q=>T.push({c:"a",w:2,t:`🌍 طلب اتحول للاستيراد ومستني ملف: ${q.no} · ${(q.lines||[]).map(l=>l.name).join("، ").slice(0,60)}`,a:`w:${q.id}`}));
   if(SIM&&!(D.fx_today&&D.fx_today.USD)) T.push({c:"a",w:1,t:"💱 اكتبي سعر صرف الدولار النهارده (سعر البنك)",a:"f:0"});
   (D.reqs||[]).forEach(q=>{ const red=q.urgent||q.age_h>24; T.push({c:red?"r":"b",w:red?0:3,t:`${q.urgent?"🚨 طلب عاجل":q.age_h>24?"⏰ طلب فات عليه "+Math.round(q.age_h)+" ساعة":"📥 طلب احتياج جديد"} ${q.no} · ${(q.lines||[]).map(l=>l.name).join("، ").slice(0,60)}`,a:`r:${q.id}`}); });
   (D.pays||[]).forEach(r=>{ if(r.status==="draft") T.push({c:due(r.due)<=t0?"r":"a",w:due(r.due)<=t0?1:2,t:`💰 راجعي دفعة مستحقة ${r.no} · ${r.sname||""} · ${fmt2(r.amount)} ${r.cur}`,a:`p:${r.id}`});
@@ -11933,6 +11936,7 @@ const IMPG_ST=["البروفورما","المقدمة","رقم ACID","الفات
 const IMPG_E={impg_gate:"لازم تكمّلي البوابة اللي قبلها الأول",impg_locked:"البيانات دي اتقفلت لأن طلب الدفع اتبعت. لو محتاجة تعديل، اطلبي من الملاك يرفضوا الطلب الأول",impg_closed:"الملف ده اتقفل ماليًا",impg_balance:"رصيد المورد مش صفر. لازم يتدفع حسب الفاتورة النهائية بالظبط",impg_open_pays:"فيه طلبات دفع لسه مفتوحة على الملف",impg_fac_open:"فيه سحب على التسهيل لسه ما اتسددش. سجّلي سداده الأول",already_done:"اتعمل قبل كده",not_facility:"الدفعة دي مش من تسهيل",reason_required:"اكتبي سبب الرفض",qty_required:"اكتبي الكمية والسعر",bad_data:"راجعي البيانات",bad_state:"الحالة اتغيرت. حدّثي الشاشة",sim_only:"ملف الاستيراد في نسخة المحاكاة بس دلوقتي"};
 const impgErr=e=>{ const m=(e&&(e.message||""))||String(e); for(const k in IMPG_E) if(m.includes(k)) return IMPG_E[k]; return errText(e); };
 const impgD=v=>v?extD(v):"—";
+function impgFromReq(lines,ids,reqNo){ closeAllSheets(); purPoNewYb({ptype:"yarn",origin:"import",cur:"USD",fx:"",sup:"",due:"",note:reqNo?"من طلب "+reqNo:"",link:ids,reqNo,L:lines.map(l=>({code:l.code||"",name:l.name||"",qty:String(l.qty||""),unit:"كجم",grade:"raw",price:"",newc:!l.code}))}); }
 async function impgOpenPay(pid,oid){ let L; try{ L=await rpc("fx_pay_reqs",{p_route:"yarn"}); }catch(e){ return toast(errText(e),true); } const arr=Array.isArray(L)?L:(L.items||[]); const r=arr.find(x=>x.id==pid); if(r) payReqSheet(r,"yarn",()=>impgSheet(oid)); else toast("الطلب مش ظاهر في طلبات الدفع المفتوحة"); }
 function impgPayBox(D,which){ const c=D.c, st=c[which+"_st"], no=c[which+"_no"], pid=D.g&&D.g[which+"_pay"], amt=which==="adv"?c.adv_amt:c.fin_amt, src=impgSrcName(D,D.g&&D.g.src);
   const lab={pending:"⏳ مستني موافقة الملاك",postponed:"⏸️ الملاك أجّلوه",approved:"✅ الملاك وافقوا · نفّذي وارفعي السويفت",partial:"اتنفذ جزء",executed:"✅ اتنفذ",reviewed:"✅ اتنفذ واتراجع",issue:"⚠️ فيه ملاحظة على التنفيذ",rejected:"⛔ الملاك رفضوا",cancelled:"اتلغى"}[st]||"";
