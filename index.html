@@ -1390,7 +1390,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261225163252";
+const APP_VERSION = "20261225163938";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -8950,17 +8950,29 @@ function purReqSheet(q,can){
   const st=PUR_ST[q.status]||PUR_ST.new, yarnR=q.route_to==="yarn", head=can&&(yarnR?can.yarn:can.head), open=(q.lines||[]).filter(l=>!l.route&&l.status==="new");
   sheet(`<h2 style="margin:0 0 4px">${esc(q.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span>${q.auto?` <span class="ex-chip r">تلقائي</span>`:""}</h2>
    <div class="ex-note">${esc(q.dept_name||"")} · ${esc(PUR_K[q.kind]||"")}${q.need_by?` · مطلوب قبل <b>${extD(q.need_by)}</b>`:""}</div><div class="ex-note">🕒 اتطلب <b>${reqAt(q.created_at)}</b></div>${q.reason?`<div class="ex-note">السبب: ${esc(q.reason)}</div>`:""}${q.wo_no?`<div class="ex-note">أمر الشغل: <b>${esc(q.wo_no)}</b></div>`:""}${q.decision_note?`<div class="ex-note">قرار المشتريات: ${esc(q.decision_note)}</div>`:""}
-   <div class="ex-tb"><table><tr>${head?"<th></th>":""}<th>الصنف</th><th>الكمية</th><th>الرصيد</th><th>الحالة</th></tr>${(q.lines||[]).map(l=>`<tr>${head?`<td>${!l.route&&l.status==="new"?`<input type="checkbox" class="pl_c" value="${l.id}" checked>`:""}</td>`:""}<td>${esc(l.name)}${l.code?` <small class="num">${esc(l.code)}</small>`:""}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${l.stock==null?"—":fmt(l.stock)}</td><td>${PUR_LS[l.status]||esc(l.status)}${l.po?` · ${esc(l.po)}`:""}</td></tr>`).join("")}</table></div>
+   <div class="ex-tb"><table><tr>${head?"<th></th>":""}<th>الصنف</th><th>الكمية</th><th>الرصيد</th><th>الحالة</th></tr>${(q.lines||[]).map(l=>`<tr>${head?`<td>${!l.route&&l.status==="new"?`<input type="checkbox" class="pl_c" value="${l.id}" checked>`:""}</td>`:""}<td>${esc(l.name)}${l.code?` <small class="num">${esc(l.code)}</small>`:""}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${l.stock==null?"—":fmt(l.stock)}</td><td>${l.agr?`على اتفاق <b class="num">${esc(l.agr)}</b>`:l.imp?`على استيراد <b class="num">${esc(l.imp)}</b>`:`${PUR_LS[l.status]||esc(l.status)}${l.po?` · ${esc(l.po)}`:""}`}${SIM&&head&&(l.agr||l.imp||(l.po&&!l.po_line))&&l.route!=="stock"?` <button class="linkbtn" data-unl="${l.id}">فك الربط</button>`:""}</td></tr>`).join("")}</table></div>
    ${PURX&&head&&!yarnR?purQuotesHTML(q,(S.purD&&S.purD.rules)||{}):""}
    ${head&&open.length?`<h3 class="ex-sec">${q.route_to==="yarn"?"قرار شراء الغزل على البنود المختارة":"قرار رئيس المشتريات على البنود المختارة"}</h3><div class="ex-frm"><label style="grid-column:1/-1">ملاحظة للقسم<input id="pd_n"></label></div>
-    <div class="ex-bar" style="margin-top:6px"><button class="btn primary" id="pd_po">أمر شراء محلي</button>${yarnR?`<button class="btn" id="pd_im">حوّل للاستيراد</button>`:""}<button class="btn" id="pd_st">موجود في المخزن</button><button class="btn" id="pd_rj" style="color:#a32d2d">ارفض</button></div>`:""}`);
+    ${SIM&&yarnR?`<div class="ex-note">اختار البنود اللي فوق، وبعدين القرار: أمر شراء محلي، أو اتفاق توريد جديد، أو استيراد، أو موجود في المخزن، أو في الطريق (تربطه بأمر أو اتفاق أو شحنة جاية).</div>`:""}<div class="ex-bar" style="margin-top:6px;flex-wrap:wrap"><button class="btn primary" id="pd_po">🛒 أمر شراء محلي</button>${SIM&&yarnR?`<button class="btn" id="pd_ag">📝 اتفاق توريد</button>`:""}${yarnR?`<button class="btn" id="pd_im">🌍 ${SIM?"طلب استيراد":"حوّل للاستيراد"}</button>`:""}<button class="btn" id="pd_st">📦 موجود في المخزن</button>${SIM&&yarnR?`<button class="btn" id="pd_tr">🚚 في الطريق (اربط)</button>`:""}<button class="btn" id="pd_rj" style="color:#a32d2d">ارفض</button></div>`:""}`);
   if(PURX&&head&&!yarnR) purQuotesBind(q,can,open);
+  document.querySelectorAll("[data-unl]").forEach(b=>b.onclick=async()=>{ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent="متأكد؟"; return; } try{ await rpc("fx_ybdesk_link",{p_data:{kind:"unlink",line_id:+b.dataset.unl}}); toast("اتفك الربط ورجع البند جديد"); purReopen(q.id,can); }catch(e){ toast(purErr(e),true); } });
   if(!(head&&open.length)) return;
   const ids=()=>[...document.querySelectorAll(".pl_c:checked")].map(x=>+x.value);
   const act=async(a,msg)=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); if(a==="reject"&&!$("#pd_n").value.trim()) return toast("اكتب سبب الرفض",true);
     try{ await rpc("fx_pur_act",{p_data:{act:a,line_ids:L,note:$("#pd_n").value}}); toast(msg); closeAllSheets(); purRefresh(); }catch(e){ toast(purErr(e),true); } };
   if($("#pd_im")) $("#pd_im").onclick=()=>act("import","اتحول للاستيراد: اعمل البروفورما من تبويب «الاستيراد»"); $("#pd_st").onclick=()=>act("stock","اترد على القسم: موجود في المخزن"); $("#pd_rj").onclick=()=>act("reject","الطلب اترفض");
   $("#pd_po").onclick=()=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); purPoNew((q.lines||[]).filter(l=>L.includes(l.id)),q.kind); };
+  if($("#pd_ag")) $("#pd_ag").onclick=async()=>{ const L=ids(); if(!L.length) return toast("اختار بند",true);
+    try{ S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); }
+    S.agrLink=L; agrForm({lines:(q.lines||[]).filter(l=>L.includes(l.id)).map(l=>({item_code:l.code,qty:l.qty,price_fc:"",tranches:[{qty:l.qty,due:q.need_by||""}]}))}); };
+  if($("#pd_tr")) $("#pd_tr").onclick=async()=>{ const L=ids(); if(!L.length) return toast("اختار بند",true); let D; try{ D=await rpc("fx_yb_cases"); }catch(e){ return toast(errText(e),true); }
+    const names=(q.lines||[]).filter(l=>L.includes(l.id)).map(l=>String(l.name||"").split(" ")[0]);
+    const C=ybcNorm(D).filter(c=>c.i<c.steps.length-1&&c.i>0), hit=c=>names.some(n=>n&&String(c.items||"").includes(n));
+    C.sort((a,b)=>hit(b)-hit(a));
+    sheet(`<h2 style="margin:0 0 6px">🚚 اربط بأمر أو اتفاق أو شحنة جاية</h2><div class="ex-note">اختار المستند اللي الغزل ده جاي عليه. الطلب بيتقفل على البند ده، والتخطيط بيشوف إنه في الطريق وميعاد وصوله.</div>
+     ${C.length?`<div class="ex-tb"><table><tr><th>المستند</th><th>المورد</th><th>الصنف</th><th>الكمية</th><th>المرحلة</th><th></th></tr>${C.map(c=>`<tr${hit(c)?' style="background:var(--ok-soft,#EAF3DE)"':""}><td>${YBC_T[c.t]} <b class="num">${esc(c.no)}</b></td><td>${esc(c.sname||"")}</td><td><small>${esc((c.items||"").slice(0,50))}</small></td><td class="num">${fmt(c.qty)}</td><td>${esc(c.steps[c.i]||"")}</td><td><button class="btn sm" data-lk="${c.t}:${c.id}">اربط</button></td></tr>`).join("")}</table></div>`:`<div class="state">مفيش أوامر أو اتفاقات أو شحنات مفتوحة</div>`}`);
+    document.querySelectorAll("[data-lk]").forEach(b=>b.onclick=async()=>{ const [t,id]=b.dataset.lk.split(":"); busyBtn(b,true);
+      try{ for(const lid of L) await rpc("fx_ybdesk_link",{p_data:{kind:t,ref:+id,line_id:lid}}); toast("اتربط · البند بقى في الطريق"); closeAllSheets(); purReopen(q.id,can); }catch(e){ busyBtn(b,false); toast(purErr(e),true); } }); };
 }
 function purQuotesHTML(q,R){ const Qs=q.quotes||[], min=Qs.length?Math.min(...Qs.map(x=>+x.total)):0, SP=(S.purD&&S.purD.suppliers)||[];
   return `<h3 class="ex-sec">عروض الأسعار${Qs.length?` (${Qs.length})`:""}</h3><div class="ex-note">لو قيمة الطلب ${fmt(R.quote_limit||20000)} ج أو أكتر لازم ${R.quote_min||2} عروض من موردين مختلفين، وإلا أمر الشراء يروح لرئيس الحسابات أو المالك يوافق عليه.</div>
@@ -11764,7 +11776,7 @@ async function viewYbCases(){ navRecord(); extCss(); const v=$("#view");
     <span style="flex:1"></span><button class="btn sm" id="ybc_po">+ أمر شراء مباشر</button><button class="btn sm" id="ybc_ag">+ اتفاق توريد</button></div><div id="ybc_b"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewYbCases();
   v.querySelectorAll("[data-ybp]").forEach(b=>b.onclick=()=>{ F.p=b.dataset.ybp; viewYbCases(); }); v.querySelectorAll("[data-ybo]").forEach(b=>b.onclick=()=>{ F.o=b.dataset.ybo; viewYbCases(); });
-  $("#ybc_po").onclick=()=>purPoNew([],"yarn"); $("#ybc_ag").onclick=async()=>{ try{ if(!S.agrD) S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); } agrForm(null); };
+  $("#ybc_po").onclick=()=>purPoNew([],"yarn"); $("#ybc_ag").onclick=async()=>{ S.agrLink=null; try{ if(!S.agrD) S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); } agrForm(null); };
   let D; try{ D=await rpc("fx_yb_cases"); }catch(e){ $("#ybc_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   S.ybcD=D; const C=ybcNorm(D).filter(c=>(F.p==="all"||c.ptype===F.p)&&(F.o==="all"||c.origin===F.o)), R=(D.reqs||[]).filter(q=>F.p==="all"||q.kind===F.p);
   const G={appr:[],run:[],rcv:[],pay:[],done:[]}; C.forEach(c=>G[ybcPhase(c)].push(c));
@@ -11882,7 +11894,7 @@ function viewYbNew(){ navRecord(); extCss(); const v=$("#view");
   bindHeader();
   v.querySelectorAll("[data-ybn]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.ybn;
     if(k==="po") purPoNew([],"yarn");
-    else if(k==="agr"){ try{ if(!S.agrD) S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); } agrForm(null); }
+    else if(k==="agr"){ S.agrLink=null; try{ if(!S.agrD) S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); } agrForm(null); }
     else if(k==="req") goTab("ybcase");
     else goTab("ybstmt"); }); }
 async function viewYbFiles(){ navRecord(); extCss(); const v=$("#view"); const F=S.ybfF||(S.ybfF={q:"",st:"open"});
@@ -13366,7 +13378,7 @@ async function trAgr(box){ const A=await rpc("fx_agr_list",{p_status:null}); S.a
    <div class="tr-g">${L.map(a=>{ const st=AGR_ST[a.status]||[a.status,"#eee","#333"]; return `<div class="tr-c click" data-tra="${a.id}"><div class="tr-h"><b class="num">${esc(a.no)}</b><span class="tr-b" style="background:${st[1]};color:${st[2]}">${st[0]}</span></div>
      <div><b>${esc(a.supplier_name)}</b> · ${a.origin==="import"?"استيراد":"محلي"}</div><div class="sub">${(a.lines||[]).map(l=>`${esc(l.item_name)} <b class="num">${fmt(l.qty)}</b>`).join(" · ")} كجم</div>
      <div class="sub">${a.total_fc?`${fmt2(a.total_fc)} ${esc(a.currency)}`:""}${+a.received?` · اتستلم ${fmt(a.received)} من ${fmt(a.qty)}`:""}</div></div>`; }).join("")||`<div class="state">مفيش اتفاقات مفتوحة</div>`}</div>`;
-  if($("#agnew")) $("#agnew").onclick=()=>agrForm(null);
+  if($("#agnew")) $("#agnew").onclick=()=>{ S.agrLink=null; agrForm(null); };
   box.onclick=e=>{ const a=e.target.closest("[data-tra]"); if(a) trAgrOpen(+a.dataset.tra); }; }
 async function trAgrOpen(id){ let A=S.agrD; if(!A||!(A.items||[]).some(x=>x.id===id)){ try{ A=await rpc("fx_agr_list",{p_status:null}); S.agrD=A; }catch(e){ return toast(errText(e),true); } }
   const a=(A.items||[]).find(x=>x.id===id); if(!a) return toast("الاتفاق مش موجود",true); const st=AGR_ST[a.status]||[a.status];
@@ -13407,7 +13419,7 @@ function agrTranche(a,t){ const imp=a.origin==="import", stg=imp?["contracted","
   $("#atu").onclick=async e=>{ busyBtn(e.target,true); try{ const v=k=>$(k)?$(k).value:undefined; await rpc("fx_agr_tranche",{p_tid:t.id,p_data:imp?{stage:v("#ats"),eta:v("#ate"),bl:v("#atb"),note:v("#atn")}:{stage:v("#ats"),eta:v("#ate"),dn_no:v("#atdn"),transport:v("#attr"),driver:v("#atdr"),driver_phone:v("#atdp"),truck_no:v("#attk"),note:v("#atn")}}); done("اتحدّثت"); }catch(x){ busyBtn(e.target,false); $("#atm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } };
   $("#arr").onclick=async e=>{ busyBtn(e.target,true); try{ await rpc("fx_agr_tranche",{p_tid:t.id,p_data:{receive:{qty:$("#arq").value,lot_no:$("#arl").value,final:$("#arf").checked}}}); done("اتستلم واتعمل لوط في مخزن الغزل"); }catch(x){ busyBtn(e.target,false); $("#atm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
 function agrForm(a){ const D=S.agrD||{}, SP=D.suppliers||[], YN=D.yarns||[]; let L=a?(a.lines||[]).map(l=>({item_code:l.item_code,qty:l.qty,price_fc:l.price_fc,tranches:(l.tranches||[]).map(t=>({qty:t.qty,due:t.due}))})):[{item_code:"",qty:"",price_fc:"",tranches:[{qty:"",due:""}]}];
-  sheet(`<div class="stack"><h2 style="margin:0">${a?"تعديل":"+"} اتفاق توريد</h2>
+  sheet(`<div class="stack"><h2 style="margin:0">${a&&a.id?"تعديل":"+"} اتفاق توريد${S.agrLink&&!(a&&a.id)?` <span class="ex-chip" style="background:#E6F1FB;color:#0C447C">من طلب احتياج</span>`:""}</h2>
    <div class="ex-frm"><label style="grid-column:span 2">المورد<input id="afs" list="afsl" value="${esc(a?a.supplier:"")}" placeholder="اكتب الاسم أو الكود"><datalist id="afsl">${SP.map(s=>`<option value="${esc(s.c)}">${esc(s.n)}</option>`).join("")}</datalist></label>
     <label>محلي ولا استيراد<select id="afo"><option value="local">محلي</option><option value="import" ${a&&a.origin==="import"?"selected":""}>استيراد</option></select></label>
     <label>العملة<select id="afc">${["EGP","USD","EUR"].map(c=>`<option ${a&&a.currency===c?"selected":""}>${c}</option>`).join("")}</select></label><label>سعر الصرف<input id="aff" type="number" step="0.01" value="${a&&a.fx||""}"></label>
@@ -13459,8 +13471,8 @@ function agrForm(a){ const D=S.agrD||{}, SP=D.suppliers||[], YN=D.yarns||[]; let
       h.textContent = !v ? "" : t==="pct" ? (v>100?"⚠️ النسبة لازم تكون من 0 لـ 100":"نسبة من قيمة الاتفاق") : (c!=="EGP"&&fx ? `${fmt2(v)} ${c} = ${fmt2(v*fx)} جنيه` : `${fmt2(v)} ${c}`); };
     ["#aft","#afa","#afc","#aff"].forEach(k=>{ const e=$(k); if(e){ e.addEventListener("input",afH); e.addEventListener("change",afH); } }); afH(); }
   $("#afsv").onclick=async e=>{ busyBtn(e.target,true);
-    try{ const r=await rpc("fx_agr_save",{p_data:{id:a?a.id:null,supplier:$("#afs").value.trim(),origin:$("#afo").value,currency:$("#afc").value,fx:$("#aff").value,incoterm:$("#afi").value,pay_terms:$("#afp").value,pay_method:$("#afm").value,bank_id:BK.bank||"",account_id:BK.acc||"",fund_src:BK.src||"",facility_id:BK.fac||"",fin_days:BK.days||"",advance_pct:(PURX&&$("#aft")&&$("#aft").value==="amt")?"":$("#afa").value,advance_amt:(PURX&&$("#aft")&&$("#aft").value==="amt")?$("#afa").value:"",note:$("#afn").value,lines:L}});
-      S.agrD=null; toast("اتحفظت مسودة. ارفع صورة العقد وابعته للاعتماد"); closeAllSheets(); trAgrOpen(r.id); }
+    try{ const r=await rpc("fx_agr_save",{p_data:{...(S.agrLink&&!(a&&a.id)?{req_line_ids:S.agrLink}:{}),id:a?a.id:null,supplier:$("#afs").value.trim(),origin:$("#afo").value,currency:$("#afc").value,fx:$("#aff").value,incoterm:$("#afi").value,pay_terms:$("#afp").value,pay_method:$("#afm").value,bank_id:BK.bank||"",account_id:BK.acc||"",fund_src:BK.src||"",facility_id:BK.fac||"",fin_days:BK.days||"",advance_pct:(PURX&&$("#aft")&&$("#aft").value==="amt")?"":$("#afa").value,advance_amt:(PURX&&$("#aft")&&$("#aft").value==="amt")?$("#afa").value:"",note:$("#afn").value,lines:L}});
+      const lk=!!(S.agrLink&&!(a&&a.id)); S.agrLink=null; S.agrD=null; toast(lk?"اتحفظت مسودة واتربطت بطلب الاحتياج. ارفع صورة العقد وابعته للاعتماد":"اتحفظت مسودة. ارفع صورة العقد وابعته للاعتماد"); closeAllSheets(); trAgrOpen(r.id); }
     catch(x){ busyBtn(e.target,false); $("#afm").innerHTML=`<div class="msg err">${esc(errText(x))}</div>`; } }; }
 async function viewStuck(){
   navRecord(); const v=$("#view");
