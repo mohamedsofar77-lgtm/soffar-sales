@@ -1330,6 +1330,7 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 #yb0 .yb-pl{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 #yb0 .btn.xs{padding:3px 10px;font-size:12.5px;min-height:30px}#yb0 .btn.sm{min-height:34px}
 .pd-yr{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.pd-yr .s{color:var(--muted);font-size:12px;margin-top:2px}
+.yp-seg{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 8px}.yp-seg small{display:block;color:var(--muted);margin-bottom:3px}.yp-ln{border:1px solid var(--line);border-radius:10px;padding:8px;margin:0 0 8px}.yp-sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;margin-top:4px}.yp-nm{color:var(--muted)}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1387,7 +1388,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261224152303";
+const APP_VERSION = "20261225074729";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -9034,7 +9035,75 @@ async function purPoList(box,O,empty){ {
   if(false){ let Q=[]; try{ Q=await rpc("fx_pur_import_queue"); }catch(e){}
     box.innerHTML=`<div class="ex-note">الطلبات دي اتحولت لإدارة الاستيراد وشراء الغزل. البروفورما بتتعمل من «حسابات الموردين والبنوك ← الاستيراد».</div>${Q.length?`<div class="ex-tb"><table><tr><th>الطلب</th><th>القسم</th><th>الصنف</th><th>الكمية</th><th>مطلوب قبل</th></tr>${Q.map(x=>`<tr><td>${esc(x.req)}</td><td>${esc(x.dept||"")}</td><td>${esc(x.name)}</td><td class="num">${fmt(x.qty)} ${esc(x.unit||"")}</td><td>${extD(x.need_by)}</td></tr>`).join("")}</table></div>`:`<div class="state">مفيش طلبات عند الاستيراد</div>`}`; }
 }
+/* أمر شراء مباشر لمشتريات الغزل والقماش: غزل ولا قماش · محلي ولا مستورد · الصنف من دليل الأكواد */
+async function purPoNewYb(st){
+  st=st||{ptype:"yarn",origin:"local",cur:"USD",fx:"",sup:"",due:"",note:"",L:[]};
+  if(!st.L.length) st.L=[{code:"",name:"",qty:"",unit:"كجم",grade:"raw",price:"",newc:false}];
+  const d=S.purD||await rpc("fx_pur_board"); S.purD=d; const SP=d.suppliers||[];
+  let Y=[], F=[]; try{ Y=await purItems("yarn"); }catch(e){} try{ await ensureSpecs(); F=S.specs||[]; }catch(e){}
+  const dirOf=()=>st.ptype==="yarn"?Y.map(x=>({c:x.c,n:x.n})):F.map(x=>({c:x.code,n:x.name||""}));
+  const imp=()=>st.origin==="import";
+  const supRank=x=>{ const t=(x.type||"")+" "+(x.kind||""); return (imp()&&x.kind==="foreign"?4:0)+(st.ptype==="yarn"&&/غزول|yarn/.test(t)?2:0)+(st.ptype==="fabric"&&/نسيج|قماش|foreign/.test(t)?2:0); };
+  const sync=()=>{ const g=k=>{ const e=document.getElementById(k); return e?e.value:undefined; };
+    if(g("yp_s")!=null) st.sup=g("yp_s"); if(g("yp_d")!=null) st.due=g("yp_d"); if(g("yp_n")!=null) st.note=g("yp_n"); if(g("yp_c")!=null) st.cur=g("yp_c"); if(g("yp_fx")!=null) st.fx=g("yp_fx");
+    st.L.forEach((l,i)=>{ const q=k=>document.querySelector(`[data-yp="${k}"][data-i="${i}"]`); if(!q("code")) return;
+      const v=q("code").value.trim(), D=dirOf(), m=D.find(x=>x.c===v)||D.find(x=>(x.n||"").trim()===v);
+      l.code=m?m.c:(l.newc?"":v); l.dname=m?m.n:""; l.name=l.newc?(q("nname")?q("nname").value:l.name):(m?m.n:""); l.qty=q("qty").value; l.price=q("price").value;
+      if(q("unit")) l.unit=q("unit").value; if(q("grade")) l.grade=q("grade").value; }); };
+  const total=()=>st.L.reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0);
+  const paint=()=>{ const D=dirOf(), cu=imp()?st.cur:"ج";
+    sheet(`<h2 style="margin:0 0 8px">أمر شراء مباشر</h2>
+    <div class="yp-seg"><div><small>نوع الأمر</small><div class="row" style="gap:6px">${[["yarn","🧶 غزل"],["fabric","🧵 قماش"]].map(([k,l])=>`<button type="button" class="btn sm ${st.ptype===k?"primary":""}" data-ypt="${k}">${l}</button>`).join("")}</div></div>
+     <div><small>المورد</small><div class="row" style="gap:6px">${[["local","🇪🇬 محلي"],["import","🌍 مستورد"]].map(([k,l])=>`<button type="button" class="btn sm ${st.origin===k?"primary":""}" data-ypo="${k}">${l}</button>`).join("")}</div></div></div>
+    <div class="ex-frm"><label style="grid-column:span 2">المورد <button type="button" class="linkbtn" id="yp_ns">+ مورد جديد</button><select id="yp_s">${SP.slice().sort((a,b)=>supRank(b)-supRank(a)).map(x=>`<option value="${esc(x.code)}" ${st.sup===x.code?"selected":""}>${esc(x.name)}${x.type?` · ${esc(x.type)}`:""}</option>`).join("")}</select></label>
+     <label>ميعاد التوريد<input id="yp_d" type="date" value="${esc(st.due)}"></label>
+     ${imp()?`<label>العملة<select id="yp_c">${["USD","EUR","EGP"].map(c=>`<option ${st.cur===c?"selected":""}>${c}</option>`).join("")}</select></label><label>سعر الصرف (جنيه)<input id="yp_fx" type="number" step="0.01" value="${esc(st.fx)}"></label>`:""}</div>
+    <h3 class="ex-sec">البنود <small style="font-weight:400">· الصنف من ${st.ptype==="yarn"?"دليل أكواد الغزل":"دليل أكواد القماش"}</small></h3>
+    <datalist id="yp_dir">${D.map(x=>`<option value="${esc(x.c)}">${esc(x.n)}</option>`).join("")}</datalist>
+    ${st.L.map((l,i)=>`<div class="yp-ln"><div class="ex-frm">
+      <label style="grid-column:span 2">الصنف (اكتب الكود أو الاسم)${l.newc?`<input data-yp="code" data-i="${i}" value="" disabled placeholder="صنف جديد · هيتكوّد بعدين">`:`<input data-yp="code" data-i="${i}" list="yp_dir" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:15px;width:100%;box-sizing:border-box" value="${esc(l.code)}" placeholder="${st.ptype==="yarn"?"مثلاً 30/1 قطن":"كود أو اسم القماش"}" autocomplete="off">`}</label>
+      ${st.ptype==="fabric"?`<label>الوحدة<select data-yp="unit" data-i="${i}">${["كجم","متر"].map(u=>`<option ${l.unit===u?"selected":""}>${u}</option>`).join("")}</select></label><label>القماش<select data-yp="grade" data-i="${i}"><option value="raw" ${l.grade!=="finished"?"selected":""}>خام</option><option value="finished" ${l.grade==="finished"?"selected":""}>مجهز</option></select></label>`:""}
+      <label>الكمية (${st.ptype==="fabric"?esc(l.unit):"كجم"})<input data-yp="qty" data-i="${i}" type="number" value="${esc(l.qty)}"></label>
+      <label>السعر (${esc(cu)})<input data-yp="price" data-i="${i}" type="number" step="0.01" value="${esc(l.price)}"></label></div>
+      <div class="yp-sub">${l.newc?`<label class="field" style="flex:1"><span>اسم الصنف الجديد ووصفه</span><input data-yp="nname" data-i="${i}" value="${esc(l.name)}" placeholder="${st.ptype==="yarn"?"مثلاً 40/1 بولي فيسكوز 65/35 أبيض":"مثلاً جيرسيه ليكرا 180 جم"}"></label><button type="button" class="linkbtn" data-ypx="${i}">رجوع للدليل</button>`
+        :`<span class="yp-nm" data-ypnm="${i}">${l.code?(D.find(x=>x.c===l.code)?"✓ "+esc((D.find(x=>x.c===l.code)||{}).n):"⚠️ الكود ده مش في الدليل"):""}</span>
+        ${st.ptype==="yarn"?`<button type="button" class="linkbtn" data-ypy="${i}">＋ كوّد صنف غزل جديد</button>`:""}<button type="button" class="linkbtn" data-ypn="${i}">صنف جديد مش متكوّد${st.ptype==="fabric"?" (يتبعت للمكتب الفني يكوّده)":""}</button>`}
+        ${st.L.length>1?`<button type="button" class="linkbtn" style="color:#a32d2d" data-ypd="${i}">شيل البند</button>`:""}</div></div>`).join("")}
+    <button type="button" class="btn sm" id="yp_add">+ بند تاني</button>
+    <div class="ex-rec in" id="yp_t"></div>
+    <div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="yp_n" value="${esc(st.note)}"></label><button class="btn primary" id="yp_sv">اعتمد أمر الشراء</button></div>
+    <div class="ex-note">أول ما الأمر يتعمل، ${st.ptype==="yarn"?"الغزل اللي فيه بيظهر «في الطريق» للتخطيط والمبيعات بميعاد التوريد":"القماش اللي فيه بيظهر للاستلام بميعاد التوريد"}.${imp()?" الأسعار بالعملة اللي اخترتها، والبرنامج بيحسبها بالجنيه بسعر الصرف.":""}</div>`);
+    const tot=()=>{ sync(); const t=total(), fx=+st.fx||0; $("#yp_t").innerHTML=`إجمالي الأمر <b class="num">${fmt2(t)}</b> ${imp()?esc(st.cur)+(st.cur!=="EGP"&&fx?` ≈ <b class="num">${fmt(t*fx)}</b> ج`:""):"ج"}`;
+      st.L.forEach((l,i)=>{ const n=document.querySelector(`[data-ypnm="${i}"]`); if(n) n.textContent=l.code?(l.dname?"✓ "+l.dname:"⚠️ الكود ده مش في الدليل"):""; }); };
+    const sh=document.querySelector(".sheet"); sh.addEventListener("input",tot); sh.addEventListener("change",tot); tot();
+    sh.querySelectorAll("[data-ypt]").forEach(b=>b.onclick=()=>{ sync(); if(st.ptype===b.dataset.ypt) return; st.ptype=b.dataset.ypt; st.L=st.L.map(l=>({...l,code:"",name:"",newc:false,unit:"كجم"})); paint(); });
+    sh.querySelectorAll("[data-ypo]").forEach(b=>b.onclick=()=>{ sync(); st.origin=b.dataset.ypo; paint(); });
+    sh.querySelectorAll("[data-ypn]").forEach(b=>b.onclick=()=>{ sync(); const l=st.L[+b.dataset.ypn]; l.newc=true; l.code=""; paint(); });
+    sh.querySelectorAll("[data-ypx]").forEach(b=>b.onclick=()=>{ sync(); st.L[+b.dataset.ypx].newc=false; paint(); });
+    sh.querySelectorAll("[data-ypd]").forEach(b=>b.onclick=()=>{ sync(); st.L.splice(+b.dataset.ypd,1); paint(); });
+    $("#yp_add").onclick=()=>{ sync(); st.L.push({code:"",name:"",qty:"",unit:"كجم",grade:"raw",price:"",newc:false}); paint(); };
+    sh.querySelectorAll("[data-ypy]").forEach(b=>b.onclick=async()=>{ sync(); const i=+b.dataset.ypy; busyBtn(b,true);
+      try{ await loadYarn(); }catch(e){ busyBtn(b,false); return toast(errText(e),true); }
+      yNewItem(async code=>{ if(code){ S.purI&&(S.purI.yarn=null); st.L[i].code=code; st.L[i].newc=false; } await purPoNewYb(st); }); });
+    const ns=$("#yp_ns"); if(ns) ns.onclick=()=>{ sync(); closeAllSheets(); supReqNew({kind:st.ptype==="yarn"?"yarn":"supply"},async r=>{ S.purD=await rpc("fx_pur_board").catch(()=>S.purD); if(r&&r.code) st.sup=r.code; await purPoNewYb(st); }); };
+    $("#yp_sv").onclick=async e=>{ sync(); const fx=+st.fx||0;
+      if(imp()&&!(fx>0)) return toast("اكتب سعر الصرف",true);
+      for(const [i,l] of st.L.entries()){ const n=`البند ${i+1}: `;
+        if(!l.newc&&!l.code) return toast(n+"اختار الصنف من الدليل، أو دوس «صنف جديد»",true);
+        if(!l.newc&&!l.dname) return toast(n+"الكود ده مش في الدليل. اختاره من القايمة أو كوّده",true);
+        if(l.newc&&!String(l.name||"").trim()) return toast(n+"اكتب اسم الصنف الجديد",true);
+        if(!(+l.qty>0)) return toast(n+"اكتب الكمية",true); if(!(+l.price>0)) return toast(n+"اكتب السعر",true); }
+      const L=st.L.map(l=>({kind:st.ptype,code:l.newc?"":l.code,name:l.newc?l.name.trim():l.dname,qty:l.qty,unit:st.ptype==="fabric"?l.unit:"كجم",grade:st.ptype==="fabric"?l.grade:"",
+        price:imp()?((+l.price)*fx).toFixed(4):l.price,price_fc:imp()?l.price:"",need_code:!!l.newc}));
+      busyBtn(e.target,true);
+      try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:st.sup||$("#yp_s").value,due:st.due,kind:"local",note:st.note,lines:L,route:"yarn",origin:st.origin,ptype:st.ptype,currency:imp()?st.cur:"EGP",fx:imp()?st.fx:""}});
+        toast(r&&r.pending?"أمر الشراء اتعمل ومستني موافقة الشريك":"أمر الشراء اتعمل"+(L.some(l=>l.need_code)?" · واتبعت طلب تكويد للصنف الجديد":"")); S.yarnAvail=null; closeAllSheets(); if(YBT.has(S.tab)){ S.ybTab="po"; viewYbuy(); } else { S.purTab="po"; viewPur(); } }
+      catch(x){ busyBtn(e.target,false); toast(purErr(x),true); } };
+  };
+  paint();
+}
 async function purPoNew(lines,kind,opt){ opt=opt||{};
+  if(!lines.length&&(kind==="yarn"||kind==="fabric")) return purPoNewYb();
   const d=S.purD||await rpc("fx_pur_board"); const SP=d.suppliers||[];
   let I=[]; try{ I=await purItems(kind==="yarn"?"yarn":kind==="spare"?"spare":"supply"); }catch(e){}
   const price=l=>{ const x=I.find(y=>y.c===l.code); return x&&x.p?x.p:""; };
@@ -9056,10 +9125,10 @@ async function purPoNew(lines,kind,opt){ opt=opt||{};
 }
 function purPoSheet(o){
   const pcan=(S.purD&&S.purD.can)||{}, prul=(S.purD&&S.purD.rules)||{}, hd=!PURX||!!(pcan.head||pcan.yarn), st=PO_ST[o.status]||PO_ST.open, L=o.lines||[], open=["open","partial"].includes(o.status)&&(!PURX||!!pcan.receive), uninv=L.reduce((a,l)=>a+(l.received-l.invoiced)*l.price,0);
-  sheet(`<h2 style="margin:0 0 4px">${esc(o.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2><div class="ex-note"><b>${esc(o.sname||o.supplier)}</b> · ${extD(o.d)}${o.due?` · التوريد ${extD(o.due)}`:""}${o.note?` · ${esc(o.note)}`:""}${PURX&&o.total?` · القيمة <b class="num">${fmt(o.total)}</b> ج`:""}</div>
+  sheet(`<h2 style="margin:0 0 4px">${esc(o.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2><div class="ex-note"><b>${esc(o.sname||o.supplier)}</b>${o.origin?` · ${o.ptype==="fabric"?"قماش":"غزل"} ${o.origin==="import"?"مستورد":"محلي"}${o.origin==="import"&&o.currency?` · ${esc(o.currency)}${o.fx?" بسعر "+fmt2(o.fx):""}`:""}`:""} · ${extD(o.d)}${o.due?` · التوريد ${extD(o.due)}`:""}${o.note?` · ${esc(o.note)}`:""}${PURX&&o.total?` · القيمة <b class="num">${fmt(o.total)}</b> ج`:""}</div>
    ${PURX&&o.status==="pending"?`<div class="msg warn stack"><b>مستني موافقة قبل ما يتبعت للمورد</b>${purNeedTxt(o,prul).map(x=>`<div>• ${esc(x)}</div>`).join("")}${purCanAppr(o,pcan)?`<div class="ex-frm"><label style="grid-column:1/-1">ملاحظة (لازم تكتبها لو هترفض)<input id="ap_n"></label></div><div class="row" style="gap:8px"><button class="btn primary" id="ap_ok">وافق على أمر الشراء</button><button class="btn" id="ap_no" style="color:#a32d2d">ارفض</button></div>`:`<div class="sub">${(o.need||[]).every(k=>k==="quotes")?"الموافقة عند رئيس قسم الحسابات أو المالك.":(o.need||[]).includes("partner")?"الموافقة عند واحد من الشركاء.":"الموافقة عند المالك."}</div>`}</div>`:""}
    ${PURX&&o.appr_by?`<div class="ex-note">${o.appr_note&&o.appr_note.startsWith("مرفوض")?`⛔ ${esc(o.appr_note)} · ${esc(o.appr_by)}`:`✅ اتعمد من ${esc(o.appr_by)}${o.appr_note?` · ${esc(o.appr_note)}`:""}`}</div>`:""}
-   <div class="ex-tb"><table><tr><th>الصنف</th><th>النوع</th><th>الكمية</th><th>السعر</th><th>اتسلم</th><th>اتفوتر</th>${open?`<th>استلام الآن</th><th>${PURX?"لوط / فحص":"لوط"}</th>`:""}</tr>${L.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(PUR_K[l.kind]||l.kind)}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${fmt2(l.price)}${PURX&&+l.last_price?`<br><small style="color:${+l.price>l.last_price*(1+(prul.price_pct||10)/100)?"#a32d2d":"inherit"}">آخر سعر ${fmt2(l.last_price)}</small>`:""}</td><td class="num ${l.received>=l.qty?"ok":""}">${fmt(l.received)}${PURX&&+l.qcq?`<br><small>عند الجودة ${fmt(l.qcq)}</small>`:""}</td><td class="num">${fmt(l.invoiced)}</td>${open?`<td><input class="rv_q" data-id="${l.id}" type="number" value="${Math.max(l.qty-l.received-(+l.qcq||0),0)}" style="width:90px"></td><td>${l.kind==="fabric"&&PURX?`<input class="rv_sp" data-id="${l.id}" list="rv_spl" placeholder="كود الصنف" style="width:110px"><br><input class="rv_w" data-id="${l.id}" placeholder="أوزان الأتواب: 25.4، 26" style="width:160px;margin-top:4px">${l.unit==="متر"?`<br><input class="rv_m" data-id="${l.id}" type="number" placeholder="إجمالي الأمتار" style="width:110px;margin-top:4px">`:""}<br><small>بيدخل «مستني فحص» لحد قرار ${l.grade==="finished"?"الفحص المجهز":"الفحص الخام"}</small>`:l.kind==="yarn"?`<input class="rv_l" data-id="${l.id}" style="width:90px" placeholder="تلقائي">${PURX?`<br><small>بيروح لرئيس مشتريات الغزل</small>`:""}`:(PURX?`<label style="font-size:12px;white-space:nowrap"><input type="checkbox" class="rv_c" data-id="${l.id}"> محتاج فحص جودة</label>`:"")}</td>`:""}</tr>`).join("")}</table></div>
+   <div class="ex-tb"><table><tr><th>الصنف</th><th>النوع</th><th>الكمية</th><th>السعر</th><th>اتسلم</th><th>اتفوتر</th>${open?`<th>استلام الآن</th><th>${PURX?"لوط / فحص":"لوط"}</th>`:""}</tr>${L.map(l=>`<tr><td>${esc(l.name)}${l.code?`<br><small class="num">${esc(l.code)}</small>`:""}${l.need_code?` <span class="ex-chip" style="background:#FAEEDA;color:#633806">محتاج تكويد</span>`:""}</td><td>${esc(PUR_K[l.kind]||l.kind)}</td><td class="num">${fmt(l.qty)} ${esc(l.unit||"")}</td><td class="num">${fmt2(l.price)}${l.price_fc!=null&&o.currency&&o.currency!=="EGP"?`<br><small>${fmt2(l.price_fc)} ${esc(o.currency)}</small>`:""}${PURX&&+l.last_price?`<br><small style="color:${+l.price>l.last_price*(1+(prul.price_pct||10)/100)?"#a32d2d":"inherit"}">آخر سعر ${fmt2(l.last_price)}</small>`:""}</td><td class="num ${l.received>=l.qty?"ok":""}">${fmt(l.received)}${PURX&&+l.qcq?`<br><small>عند الجودة ${fmt(l.qcq)}</small>`:""}</td><td class="num">${fmt(l.invoiced)}</td>${open?`<td><input class="rv_q" data-id="${l.id}" type="number" value="${Math.max(l.qty-l.received-(+l.qcq||0),0)}" style="width:90px"></td><td>${l.kind==="fabric"&&PURX?`<input class="rv_sp" data-id="${l.id}" list="rv_spl" placeholder="كود الصنف" style="width:110px"><br><input class="rv_w" data-id="${l.id}" placeholder="أوزان الأتواب: 25.4، 26" style="width:160px;margin-top:4px">${l.unit==="متر"?`<br><input class="rv_m" data-id="${l.id}" type="number" placeholder="إجمالي الأمتار" style="width:110px;margin-top:4px">`:""}<br><small>بيدخل «مستني فحص» لحد قرار ${l.grade==="finished"?"الفحص المجهز":"الفحص الخام"}</small>`:l.kind==="yarn"?`<input class="rv_l" data-id="${l.id}" style="width:90px" placeholder="تلقائي">${PURX?`<br><small>بيروح لرئيس مشتريات الغزل</small>`:""}`:(PURX?`<label style="font-size:12px;white-space:nowrap"><input type="checkbox" class="rv_c" data-id="${l.id}"> محتاج فحص جودة</label>`:"")}</td>`:""}</tr>`).join("")}</table></div>
    ${open?`<div class="row" style="margin-top:8px;gap:8px"><button class="btn primary" id="rv_s">سجّل الاستلام</button>${L.every(l=>!l.received)?`<button class="btn" id="po_c" style="color:#a32d2d">ألغِ الأمر</button>`:""}</div><div class="ex-note">الغزل بيدخل مخزن الغزل لوط، وقطع الغيار بتزود رصيد مخزن قطع الغيار، والمستلزمات بتزود رصيد الكتالوج.</div>`:""}
    ${PURX&&hd&&!open&&["open","partial","pending"].includes(o.status)&&L.every(l=>!l.received)?`<div class="row" style="margin-top:8px"><button class="btn" id="po_c" style="color:#a32d2d">ألغِ الأمر</button></div>`:""}
    ${hd&&L.some(l=>l.received>0)?`<div class="row" style="margin-top:8px"><button class="btn" id="po_pay">طلب دفع للإدارة</button></div>`:""}
