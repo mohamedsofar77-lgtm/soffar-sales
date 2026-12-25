@@ -1345,6 +1345,12 @@ body{-webkit-font-smoothing:antialiased}small,.sub,.muted{font-weight:500}
 .yb-tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:6px 0}.yb-tk{border-radius:12px;padding:10px 12px;border-right:5px solid #888;background:var(--line);cursor:default}.yb-tk[role=button]{cursor:pointer}.yb-tk>div:first-child{display:flex;justify-content:space-between;gap:6px;font-size:14px}.yb-tk>div:first-child span{font-size:12px;font-weight:700}.yb-tk .num{font-size:16px;font-weight:700;margin:2px 0}.yb-tk small{font-size:12px;color:var(--muted)}
 .yb-tk.r{background:#FCEBEB;border-color:#E24B4A}.yb-tk.a{background:#FAEEDA;border-color:#EF9F27}.yb-tk.b{background:#E6F1FB;border-color:#378ADD}.yb-tk.g{background:#EAF3DE;border-color:#639922}
 .ybc-sec.empty>summary{color:var(--muted);font-weight:500}
+.impg-st{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.impg-st span{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 10px 4px 6px;background:var(--line);font-size:13px;color:var(--muted)}.impg-st i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;font-size:11px;font-weight:700}
+.impg-st span.d{background:#EAF3DE;color:#27500A}.impg-st span.c{background:#FAEEDA;color:#633806;font-weight:800;box-shadow:0 0 0 2px #EF9F27 inset}
+.impg-cur{border:2px solid #EF9F27;background:#FFFBF2;border-radius:16px;padding:12px 14px;margin:8px 0 12px}.impg-ch{font-size:19px;font-weight:800;color:#633806;margin-bottom:6px}
+.impg-pay{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}.impg-chk{display:grid;gap:4px;margin:6px 0 10px;font-size:15px}.impg-gal{margin:4px 0}
+.impg-sum td{white-space:normal;word-break:break-word}.impg-sum td:first-child{white-space:nowrap;font-weight:700}
+.impg-fx{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card,#fff)}
 </style>
 <style id="clarity">
 /* ===== وضوح الشاشة (المحاكاة): خط أكبر وأتقل، تباين أعلى، كروت بارزة ===== */
@@ -1402,7 +1408,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261225171923";
+const APP_VERSION = "20261225183051";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -9113,7 +9119,7 @@ async function purPoNewYb(st){
         ${st.L.length>1?`<button type="button" class="linkbtn" style="color:#a32d2d" data-ypd="${i}">شيل البند</button>`:""}</div></div>`).join("")}
     <button type="button" class="btn sm" id="yp_add">+ بند تاني</button>
     <div class="ex-rec in" id="yp_t"></div>
-    <div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="yp_n" value="${esc(st.note)}"></label><button class="btn primary" id="yp_sv">اعتمد أمر الشراء</button></div>
+    <div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="yp_n" value="${esc(st.note)}"></label><button class="btn primary" id="yp_sv">${SIM&&imp()?"افتح ملف الاستيراد ›":"اعتمد أمر الشراء"}</button></div>
     <div class="ex-note">أول ما الأمر يتعمل، ${st.ptype==="yarn"?"الغزل اللي فيه بيظهر «في الطريق» للتخطيط والمبيعات بميعاد التوريد":"القماش اللي فيه بيظهر للاستلام بميعاد التوريد"}.${imp()?" الأسعار بالعملة اللي اخترتها، والبرنامج بيحسبها بالجنيه بسعر الصرف.":""}</div>`);
     const tot=()=>{ sync(); const t=total(), fx=+st.fx||0; $("#yp_t").innerHTML=`إجمالي الأمر <b class="num">${fmt2(t)}</b> ${imp()?esc(st.cur)+(st.cur!=="EGP"&&fx?` ≈ <b class="num">${fmt(t*fx)}</b> ج`:""):"ج"}`;
       st.L.forEach((l,i)=>{ const n=document.querySelector(`[data-ypnm="${i}"]`); if(n) n.textContent=l.code?(l.dname?"✓ "+l.dname:"⚠️ الكود ده مش في الدليل"):""; }); };
@@ -9139,6 +9145,8 @@ async function purPoNewYb(st){
       const L=st.L.map(l=>({kind:st.ptype,code:l.newc?"":l.code,name:l.newc?l.name.trim():l.dname,qty:l.qty,unit:st.ptype==="fabric"?l.unit:"كجم",grade:st.ptype==="fabric"?l.grade:"",
         price:imp()?((+l.price)*fx).toFixed(4):l.price,price_fc:imp()?l.price:"",need_code:!!l.newc}));
       busyBtn(e.target,true);
+      if(SIM&&imp()){ try{ const r=await rpc("fx_impg_new",{p_data:{supplier:st.sup||$("#yp_s").value,currency:st.cur,fx:st.fx,due:st.due,note:st.note,lines:L.map(l=>({kind:l.kind,code:l.code,name:l.name,qty:l.qty,unit:l.unit==="كجم"?"kg":l.unit==="متر"?"m":l.unit,grade:l.grade,price_fc:l.price_fc,need_code:l.need_code}))}});
+          toast("ملف الاستيراد اتفتح · كمّلي بيانات البروفورما"); closeAllSheets(); impgSheet(r.id); }catch(x){ busyBtn(e.target,false); toast(impgErr(x),true); } return; }
       try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:st.sup||$("#yp_s").value,due:st.due,kind:"local",note:st.note,lines:L,route:"yarn",origin:st.origin,ptype:st.ptype,currency:imp()?st.cur:"EGP",fx:imp()?st.fx:""}});
         toast(r&&r.pending?"أمر الشراء اتعمل ومستني موافقة الشريك":"أمر الشراء اتعمل"+(L.some(l=>l.need_code)?" · واتبعت طلب تكويد للصنف الجديد":"")); S.yarnAvail=null; closeAllSheets(); if(YBT.has(S.tab)){ S.ybTab="po"; viewYbuy(); } else { S.purTab="po"; viewPur(); } }
       catch(x){ busyBtn(e.target,false); toast(purErr(x),true); } };
@@ -11764,6 +11772,7 @@ function ybcNorm(D){ const out=[];
     else { if(r>=q*0.98&&q) i=+a.paid<val-1?5:6; else if(r>0) i=4; else if(has("on_road")||has("ready")) i=3; else i=2; }
     out.push({t:"agr",id:a.id,no:a.no,sname:a.sname||a.supplier,supplier:a.supplier,origin:a.origin||"local",ptype:"yarn",steps:YBC_STEPS[imp?"agr_import":"agr_local"],i,val,paid:+a.paid||0,qty:q,rcv:r,items:a.items,payp:+a.payp,cur:a.cur,charges:+a.charges||0,raw:a}); });
   (D.imp||[]).forEach(o=>{ const val=(+o.value_fc||0)*(+o.fx||1), cn=+o.cn||0; let i;
+    if(o.g){ const gs=Math.min(+o.g.step||1,11); out.push({t:"imp",id:o.id,no:o.no,sname:o.sname||o.supplier,supplier:o.supplier,origin:"import",ptype:"yarn",steps:IMPG_ST,i:gs-1,val,paid:+o.paid||0,qty:+o.qty||0,rcv:+o.rcv||0,items:o.items,payp:+o.payp,qcp:0,cur:o.cur,charges:+o.charges||0,eta:o.g.eta||o.eta,bl:o.bl,raw:o}); return; }
     if(!cn||!+o.shipped) i=0; else if(+o.arrived<cn) i=1; else if(+o.received<cn) i=2; else if(+o.qcp) i=3; else if(+o.paid<val-1) i=4; else i=5;
     out.push({t:"imp",id:o.id,no:o.no,sname:o.sname||o.supplier,supplier:o.supplier,origin:"import",ptype:"yarn",steps:YBC_STEPS.imp,i,val,paid:+o.paid||0,qty:+o.qty||0,rcv:+o.rcv||0,items:o.items,payp:+o.payp,qcp:+o.qcp,cur:o.cur,charges:+o.charges||0,eta:o.eta,bl:o.bl,raw:o}); });
   return out; }
@@ -11808,6 +11817,7 @@ async function viewYbCases(){ navRecord(); extCss(); const v=$("#view"); if(SIM)
   box.querySelectorAll("[data-yt]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.yt.split(":");
     if(a[0]==="r"){ try{ S.purD=await rpc("fx_pur_board"); }catch(e){ return toast(errText(e),true); } const q=(S.purD.requests||[]).find(x=>x.id==a[1]); if(q) purReqSheet(q,S.purD.can||{}); return; }
     if(a[0]==="p"){ const r=box.querySelector(`[data-ybpay="${a[1]}"]`); if(r) r.click(); return; }
+    if(a[0]==="f"){ goTab("ybmoney"); return; }
     if(a[0]==="c"){ const c=C.find(x=>x.t===a[1]&&String(x.id)===a[2]); if(c) ybcSheet(c); } });
   box.querySelectorAll("[data-ybpay]").forEach(b=>b.onclick=async e=>{ if(e.target.closest("[data-yq]")) return; let L; try{ L=await rpc("fx_pay_reqs",{p_route:"yarn"}); }catch(x){ return toast(errText(x),true); } const arr=Array.isArray(L)?L:(L.items||L.list||[]); const r=arr.find(x=>x.id==b.dataset.ybpay); if(r) payReqSheet(r,"yarn",()=>viewYbCases()); else toast("الطلب مش لاقيه",true); });
   box.querySelectorAll("[data-ybc]").forEach(b=>b.onclick=()=>{ const [t,id]=b.dataset.ybc.split(":"); const c=C.find(x=>x.t===t&&String(x.id)===id); if(c) ybcSheet(c); });
@@ -11816,6 +11826,7 @@ async function viewYbCases(){ navRecord(); extCss(); const v=$("#view"); if(SIM)
 const ybToday=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d; };
 function ybcMiss(c){ const R=c.raw||{}, M=[], T=R.tr||[], imp=c.origin==="import", FOB=String(R.incoterm||"").toUpperCase()==="FOB", full=c.qty&&c.rcv>=c.qty*0.98, past=d=>d&&new Date(d)<ybToday();
   if(c.i===c.steps.length-1) return M;
+  if(c.t==="imp"&&R.g){ (R.g.miss||[]).forEach(t=>M.push({t,k:"impg"})); if(R.g.arrived&&!(+c.rcv>0)&&new Date(new Date(R.g.arrived).getTime()+((R.g.free_days||14)-3)*864e5)<=ybToday()) M.push({t:"أيام السماح في الميناء قربت تخلص",k:"impg"}); return M; }
   if(c.t==="po"){ if(c.rcv>0&&!R.has_doc&&!imp) M.push({t:"إذن الإرسال من المورد",k:"doc"}); if(c.qcp) M.push({t:`قرار الجودة (${c.qcp})`,k:"open"}); }
   if(c.t==="agr"){
     if(!imp&&c.rcv>0&&!R.has_doc) M.push({t:"إذن الإرسال من المورد",k:"doc"});
@@ -11832,12 +11843,13 @@ function ybcNext(c,M){ const lab=c.steps[c.i]||"";
   if(/موافقة|مبدئي/.test(lab)) return c.t==="agr"&&c.raw.status==="draft"?{t:"➡️ الخطوة الجاية: ابعت الاتفاق للاعتماد",k:"open"}:{t:"⏳ مستني موافقة الملاك",k:null};
   if(/السداد/.test(lab)) return {t:"➡️ الخطوة الجاية: طلب دفع",k:"pay"};
   return {t:`➡️ الخطوة الجاية: حدّث «${lab}»`,k:"open"}; }
-async function ybcDo(c,k){ if(!k) return;
+async function ybcDo(c,k){ if(!k) return; if(k==="impg") return impgSheet(c.id);
   if(k==="open") return $("#ybc_op")&&$("#ybc_op").click();
   if(k==="pay") return $("#ybc_pay")&&$("#ybc_pay").click();
   let K=c._K; if(!K){ try{ K=c._K=await rpc("fx_yb_costs",{p_t:c.t,p_id:c.id}); }catch(e){ return toast(errText(e),true); } }
   ybCostForm(c,k,K,()=>ybcSheet(c)); }
 function ybTasks(D,C){ const T=[], t0=ybToday(), due=d=>d?new Date(d):t0;
+  if(SIM&&!(D.fx_today&&D.fx_today.USD)) T.push({c:"a",w:1,t:"💱 اكتبي سعر صرف الدولار النهارده (سعر البنك)",a:"f:0"});
   (D.reqs||[]).forEach(q=>{ const red=q.urgent||q.age_h>24; T.push({c:red?"r":"b",w:red?0:3,t:`${q.urgent?"🚨 طلب عاجل":q.age_h>24?"⏰ طلب فات عليه "+Math.round(q.age_h)+" ساعة":"📥 طلب احتياج جديد"} ${q.no} · ${(q.lines||[]).map(l=>l.name).join("، ").slice(0,60)}`,a:`r:${q.id}`}); });
   (D.pays||[]).forEach(r=>{ if(r.status==="draft") T.push({c:due(r.due)<=t0?"r":"a",w:due(r.due)<=t0?1:2,t:`💰 راجعي دفعة مستحقة ${r.no} · ${r.sname||""} · ${fmt2(r.amount)} ${r.cur}`,a:`p:${r.id}`});
     else if(["approved","partial"].includes(r.status)) T.push({c:"a",w:2,t:`💳 نفّذي دفعة معتمدة ${r.no} · ${r.sname||""} · ${fmt2(r.amount)} ${r.cur}`,a:`p:${r.id}`}); });
@@ -11845,7 +11857,120 @@ function ybTasks(D,C){ const T=[], t0=ybToday(), due=d=>d?new Date(d):t0;
   return T.sort((x,y)=>x.w-y.w); }
 const YB_LEGEND=`<div class="yb-leg"><span class="chip r">أحمر = متأخر / عاجل</span><span class="chip a">برتقالي = مستني منك</span><span class="chip b">أزرق = مستني حد تاني</span><span class="chip g">أخضر = خلص</span></div>`;
 
-async function ybcSheet(c){ const imp=c.origin==="import", left=c.val-c.paid;
+/* ===== ملف الاستيراد بالبوابات (المحاكاة) ===== */
+const impgToday=()=>{ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const IMPG_ST=["البروفورما","المقدمة","رقم ACID","الفاتورة التجارية","البوليصة","السداد النهائي","المستندات الأصلية","الوصول والتخليص","الاستلام والجودة","القفل المالي","مقفول"];
+const IMPG_E={impg_gate:"لازم تكمّلي البوابة اللي قبلها الأول",impg_locked:"البيانات دي اتقفلت لأن طلب الدفع اتبعت. لو محتاجة تعديل، اطلبي من الملاك يرفضوا الطلب الأول",impg_closed:"الملف ده اتقفل ماليًا",impg_balance:"رصيد المورد مش صفر. لازم يتدفع حسب الفاتورة النهائية بالظبط",impg_open_pays:"فيه طلبات دفع لسه مفتوحة على الملف",impg_fac_open:"فيه سحب على التسهيل لسه ما اتسددش. سجّلي سداده الأول",already_done:"اتعمل قبل كده",not_facility:"الدفعة دي مش من تسهيل",reason_required:"اكتبي سبب الرفض",qty_required:"اكتبي الكمية والسعر",bad_data:"راجعي البيانات",bad_state:"الحالة اتغيرت. حدّثي الشاشة",sim_only:"ملف الاستيراد في نسخة المحاكاة بس دلوقتي"};
+const impgErr=e=>{ const m=(e&&(e.message||""))||String(e); for(const k in IMPG_E) if(m.includes(k)) return IMPG_E[k]; return errText(e); };
+const impgD=v=>v?extD(v):"—";
+async function impgOpenPay(pid,oid){ let L; try{ L=await rpc("fx_pay_reqs",{p_route:"yarn"}); }catch(e){ return toast(errText(e),true); } const arr=Array.isArray(L)?L:(L.items||[]); const r=arr.find(x=>x.id==pid); if(r) payReqSheet(r,"yarn",()=>impgSheet(oid)); else toast("الطلب مش ظاهر في طلبات الدفع المفتوحة"); }
+function impgPayBox(D,which){ const c=D.c, st=c[which+"_st"], no=c[which+"_no"], pid=D.g&&D.g[which+"_pay"], amt=which==="adv"?c.adv_amt:c.fin_amt, src=impgSrcName(D,D.g&&D.g.src);
+  const lab={pending:"⏳ مستني موافقة الملاك",postponed:"⏸️ الملاك أجّلوه",approved:"✅ الملاك وافقوا · نفّذي وارفعي السويفت",partial:"اتنفذ جزء",executed:"✅ اتنفذ",reviewed:"✅ اتنفذ واتراجع",issue:"⚠️ فيه ملاحظة على التنفيذ",rejected:"⛔ الملاك رفضوا",cancelled:"اتلغى"}[st]||"";
+  return `<div class="impg-pay"><div><b class="num">${fmt2(amt)} ${esc(c.cur)}</b> · من <b>${esc(src||"—")}</b>${D.g&&D.g.pay_method==="cad"?" · تحصيل مستندي":" · تحويل"}</div>
+   ${pid&&st&&!["rejected","cancelled"].includes(st)?`<div class="sub">${esc(no||"")} · ${lab}</div><div class="row wrapbtns" style="gap:6px;margin-top:6px"><button class="btn sm" data-ipo="${pid}">افتح طلب الدفع</button>${D.own&&["pending","postponed"].includes(st)?`<button class="btn sm primary" data-iqa="${pid}">✅ موافقة الملاك</button>`:""}</div>`
+     :`${st==="rejected"?`<div class="sub" style="color:#A32D2D">الطلب اللي فات اترفض. تقدري تبعتي طلب جديد.</div>`:""}<button class="btn primary" data-ipay="${which}" style="margin-top:6px">💰 ابعتي طلب ${which==="adv"?"دفع المقدمة":"السداد النهائي"} للملاك</button>`}</div>`; }
+function impgSrcName(D,s){ if(!s) return ""; const [k,id]=s.split(":"); const L=(D.srcs||{})[k==="a"?"acc":"fac"]||[]; const x=L.find(y=>String(y.id)===id); return x?(k==="f"?"تسهيل "+x.name:x.name):""; }
+async function impgSheet(id){
+  let D; try{ D=await rpc("fx_impg_get",{p_id:id}); }catch(e){ return toast(impgErr(e),true); }
+  const o=D.o, g=D.g||{}, c=D.c||{}, st=+c.step||1, cur=c.cur||o.cur||"USD", tfx=+c.today_fx||0, M=c.miss||[];
+  const fld=(l,k,v,t="text",x="")=>`<label>${l}<input data-ik="${k}" type="${t}" ${t==="number"?'step="any"':""} value="${esc(v==null?"":String(v))}" ${x}></label>`;
+  const sel=(l,k,v,opts)=>`<label>${l}<select data-ik="${k}"><option value="">اختاري</option>${opts.map(([a,b])=>`<option value="${a}" ${String(v||"")===a?"selected":""}>${esc(b)}</option>`).join("")}</select></label>`;
+  const srcOpts=()=>`<option value="">اختاري</option><optgroup label="حسابات جارية">${(D.srcs.acc||[]).map(a=>`<option value="a:${a.id}" ${g.src===`a:${a.id}`?"selected":""}>${esc(a.name)}${a.cur?` (${esc(a.cur)})`:""}</option>`).join("")}</optgroup><optgroup label="تسهيلات">${(D.srcs.fac||[]).map(f=>`<option value="f:${f.id}" data-rate="${f.rate||0}" ${g.src===`f:${f.id}`?"selected":""}>تسهيل ${esc(f.name)} · ${fmt2((+f.rate||0)*100)}%</option>`).join("")}</optgroup>`;
+  const gal=k=>`<div class="impg-gal" data-igal="${k}"></div>`;
+  const stepper=`<div class="impg-st">${IMPG_ST.slice(0,10).map((s,k)=>`<span class="${k+1<st?"d":k+1===st?"c":""}"><i>${k+1<st?"✓":k+1}</i>${esc(s)}</span>`).join("")}</div>`;
+  const kp=`<div class="ybc-ks">${ybK(fmt2(c.ci_value||c.pf_value)+" "+esc(cur),c.ci_value?"الفاتورة النهائية":"البروفورما")}${ybK(fmt2(c.paid_fc)+" "+esc(cur),"اتدفع للمورد")}${ybK(fmt2(c.sup_bal)+" "+esc(cur),"باقي للمورد",+c.sup_bal>1&&st>=6)}${ybK(fmt(c.fin_egp),"تكلفة التمويل ج")}${ybK(c.kg_egp?fmt2(c.kg_egp):"—","تكلفة الكيلو ج")}</div>`;
+  /* البوابة الحالية */
+  let cur_html="";
+  const missH=M.length?`<div class="ybc-mlist"><b>⚠️ ناقص:</b>${M.map(m=>`<span class="chip r">${esc(m)}</span>`).join("")}</div>`:"";
+  if(st===1){ cur_html=`<div class="ex-frm">${fld("رقم البروفورما","pf_no",g.pf_no)}${fld("تاريخ البروفورما","pf_date",g.pf_date,"date")}${fld("الكمية كجم","pf_qty",g.pf_qty,"number")}${fld(`السعر (${cur})`,"pf_price",g.pf_price,"number")}
+     ${sel("شرط السعر","incoterm",g.incoterm||o.incoterm,[["CIF","CIF · الشحن والتأمين على المورد"],["CFR","CFR · الشحن على المورد والتأمين علينا"],["FOB","FOB · الشحن والتأمين علينا"]])}${fld("سعر الصرف يوم البروفورما","pf_fx",g.pf_fx||tfx||"","number")}
+     ${sel("المقدمة","adv_mode",g.adv_mode,[["pct","نسبة من البروفورما %"],["amt","مبلغ ثابت"]])}${fld("قيمة المقدمة (نسبة أو مبلغ)","adv_val",g.adv_val,"number")}
+     ${sel("طريقة الدفع في البنك","pay_method",g.pay_method,[["tt","تحويل (سويفت)"],["cad","تحصيل مستندي مقابل المستندات"]])}
+     <label style="grid-column:span 2">هتدفعي منين<select data-ik="src">${srcOpts()}</select></label>
+     ${fld("مقترح ميعاد الشحن","exp_ship",g.exp_ship,"date")}${fld("مقترح ميعاد الوصول","exp_arrive",g.exp_arrive,"date")}
+     <span class="impg-fac" ${String(g.src||"").startsWith("f:")?"":"hidden"} style="display:contents">${fld("مدة تسهيل المقدمة (يوم)","adv_days",g.adv_days||180,"number")}${fld("مدة تسهيل السداد النهائي (يوم)","fin_days",g.fin_days||180,"number")}</span></div>
+     <div class="ex-rec in" id="impg_calc"></div>
+     <h3 class="ex-sec">صورة البروفورما (إجباري)</h3>${gal("pf")}
+     <div class="row wrapbtns" style="gap:8px;margin-top:8px"><button class="btn" data-isave="pf">احفظ</button><button class="btn primary" data-isave="pf" data-then="adv">احفظ وابعتي طلب المقدمة للملاك ›</button></div>`; }
+  else if(st===2) cur_html=impgPayBox(D,"adv")+`<div class="sub">المقدمة: ${g.adv_mode==="pct"?fmt2(g.adv_val)+"% من ":""}البروفورما ${fmt2(c.pf_value)} ${esc(cur)} = <b class="num">${fmt2(c.adv_amt)}</b>. أول ما تتنفذ ويترفع السويفت، خانة ACID بتتفتح.</div>`;
+  else if(st===3) cur_html=`<div class="ex-frm">${fld("رقم ACID","v",g.acid_no)}${fld("التاريخ","date",g.acid_date||impgToday(),"date")}</div><div class="sub">المورد بيطلبه علشان يشحن. من غيره ما ينفعش تفتحي الفاتورة التجارية.</div><button class="btn primary" data-isave="acid">احفظ رقم ACID ›</button>`;
+  else if(st===4){ const inc=c.inc; cur_html=`<div class="ex-frm">${fld("رقم الفاتورة","ci_no",g.ci_no)}${fld("تاريخ الفاتورة","ci_date",g.ci_date,"date")}${fld("الكمية الفعلية كجم","ci_qty",g.ci_qty||g.pf_qty,"number")}${fld(`السعر النهائي (${cur})`,"ci_price",g.ci_price||g.pf_price,"number")}
+     ${fld("تاريخ الشحن","ship_date",g.ship_date,"date")}${fld("الوصول المتوقع","eta",g.eta||g.exp_arrive,"date")}
+     ${inc==="FOB"?fld(`قيمة الشحن (${cur}) · إجباري`,"freight_fc",g.freight_fc,"number")+fld("الخط الملاحي / شركة الشحن","freight_party",g.freight_party):""}
+     ${["FOB","CFR"].includes(inc)?fld(`قيمة التأمين (${cur}) · إجباري`,"ins_fc",g.ins_fc,"number")+fld("شركة التأمين","ins_party",g.ins_party):""}</div>
+     <div class="ex-rec in" id="impg_calc"></div><h3 class="ex-sec">صورة الفاتورة (إجباري)</h3>${gal("ci")}<button class="btn primary" data-isave="ci" style="margin-top:8px">احفظ الفاتورة ›</button>`; }
+  else if(st===5) cur_html=`<div class="ex-frm">${fld("رقم البوليصة","v",g.bl_no)}</div><h3 class="ex-sec">صورة البوليصة (إجباري)</h3>${gal("bl")}<h3 class="ex-sec">مستندات تانية (اختياري): شهادة المنشأ، بوليصة التأمين</h3>${gal("extra")}<button class="btn primary" data-isave="bl" style="margin-top:8px">احفظ البوليصة ›</button>`;
+  else if(st===6) cur_html=`<div class="ex-note">السداد النهائي = الفاتورة <b class="num">${fmt2(c.ci_value)}</b> − المقدمة اللي اتدفعت <b class="num">${fmt2(c.adv_ex)}</b> = <b class="num">${fmt2(c.fin_amt)} ${esc(cur)}</b>. المبلغ ثابت ومن نفس البنك ونفس الحساب.</div>`+impgPayBox(D,"fin")+(g.pay_method==="cad"?`<div class="sub">تحصيل مستندي: اكتبي مصاريف البنك وقت التنفيذ في خانة المصاريف.</div>`:"");
+  else if(st===7) cur_html=`<div class="ex-frm">${sel("المستندات الأصلية","mode",g.docs_mode,[["courier","وصلت بالبريد السريع"],["telex","إفراج تلكس"]])}${fld("رقم الشحنة أو التلكس","v",g.docs_ref)}${fld("التاريخ","date",g.docs_at||impgToday(),"date")}</div>${gal("docs")}<button class="btn primary" data-isave="docs" style="margin-top:8px">احفظ ›</button>`;
+  else if(st===8) cur_html=`${!g.arrived?`<div class="ex-frm">${fld("تاريخ الوصول للميناء","date",g.eta||impgToday(),"date")}${fld("أيام السماح في الميناء","free_days",g.free_days||14,"number")}</div><button class="btn primary" data-isave="arr">الشحنة وصلت ›</button>`
+      :`<div class="sub">وصلت ${impgD(g.arrived)} · آخر يوم سماح <b>${impgD(new Date(new Date(g.arrived).getTime()+(g.free_days||14)*864e5).toISOString().slice(0,10))}</b></div>`}
+     ${g.arrived?`<div class="ex-note">فاتورة التخليص الشاملة من المستخلص: الجمارك والضرايب ومصاريف الميناء والنقل وأتعابه. لازم رقم الشهادة والبوليصة (<b>${esc(g.bl_no||"")}</b>) وACID (<b>${esc(g.acid_no||"")}</b>).</div>${c.mism?`<div class="msg err">${esc(c.mism)}</div>`:""}<button class="btn primary" data-icost="clearance">🧾 سجّلي فاتورة التخليص</button>`:""}`;
+  else if(st===9) cur_html=`${!(+c.rcv>0)?`<div class="ex-frm">${fld("الكمية اللي اتسلمت في المخزن كجم","qty",g.ci_qty,"number")}${fld("تاريخ الاستلام","date",impgToday(),"date")}${fld("سعر الصرف يوم التشغيل","op_fx",tfx||"","number")}</div><div class="row wrapbtns" style="gap:6px"><button class="btn primary" data-isave="rcv">اتسلمت ›</button><button class="btn" data-icost="labor">العتالة (من العهدة)</button></div>`
+      :`<div class="sub">اتسلم <b class="num">${fmt(c.rcv)}</b> كجم${+g.ci_qty&&+c.rcv<+g.ci_qty?` · <span style="color:#A32D2D">عجز ${fmt(g.ci_qty-c.rcv)} كجم عن الفاتورة</span>`:""} · <button class="linkbtn" data-icost="labor">+ العتالة</button></div>
+       ${!g.qc?`<h3 class="ex-sec">قرار الجودة</h3><label class="field"><span>ملاحظة (إجباري لو رفض)</span><input id="impg_qn"></label><div class="row wrapbtns" style="gap:6px"><button class="btn primary" data-iqc="1">✅ قبول</button><button class="btn danger" data-iqc="0">⛔ رفض</button></div>`
+       :g.qc==="reject"&&!g.qc_alt?`<div class="msg err">⛔ اترفضت: ${esc(g.qc_note||"")} · مستني قرار الملاك</div>${D.own?`<label class="field"><span>ملاحظة الملاك</span><input id="impg_dn"></label><div class="row wrapbtns" style="gap:6px"><button class="btn" data-iqd="alt">🔁 تشغيل خامة بديلة</button><button class="btn" data-iqd="hold">⏸️ هولد في المخزن لحين التعامل مع المورد</button></div>`:""}`:""}`}`;
+  else if(st===10){ const fr=c.fin_rows||[]; cur_html=`<div class="impg-chk">${[[Math.abs(+c.sup_bal)<=1,`رصيد المورد صفر (${fmt2(c.sup_bal)} ${esc(cur)})`],[!(D.pays||[]).some(p=>["draft","pending","postponed","approved","partial"].includes(p.status)),"مفيش طلبات دفع مفتوحة"],[fr.every(r=>r.repaid),"التسهيل اتسدد"]].map(([ok,t])=>`<div>${ok?"✅":"⬜"} ${esc(t)}</div>`).join("")}</div><button class="btn primary" data-isave="close">🔒 اقفلي الملف ماليًا</button>`; }
+  else cur_html=`<div class="ok-bar">✅ الملف اتقفل تشغيليًا وماليًا</div>`;
+  /* الحسابات */
+  const fr=c.fin_rows||[];
+  const finH=fr.length?`<div class="ex-tb"><table><tr><th>السحب</th><th>التسهيل</th><th>المبلغ ج</th><th>الفايدة</th><th>الأيام</th><th>ميعاد السداد</th><th>الفايدة ج</th><th></th></tr>${fr.map(r=>`<tr><td>${r.which==="adv"?"المقدمة":"السداد النهائي"} · ${impgD(r.d)}</td><td>${esc(r.fac||"")}</td><td class="num">${fmt(r.egp)}</td><td class="num">${fmt2(r.rate*100)}%</td><td class="num">${r.days}</td><td>${impgD(r.due)}</td><td class="num">${fmt(r.int)}${r.repaid?"":" <small>(متوقعة)</small>"}</td><td>${r.repaid?`✅ اتسدد ${impgD(r.repaid)}`:`<button class="btn sm" data-irep="${r.which}">سجّلي السداد</button>`}</td></tr>`).join("")}</table></div><div class="sub">الفايدة على 360 يوم من أول يوم سحب.</div>`:`<div class="sub">مفيش سحب على تسهيل لسه${String(g.src||"").startsWith("f:")&&c.adv_amt?` · المتوقع للمقدمة ≈ <b class="num">${fmt(c.adv_amt*(g.pf_fx||tfx)*((D.srcs.fac||[]).find(f=>"f:"+f.id===g.src)||{rate:0}).rate*(g.adv_days||180)/360)}</b> ج`:""}.</div>`;
+  const costH=`<div class="ex-tb"><table>${[["قيمة البضاعة (بأسعار الدفع الفعلية)",c.goods_egp],["مصاريف البنك",c.fees_egp],["الشحن والتأمين والتخليص والعتالة والنقل",c.costs_egp],["تكلفة التمويل",c.fin_egp],[`تخزين وأرضيات تقديري (${fmt2(c.store_pct)}%) · مش مدفوع`,c.store_egp]].map(([l,v])=>`<tr><td>${esc(l)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}<tr><th>الإجمالي</th><th class="num">${fmt(c.total_egp)}</th></tr><tr><td>الكمية كجم</td><td class="num">${fmt(c.kg)}</td></tr><tr><th>تكلفة الكيلو الواصل</th><th class="num">${c.kg_egp?fmt2(c.kg_egp)+" ج · "+fmt2(c.kg_fc)+" "+esc(cur):"—"}</th></tr></table></div>`;
+  const P=D.payments||[];
+  const fxH=`<div class="ex-tb"><table><tr><th>اللحظة</th><th>سعر الصرف</th></tr><tr><td>البروفورما</td><td class="num">${g.pf_fx?fmt2(g.pf_fx):"—"}</td></tr>${P.map(p=>`<tr><td>دفع ${impgD(p.d)} · ${fmt2(p.amount)} ${esc(p.cur)}</td><td class="num">${fmt2(p.fx)}</td></tr>`).join("")}<tr><td>يوم التشغيل</td><td class="num">${g.op_fx?fmt2(g.op_fx):"—"}</td></tr><tr><td>النهارده</td><td class="num">${tfx?fmt2(tfx):"—"}</td></tr></table></div>
+    <div class="ybc-ks">${ybK(c.pf_egp?fmt(c.pf_egp):"—","بسعر البروفورما ج")}${ybK(fmt(c.book_egp),"الدفترية (اللي اندفع) ج")}${ybK(fmt(c.market_egp),"السوقية بسعر "+(g.op_fx?"التشغيل":"النهارده")+" ج")}${ybK(fmt((+c.market_egp||0)-(+c.book_egp||0)),"فرق العملة ج",(+c.market_egp||0)<(+c.book_egp||0))}</div>`;
+  const bankH=P.length?`<div class="ex-tb"><table><tr><th>التاريخ</th><th>من</th><th>المبلغ</th><th>بالجنيه</th><th>مصاريف</th><th>رقم العملية</th></tr>${P.map(p=>`<tr><td>${impgD(p.d)}</td><td>${esc(p.facility?"تسهيل "+p.facility:p.account||"")}</td><td class="num">${fmt2(p.amount)} ${esc(p.cur)}</td><td class="num">${fmt(p.egp)}</td><td class="num">${fmt(p.fees)}</td><td class="num">${esc(p.ref||"")}</td></tr>`).join("")}</table></div>`:`<div class="sub">مفيش حركة بنك لسه.</div>`;
+  const costsL=(D.costs||[]).length?`<div class="ex-tb"><table><tr><th>البند</th><th>الطرف</th><th>المبلغ</th><th>مين دفع</th></tr>${D.costs.map(x=>`<tr><td>${esc(({freight:"شحن",clearance:"تخليص",labor:"عتالة",transport:"نقل",other:"أخرى",doc:"مستند"})[x.kind]||x.kind)}${x.note?` <small>${esc(String(x.note).replace(/^impg:/,""))}</small>`:""}</td><td>${esc(x.party||"")}</td><td class="num">${fmt2(x.amount)} ${esc(x.cur)}</td><td>${esc(({provider:"حساب المقدم",custody:"العهدة",supplier:"حساب المورد",included:"في السعر"})[x.payer]||x.payer)}</td></tr>`).join("")}</table></div>`:"";
+  const done=k=>k+1<st;
+  const sumH=`<div class="ex-tb impg-sum"><table>
+    ${done(0)?`<tr><td>البروفورما</td><td>${esc(g.pf_no||"")} · ${impgD(g.pf_date)} · ${fmt(g.pf_qty)} كجم × ${fmt2(g.pf_price)} = <b class="num">${fmt2(c.pf_value)} ${esc(cur)}</b> · ${esc(c.inc)} · ${g.pay_method==="cad"?"تحصيل مستندي":"تحويل"} · ${esc(impgSrcName(D,g.src))}</td></tr>`:""}
+    ${done(1)?`<tr><td>المقدمة</td><td class="num">${fmt2(c.adv_ex||c.adv_amt)} ${esc(cur)} ${c.adv_no?"· "+esc(c.adv_no):""}</td></tr>`:""}
+    ${done(2)?`<tr><td>ACID</td><td class="num">${esc(g.acid_no||"")}</td></tr>`:""}
+    ${done(3)?`<tr><td>الفاتورة</td><td>${esc(g.ci_no||"")} · ${impgD(g.ci_date)} · ${fmt(g.ci_qty)} كجم × ${fmt2(g.ci_price)} = <b class="num">${fmt2(c.ci_value)}</b> · شحن ${impgD(g.ship_date)} · وصول متوقع <b>${impgD(g.eta)}</b>${st<=8&&!g.arrived?` <button class="linkbtn" data-ieta>غيّري الميعاد</button>`:""}${+g.ci_qty!==+g.pf_qty?` · <span style="color:#854F0B">فرق عن البروفورما ${fmt(g.ci_qty-g.pf_qty)} كجم</span>`:""}</td></tr>`:""}
+    ${done(4)?`<tr><td>البوليصة</td><td class="num">${esc(g.bl_no||"")}</td></tr>`:""}
+    ${done(5)?`<tr><td>السداد النهائي</td><td class="num">${fmt2(c.fin_amt)} ${esc(cur)} ${c.fin_no?"· "+esc(c.fin_no):""}</td></tr>`:""}
+    ${done(6)?`<tr><td>المستندات</td><td>${g.docs_mode==="telex"?"تلكس":"بريد سريع"} ${esc(g.docs_ref||"")}</td></tr>`:""}
+    ${done(7)?`<tr><td>الوصول</td><td>${impgD(g.arrived)}</td></tr>`:""}
+    ${done(8)?`<tr><td>الاستلام والجودة</td><td>${fmt(c.rcv)} كجم · ${g.qc==="ok"?"✅ مقبول":g.qc_alt==="alt"?"⛔ مرفوض · خامة بديلة":"⛔ مرفوض · هولد"}</td></tr>`:""}
+  </table></div>`;
+  sheet(`<h2 style="margin:0 0 4px">🌍 ${esc(o.no)} · ${esc(o.sname||o.supplier)}</h2><div class="sub">${(D.lines||[]).map(l=>`${esc(l.item)} · ${fmt(l.qty)} كجم`).join(" / ")}</div>
+    ${stepper}
+    <div class="impg-cur"><div class="impg-ch">${st<=10?`➡️ ${st}. ${esc(IMPG_ST[st-1])}`:"✅ خلص"}</div>${missH}${cur_html}</div>
+    ${kp}
+    ${st>1?`<h3 class="ex-sec">اللي اتعمل</h3>${sumH}`:""}
+    <details class="ybc-sec" ${st>=8?"open":""}><summary>💵 تكلفة الكيلو الواصل</summary>${costH}${costsL}</details>
+    <details class="ybc-sec"><summary>🏦 التسهيل وتكلفة التمويل</summary>${finH}</details>
+    <details class="ybc-sec"><summary>🏛️ حركة البنك</summary>${bankH}</details>
+    <details class="ybc-sec"><summary>💱 أسعار الصرف وفرق العملة</summary>${fxH}</details>`);
+  const sh=document.querySelector(".sheet");
+  sh.querySelectorAll("[data-igal]").forEach(b=>gallery(b,"impg",`${id}:${b.dataset.igal}`,{addLabel:"ارفعي صورة أو PDF"}));
+  const val=()=>{ const d={}; sh.querySelectorAll("[data-ik]").forEach(e=>d[e.dataset.ik]=e.value); return d; };
+  const calc=()=>{ const b=$("#impg_calc"); if(!b) return; const d=val();
+    if(st===1){ const v=(+d.pf_qty||0)*(+d.pf_price||0), a=d.adv_mode==="pct"?v*(+d.adv_val||0)/100:d.adv_mode==="amt"?(+d.adv_val||0):0, fx=+d.pf_fx||tfx, f=(D.srcs.fac||[]).find(x=>"f:"+x.id===d.src);
+      sh.querySelectorAll(".impg-fac").forEach(e=>e.hidden=!f);
+      b.innerHTML=`البروفورما <b class="num">${fmt2(v)} ${esc(cur)}</b>${fx?` ≈ ${fmt(v*fx)} ج`:""} · المقدمة <b class="num">${fmt2(a)} ${esc(cur)}</b>${d.adv_mode==="amt"&&v?` (${fmt2(a/v*100)}%)`:""}${f?` · فايدة المقدمة المتوقعة ≈ <b class="num">${fmt(a*fx*(+f.rate||0)*(+d.adv_days||180)/360)}</b> ج (${fmt2(f.rate*100)}% · ${+d.adv_days||180} يوم ÷ 360) · ميعاد سداد التسهيل بعد ${+d.adv_days||180} يوم من يوم السحب`:d.src?" · حساب جاري: تكلفة التمويل صفر":""}`; }
+    if(st===4){ const v=(+d.ci_qty||0)*(+d.ci_price||0); b.innerHTML=`الفاتورة <b class="num">${fmt2(v)} ${esc(cur)}</b> · البروفورما ${fmt2(c.pf_value)} · الفرق <b class="num">${fmt2(v-c.pf_value)}</b> · السداد النهائي هيبقى <b class="num">${fmt2(v-(+c.adv_ex||0))} ${esc(cur)}</b> (الفاتورة − المقدمة)`; } };
+  sh.addEventListener("input",calc); sh.addEventListener("change",calc); calc();
+  sh.querySelectorAll("[data-isave]").forEach(b=>b.onclick=async()=>{ const gate=b.dataset.isave; busyBtn(b,true);
+    try{ const r=await rpc("fx_impg_save",{p_id:id,p_gate:gate,p_data:val()});
+      if(b.dataset.then==="adv"){ if((r.c||{}).step>=2){ if(+r.c.adv_amt>0) await rpc("fx_impg_pay",{p_id:id,p_kind:"adv"}); toast(+r.c.adv_amt>0?"اتحفظ واتبعت طلب المقدمة للملاك":"اتحفظ"); } else toast("اتحفظ · لسه ناقص: "+(r.c.miss||[]).join("، "),true); }
+      else toast(gate==="close"?"الملف اتقفل ماليًا":"اتحفظ"); impgSheet(id); }
+    catch(e){ busyBtn(b,false); toast(impgErr(e),true); } });
+  sh.querySelectorAll("[data-ipay]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_impg_pay",{p_id:id,p_kind:b.dataset.ipay}); toast("اتبعت للملاك"); impgSheet(id); }catch(e){ busyBtn(b,false); toast(impgErr(e),true); } });
+  sh.querySelectorAll("[data-ipo]").forEach(b=>b.onclick=()=>impgOpenPay(+b.dataset.ipo,id));
+  sh.querySelectorAll("[data-iqa]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_yb_quick",{p_kind:"pay",p_id:+b.dataset.iqa,p_ok:true,p_note:null}); toast("اتوافق"); impgSheet(id); }catch(e){ busyBtn(b,false); toast(errText(e),true); } });
+  sh.querySelectorAll("[data-iqc]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_impg_qc",{p_id:id,p_ok:b.dataset.iqc==="1",p_note:($("#impg_qn")||{}).value||null}); toast(b.dataset.iqc==="1"?"اتقبلت والتخطيط عرف":"الرفض اتبعت للملاك"); impgSheet(id); }catch(e){ busyBtn(b,false); toast(impgErr(e),true); } });
+  sh.querySelectorAll("[data-iqd]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ await rpc("fx_impg_qcdec",{p_id:id,p_alt:b.dataset.iqd,p_note:($("#impg_dn")||{}).value||null}); toast("القرار اتسجل ونسمة والتخطيط عرفوا"); impgSheet(id); }catch(e){ busyBtn(b,false); toast(impgErr(e),true); } });
+  sh.querySelectorAll("[data-irep]").forEach(b=>b.onclick=async()=>{ const inp=document.createElement("input"); inp.type="date"; inp.value=impgToday(); inp.style.marginInlineStart="6px"; const ok=document.createElement("button"); ok.className="btn sm primary"; ok.textContent="تأكيد"; b.replaceWith(inp); inp.after(ok);
+    ok.onclick=async()=>{ busyBtn(ok,true); try{ await rpc("fx_impg_save",{p_id:id,p_gate:"repay",p_data:{which:b.dataset.irep,date:inp.value}}); toast("سداد التسهيل اتسجل"); impgSheet(id); }catch(e){ busyBtn(ok,false); toast(impgErr(e),true); } }; });
+  sh.querySelectorAll("[data-ieta]").forEach(b=>b.onclick=()=>{ const inp=document.createElement("input"); inp.type="date"; inp.value=g.eta||""; const ok=document.createElement("button"); ok.className="btn sm primary"; ok.textContent="حفظ وبلّغ التخطيط"; b.replaceWith(inp); inp.after(ok);
+    ok.onclick=async()=>{ busyBtn(ok,true); try{ await rpc("fx_impg_save",{p_id:id,p_gate:"eta",p_data:{date:inp.value}}); toast("الميعاد اتغير والتخطيط اتبلّغ"); impgSheet(id); }catch(e){ busyBtn(ok,false); toast(impgErr(e),true); } }; });
+  sh.querySelectorAll("[data-icost]").forEach(b=>b.onclick=async()=>{ const cc={t:"imp",id,no:o.no,origin:"import",raw:{}}; let K; try{ K=await rpc("fx_yb_costs",{p_t:"imp",p_id:id}); }catch(e){ return toast(errText(e),true); } ybCostForm(cc,b.dataset.icost,K,()=>impgSheet(id)); });
+}
+async function ybFxBox(box){ let F; try{ F=await rpc("fx_rate_days"); }catch(e){ box.innerHTML=""; return; } const T=F.today||{};
+  box.innerHTML=`<div class="impg-fx"><b>💱 سعر صرف اليوم</b> <small>(سعر البنك · نسمة بتكتبه كل يوم)</small><div class="row wrapbtns" style="gap:6px;margin-top:6px">${["USD","EUR"].map(k=>`<label class="field" style="max-width:170px"><span>${k}</span><input type="number" step="0.0001" data-fxc="${k}" value="${T[k]||""}" placeholder="${((F.list||[]).find(x=>x.cur===k)||{}).rate||""}"></label>`).join("")}<button class="btn primary" id="fx_sv">احفظ</button></div>${!T.USD?`<div class="sub" style="color:#A32D2D">لسه ما اتكتبش سعر الدولار النهارده.</div>`:`<div class="sub">آخر تحديث النهارده.</div>`}</div>`;
+  box.querySelector("#fx_sv").onclick=async e=>{ busyBtn(e.target,true); try{ for(const i of box.querySelectorAll("[data-fxc]")) if(+i.value>0) await rpc("fx_rate_day",{p_cur:i.dataset.fxc,p_rate:+i.value}); toast("سعر الصرف اتحفظ"); ybFxBox(box); }catch(x){ busyBtn(e.target,false); toast(impgErr(x),true); } }; }
+
+async function ybcSheet(c){ if(SIM&&c.t==="imp"&&c.raw&&c.raw.g) return impgSheet(c.id); const imp=c.origin==="import", left=c.val-c.paid;
   const D=S.ybcD||{}, AO=(D.agr_open||[]);
   sheet(`<h2 style="margin:0 0 4px">${esc(c.no)} · ${esc(c.sname||"")}</h2><div class="sub">${YBC_T[c.t]} · ${c.ptype==="fabric"?"قماش":"غزل"} ${imp?"مستورد":"محلي"} · ${esc(c.items||"")}</div>
    <div class="ybc-big">${c.steps.map((s,k)=>`<div class="${k<c.i?"yd":k===c.i?"yc":""}"><i>${k<c.i?"✓":k+1}</i><span>${esc(s)}</span></div>`).join("")}</div>
@@ -11945,10 +12070,11 @@ function ybNav(L){ if(!SIM||!L.some(x=>x[0]==="ybcase")) return L; const G="مش
   out.splice(Math.max(0,Math.min(at,out.length)),0,...YB5.map(([k,l],i)=>{ const o=L.find(x=>x[0]===k); return o?[k,l,o[2],o[3]||G]:[k,l,ic[i],G]; })); return out; }
 function viewYbNew(){ navRecord(); extCss(); const v=$("#view"); if(SIM) v.dataset.yb="1";
   v.innerHTML=header("➕ عملية جديدة")+`<div class="sub">كل شراء غزل أو قماش بيبدأ من هنا، وبعد كده كل خطوة بتتعمل من جوه الملف.</div>
-   <div class="ybn">${[["po","🛒","أمر شراء مباشر","غزل أو قماش · محلي أو مستورد · الصنف من دليل الأكواد"],["agr","📝","اتفاق توريد","كمية على دفعات · بيتعرض على الملاك · FOB أو CIF للمستورد"],["req","📥","من طلب احتياج","طلبات تخطيط الخام المفتوحة"],["sup","🏷️","مورد أو مقدم خدمة جديد","محلي أو استيراد أو شركة شحن/تخليص/نقل"]].map(([k,ic,t,d])=>`<button class="ybn-c" data-ybn="${k}"><span>${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>`;
+   <div class="ybn">${[...(SIM?[["imp","🌍","ملف استيراد بالبوابات","بروفورما ← مقدمة ← ACID ← فاتورة ← بوليصة ← سداد ← مستندات ← وصول ← استلام ← قفل"]]:[]),["po","🛒","أمر شراء مباشر","غزل أو قماش · محلي أو مستورد · الصنف من دليل الأكواد"],["agr","📝","اتفاق توريد","كمية على دفعات · بيتعرض على الملاك · FOB أو CIF للمستورد"],["req","📥","من طلب احتياج","طلبات تخطيط الخام المفتوحة"],["sup","🏷️","مورد أو مقدم خدمة جديد","محلي أو استيراد أو شركة شحن/تخليص/نقل"]].map(([k,ic,t,d])=>`<button class="ybn-c" data-ybn="${k}"><span>${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>`;
   bindHeader();
   v.querySelectorAll("[data-ybn]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.ybn;
-    if(k==="po") purPoNew([],"yarn");
+    if(k==="imp") purPoNewYb({ptype:"yarn",origin:"import",cur:"USD",fx:"",sup:"",due:"",note:"",L:[]});
+    else if(k==="po") purPoNew([],"yarn");
     else if(k==="agr"){ S.agrLink=null; try{ if(!S.agrD) S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); } agrForm(null); }
     else if(k==="req") goTab("ybcase");
     else goTab("ybstmt"); }); }
@@ -11963,8 +12089,8 @@ async function viewYbFiles(){ navRecord(); extCss(); const v=$("#view"); if(SIM)
   $("#ybf_q").oninput=e=>{ F.q=e.target.value; draw(); }; draw(); }
 async function viewYbMoney(){ navRecord(); extCss(); const v=$("#view"); if(SIM) v.dataset.yb="1";
   v.innerHTML=header("🏦 الفلوس والتقارير",refreshBtn())+`<div class="sub">مقفولة على نسمة والملاك. الالتزامات اللي عليك، والبنوك والتسهيلات وأرصدة الموردين.</div>
-   <div class="row wrapbtns" style="gap:8px;margin:8px 0"><button class="btn" data-ybm="sup">🔒 البنوك والتسهيلات</button><button class="btn" data-ybm="accsupp">🔒 أرصدة الموردين</button><button class="btn" data-ybm="ybpay">طلبات الدفع والتنفيذ</button><button class="btn" data-ybm="ybstmt">📒 حساب مورد ومستخلص</button></div><div id="ybm_b"><div class="state">بيحمّل…</div></div>`;
-  bindHeader(); $("#rf").onclick=()=>viewYbMoney(); v.querySelectorAll("[data-ybm]").forEach(b=>b.onclick=()=>goTab(b.dataset.ybm));
+   <div class="row wrapbtns" style="gap:8px;margin:8px 0"><button class="btn" data-ybm="sup">🔒 البنوك والتسهيلات</button><button class="btn" data-ybm="accsupp">🔒 أرصدة الموردين</button><button class="btn" data-ybm="ybpay">طلبات الدفع والتنفيذ</button><button class="btn" data-ybm="ybstmt">📒 حساب مورد ومستخلص</button></div>${SIM?`<div id="ybm_fx"></div>`:""}<div id="ybm_b"><div class="state">بيحمّل…</div></div>`;
+  bindHeader(); $("#rf").onclick=()=>viewYbMoney(); if($("#ybm_fx")) ybFxBox($("#ybm_fx")); v.querySelectorAll("[data-ybm]").forEach(b=>b.onclick=()=>goTab(b.dataset.ybm));
   let D; try{ D=await rpc("fx_yb_cases"); }catch(e){ $("#ybm_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const P=(D.pays||[]), today=new Date(); today.setHours(0,0,0,0); const wk=new Date(today.getTime()+7*864e5), mo=new Date(today.getTime()+30*864e5);
   const due=r=>r.due?new Date(r.due):today, sum=(L,cur)=>L.filter(r=>r.cur===cur).reduce((a,r)=>a+(+r.amount||0),0);
@@ -16168,6 +16294,9 @@ async function openLink(kind,id){
     if(kind==="plyarn"){ S.plTab="holds"; S.plD=null; await goTab("plyarn"); return; }
     if(kind==="att"){ await goTab("hratt"); if(SIM) hrHealth(7); return; }
     if(kind==="pr"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"||(S.me&&S.me.ybuy&&d!=="purchasing")){ S.ybTab="req"; goTab("ybreq"); } else if(d==="purchasing"){ S.purTab="req"; goTab("pur"); } else goTab("preq"); return; }
+    if(kind==="impg"){ if(SIM&&S.me&&(S.me.ybuy||isOwner())) impgSheet(+id); else goTab("ybcase"); return; }
+    if(kind==="impg_pl"){ S.plTab="holds"; S.plD=null; await goTab("plyarn"); return; }
+    if(kind==="impg_wh"){ await goTab("yarn"); return; }
     if(kind==="qcvoid"){ if(S.me&&["audit","audit_fin","audit_admin"].includes(S.me.department)||ownerX()) goTab("qcvoid"); else qcVoidSheet(); return; }
     if(kind==="pay"){ const d=S.me&&S.me.department; if(d==="import_desk"||d==="ybuy_head"||(S.me&&S.me.ybuy&&d!=="purchasing")){ S.ybTab="pay"; goTab("ybpay"); } else if(d==="purchasing"){ S.purTab="pay"; goTab("pur"); } else if(typeof supOK==="function"&&supOK()){ S.supTab="payreq"; goTab("sup"); } return; }
     if(kind==="yarn"){ goTab("yarn"); return; }
