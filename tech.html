@@ -1432,7 +1432,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261226221007";
+const APP_VERSION = "20261226222649";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -9372,11 +9372,13 @@ async function purPoNewYb(st){
         if(l.newc&&!String(l.name||"").trim()) return toast(n+"اكتب اسم الصنف الجديد",true);
         if(!(+l.qty>0)) return toast(n+"اكتب الكمية",true); if(!(+l.price>0)) return toast(n+"اكتب السعر",true); }
       const L=st.L.map(l=>({kind:st.ptype,code:l.newc?"":l.code,name:l.newc?l.name.trim():l.dname,qty:l.qty,unit:st.ptype==="fabric"?l.unit:"كجم",grade:st.ptype==="fabric"?l.grade:"",
-        price:imp()?((+l.price)*fx).toFixed(4):l.price,price_fc:imp()?l.price:"",need_code:!!l.newc}));
+        price:imp()?((+l.price)*fx).toFixed(4):l.price,price_fc:imp()?l.price:"",need_code:!!l.newc,req_line_id:l.rl||""}));
+      const rfqLink=async(k,id)=>{ if(!st.rfqOffer||!id) return; try{ const q=await rpc("fx_rfq_link",{p_offer:st.rfqOffer,p_kind:k,p_ref:id}); if(q&&q.warn) toast("⚠️ السعر أعلى من العرض اللي الملاك اختاروه · اتبعت تنبيه للملاك",true); }catch(x){ toast(rfqErr(x),true); } };
       busyBtn(e.target,true);
       if(YBX&&imp()){ try{ const r=await rpc("fx_impg_new",{p_data:{req_line_ids:st.link||[],supplier:st.sup||$("#yp_s").value,currency:st.cur,fx:st.fx,due:st.due,note:st.note,lines:L.map(l=>({kind:l.kind,code:l.code,name:l.name,qty:l.qty,unit:l.unit==="كجم"?"kg":l.unit==="متر"?"m":l.unit,grade:l.grade,price_fc:l.price_fc,need_code:l.need_code}))}});
-          toast("ملف الاستيراد اتفتح · كمّلي بيانات البروفورما"); closeAllSheets(); impgSheet(r.id); }catch(x){ busyBtn(e.target,false); toast(impgErr(x),true); } return; }
+          await rfqLink("imp",r.id); toast("ملف الاستيراد اتفتح · كمّلي بيانات البروفورما"); closeAllSheets(); impgSheet(r.id); }catch(x){ busyBtn(e.target,false); toast(impgErr(x),true); } return; }
       try{ const r=await rpc("fx_pur_act",{p_data:{act:"po_new",supplier:st.sup||$("#yp_s").value,due:st.due,kind:"local",note:st.note,lines:L,route:"yarn",origin:st.origin,ptype:st.ptype,currency:imp()?st.cur:"EGP",fx:imp()?st.fx:""}});
+        await rfqLink("po",r&&r.id);
         toast(r&&r.pending?"أمر الشراء اتعمل ومستني موافقة الشريك":"أمر الشراء اتعمل"+(L.some(l=>l.need_code)?" · واتبعت طلب تكويد للصنف الجديد":"")); S.yarnAvail=null; closeAllSheets(); if(YBT.has(S.tab)){ S.ybTab="po"; viewYbuy(); } else { S.purTab="po"; viewPur(); } }
       catch(x){ busyBtn(e.target,false); toast(purErr(x),true); } };
   };
@@ -12041,7 +12043,8 @@ function ybNud(kind,id){ if(!YBX||ownerX()) return ""; const x=(S.ybNud||{})[`${
 async function ybNudGo(b){ const [k,i]=b.dataset.ynud.split(":"); busyBtn(b,true);
   try{ const r=await rpc("fx_yb_nudge",{p_kind:k,p_id:+i}); (S.ybNud||(S.ybNud={}))[`${k}:${i}`]={n:r.n,last:r.at}; busyBtn(b,false); document.querySelectorAll(`[data-ynud="${k}:${i}"]`).forEach(x=>x.outerHTML=ybNud(k,i)); toast(r.n>1?`اتبعت استعجال للإدارة (المرة ${r.n})`:"اتبعت استعجال للإدارة"); }
   catch(e){ busyBtn(b,false); const m=String(e&&e.message||e); toast(m.includes("nudge_wait")?"لسه باعتة استعجال من شوية · استني 10 دقايق وابعتي تاني":m.includes("nudge_closed")?"الطلب ده مبقاش مستني الإدارة":errText(e),true); } }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-ynud]"); if(!b) return; e.preventDefault(); e.stopPropagation(); ybNudGo(b); },true);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-ynud]"); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); ybNudGo(b); },true);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-rfq]"); if(!b||e.target.closest("[data-ynud],[data-rfqnew]")) return; e.preventDefault(); e.stopImmediatePropagation(); rfqSheet(+b.dataset.rfq); },true);
 function ybcCard(c){ const imp=c.origin==="import";
   return `<div class="ybc-c" data-ybc="${c.t}:${c.id}" role="button" tabindex="0"><div class="ybc-t"><span>${esc(c.no)} · ${esc(c.sname||"")}</span><span class="ex-chip" style="background:${imp?"#E6F1FB":"#FAEEDA"};color:${imp?"#0C447C":"#633806"}">${YBC_T[c.t]} · ${c.ptype==="fabric"?"قماش":"غزل"} ${imp?"مستورد":"محلي"}</span></div>
    <div class="sub">${esc((c.items||"").slice(0,80))} · <span class="num">${fmt(c.qty)}</span> كجم${c.rcv?` · اتسلّم <span class="num">${fmt(c.rcv)}</span>`:""}${c.val?` · <span class="num">${fmt(c.val)}</span> ج`:""}${c.paid?` · اتدفع <span class="num">${fmt(c.paid)}</span>`:""}${c.reqs?` · لطلب ${esc(c.reqs)}`:""}${c.eta?` · يوصل ${extD(c.eta)}`:""}</div>
@@ -12049,33 +12052,145 @@ function ybcCard(c){ const imp=c.origin==="import";
 function ybcReqCard(q){ const late=q.age_h>24;
   return `<div class="ybc-c" data-ybr="${q.id}" role="button" tabindex="0" style="${late||q.urgent?"border-color:#E24B4A":""}"><div class="ybc-t"><span>${esc(q.no)} · ${esc(q.dept||"")}</span><span>${q.urgent?`<span class="ex-chip" style="background:#FCEBEB;color:#791F1F">🚨 عاجل</span> `:""}<span class="ex-chip" style="background:${late?"#FCEBEB":"#FAEEDA"};color:${late?"#791F1F":"#633806"}">${late?`فات ${Math.round(q.age_h)} ساعة`:`باقي ${Math.max(0,Math.round(24-q.age_h))} ساعة`}</span></span></div>
    ${(q.lines||[]).map(l=>`<div class="sub">${esc(l.name)} · <b class="num">${fmt(l.qty)}</b> ${esc(l.unit||"كجم")}${l.stock!=null?` · الرصيد في المخزن <span class="num">${fmt(l.stock)}</span>`:""}</div>`).join("")}
-   <div class="sub">🕒 اتطلب ${reqAt(q.at)}${q.reason?" · "+esc(q.reason):""}${q.need_by?` · مطلوب قبل ${extD(q.need_by)}`:""}</div></div>`; }
+   <div class="sub">🕒 اتطلب ${reqAt(q.at)}${q.reason?" · "+esc(q.reason):""}${q.need_by?` · مطلوب قبل ${extD(q.need_by)}`:""}</div>${RFQ_ON()&&S.me&&S.me.ybuy?`<button type="button" class="btn sm" style="margin-top:6px" data-rfqnew="${q.id}" data-t="${esc(q.no)}">⚖️ ابدأ تجميع عروض الموردين</button>`:""}</div>`; }
+/* ===== ⚖️ مقارنة العروض (التفاوض مع الموردين قبل أمر الشراء أو البروفورما) · المحاكاة الأول ===== */
+const RFQ_ON=()=>SIM&&YBX;
+const RFQ_ST={draft:["بتتجمع العروض","#E6F1FB","#0C447C"],sent:["مستني اختيار الملاك","#FAEEDA","#633806"],back:["راجع للتفاوض","#FCEBEB","#791F1F"],chosen:["اتختار · مستني التحويل","#EAF3DE","#27500A"],converted:["اتحول لأمر شراء/استيراد","#E1F5EE","#085041"],rejected:["اترفض","#F1EFE8","#5F5E5A"],closed:["اتقفل","#F1EFE8","#5F5E5A"]};
+const RFQ_TERMS={local:["تسليم مصنعنا","تسليم مخزن المورد"],import:["CIF","CFR","FOB","EXW"]};
+function rfqErr(e){ const m=String(e&&e.message||e); return m.includes("rfq_locked")?"المقارنة اتبعتت للملاك ومينفعش تتعدل دلوقتي":m.includes("no_offers")?"ضيفي عرض واحد على الأقل":m.includes("no_supplier")?"اختاري المورد أو اكتبي اسمه":m.includes("no_price")?"اكتبي السعر":m.includes("no_pick")?"اختار عرض واحد على الأقل":m.includes("need_note")?"اكتب ملاحظة للتفاوض":m.includes("no_items")?"مفيش أصناف في الطلب ده":m.includes("rfq_not_sent")?"المقارنة مش مستنية قرار دلوقتي":errText(e); }
+function rfqChip(st){ const s=RFQ_ST[st]||RFQ_ST.draft; return `<span class="ex-chip" style="background:${s[1]};color:${s[2]}">${s[0]}</span>`; }
+function rfqCard(q){ const late=q.status==="sent"&&q.age_h>24;
+  return `<div class="ybc-c" data-rfq="${q.id}" role="button" tabindex="0" style="${late?"border-color:#E24B4A":""}"><div class="ybc-t"><span>⚖️ ${esc(q.no)}${q.title?" · "+esc(q.title):""}</span><span>${late?`<span class="ex-chip" style="background:#FCEBEB;color:#791F1F">فات ${Math.round(q.age_h)} ساعة</span> `:""}${rfqChip(q.status)}</span></div>
+   <div class="sub">${(q.items||[]).map(i=>`${esc(i.name||i.code)} · <b class="num">${fmt(i.qty)}</b> ${esc(i.unit||"كجم")}`).join(" · ")}</div>
+   <div class="sub"><b class="num">${q.n}</b> عرض من <b class="num">${q.nsup}</b> مورد${q.req_no?` · لطلب ${esc(q.req_no)}`:""}${q.need_by?` · مطلوب قبل ${extD(q.need_by)}`:""}${q.chosen?` · ✅ اتختار: ${esc(q.chosen)}`:""}${q.status==="back"&&q.decision_note?` · ↩️ ${esc(q.decision_note)}`:""}</div>
+   ${q.status==="sent"?ybNud("rfq",q.id):""}</div>`; }
+async function rfqNew(pre){ pre=pre||{};
+  if(pre.req_id){ try{ const r=await rpc("fx_rfq_save",{p_data:{req_id:pre.req_id,title:pre.title||""}}); toast(`اتفتحت مقارنة ${r.no} · ضيفي عروض الموردين`); closeAllSheets(); return rfqSheet(r.id); }catch(e){ return toast(rfqErr(e),true); } }
+  let Y=[]; try{ Y=await purItems("yarn"); }catch(e){}
+  const L=[{code:"",qty:""}];
+  const paint=()=>{ sheet(`<h2 style="margin:0 0 8px">⚖️ مقارنة عروض جديدة</h2><div class="ex-note">من غير طلب احتياج (شراء للتخزين أو للبيع). لو فيه طلب، افتحيها من كارت الطلب نفسه.</div>
+    <datalist id="rq_dir">${Y.map(x=>`<option value="${esc(x.c)}">${esc(x.n)}</option>`).join("")}</datalist>
+    <div class="ex-frm"><label style="grid-column:span 2">عنوان المقارنة<input id="rq_t" placeholder="مثلاً 30/1 قطن مسرح لشهر فبراير"></label><label>مطلوب قبل<input id="rq_nb" type="date"></label></div>
+    ${L.map((l,i)=>`<div class="ex-frm"><label style="grid-column:span 2">الصنف (كود أو اسم)<input data-rqc="${i}" list="rq_dir" value="${esc(l.code)}" autocomplete="off"></label><label>الكمية كجم<input data-rqq="${i}" type="number" value="${esc(l.qty)}"></label></div>`).join("")}
+    <button class="btn sm" id="rq_add">+ صنف تاني</button> <button class="btn primary" id="rq_go">افتح المقارنة ›</button>`);
+    const sync=()=>L.forEach((l,i)=>{ l.code=document.querySelector(`[data-rqc="${i}"]`).value.trim(); l.qty=document.querySelector(`[data-rqq="${i}"]`).value; });
+    $("#rq_add").onclick=()=>{ sync(); L.push({code:"",qty:""}); paint(); };
+    $("#rq_go").onclick=async e=>{ sync(); const items=[]; for(const l of L){ if(!l.code) continue; const m=Y.find(x=>x.c===l.code)||Y.find(x=>(x.n||"").trim()===l.code); if(!(+l.qty>0)) return toast("اكتبي الكمية",true); items.push({code:m?m.c:"",name:m?m.n:l.code,qty:+l.qty,unit:"كجم"}); }
+      if(!items.length) return toast("اختاري صنف واحد على الأقل",true); busyBtn(e.target,true);
+      try{ const r=await rpc("fx_rfq_save",{p_data:{title:$("#rq_t").value,need_by:$("#rq_nb").value,items}}); closeAllSheets(); rfqSheet(r.id); }catch(x){ busyBtn(e.target,false); toast(rfqErr(x),true); } }; };
+  paint(); }
+async function rfqSheet(id){ let R; try{ R=await rpc("fx_rfq_get",{p_id:+id}); }catch(e){ return toast(rfqErr(e),true); }
+  const ed=["draft","back"].includes(R.status)&&!!(S.me&&(S.me.ybuy||ownerX())), own=ownerX(), O=R.offers||[];
+  const keyOf=o=>o.item_code||o.item_name||"";
+  const groups=(R.items||[]).map(i=>({i,k:i.code||i.name,L:O.filter(o=>keyOf(o)===(i.code||i.name))}));
+  const orphan=O.filter(o=>!groups.some(g=>g.k===keyOf(o))); if(orphan.length) groups.push({i:{name:"أصناف تانية"},k:"_",L:orphan});
+  const offTbl=g=>{ if(!g.L.length) return `<div class="sub">لسه مفيش عروض للصنف ده</div>`;
+    const ok=g.L.filter(o=>o.landed!=null&&!o.expired), best=ok.length?Math.min(...ok.map(o=>+o.landed)):null, fast=g.L.filter(o=>o.eta).map(o=>o.eta).sort()[0];
+    return `<div class="ex-tb"><table><tr><th>#</th>${own&&R.status==="sent"?"<th>اختار</th>":""}<th>المورد</th><th>السعر</th><th>التكلفة لحد المصنع<br><small>ج/كجم</small></th><th>الكمية</th><th>الدفع</th><th>الوصول</th><th>صالح لحد</th><th>آخر سعر منه</th>${ed?"<th></th>":""}</tr>
+     ${g.L.slice().sort((a,b)=>(a.rank||99)-(b.rank||99)||(+a.landed||1e12)-(+b.landed||1e12)).map(o=>`<tr style="${o.chosen?"background:rgba(59,109,17,.12)":""}">
+      <td>${ed&&R.status!=="sent"?`<input data-rk="${o.id}" type="number" min="1" style="width:44px" value="${o.rank||""}">`:(o.rank?`<b>${o.rank}</b>`:"—")}</td>
+      ${own&&R.status==="sent"?`<td><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-pk="${o.id}"><input data-pq="${o.id}" type="number" style="width:80px" placeholder="${o.qty||"الكمية"}"></label></td>`:""}
+      <td><b>${esc(o.sname||"")}</b><br><small>${o.origin==="import"?"🌍 مستورد":"🇪🇬 محلي"}${o.supplier?"":" · ⚠️ مش متكوّد"}</small>${o.chosen?`<br><span class="ex-chip" style="background:#EAF3DE;color:#27500A">✅ اتختار${o.chosen_qty?` · ${fmt(o.chosen_qty)} كجم`:""}</span>`:""}</td>
+      <td class="num">${fmt2(o.price)} ${esc(o.currency)}<br><small>${esc(o.incoterm||"")}</small></td>
+      <td class="num" style="${best!=null&&+o.landed===best?"color:#3B6D11;font-weight:700":""}">${o.landed!=null?fmt2(o.landed):"<small>اكتبي سعر الصرف</small>"}${best!=null&&+o.landed===best?" ⭐":""}${o.origin==="import"?`<br><small>+${R.pct}٪ مصاريف</small>`:""}</td>
+      <td class="num">${o.qty?fmt(o.qty):"—"}</td>
+      <td><small>${o.adv_pct!=null?`مقدمة ${fmt(o.adv_pct)}٪`:""}${o.pay_terms?`<br>${esc(o.pay_terms)}`:""}</small></td>
+      <td style="${o.late?"color:#A32D2D;font-weight:700":""}">${o.eta?extD(o.eta):"—"}${o.late?"<br><small>⚠️ بعد المطلوب</small>":o.eta&&o.eta===fast&&g.L.length>1?" ⚡":""}${o.ship_date?`<br><small>شحن ${extD(o.ship_date)}</small>`:""}</td>
+      <td style="${o.expired?"color:#A32D2D":""}">${o.valid_to?extD(o.valid_to)+(o.expired?" ⚠️":""):"—"}</td>
+      <td class="num">${o.last_price!=null?fmt2(o.last_price)+" ج":"—"}</td>
+      ${ed?`<td><button class="linkbtn" data-oe="${o.id}">تعديل</button> <button class="linkbtn" style="color:#a32d2d" data-od="${o.id}">شيل</button></td>`:""}</tr>
+      <tr><td></td><td colspan="${8+(own&&R.status==="sent"?1:0)+(ed?1:0)}"><details><summary class="sub">📝 سجل التفاوض (${(o.log||[]).length}) · 📎 المرفقات${o.note?" · "+esc(o.note):""}</summary>
+        ${(o.log||[]).map(x=>`<div class="sub">• ${esc(x.t)} <small>· ${esc(x.by||"")} · ${esc(reqAt(x.at))}</small></div>`).join("")||`<div class="sub">مفيش ملاحظات لسه</div>`}
+        ${S.me&&S.me.ybuy&&!["converted","rejected"].includes(R.status)?`<div class="row" style="gap:6px;margin:6px 0"><input data-lg="${o.id}" style="flex:1" placeholder="مثلاً: طلبنا 2.00 · المورد رد بـ 2.06"><button class="btn sm" data-lgb="${o.id}">+ للسجل</button></div>`:""}
+        <div data-og="${o.id}"></div></details></td></tr>`).join("")}</table></div>`; };
+  const chosen=O.filter(o=>o.chosen);
+  sheet(`<h2 style="margin:0 0 4px">⚖️ ${esc(R.no)} ${rfqChip(R.status)}</h2>
+   <div class="ex-note">${R.title?`<b>${esc(R.title)}</b> · `:""}${R.req_no?`لطلب الاحتياج <b class="num">${esc(R.req_no)}</b> · `:""}${R.need_by?`مطلوب قبل <b>${extD(R.need_by)}</b> · `:""}التكلفة لحد المصنع = السعر × سعر الصرف${R.pct?` + ${R.pct}٪ مصاريف استيراد تقديرية فوق CIF للمستورد`:""}.</div>
+   ${R.status==="sent"?ybNud("rfq",R.id):""}
+   ${R.decision_note&&R.status!=="sent"?`<div class="ex-rec ${R.status==="back"?"warn":"in"}">قرار الملاك: ${esc(R.decision_note)}${R.decided_by?` · ${esc(R.decided_by)}`:""}</div>`:""}
+   ${R.reco?`<div class="ex-rec in">💡 توصية المشتريات: ${esc(R.reco)}</div>`:""}
+   ${groups.map(g=>`<h3 class="ex-sec">🧶 ${esc(g.i.name||g.i.code||"")}${g.i.qty?` · <span class="num">${fmt(g.i.qty)}</span> ${esc(g.i.unit||"كجم")}`:""}</h3>${offTbl(g)}`).join("")}
+   ${ed?`<div class="row" style="gap:6px;margin:8px 0"><button class="btn" id="rf_add">+ أضيفي عرض مورد</button></div>
+     <h3 class="ex-sec">الإرسال للملاك</h3><div class="ex-note">رتّبي العروض (1 = الأفضل) واكتبي توصيتك وسببها. ممكن تبعتي بعرض واحد أو أكتر.</div>
+     <label class="field"><span>توصيتك</span><textarea id="rf_reco" rows="2" placeholder="مثلاً: المحلي أغلى بـ 5٪ بس بيوصل قبل المطلوب بأسبوعين">${esc(R.reco||"")}</textarea></label>
+     <button class="btn primary" id="rf_send">ابعت للملاك يختاروا ›</button>`:""}
+   ${own&&R.status==="sent"?`<h3 class="ex-sec">قرارك</h3><div class="ex-note">علّم على العرض اللي تختاره. لو هتقسّم الكمية على أكتر من مورد، علّم عليهم واكتب كمية كل واحد.</div>
+     <label class="field"><span>ملاحظة (إجبارية لو هترجّعه للتفاوض)</span><input id="rf_dn" placeholder="مثلاً: انزلي بالمحلي لـ 145"></label>
+     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" id="rf_ok" style="background:#3B6D11">✅ اختار العرض المعلّم</button><button class="btn" id="rf_back">↩️ رجّعه للتفاوض</button><button class="btn" id="rf_rej" style="color:#a32d2d">⛔ ارفض</button></div>`:""}
+   ${chosen.length&&["chosen","converted"].includes(R.status)?`<h3 class="ex-sec">بعد الاختيار</h3>${chosen.map(o=>`<div class="ybc-c"><div class="ybc-t"><span>${esc(o.sname||"")} · ${o.origin==="import"?"🌍 مستورد":"🇪🇬 محلي"}</span><span class="num">${fmt(o.chosen_qty||o.qty||0)} كجم × ${fmt2(o.price)} ${esc(o.currency)}</span></div>
+      ${o.link_id?`<div class="sub">✓ اتحول ${o.link_kind==="imp"?"لملف استيراد":"لأمر شراء"}</div>`:S.me&&S.me.ybuy?(o.supplier?`<button class="btn sm primary" data-cv="${o.id}">${o.origin==="import"?"🌍 افتح ملف الاستيراد بالعرض ده ›":"📄 اعمل أمر الشراء بالعرض ده ›"}</button>`:`<div class="sub" style="color:#a32d2d">⚠️ المورد ده مش متكوّد. كوّديه الأول من «الموردين والحسابات» وعدّلي العرض.</div>`):""}</div>`).join("")}`:""}`);
+  const sh=[...document.querySelectorAll(".sheet")].pop();
+  sh.querySelectorAll("[data-og]").forEach(b=>gallery(b,"rfq",b.dataset.og,{canAdd:!!(S.me&&S.me.ybuy)&&!["converted","rejected"].includes(R.status)}));
+  sh.querySelectorAll("[data-lgb]").forEach(b=>b.onclick=async()=>{ const t=sh.querySelector(`[data-lg="${b.dataset.lgb}"]`).value.trim(); if(!t) return; busyBtn(b,true); try{ await rpc("fx_rfq_offer_act",{p_id:+b.dataset.lgb,p_act:"log",p_text:t}); closeAllSheets(); rfqSheet(R.id); }catch(e){ busyBtn(b,false); toast(rfqErr(e),true); } });
+  sh.querySelectorAll("[data-oe]").forEach(b=>b.onclick=()=>rfqOffer(R,O.find(o=>o.id==b.dataset.oe)));
+  sh.querySelectorAll("[data-od]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكدة؟ دوسي تاني"; return; } try{ await rpc("fx_rfq_offer_act",{p_id:+b.dataset.od,p_act:"del"}); closeAllSheets(); rfqSheet(R.id); }catch(e){ toast(rfqErr(e),true); } });
+  if($("#rf_add")) $("#rf_add").onclick=()=>rfqOffer(R,null);
+  if($("#rf_send")) $("#rf_send").onclick=async e=>{ const ranks=[...sh.querySelectorAll("[data-rk]")].map(i=>({id:+i.dataset.rk,rank:i.value})); busyBtn(e.target,true);
+    try{ await rpc("fx_rfq_send",{p_id:R.id,p_data:{reco:$("#rf_reco").value,ranks}}); toast("اتبعتت للملاك"); closeAllSheets(); if(S.tab==="ybcase") viewYbCases(); }catch(x){ busyBtn(e.target,false); toast(rfqErr(x),true); } };
+  const dec=async(act,e)=>{ const pick=[...sh.querySelectorAll("[data-pk]:checked")].map(c=>({id:+c.dataset.pk,qty:(sh.querySelector(`[data-pq="${c.dataset.pk}"]`)||{}).value||""})); busyBtn(e.target,true);
+    try{ await rpc("fx_rfq_decide",{p_id:R.id,p_data:{act,pick,note:$("#rf_dn").value}}); toast(act==="choose"?"اتختار العرض واتبعت للمشتريات":act==="back"?"رجعت للتفاوض":"اترفضت"); closeAllSheets(); if(S.tab==="ybcase") viewYbCases(); }catch(x){ busyBtn(e.target,false); toast(rfqErr(x),true); } };
+  if($("#rf_ok")) $("#rf_ok").onclick=e=>dec("choose",e); if($("#rf_back")) $("#rf_back").onclick=e=>dec("back",e); if($("#rf_rej")) $("#rf_rej").onclick=e=>dec("reject",e);
+  sh.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{ const o=O.find(x=>x.id==b.dataset.cv), it=(R.items||[]).find(i=>(i.code||i.name)===keyOf(o))||{}; const imp=o.origin==="import";
+    closeAllSheets(); purPoNewYb({ptype:R.ptype||"yarn",origin:imp?"import":"local",cur:imp?o.currency:"USD",fx:imp&&o.rate?String(o.rate):"",sup:o.supplier,due:o.eta||"",note:`من مقارنة ${R.no}${R.req_no?" · طلب "+R.req_no:""}`,
+      link:imp&&it.rl?[it.rl]:[],reqNo:R.req_no||"",rfqOffer:o.id,
+      L:[{code:o.item_code||"",name:o.item_name||"",qty:String(o.chosen_qty||o.qty||it.qty||""),unit:"كجم",grade:"raw",price:String(o.price),newc:!o.item_code,rl:it.rl||""}]}); });
+}
+async function rfqOffer(R,o){ o=o||{origin:"local",currency:"EGP"}; const d=S.purD||await rpc("fx_pur_board").catch(()=>({})); S.purD=d; const SP=d.suppliers||[];
+  const st={...o}; const its=R.items||[];
+  const paint=()=>{ const imp=st.origin==="import", SPo=SP.filter(x=>(x.origin||(x.kind==="foreign"?"import":"local"))===st.origin);
+    sheet(`<h2 style="margin:0 0 8px">${o.id?"تعديل عرض":"عرض مورد جديد"} · ${esc(R.no)}</h2>
+     <div class="row" style="gap:6px;margin-bottom:8px">${[["local","🇪🇬 محلي"],["import","🌍 مستورد"]].map(([k,l])=>`<button type="button" class="btn sm ${st.origin===k?"primary":""}" data-of="${k}">${l}</button>`).join("")}</div>
+     <div class="ex-frm"><label style="grid-column:span 2">المورد<select id="of_s"><option value="">— مورد جديد مش متكوّد (اكتبي اسمه) —</option>${SPo.map(x=>`<option value="${esc(x.code)}" ${st.supplier===x.code?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <label>اسم المورد لو مش متكوّد<input id="of_sn" value="${esc(st.sup_name||"")}"></label>
+      <label style="grid-column:span 2">الصنف<select id="of_i">${its.map((i,ix)=>`<option value="${ix}" ${(i.code||i.name)===(st.item_code||st.item_name)?"selected":""}>${esc(i.name||i.code)}</option>`).join("")}</select></label>
+      <label>الكمية المتاحة كجم<input id="of_q" type="number" value="${esc(st.qty||"")}"></label>
+      <label>السعر<input id="of_p" type="number" step="0.0001" value="${esc(st.price||"")}"></label>
+      <label>العملة<select id="of_c">${(imp?["USD","EUR","CNY","EGP"]:["EGP","USD"]).map(c=>`<option ${st.currency===c?"selected":""}>${c}</option>`).join("")}</select></label>
+      <label>شرط السعر<select id="of_t">${RFQ_TERMS[st.origin].map(t=>`<option ${st.incoterm===t?"selected":""}>${t}</option>`).join("")}</select></label>
+      <label>المقدمة ٪<input id="of_a" type="number" value="${esc(st.adv_pct??"")}"></label>
+      <label style="grid-column:span 2">شروط الدفع<input id="of_pt" value="${esc(st.pay_terms||"")}" placeholder="مثلاً: 30٪ مقدم والباقي عند الشحن · أو آجل 60 يوم"></label>
+      <label>ميعاد الشحن<input id="of_sd" type="date" value="${esc(st.ship_date||"")}"></label><label>الوصول المتوقع<input id="of_e" type="date" value="${esc(st.eta||"")}"></label><label>العرض صالح لحد<input id="of_v" type="date" value="${esc(st.valid_to||"")}"></label>
+      <label style="grid-column:1/-1">ملاحظة<input id="of_n" value="${esc(st.note||"")}"></label>
+      ${o.id?"":`<label style="grid-column:1/-1">أول سطر في سجل التفاوض (اختياري)<input id="of_l" placeholder="مثلاً: طلبنا 2.00 · المورد رد بـ 2.06"></label>`}</div>
+     <div class="ex-note">المرفقات (عرض السعر، صور العينة، مسودة العقد) بتترفع من جدول المقارنة بعد الحفظ.</div>
+     <button class="btn primary" id="of_go">احفظ العرض</button>`);
+    const g=k=>{ const e=document.getElementById(k); return e?e.value:""; };
+    const sync=()=>{ st.supplier=g("of_s"); st.sup_name=g("of_sn"); const i=its[+g("of_i")]||{}; st.item_code=i.code||""; st.item_name=i.name||""; st.qty=g("of_q"); st.price=g("of_p"); st.currency=g("of_c"); st.incoterm=g("of_t"); st.adv_pct=g("of_a"); st.pay_terms=g("of_pt"); st.ship_date=g("of_sd"); st.eta=g("of_e"); st.valid_to=g("of_v"); st.note=g("of_n"); };
+    document.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>{ sync(); if(st.origin===b.dataset.of) return; st.origin=b.dataset.of; st.supplier=""; st.incoterm=""; st.currency=st.origin==="import"?"USD":"EGP"; paint(); });
+    $("#of_go").onclick=async e=>{ sync(); busyBtn(e.target,true);
+      try{ await rpc("fx_rfq_offer_save",{p_data:{...st,id:o.id||"",rfq_id:R.id,log:g("of_l"),supplier:st.supplier,sup_name:st.supplier?"":st.sup_name}}); toast("العرض اتحفظ"); closeAllSheets(); rfqSheet(R.id); }catch(x){ busyBtn(e.target,false); toast(rfqErr(x),true); } }; };
+  paint(); }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-rfqx]")){ e.preventDefault(); rfqNew(); } });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-rfqnew]"); if(!b) return; e.preventDefault(); e.stopPropagation(); rfqNew({req_id:+b.dataset.rfqnew,title:b.dataset.t||""}); },true);
 async function viewYbCases(){ navRecord(); extCss(); const v=$("#view"); if(YBX) v.dataset.yb="1";
   if(!YBX){ v.innerHTML=header("📁 ملفات الشراء")+`<div class="msg">الشاشة دي في نسخة المحاكاة بس لحد ما تتجرّب.</div>`; bindHeader(); return; }
   const F=S.ybcF||(S.ybcF={p:"all",o:"all"});
   v.innerHTML=header("🏠 اللوحة · مشتريات الغزل والقماش",refreshBtn())+`<div class="sub">كل عملية شراء غزل أو قماش من طلب تخطيط الخام لحد التقفيل في ملف واحد. دوس على أي ملف تشوف مراحله وتعمل الخطوة الجاية.</div>
    <div class="row wrapbtns" style="gap:6px;margin:8px 0">${[["all","الكل"],["yarn","🧶 غزل"],["fabric","🧵 قماش"]].map(([k,l])=>`<button class="btn sm ${F.p===k?"primary":""}" data-ybp="${k}">${l}</button>`).join("")}<span style="width:10px"></span>${[["all","الكل"],["local","🇪🇬 محلي"],["import","🌍 مستورد"]].map(([k,l])=>`<button class="btn sm ${F.o===k?"primary":""}" data-ybo="${k}">${l}</button>`).join("")}
-    <span style="flex:1"></span><button class="btn sm" id="ybc_po">+ أمر شراء مباشر</button><button class="btn sm" id="ybc_ag">+ اتفاق توريد</button></div><div class="yb-sc">${YB5.filter(x=>x[0]!=="ybcase"&&document.querySelector(`.side [data-tab="${x[0]}"]`)).map(([k,l,d])=>`<button type="button" data-ybsc="${k}"><b>${esc(l)}</b><small>${esc(d)}</small></button>`).join("")}</div><div id="ybc_b"><div class="state">بيحمّل…</div></div>`;
+    <span style="flex:1"></span><button class="btn sm" id="ybc_po">+ أمر شراء مباشر</button><button class="btn sm" id="ybc_ag">+ اتفاق توريد</button></div><div class="yb-sc">${RFQ_ON()?`<button type="button" data-ybsc="rfq"><b>⚖️ مقارنة العروض</b><small>عروض الموردين وترتيبها واختيار الملاك قبل أمر الشراء</small></button>`:""}${YB5.filter(x=>x[0]!=="ybcase"&&document.querySelector(`.side [data-tab="${x[0]}"]`)).map(([k,l,d])=>`<button type="button" data-ybsc="${k}"><b>${esc(l)}</b><small>${esc(d)}</small></button>`).join("")}</div><div id="ybc_b"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewYbCases();
-  v.querySelectorAll("[data-ybsc]").forEach(b=>b.onclick=()=>{ S.secOf="ypur"; goTab(b.dataset.ybsc); });
+  v.querySelectorAll("[data-ybsc]").forEach(b=>b.onclick=()=>{ if(b.dataset.ybsc==="rfq"){ const t=$("#ybc_rfq"); if(t){ const d=t.nextElementSibling; if(d&&d.tagName==="DETAILS") d.open=true; t.scrollIntoView({behavior:"smooth",block:"start"}); } return; } S.secOf="ypur"; goTab(b.dataset.ybsc); });
   v.querySelectorAll("[data-ybp]").forEach(b=>b.onclick=()=>{ F.p=b.dataset.ybp; viewYbCases(); }); v.querySelectorAll("[data-ybo]").forEach(b=>b.onclick=()=>{ F.o=b.dataset.ybo; viewYbCases(); });
   $("#ybc_po").onclick=()=>purPoNew([],"yarn"); $("#ybc_ag").onclick=async()=>{ S.agrLink=null; try{ if(!S.agrD) S.agrD=await rpc("fx_agr_list",{p_status:null}); }catch(e){ return toast(errText(e),true); } agrForm(null); };
   try{ S.ybNud=ownerX()?{}:(await rpc("fx_yb_nudges"))||{}; }catch(e){ S.ybNud=S.ybNud||{}; }
   let D; try{ D=await rpc("fx_yb_cases"); }catch(e){ $("#ybc_b").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
+  let RQ=[]; if(RFQ_ON()){ try{ RQ=(await rpc("fx_rfq_list"))||[]; }catch(e){} }
+  const RQo=RQ.filter(q=>!["converted","rejected","closed"].includes(q.status)), RQs=RQ.filter(q=>q.status==="sent");
   S.ybcD=D; const C=ybcNorm(D).filter(c=>(F.p==="all"||c.ptype===F.p)&&(F.o==="all"||c.origin===F.o)), R=(D.reqs||[]).filter(q=>F.p==="all"||q.kind===F.p);
   const G={appr:[],run:[],rcv:[],pay:[],done:[]}; C.forEach(c=>G[ybcPhase(c)].push(c));
   const late=R.filter(q=>q.age_h>24).length, payp=(D.pays||[]).length;
   const sec=(ic,t,L,body,open)=>`<details class="ybc-sec${L?"":" empty"}" ${open&&L?"open":""}><summary>${ic} ${t} <span class="ybc-n">${L}</span></summary>${body}</details>`;
   const TK=ybTasks(D,C);
-  $("#ybc_b").innerHTML=`<div class="yb-tasks"><div class="yb-tasks-h">✅ مهامي النهارده <span class="ybc-n">${TK.length}</span></div>${TK.length?TK.slice(0,S.ybAllT?99:8).map(x=>`<button class="yb-task ${x.c}" data-yt="${x.a}"><i></i><span>${esc(x.t)}</span><b>افتح ›</b></button>`).join("")+(TK.length>8&&!S.ybAllT?`<button class="linkbtn" id="yb_allt">كمان ${TK.length-8}</button>`:""):`<div class="sub">مفيش مهام مستنياكي دلوقتي 👌</div>`}</div>${YB_LEGEND}<div class="ybc-ks">${ybK(R.length,"طلبات احتياج جديدة",0,"req")}${ybK(late,"فات عليها 24 ساعة",late>0,"late")}${ybK(G.appr.length,"مستني موافقة الملاك",0,"appr")}${ybK(G.run.length,"عند المورد وفي الطريق",0,"run")}${ybK(G.rcv.length,"في الاستلام والجودة",0,"rcv")}${ybK(payp,"طلبات دفع مفتوحة",0,"pay")}</div><div id="ybc_kd"></div>
+  $("#ybc_b").innerHTML=`<div class="yb-tasks"><div class="yb-tasks-h">✅ مهامي النهارده <span class="ybc-n">${TK.length}</span></div>${TK.length?TK.slice(0,S.ybAllT?99:8).map(x=>`<button class="yb-task ${x.c}" data-yt="${x.a}"><i></i><span>${esc(x.t)}</span><b>افتح ›</b></button>`).join("")+(TK.length>8&&!S.ybAllT?`<button class="linkbtn" id="yb_allt">كمان ${TK.length-8}</button>`:""):`<div class="sub">مفيش مهام مستنياكي دلوقتي 👌</div>`}</div>${YB_LEGEND}<div class="ybc-ks">${ybK(R.length,"طلبات احتياج جديدة",0,"req")}${ybK(late,"فات عليها 24 ساعة",late>0,"late")}${ybK(G.appr.length+RQs.length,"مستني موافقة الملاك",0,"appr")}${ybK(G.run.length,"عند المورد وفي الطريق",0,"run")}${ybK(G.rcv.length,"في الاستلام والجودة",0,"rcv")}${ybK(payp,"طلبات دفع مفتوحة",0,"pay")}</div><div id="ybc_kd"></div>
    ${sec("📥","طلبات من تخطيط الخام",R.length,R.length?R.map(ybcReqCard).join(""):`<div class="sub">مفيش طلبات جديدة</div>`,true)}
-   ${sec("✍️","مستني موافقتك أنت والأستاذ عمرو",G.appr.length,G.appr.map(ybcCard).join("")||`<div class="sub">مفيش</div>`,true)}
+   ${RFQ_ON()?`<div id="ybc_rfq"></div>`+sec("⚖️","مقارنة العروض (التفاوض مع الموردين)",RQo.length,(RQo.length?RQo.map(rfqCard).join(""):`<div class="sub">مفيش مقارنات مفتوحة</div>`)+(S.me&&S.me.ybuy?`<button class="btn sm" data-rfqx="1">+ مقارنة عروض جديدة</button>`:""),true):""}
+   ${sec("✍️","مستني موافقتك أنت والأستاذ عمرو",G.appr.length+RQs.length,RQs.map(rfqCard).join("")+G.appr.map(ybcCard).join("")||`<div class="sub">مفيش</div>`,true)}
    ${sec("🚚","عند المورد وفي الطريق",G.run.length,G.run.map(ybcCard).join("")||`<div class="sub">مفيش</div>`,true)}
    ${sec("🏭","في المخزن والجودة",G.rcv.length,G.rcv.map(ybcCard).join("")||`<div class="sub">مفيش</div>`,true)}
    ${sec("💰","السداد",G.pay.length+(D.pays||[]).length,((D.pays||[]).length?`<div class="ex-tb"><table><tr><th>الطلب</th><th>المورد</th><th>المبلغ</th><th>مطلوب يوم</th><th>الحالة</th><th></th></tr>${(D.pays||[]).map(r=>{ const st=PAY_ST[r.status]||PAY_ST.pending; return `<tr data-ybpay="${r.id}" style="cursor:pointer"><td class="num">${esc(r.no||"")}${r.auto?" ⚙️":""}</td><td>${esc(r.sname||"")}</td><td class="num">${fmt2(r.amount)} ${esc(r.cur)}</td><td>${r.due?extD(r.due):"—"}</td><td><span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></td><td>${YBX&&ownerX()&&["pending","postponed","issue"].includes(r.status)?`<button type="button" class="btn sm" data-yq="pay:${r.id}:0" style="background:#3B6D11;color:#fff">✅ وافق</button>`:""}${YB_NUD_ST.has(r.status)?ybNud("pay",r.id):""}</td></tr>`; }).join("")}</table></div><div class="ex-note">⚙️ = اتعملت تلقائي حسب الاتفاق مع المورد. نسمة بتراجعها وتختار الطريقة ومصدر الدفع، والملاك يقرروا.</div>`:"")+(G.pay.map(ybcCard).join("")||((D.pays||[]).length?"":`<div class="sub">مفيش</div>`)),true)}
    ${sec("✅","مقفول (آخر 45 يوم)",G.done.length,G.done.map(ybcCard).join("")||`<div class="sub">مفيش</div>`,false)}`;
   const box=$("#ybc_b");
-  const KD={req:["📥 طلبات احتياج جديدة",R.map(ybcReqCard).join("")],late:["⏰ طلبات فات عليها 24 ساعة",R.filter(q=>q.age_h>24).map(ybcReqCard).join("")],appr:["✍️ مستني موافقة الملاك",G.appr.map(ybcCard).join("")],run:["🚚 عند المورد وفي الطريق",G.run.map(ybcCard).join("")],rcv:["🏭 في الاستلام والجودة",G.rcv.map(ybcCard).join("")],
+  const KD={req:["📥 طلبات احتياج جديدة",R.map(ybcReqCard).join("")],late:["⏰ طلبات فات عليها 24 ساعة",R.filter(q=>q.age_h>24).map(ybcReqCard).join("")],appr:["✍️ مستني موافقة الملاك",RQs.map(rfqCard).join("")+G.appr.map(ybcCard).join("")],run:["🚚 عند المورد وفي الطريق",G.run.map(ybcCard).join("")],rcv:["🏭 في الاستلام والجودة",G.rcv.map(ybcCard).join("")],
     pay:["💰 طلبات دفع مفتوحة",(D.pays||[]).map(r=>{ const st=PAY_ST[r.status]||PAY_ST.pending; return `<div class="ybc-c" data-ybpk="${r.id}" role="button" tabindex="0"><div class="ybc-t"><span>${esc(r.no||"")} · ${esc(r.sname||"")}</span><span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></div><div class="sub"><b class="num">${fmt2(r.amount)}</b> ${esc(r.cur)}${r.due?` · مطلوب ${extD(r.due)}`:""}${r.pi?` · ${esc(r.pi)}`:""}${r.po?` · ${esc(r.po)}`:""}</div>${YB_NUD_ST.has(r.status)?ybNud("pay",r.id):""}</div>`; }).join("")]};
   const kdShow=()=>{ const k=S.ybK, el=$("#ybc_kd"); box.querySelectorAll("[data-yk]").forEach(c=>c.classList.toggle("on",c.dataset.yk===k)); if(!k||!KD[k]){ el.innerHTML=""; return; }
     el.innerHTML=`<div class="ybc-kd"><h3><span>${KD[k][0]}</span><button class="btn sm" id="ybc_kx">✕ اقفل</button></h3>${KD[k][1]||`<div class="sub">مفيش حاجة هنا دلوقتي 👌</div>`}</div>`;
@@ -16672,6 +16787,7 @@ async function openLink(kind,id){
     if(kind==="agr"){ await goTab("transit"); trAgrOpen(+id); return; }
     if(kind==="yneed"){ await goTab("ytw"); return; }
     if(kind==="ycode"){ await goTab("ycode"); return; }
+    if(kind==="rfq"){ rfqSheet(+id); return; }
     if(kind==="ybcase"){ S.ybK="appr"; const [k,i]=String(id||"").split(":"); if(k==="pay") S.ybK="pay"; await goTab("ybcase"); return; }
     if(kind==="transit"){ S.trTab=true?"aud":"out"; await goTab("transit"); return; }
     if(kind==="plyarn"){ S.plTab="holds"; S.plD=null; await goTab("plyarn"); return; }
