@@ -1432,7 +1432,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261226132635";
+const APP_VERSION = "20261226140713";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -6402,13 +6402,13 @@ async function yjNew(kind,pre,done){
     P.style.display=""; P.innerHTML=`هيطلع: ${rows.map(r=>{ const x=pick(r); return x?`${esc(x.name)} لوط <b class="num">${esc(x.lot)}</b>${TW?` · <b class="num">${fmt2(r.pct)}%</b>${tot()?` = <b class="num">${fmt2(tot()*r.pct/100)}</b> كجم`:""}`:""}`:""; }).filter(Boolean).join("<br>")}
       <br>هيرجع: <b>${TW?esc(outName()):""}</b> ${yjCode(oc)} ${TW?(oc?(ex?`<span class="ex-chip g">صنف موجود</span>`:`<span class="ex-chip y">صنف جديد هيتكوّد</span>`):""):""} · لوط <bdi dir="ltr" class="num" style="white-space:nowrap;font-weight:800">${esc([...new Set(ins.map(x=>x.lot))].join("-"))}-${kind==="dye"?"D":"Z"}n</bdi> (n = رقم التشغيلة)`; };
   /* أمر الشغل: لو الصباغة أو الزوي عشان أوردر معيّن */
-  const WO=o.wos||[]; let wo=WO.find(x=>String(x.id)===String(pre.wo||""))||null;
+  const WO=(o.wos||[]).filter(x=>!TW||x.tw); let wo=WO.find(x=>String(x.id)===String(pre.wo||""))||null;
   const woLbl=x=>`${x.no} · ${x.customer||"مخزن"} · ${x.spec_name||x.spec||""}${x.color?" · "+x.color:""} · ${fmt(x.qty)} كجم`;
   const woFill=()=>{ const q=($("#yj_wq").value||"").trim(), L=WO.filter(x=>!q||woLbl(x).includes(q)).slice(0,80);
-    $("#yj_wo").innerHTML=`<option value="">من غير أمر شغل (للمخزن)</option>`+(wo&&!L.includes(wo)?[wo,...L]:L).map(x=>`<option value="${x.id}" ${wo&&wo.id===x.id?"selected":""}>${esc(woLbl(x))}</option>`).join(""); };
+    $("#yj_wo").innerHTML=`<option value="">${TW&&!WO.length?"مفيش أوامر شغل مواصفتها فيها فتلة مزوية · من غير أمر شغل (للمخزن)":"من غير أمر شغل (للمخزن)"}</option>`+(wo&&!L.includes(wo)?[wo,...L]:L).map(x=>`<option value="${x.id}" ${wo&&wo.id===x.id?"selected":""}>${esc(woLbl(x))}</option>`).join(""); };
   const woInfo=()=>{ const B=$("#yj_wi"); if(!wo){ B.innerHTML=""; return; }
     B.innerHTML=`<div class="ex-rec out" style="margin:6px 0">أمر <b class="num">${esc(wo.no)}</b> · ${esc(wo.customer||"مخزن")} · ${esc(wo.spec_name||"")}${wo.color?" · "+esc(wo.color):""} · <b class="num">${fmt(wo.qty)}</b> كجم${wo.due?` · ميعاده ${extD(wo.due)}`:""}
-     ${(wo.yarns||[]).length?`<div class="sub" style="margin-top:6px">فتل الأمر (دوس على الفتلة اللي محتاجة ${yjKn(kind)} عشان تتملّى الكمية):</div><div class="row wrapbtns" style="gap:6px;margin-top:4px">${wo.yarns.map((y,i)=>`<button type="button" class="btn sm" data-wy="${i}">${esc(y.name)} · <b class="num">${fmt(y.req)}</b> كجم</button>`).join("")}</div>`:""}</div>`;
+     ${(wo.yarns||[]).length?`<div class="sub" style="margin-top:6px">فتل الأمر (دوس على الفتلة اللي محتاجة ${yjKn(kind)} عشان تتملّى الكمية):</div><div class="row wrapbtns" style="gap:6px;margin-top:4px">${wo.yarns.map((y,i)=>TW&&!y.tw?"":`<button type="button" class="btn sm" data-wy="${i}">${esc(y.name)} · <b class="num">${fmt(y.req)}</b> كجم</button>`).join("")}</div>`:""}</div>`;
     B.querySelectorAll("[data-wy]").forEach(b=>b.onclick=async()=>{ const y=wo.yarns[+b.dataset.wy]; $("#yj_k").value=Math.ceil((+y.req||0)/(1-(+$("#yj_ls").value||0)/100));
       if(!TW){ const col=String(y.item).slice(-3); if(col!=="000"&&$("#yj_col").querySelector(`option[value="${col}"]`)) $("#yj_col").value=col; rows[0].q=String(y.item).replace(/-\d{3}$/,"-000"); }
       else { const ex=IT.find(x=>x.code===y.item); if(ex){ om="pick"; picked=ex; setOm(); } }
