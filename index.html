@@ -1432,7 +1432,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261227140952";
+const APP_VERSION = "20261227142245";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -9594,11 +9594,12 @@ async function supPayApprovals(box){
   box.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>supPayDecide(L.find(r=>r.id==b.dataset.pr),()=>supPayApprovals(box)));
 }
 function supPayDecide(r,after){
+  if(!(S.supB&&(S.supB.banks||[]).length)&&!r._bk){ sheet(`<div class="state">بيحمّل الحسابات…</div>`); rpc("fx_sup_banks").then(d=>{ S.supB=d; }).catch(()=>{}).finally(()=>supPayDecide(Object.assign({},r,{_bk:1}),after)); return; }
   const st=PAY_ST[r.status]||PAY_ST.pending, dec=["pending","postponed","issue"].includes(r.status), rev=r.status==="executed";
   const B=(S.supB&&S.supB.banks)||[], F=(S.supB&&S.supB.facilities)||[];
   const srcs=m=>{ const acc=k=>B.filter(b=>b.kind===k).flatMap(b=>(b.accounts||[]).map(a=>({k:"a:"+a.id,t:`${b.name} · ${a.name}`,av:a.b&&a.b.avail,cur:a.cur})));
     if(m==="offset") return []; if(m==="cash") return acc("cash").filter(x=>!/عهدة/.test(x.t)); if(m==="petty") return acc("cash").filter(x=>/عهدة/.test(x.t)); if(m==="wallet") return acc("wallet");
-    const L=acc("bank"); return ["transfer","lc"].includes(m)?L.concat(F.map(f=>({k:"f:"+f.id,t:`تسهيل ${f.name} · ${f.bank||""}`,av:f.st&&f.st.avail,cur:"EGP",rate:f.rate}))):L; };
+    const cur=String(r.currency||r.cur||"EGP"), L=acc("bank").sort((a,b)=>((b.k===r.src)-(a.k===r.src))||((b.cur===cur)-(a.cur===cur))); return ["transfer","lc"].includes(m)?L.concat(F.map(f=>({k:"f:"+f.id,t:`تسهيل ${f.name} · ${f.bank||""}`,av:f.st&&f.st.avail,cur:"EGP",rate:f.rate}))):L; };
   sheet(`<h2 style="margin:0 0 4px">${esc(r.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2>${payInfo(r)}
    ${r.sb?`<div class="ex-note">رصيد المورد: <b class="num">${r.sb.cur!=="EGP"?`${fmt(r.sb.bal_fc)} ${esc(r.sb.cur)}`:fmt(r.sb.bal_egp)+" ج"}</b>${+r.sb.chq_n?` · ${r.sb.chq_n} شيك في البنك بـ ${fmt(r.sb.chq_egp)} ج`:""}</div>`:""}
    ${dec?`<h3 class="ex-sec">قرارك</h3><div class="ex-frm"><label>المبلغ المعتمد<input id="dc_a" type="number" step="0.01" value="${r.amount}"></label><label>طريقة الدفع<select id="dc_m">${Object.entries(PAY_M).filter(([k])=>k!=="owner"&&!(PURX&&k==="lc")).map(([k,l])=>`<option value="${k}" ${r.method===k?"selected":""}>${l}</option>`).join("")}</select></label><label style="grid-column:span 2">ملاحظة<input id="dc_n"></label></div>
