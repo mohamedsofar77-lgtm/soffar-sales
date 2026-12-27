@@ -1432,7 +1432,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261227143236";
+const APP_VERSION = "20261227150703";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -12627,7 +12627,7 @@ async function viewYbStmt(){ navRecord(); extCss(); const v=$("#view"); if(YBX) 
 
 /* ===== التكاليف (إذن الإرسال · النقل · العتالة · الشحن · التخليص) وتكلفة الكيلو الواصل ===== */
 const YBK_L={doc:"إذن إرسال / فاتورة بري",transport:"نقل",labor:"عتالة (تنزيل وتخزين)",freight:"قيمة الشحن (فوب ← سيف)",clearance:"فاتورة التخليص الجمركي",other:"مصروف تاني"};
-const YBP_L={included:"شامل في السعر",supplier:"على المورد · يضاف لحسابه",custody:"علينا · من العهدة",provider:"شركة الشحن / المخلّص"};
+const YBP_L={bank:"علينا · من حساب البنك",included:"شامل في السعر",supplier:"على المورد · يضاف لحسابه",custody:"علينا · من العهدة",provider:"شركة الشحن / المخلّص"};
 const YBP_OF={doc:["supplier"],transport:["included","supplier","custody"],labor:["supplier","custody"],freight:["supplier","provider"],clearance:["provider"],other:["supplier","custody","provider"]};
 async function ybCostsBox(box,c){ box.innerHTML=`<div class="sub">بيحمّل التكاليف…</div>`;
   let K; try{ K=c._K=await rpc("fx_yb_costs",{p_t:c.t,p_id:c.id}); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
@@ -12636,7 +12636,7 @@ async function ybCostsBox(box,c){ box.innerHTML=`<div class="sub">بيحمّل �
   box.innerHTML=`<h3 class="ex-sec">التكاليف وتكلفة الكيلو الواصل</h3>
    ${imp?`<div class="ex-note">شرط السعر: <b>${esc(inc||"مش متحدد")}</b>${inc==="FOB"?(+K.freight_fc?` · اتكتبت قيمة الشحن <b class="num">${fmt2(K.freight_fc)}</b> ← السعر بقى CIF`:` · بعد الشحن اكتب قيمة الشحن علشان يتحول CIF`):""}</div>`:""}
    ${I.length?`<div class="ex-tb"><table><tr><th>البند</th><th>المبلغ</th><th>على مين</th><th>تفاصيل</th><th></th></tr>${I.map(x=>`<tr><td>${esc(YBK_L[x.kind]||x.kind)}</td><td class="num">${fmt2(x.amount)} ${esc(x.cur)}${x.cur!=="EGP"&&x.fx?`<br><small>× ${fmt2(x.fx)}</small>`:""}</td><td>${esc(YBP_L[x.payer]||x.payer)}${x.pname?`<br><small>${esc(x.pname)}</small>`:""}${x.acc?`<br><small>${esc(x.acc)}</small>`:""}</td>
-     <td><small>${[x.dn_no?`إذن ${esc(x.dn_no)}`:"",x.qty?`${fmt(x.qty)} × ${fmt2(x.price)}`:"",x.cert_no?`شهادة ${esc(x.cert_no)}`:"",x.bl?`بوليصة ${esc(x.bl)}`:"",x.acid?`ACID ${esc(x.acid)}`:"",x.note?esc(x.note):""].filter(Boolean).join(" · ")}</small></td>
+     <td><small>${[x.dn_no?`إذن ${esc(x.dn_no)}`:"",x.qty?`${fmt(x.qty)} × ${fmt2(x.price)}`:"",x.cert_no?`شهادة ${esc(x.cert_no)}`:"",x.bl?`بوليصة ${esc(x.bl)}`:"",x.acid?`ACID ${esc(x.acid)}`:"",x.pay_ref?`نافذة <span dir="ltr">${esc(x.pay_ref)}</span>`:"",x.note?esc(x.note):""].filter(Boolean).join(" · ")}</small></td>
      <td><button class="linkbtn" style="color:#a32d2d" data-ycd="${x.id}">شيل</button></td></tr>`).join("")}</table></div>`:`<div class="sub">لسه مفيش تكاليف متسجلة.</div>`}
    <div class="ybc-ks">${ybK(fmt(K.goods),"قيمة البضاعة ج")}${ybK(fmt((+K.costs||0)+(+K.legacy||0)),"التكاليف ج")}${ybK(K.landed!=null?fmt2(K.landed):"—","تكلفة الكيلو الواصل ج")}</div>
    <div class="ex-note">التكاليف بتتوزع على الأصناف بالقيمة، وتكلفة الكيلو الواصل بتتحدّث على لوطات المخزن لوحدها.</div>
@@ -12644,7 +12644,35 @@ async function ybCostsBox(box,c){ box.innerHTML=`<div class="sub">بيحمّل �
   box.querySelectorAll("[data-ycd]").forEach(b=>b.onclick=async()=>{ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent="متأكد؟"; return; } try{ await rpc("fx_yb_cost_del",{p_id:+b.dataset.ycd}); toast("اتشال"); ybCostsBox(box,c); }catch(e){ toast(errText(e),true); } });
   box.querySelectorAll("[data-yca]").forEach(b=>b.onclick=()=>ybCostForm(c,b.dataset.yca,K,()=>ybcSheet(c)));
 }
-function ybCostForm(c,k,K,back){ const P=YBP_OF[k], cur0=k==="freight"?((K.info||{}).cur||"USD"):"EGP";
+function ybClrForm(c,K,back){ piCss(); const SH=K.ships||[], B=(K.banks||[]).filter(b=>b.cur==="EGP");
+  let sh=SH.find(x=>!+x.clr)||SH[SH.length-1]||null;
+  const draw=()=>{ const miss=!sh||!sh.bl||!(sh.acid||K.acid);
+  sheet(`<h2 style="margin:0 0 6px">🛃 فاتورة التخليص الجمركي · ${esc(c.no)}</h2>
+   ${SH.length>1?`<div class="pi-chips" style="margin-bottom:8px">${SH.map(x=>`<button type="button" class="btn sm ${sh&&x.id===sh.id?"primary":""}" data-clsh="${x.id}">شحنة ${x.seq}${+x.clr?" ✓":""}</button>`).join("")}</div>`:""}
+   <div class="pi-g">${piT("🚢 الشحنة",sh?`رقم ${sh.seq}`:"—","#534AB7","#EEEDFE")}${piT("📦 الحاوية",sh&&sh.cont?`<span class="num" dir="ltr">${esc(sh.cont)}</span>`:"—","#534AB7","#EEEDFE")}${piT("📄 البوليصة 🔒",sh&&sh.bl?`<span class="num" dir="ltr">${esc(sh.bl)}</span>`:`<span style="color:#A32D2D">مش متسجلة</span>`,"#185FA5","#E6F1FB")}${piT("🆔 ACID 🔒",(sh&&sh.acid)||K.acid?`<span class="num" dir="ltr" style="font-size:.9rem">${esc((sh&&sh.acid)||K.acid)}</span>`:`<span style="color:#A32D2D">مش متسجل</span>`,"#185FA5","#E6F1FB")}${piT("⚖️ الكمية",sh&&sh.kg?`<span class="num">${fmt(sh.kg)}</span> كجم`:"—","#0F6E56","#E1F5EE")}</div>
+   ${miss?`<div class="msg err">البوليصة أو الـ ACID مش متسجلين. سجّلهم في خطوة الشحن / الـ ACID الأول، وبعدين ارجع هنا.</div>`:""}
+   ${sh&&+sh.clr?`<div class="msg warn">الشحنة دي متسجل لها تخليص بـ <b class="num">${fmt(sh.clr)}</b> ج. لو هتضيف تاني اتأكد إنه مش مكرر.</div>`:""}
+   <div class="ex-frm"><label style="grid-column:1/-1">رقم شهادة التخليص<input id="cl_ct"></label></div>
+   <div class="pi-st" style="--c:#185FA5;--b:#E6F1FB"><h4>💻 المرحلة الأولى · الدفع الإلكتروني (نافذة)</h4>
+    <div class="ex-frm"><label>المبلغ ج<input id="cl_na" type="number" step="0.01"></label><label style="grid-column:span 2">رقم الدفع الإلكتروني<input id="cl_nr" inputmode="numeric" dir="ltr" placeholder="الرقم المسلسل كامل (حوالي 18 رقم)"></label>
+     <label style="grid-column:1/-1">اتدفعت من حساب<select id="cl_nb"><option value="">اختار البنك والحساب</option>${B.map(b=>`<option value="${b.id}">${esc(b.name)} · رصيد ${fmt(b.bal)} ج</option>`).join("")}</select></label></div></div>
+   <div class="pi-st" style="--c:#BA7517;--b:#FAEEDA"><h4>🧾 المرحلة التانية · فاتورة المخلّص (المصاريف الأخرى بس)</h4>
+    <div class="ex-frm"><label>إجمالي فاتورة المخلّص ج<input id="cl_ag" type="number" step="0.01"></label><label style="grid-column:span 2">المخلّص<select id="cl_pr"><option value="">اختار</option>${(K.providers||[]).map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join("")}</select></label>
+     <label style="grid-column:1/-1">ملاحظة<input id="cl_n"></label></div>
+    <div class="ex-note">فاتورة المخلّص بتبقى بالمصاريف الأخرى بس، من غير اللي اتدفع في نافذة، وبتتسجل على حساب المخلّص.</div></div>
+   <div id="cl_tot"></div>
+   <div class="row" style="margin-top:8px"><button class="btn primary" id="cl_go" ${miss?"disabled":""}>سجّل فاتورة التخليص</button></div>`);
+  const tot=()=>{ const na=+$("#cl_na").value||0, ag=+$("#cl_ag").value||0, t=na+ag, kg=sh&&+sh.kg||+((K.info||{}).qty)||0;
+    $("#cl_tot").innerHTML=`<div class="pi-hero"><div><div class="pi-sup">إجمالي فاتورة التخليص الجمركي للحاوية</div><div class="pi-sub">نافذة <span class="num">${fmt(na)}</span> + المخلّص <span class="num">${fmt(ag)}</span></div></div><div><span class="pi-amt">${fmt(t)}</span><span class="pi-cur">ج</span></div></div>
+     <div class="pi-g">${piT("⚖️ نصيب الكيلو من التخليص",kg&&t?`<span class="num">${fmt2(t/kg)}</span> ج/كجم`:"—","#0F6E56","#E1F5EE")}${piT("📊 بيتوزع على الأصناف","بالقيمة، ويدخل في تكلفة الكيلو الواصل","#534AB7","#EEEDFE")}</div>`; };
+  ["#cl_na","#cl_ag"].forEach(x=>$(x).oninput=tot); tot();
+  $("#cl_nr").oninput=e=>{ e.target.value=e.target.value.replace(/[^0-9٠-٩]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)); };
+  document.querySelectorAll("[data-clsh]").forEach(b=>b.onclick=()=>{ sh=SH.find(x=>String(x.id)===b.dataset.clsh); draw(); });
+  $("#cl_go").onclick=async e=>{ const v=id=>($(id)||{}).value||""; busyBtn(e.target,true);
+    try{ const r=await rpc("fx_yb_cost_add",{p_data:{case_t:c.t,case_id:c.id,kind:"clearance",payer:"provider",ship_id:sh?sh.id:"",cert_no:v("#cl_ct"),nafeza_amt:v("#cl_na"),nafeza_ref:v("#cl_nr"),nafeza_acc:v("#cl_nb"),agent_amt:v("#cl_ag"),party:v("#cl_pr"),note:v("#cl_n")}});
+      toast(`اتسجلت فاتورة التخليص · الإجمالي ${fmt(r.total)} ج`); back(); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; };
+  draw(); }
+function ybCostForm(c,k,K,back){ if(k==="clearance"&&c.t==="imp") return ybClrForm(c,K,back); const P=YBP_OF[k], cur0=k==="freight"?((K.info||{}).cur||"USD"):"EGP";
   sheet(`<h2 style="margin:0 0 6px">${esc(YBK_L[k])} · ${esc(c.no)}</h2>
    <div class="ex-frm">
     ${k==="doc"?`<label>رقم الإذن<input id="yc_dn"></label><label>الكمية كجم<input id="yc_q" type="number" step="0.01"></label><label>سعر الكيلو ج<input id="yc_p" type="number" step="0.01"></label>`:""}
