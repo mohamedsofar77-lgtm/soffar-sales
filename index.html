@@ -1432,7 +1432,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261227142245";
+const APP_VERSION = "20261227142641";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -9608,10 +9608,14 @@ function supPayDecide(r,after){
    ${rev||r.status==="reviewed"||r.status==="issue"?`<h3 class="ex-sec">مستند السداد</h3><div id="dc_g"></div>${rev?`<div class="ex-frm" style="margin-top:8px"><label style="grid-column:span 2">ملاحظة المراجعة<input id="rv_n"></label><button class="btn primary" id="rv_ok">اتراجعت ✓</button><button class="btn" id="rv_x" style="color:#a32d2d">فيه ملاحظة</button></div>`:""}`:""}`);
   if(rev||r.status==="reviewed"||r.status==="issue") gallery($("#dc_g"),"payreq",r.id,{canAdd:false});
   const act=async(p,msg)=>{ try{ await rpc("fx_pay_decide",{p_data:Object.assign({id:r.id},p)}); toast(msg); closeAllSheets(); after&&after(); }catch(e){ toast(payErr(e),true); } };
-  if(dec){ const draw=()=>{ const m=$("#dc_m").value, S2=srcs(m);
-      $("#dc_src").innerHTML=m==="offset"?`<div class="ex-note">مفيش فلوس هتطلع: المبلغ هيتخصم من رصيد ليك عند المورد (مرتجع أو خصم أو فاقد زيادة).</div>`:S2.length?`<div class="ex-tb"><table><tr><th></th><th>المصدر</th><th>المتاح</th><th></th></tr>${S2.map((x,i)=>`<tr class="${i?"":"best"}"><td><input type="radio" name="dcs" value="${x.k}" ${i?"":"checked"}></td><td>${esc(x.t)}</td><td class="num">${fmt(x.av)} ${esc(x.cur||"")}</td><td>${x.rate?`<small>${fmt2(100*x.rate)}% سنوي</small>`:""}</td></tr>`).join("")}</table></div>`:`<div class="msg warn">مفيش حساب مسجل للطريقة دي. ضيفه من «البنوك والتسهيلات».</div>`; };
+  let ovr=false;
+  if(dec){ const draw=()=>{ const m=$("#dc_m").value, S0=srcs(m), LK=r.lock&&!["offset","offset_c"].includes(m)&&!ovr?r.lock:null, S2=LK?S0.filter(x=>x.k===LK.k):S0;
+      $("#dc_src").innerHTML=m==="offset"?`<div class="ex-note">مفيش فلوس هتطلع: المبلغ هيتخصم من رصيد ليك عند المورد (مرتجع أو خصم أو فاقد زيادة).</div>`:S2.length?`<div class="ex-tb"><table><tr><th></th><th>المصدر</th><th>المتاح</th><th></th></tr>${S2.map((x,i)=>`<tr class="${i?"":"best"}"><td><input type="radio" name="dcs" value="${x.k}" ${i?"":"checked"}></td><td>${esc(x.t)}</td><td class="num">${fmt(x.av)} ${esc(x.cur||"")}</td><td>${x.rate?`<small>${fmt2(100*x.rate)}% سنوي</small>`:""}</td></tr>`).join("")}</table></div>`:`<div class="msg warn">مفيش حساب مسجل للطريقة دي. ضيفه من «البنوك والتسهيلات».</div>`;
+      if(LK) $("#dc_src").insertAdjacentHTML("afterbegin",`<div class="ex-note">🔒 نفس الحساب اللي اتدفعت منه الدفعة الأولى <b class="num">${esc(LK.no||"")}</b>: الدفعة التانية والرصيد النهائي بيتدفعوا من نفس البنك ونفس الحساب. <button type="button" class="linkbtn" id="dc_ovr">حساب تاني (استثناء بسبب)</button></div>`);
+      else if(ovr&&r.lock) $("#dc_src").insertAdjacentHTML("afterbegin",`<div class="msg warn">استثناء: هتدفع من حساب غير حساب الدفعة الأولى (${esc(r.lock.name||"")}). اكتب السبب في الملاحظة.</div>`);
+      const ob=$("#dc_ovr"); if(ob) ob.onclick=()=>{ ovr=true; draw(); }; };
     $("#dc_m").onchange=draw; draw();
-    $("#dc_ok").onclick=()=>act({act:"approve",amount:$("#dc_a").value,method:$("#dc_m").value,src:(document.querySelector("[name=dcs]:checked")||{}).value||"",note:$("#dc_n").value},"اتعتمد · راح للتنفيذ");
+    $("#dc_ok").onclick=()=>(ovr&&r.lock&&!$("#dc_n").value.trim())?toast("اكتب سبب الدفع من حساب تاني في الملاحظة",true):act({act:"approve",amount:$("#dc_a").value,method:$("#dc_m").value,src:(document.querySelector("[name=dcs]:checked")||{}).value||"",note:$("#dc_n").value,override:ovr?"1":""},"اتعتمد · راح للتنفيذ");
     $("#dc_pp").onclick=()=>act({act:"postpone",date:$("#dc_pd").value,note:$("#dc_n").value},"اتأجل");
     $("#dc_rj").onclick=()=>act({act:"reject",note:$("#dc_n").value},"اترفض"); }
   if(rev){ $("#rv_ok").onclick=()=>act({act:"review",ok:"1",note:$("#rv_n").value},"اتراجع واتقفل"); $("#rv_x").onclick=()=>$("#rv_n").value.trim()?act({act:"review",ok:"0",note:$("#rv_n").value},"اترجع بملاحظة"):toast("اكتب الملاحظة",true); }
