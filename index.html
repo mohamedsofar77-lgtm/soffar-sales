@@ -1432,7 +1432,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261227094023";
+const APP_VERSION = "20261227103716";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 const KEY = (()=>{ let k=""; const m=(location.hash||"").match(/k=([A-Za-z0-9]+)/);
@@ -5589,7 +5589,7 @@ function spGroupEdit(code,B){ const g=(SPD.groups||[]).find(x=>x.code===code); i
 
 async function viewIoT(){
   navRecord(); const v=$("#view"); clearTimeout(IOT_T); clearInterval(IOT_TK); const gen=++IOT_GEN;
-  v.innerHTML=header("عدادات الماكينات (واي فاي)",refreshBtn())+`<div class="sub">كل كارتة بتبعت عدد اللفات كل دقيقة. الأرقام بتتحدّث لوحدها، والمربع اللي بيتغيّر بينوّر: <span class="iolg"><i style="background:#C0DD97"></i>زاد</span> <span class="iolg"><i style="background:#FAC775"></i>توب اتفصل</span> <span class="iolg"><i style="background:#F7C1C1"></i>عطل أو انقطاع</span></div><div class="io-pal"><span><i style="background:#2e9a4a"></i>شغالة / كويس</span><span><i style="background:#e3b23c"></i>متقطعة / محتاج متابعة</span><span><i style="background:#d9534f"></i>واقفة / مشكلة</span><span><i style="background:#7a1f1a"></i>عطل إنفرتر</span><span><i style="background:#a9a69d"></i>مش متصلة / مفيش بيانات</span><span><i style="background:#2f6fd6"></i>هدف</span><span><i style="background:#8e44ad"></i>الوردية</span><span><i style="background:#0f8a7a"></i>الوزن</span></div><div id="iosum"></div><div id="iog" class="iogseg" role="group" aria-label="نوع الماكينات"></div><div id="iob" class="stack"><div class="state">بيحمّل…</div></div>`;
+  v.innerHTML=header("عدادات الماكينات (واي فاي)",refreshBtn())+`<div class="sub">كل كارتة بتبعت عدد اللفات كل دقيقة. الأرقام بتتحدّث لوحدها، والمربع اللي بيتغيّر بينوّر: <span class="iolg"><i style="background:#C0DD97"></i>زاد</span> <span class="iolg"><i style="background:#FAC775"></i>توب اتفصل</span> <span class="iolg"><i style="background:#F7C1C1"></i>عطل أو انقطاع</span></div><div class="io-pal"><span><i style="background:#2f6fd6"></i>هدف</span><span><i style="background:#8e44ad"></i>الوردية</span><span><i style="background:#0f8a7a"></i>الوزن</span></div><div id="iosum"></div><div id="iog" class="iogseg" role="group" aria-label="نوع الماكينات"></div><div id="iob" class="stack"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewIoT();
   if(!document.getElementById("iocss")){ const c=document.createElement("style"); c.id="iocss"; c.textContent=`.io-spark{display:flex;align-items:flex-end;gap:2px;height:48px;padding:2px 0;border-bottom:1px solid var(--line)}.io-spark i{flex:1;background:#1f3f8f;border-radius:2px 2px 0 0;min-width:2px;transition:height .5s}
 .iogseg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.iogseg button{border:1px solid var(--line);background:var(--surface,#fff);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;color:inherit}.iogseg button.on{background:#13284f;color:#fff;border-color:#13284f}.iogseg button b{margin-inline-start:4px;opacity:.85}
@@ -5607,15 +5607,15 @@ async function viewIoT(){
 .io-stops{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:220px;overflow:auto}.io-stops div{display:flex;gap:8px;align-items:center;font-size:.85rem;border-bottom:1px dashed var(--line);padding-bottom:3px}
 .io-k{font-size:.72rem;border-radius:9px;padding:0 7px;font-weight:600}.io-k.stop{background:#fde7d4;color:#9a4b00}.io-k.fault{background:#f9d6d3;color:#8f1d16}.io-k.off{background:#e8e6df;color:#55524a}
 .io-eta{color:inherit}
-:is(.tkpis,.io-sum)>div.tk-g,:is(.tkpis,.io-sum)>div.tk-y,:is(.tkpis,.io-sum)>div.tk-r,:is(.tkpis,.io-sum)>div.tk-d,:is(.tkpis,.io-sum)>div.tk-n,:is(.tkpis,.io-sum)>div.tk-b,:is(.tkpis,.io-sum)>div.tk-v,:is(.tkpis,.io-sum)>div.tk-t{border-inline-start-width:6px}
-:is(.tkpis,.io-sum)>div.tk-g{background:rgba(46,154,74,.10);border-color:rgba(46,154,74,.35);border-inline-start-color:#2e9a4a}.tk-g b{color:#2e8b47}
-:is(.tkpis,.io-sum)>div.tk-y{background:rgba(227,178,60,.16);border-color:rgba(227,178,60,.45);border-inline-start-color:#e3b23c}.tk-y b{color:#a8740f}
-:is(.tkpis,.io-sum)>div.tk-r{background:rgba(217,83,79,.11);border-color:rgba(217,83,79,.38);border-inline-start-color:#d9534f}.tk-r b{color:#c0392b}
-:is(.tkpis,.io-sum)>div.tk-d{background:rgba(122,31,26,.14);border-color:rgba(122,31,26,.4);border-inline-start-color:#7a1f1a}.tk-d b{color:#a3261e}
-:is(.tkpis,.io-sum)>div.tk-n{background:rgba(140,137,128,.10);border-inline-start-color:#a9a69d}.tk-n b{color:var(--muted)}
-:is(.tkpis,.io-sum)>div.tk-b{background:rgba(47,111,214,.09);border-color:rgba(47,111,214,.30);border-inline-start-color:#2f6fd6}.tk-b b{color:#2f62c0}
-:is(.tkpis,.io-sum)>div.tk-v{background:rgba(142,68,173,.09);border-color:rgba(142,68,173,.30);border-inline-start-color:#8e44ad}.tk-v b{color:#7d3c98}
-:is(.tkpis,.io-sum)>div.tk-t{background:rgba(15,138,122,.09);border-color:rgba(15,138,122,.30);border-inline-start-color:#0f8a7a}.tk-t b{color:#0f7a6c}
+:is(.tkpis,.io-sum)>:is(div,button).tk-g,:is(.tkpis,.io-sum)>:is(div,button).tk-y,:is(.tkpis,.io-sum)>:is(div,button).tk-r,:is(.tkpis,.io-sum)>:is(div,button).tk-d,:is(.tkpis,.io-sum)>:is(div,button).tk-n,:is(.tkpis,.io-sum)>:is(div,button).tk-b,:is(.tkpis,.io-sum)>:is(div,button).tk-v,:is(.tkpis,.io-sum)>:is(div,button).tk-t{border-inline-start-width:6px}
+:is(.tkpis,.io-sum)>:is(div,button).tk-g{background:rgba(46,154,74,.10);border-color:rgba(46,154,74,.35);border-inline-start-color:#2e9a4a}.tk-g b{color:#2e8b47}
+:is(.tkpis,.io-sum)>:is(div,button).tk-y{background:rgba(227,178,60,.16);border-color:rgba(227,178,60,.45);border-inline-start-color:#e3b23c}.tk-y b{color:#a8740f}
+:is(.tkpis,.io-sum)>:is(div,button).tk-r{background:rgba(217,83,79,.11);border-color:rgba(217,83,79,.38);border-inline-start-color:#d9534f}.tk-r b{color:#c0392b}
+:is(.tkpis,.io-sum)>:is(div,button).tk-d{background:rgba(122,31,26,.14);border-color:rgba(122,31,26,.4);border-inline-start-color:#7a1f1a}.tk-d b{color:#a3261e}
+:is(.tkpis,.io-sum)>:is(div,button).tk-n{background:rgba(140,137,128,.10);border-inline-start-color:#a9a69d}.tk-n b{color:var(--muted)}
+:is(.tkpis,.io-sum)>:is(div,button).tk-b{background:rgba(47,111,214,.09);border-color:rgba(47,111,214,.30);border-inline-start-color:#2f6fd6}.tk-b b{color:#2f62c0}
+:is(.tkpis,.io-sum)>:is(div,button).tk-v{background:rgba(142,68,173,.09);border-color:rgba(142,68,173,.30);border-inline-start-color:#8e44ad}.tk-v b{color:#7d3c98}
+:is(.tkpis,.io-sum)>:is(div,button).tk-t{background:rgba(15,138,122,.09);border-color:rgba(15,138,122,.30);border-inline-start-color:#0f8a7a}.tk-t b{color:#0f7a6c}
 .tk-soon{animation:iobad 2.4s ease-out infinite}
 .iod{border-top:5px solid #a9a69d}.iod.st-g{border-top-color:#2e9a4a}.iod.st-y{border-top-color:#e3b23c}.iod.st-r{border-top-color:#d9534f}.iod.st-d{border-top-color:#7a1f1a}
 .io-stc{font-size:.78rem;font-weight:700;border-radius:10px;padding:1px 9px;color:#fff}.io-stc.g{background:#2e9a4a}.io-stc.y{background:#c99412}.io-stc.r{background:#d9534f}.io-stc.d{background:#7a1f1a}.io-stc.n{background:#8c8980}
@@ -5624,6 +5624,11 @@ async function viewIoT(){
 .io-sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:8px}@media(max-width:760px){.io-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .io-sum>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.io-sum b{display:block;font-size:1.25rem}.io-sum small{color:var(--mut);font-size:.75rem}
 .io-al{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.io-al span{font-size:.82rem;border-radius:12px;padding:2px 10px;border:1px solid var(--line)}
+.io-sum{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}.io-sum>button{font:inherit;color:inherit;text-align:start;cursor:pointer;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface);transition:transform .12s,box-shadow .12s}.io-sum>button:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.1)}.io-sum>button b{display:block;font-size:1.6rem;font-weight:800}.io-sum>button small{font-size:.85rem;font-weight:700;color:inherit;opacity:.85}.io-sum>button i{display:block;font-style:normal;font-size:.7rem;opacity:.7}.io-sum>button.on{outline:3px solid #13284f;outline-offset:1px}
+.io-lg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.io-lg button{font:inherit;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer}.io-lg button i{width:11px;height:11px;border-radius:50%;display:inline-block}.io-lg button.on{background:#13284f;color:#fff;border-color:#13284f}
+.io-mg{margin:0 0 10px}.io-mh{display:flex;align-items:center;gap:6px;font-weight:700;margin:8px 0 6px;font-size:.92rem}.io-mh i{width:11px;height:11px;border-radius:50%;display:inline-block}.io-mh button{font:inherit;font-size:.78rem;margin-inline-start:6px}
+.io-mc{display:flex;flex-wrap:wrap;gap:6px}.io-mc button{font:inherit;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface,#fff);color:inherit;cursor:pointer}.io-mc button i{width:10px;height:10px;border-radius:50%;display:inline-block}.io-mc button small{opacity:.75}.io-mc button.on{border-color:#13284f;box-shadow:0 0 0 2px #13284f}
+.io-fh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;margin:6px 0}.io-fh .btn{margin-inline-start:auto}
 .io-al .a1{background:#fff1d6;border-color:#f0c27a}.io-al .a2{background:#fde4e1;border-color:#f3a59c}.io-al .a3{background:#eef1f5}`; document.head.appendChild(c); }
   let since={}; try{ since=JSON.parse(localStorage.getItem("iot_since")||"{}"); }catch(e){}
   const first=Object.values(since).sort()[0]||null;
@@ -5679,9 +5684,18 @@ async function viewIoT(){
     const soon=devs.filter(x=>x.x&&x.x.eta_min!=null&&x.x.eta_min<=15).sort((a,b)=>a.x.eta_min-b.x.eta_min), flt=on.filter(x=>x.inv&&x.inv.fault), weak=devs.filter(x=>x.rssi!=null&&x.rssi<-80);
     const al=[...soon.map(x=>`<span class="a1">⏱ ${esc(x.mname||x.code)}: التوب هيخلص بعد ${fmt(x.x.eta_min)} دقيقة</span>`),...flt.map(x=>`<span class="a2">⚠ ${esc(x.mname||x.code)}: عطل إنفرتر ${x.inv.fault}</span>`),...off.map(x=>`<span class="a3">${esc(x.mname||x.code)}: مش متصلة</span>`),...weak.map(x=>`<span class="a3">📶 ${esc(x.mname||x.code)}: إشارة ضعيفة ${x.rssi}</span>`)];
     const sl=!devs.length?"n":smin/Math.max(1,devs.length)<30?"g":smin/Math.max(1,devs.length)<90?"y":"r";
-    return `<div class="io-sum"><div class="tk-${off.length?"y":"g"}"><b class="num">${on.length}/${devs.length}</b><small>متصلة</small></div><div class="tk-g"><b class="num">${run.length}</b><small>شغالة دلوقتي</small></div><div class="tk-${stopd.length?"r":"g"}"><b class="num">${stopd.length}</b><small>واقفة</small></div>
-      <div class="tk-${lvl(avg,85,65)}"><b class="num">${pct(avg)}</b><small>متوسط الإتاحة</small></div><div class="tk-t"><b class="num">${fmt(revs)}</b><small>لفة النهارده${kg?` · ${fmt(Math.round(kg))} كجم متوقع`:""}</small></div><div class="tk-${sl}"><b class="num">${fmt(stops)}</b><small>وقفة · ${fmt(smin)} دقيقة</small></div></div>
-      ${al.length?`<div class="io-al">${al.join("")}</div>`:""}`; };
+    const F=S.ioF||null, B=(k,cls,n,l,hint)=>`<button type="button" class="tk-${cls} ${F===k?"on":""}" data-iof="${k}"><b class="num">${n}</b><small>${l}</small><i>${F===k?"✕ اعرض الكل":hint}</i></button>`;
+    const SC=["r","d","y","g","n"], SCOL={g:"#2e9a4a",y:"#e3b23c",r:"#d9534f",d:"#7a1f1a",n:"#a9a69d"}, SLB={g:"شغالة",y:"متقطعة",r:"واقفة",d:"عطل إنفرتر",n:"مش متصلة"};
+    const by={}; SC.forEach(k=>by[k]=[]); devs.forEach(x=>by[stCls(x)].push(x));
+    const chipT=x=>{ const c=stCls(x); if(c==="n") return "مش متصلة"; if(c==="r"||c==="d"){ const X=x.x||{}, cur=(X.stops||[]).find(t=>t.cur); return c==="d"?`عطل ${x.inv.fault}`:cur?`واقفة ${fmt(cur.min)} د`:"واقفة"; } const X=x.x||{}; return `${fmt(x.hour||0)} لفة/س${X.avail!=null?` · ${pct(X.avail)}`:""}`; };
+    const chips=L=>`<div class="io-mc">${L.sort((a,b)=>ioCmp(a.mname||a.code,b.mname||b.code)).map(x=>`<button type="button" data-ione="${esc(x.code)}" class="${S.ioOne===x.code?"on":""}"><i style="background:${SCOL[stCls(x)]}"></i>${esc(x.mname||x.code)}${x.rssi!=null&&x.rssi<-80&&isOn(x)?" 📶":""} <small>· ${esc(chipT(x))}</small></button>`).join("")}</div>`;
+    const grp=SC.filter(k=>by[k].length).map(k=>{ const open=k!=="n"||S.ioOffOpen; return `<div class="io-mh"><i style="background:${SCOL[k]}"></i>${SLB[k]} (${by[k].length})${k==="n"?`<button type="button" class="btn sm" data-iooff>${open?"اقفل":"افتح"}</button>`:""}</div>${open?chips(by[k]):""}`; }).join("");
+    const alx=[...soon.map(x=>`<span class="a1">⏱ ${esc(x.mname||x.code)}: التوب هيخلص بعد ${fmt(x.x.eta_min)} دقيقة</span>`),...flt.map(x=>`<span class="a2">⚠ ${esc(x.mname||x.code)}: عطل إنفرتر ${x.inv.fault}</span>`)];
+    return `<div class="io-sum">${B("on",off.length?"y":"g",`${on.length}/${devs.length}`,"متصلة","اضغط للتفاصيل ›")}${B("run","g",run.length,"شغالة دلوقتي","اضغط للتفاصيل ›")}${B("stop",stopd.length?"r":"g",stopd.length,"واقفة","اضغط للتفاصيل ›")}${B("weak",weak.length?"y":"g",weak.length,"إشارة ضعيفة","اضغط للتفاصيل ›")}${B("off","n",off.length,"مش متصلة","اضغط للتفاصيل ›")}
+      ${B("avail",lvl(avg,85,65),pct(avg),"متوسط الإتاحة","الأقل الأول ›")}${B("revs","t",fmt(revs),`لفة النهارده${kg?` · ${fmt(Math.round(kg))} كجم`:""}`,"الأعلى الأول ›")}${B("stops",sl,fmt(stops),`وقفة · ${fmt(smin)} دقيقة`,"الأطول وقوف الأول ›")}</div>
+      <div class="io-lg">${SC.map(k=>`<button type="button" data-iof="st_${k}" class="${F==="st_"+k?"on":""}"><i style="background:${SCOL[k]}"></i>${SLB[k]} · <b class="num">${by[k].length}</b></button>`).join("")}</div>
+      ${alx.length?`<div class="io-al">${alx.join("")}</div>`:""}
+      <div class="io-mg">${grp}</div>`; };
   const card=x=>{ const on=isOn(x), st=since[x.code], V=vals(x);
     const sc=stCls(x);
     return `<section class="card pad stack iod st-${sc}" data-d="${esc(x.code)}">
@@ -5730,12 +5744,30 @@ async function viewIoT(){
       return `<section class="io-grp"><button type="button" class="io-gh" data-iot="${esc(k)}" aria-expanded="${!cl}"><span class="chev">${cl?"◂":"▾"}</span><b>${esc(ioName(k))}</b><span class="sub">${D.length} عداد · ${run.length} شغالة · ${D.length-on.length} مش متصلة${B.length?` · ${B.length} مكنة من غير عداد`:""}</span></button><div class="io-gb stack" ${cl?"hidden":""}>${D.map(card).join("")}${tix(B)}</div></section>`; };
     if(f==="tree") return keys.map(grp).join("");
     return keys.includes(f)?grp(f):`<div class="state">مفيش مكن في المجموعة دي</div>`; };
+  const IOF={on:isOn,run:x=>isOn(x)&&x.rpm>0,stop:x=>isOn(x)&&!(x.rpm>0),weak:x=>x.rssi!=null&&x.rssi<-80,off:x=>!isOn(x),avail:isOn,revs:x=>true,stops:x=>true};
+  const IOS={avail:(a,b)=>((a.x&&a.x.avail)??999)-((b.x&&b.x.avail)??999),revs:(a,b)=>(+b.today||0)-(+a.today||0),stops:(a,b)=>((b.x&&b.x.stop_min)||0)-((a.x&&a.x.stop_min)||0)};
+  const IOL={on:"المتصلة",run:"الشغالة دلوقتي",stop:"الواقفة",weak:"الإشارة الضعيفة",off:"مش متصلة",avail:"مترتبة بالإتاحة (الأقل الأول)",revs:"مترتبة بلفات النهارده (الأعلى الأول)",stops:"مترتبة بالوقوف (الأطول الأول)",st_g:"الشغالة",st_y:"المتقطعة",st_r:"الواقفة",st_d:"عطل إنفرتر",st_n:"مش متصلة"};
+  const ioFilt=()=>{ const ob=$("#iob"); if(!ob) return; const F=S.ioF, one=S.ioOne, D=DATA.devices||[], M=new Map(D.map(x=>[x.code,x]));
+    const ok=x=>{ if(!x) return false; if(one) return x.code===one; if(!F) return isOn(x); if(F.startsWith("st_")) return stCls(x)===F.slice(3); return (IOF[F]||(()=>true))(x); };
+    const secs=[...ob.querySelectorAll("section[data-d]")]; let n=0; secs.forEach(el=>{ const show=ok(M.get(el.dataset.d)); el.hidden=!show; if(show) n++; });
+    ob.querySelectorAll(".io-tix").forEach(t=>t.hidden=!!(F||one));
+    if(IOS[F]&&!one){ const par=new Map(); secs.forEach(el=>{ const p=el.parentElement; if(!par.has(p)) par.set(p,[]); par.get(p).push(el); }); par.forEach((L,p)=>{ L.sort((a,b)=>IOS[F](M.get(a.dataset.d)||{},M.get(b.dataset.d)||{})).forEach(el=>p.insertBefore(el,p.querySelector(".io-tix"))); }); }
+    let h=$("#iofh"); if(!h){ h=document.createElement("div"); h.id="iofh"; h.className="io-fh"; ob.parentElement.insertBefore(h,ob); }
+    h.innerHTML=one?`<span>كارت ${esc((M.get(one)||{}).mname||one)}</span><button type="button" class="btn sm" data-ioclr>✕ اعرض الكل</button>`:F?`<span>${IOL[F]||""} · <span class="num">${n}</span> ماكينة</span><button type="button" class="btn sm" data-ioclr>✕ اعرض الكل</button>`:`<span class="sub" style="font-weight:400">الكروت اللي تحت للمكن المتصلة بس (${n}). اختار كارت أو لون أو ماكينة من فوق عشان تفلتر.</span>`; };
+  const bindSum=()=>{ const sm=$("#iosum"); if(!sm||sm._b) return; sm._b=1; sm.addEventListener("click",e=>{ const f=e.target.closest("[data-iof]"), o=e.target.closest("[data-ione]"), off=e.target.closest("[data-iooff]");
+      if(off){ S.ioOffOpen=!S.ioOffOpen; sm.innerHTML=sumHtml(DATA); return; }
+      if(f){ S.ioOne=null; S.ioF=S.ioF===f.dataset.iof?null:f.dataset.iof; }
+      else if(o){ S.ioOne=S.ioOne===o.dataset.ione?null:o.dataset.ione; }
+      else return;
+      sm.innerHTML=sumHtml(DATA); ioFilt(); const h=$("#iofh"); if(h&&(S.ioF||S.ioOne)) h.scrollIntoView({behavior:"smooth",block:"start"}); });
+    if(!S._ioclr){ S._ioclr=1; document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-ioclr]")&&S.tab==="iot"&&window.IOT_CLR) IOT_CLR(); }); }
+    window.IOT_CLR=()=>{ { S.ioF=null; S.ioOne=null; const s2=$("#iosum"); if(s2) s2.innerHTML=sumHtml(DATA); ioFilt(); } }; if(0) document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-ioclr]")&&S.tab==="iot"){ S.ioF=null; S.ioOne=null; const s2=$("#iosum"); if(s2) s2.innerHTML=sumHtml(DATA); ioFilt(); } }); };
   const apply=(d,initial)=>{
-    DATA=d; skew=new Date(d.now).getTime()-Date.now(); const sm=$("#iosum"); if(sm) sm.innerHTML=sumHtml(d);
+    DATA=d; skew=new Date(d.now).getTime()-Date.now(); const sm=$("#iosum"); if(sm){ sm.innerHTML=sumHtml(d); bindSum(); }
     const devs=d.devices||[], shape=devs.map(x=>x.code+"|"+(x.machine||"")+"|"+(x.mname||"")+"|"+(!x.inv)).join(",")+"#"+(d.machines||[]).length;
     if(initial||shape!==sig0){ sig0=shape; $("#iob").innerHTML=ioView(d)||`<div class="state">مفيش كروت متسجلة</div>`; bindCards();
       if(!$("#iog")._b){ $("#iog")._b=1; $("#iog").onclick=e=>{ const b=e.target.closest("[data-iog]"); if(!b) return; S.ioG=b.dataset.iog; apply(DATA,true); }; }
-      if(!$("#iob")._gt){ $("#iob")._gt=1; $("#iob").addEventListener("click",e=>{ const h=e.target.closest("[data-iot]"); if(!h) return; S.ioC=S.ioC||{}; S.ioC[h.dataset.iot]=!S.ioC[h.dataset.iot]; const gb=h.nextElementSibling; gb.hidden=!!S.ioC[h.dataset.iot]; h.setAttribute("aria-expanded",!gb.hidden); h.querySelector(".chev").textContent=gb.hidden?"◂":"▾"; }); } devs.forEach(x=>prev[x.code]={V:vals(x),last:x.last_at,inv:x.inv,on:isOn(x)}); return; }
+      if(!$("#iob")._gt){ $("#iob")._gt=1; $("#iob").addEventListener("click",e=>{ const h=e.target.closest("[data-iot]"); if(!h) return; S.ioC=S.ioC||{}; S.ioC[h.dataset.iot]=!S.ioC[h.dataset.iot]; const gb=h.nextElementSibling; gb.hidden=!!S.ioC[h.dataset.iot]; h.setAttribute("aria-expanded",!gb.hidden); h.querySelector(".chev").textContent=gb.hidden?"◂":"▾"; }); } devs.forEach(x=>prev[x.code]={V:vals(x),last:x.last_at,inv:x.inv,on:isOn(x)}); ioFilt(); return; }
     devs.forEach(x=>{ const el=$("#iob").querySelector(`[data-d="${CSS.escape(x.code)}"]`); if(!el) return;
       const P=prev[x.code]||{V:{}}, V=vals(x), on=isOn(x);
       Object.keys(V).forEach(k=>{ const box=el.querySelector(`[data-k="${k}"]`); if(!box) return; const b=box.querySelector("b"); const o=P.V[k]||{}, n=V[k];
@@ -5756,6 +5788,7 @@ async function viewIoT(){
       const xs=el.querySelector("[data-x]"); if(xs){ const op=xs.querySelector("details[open]"); xs.innerHTML=xsec(x); if(op){ const dd=xs.querySelector("details"); if(dd) dd.open=true; } }
       prev[x.code]={V,last:x.last_at,inv:x.inv,on};
     });
+    ioFilt();
   };
   const tickAgo=()=>{ if(gen!==IOT_GEN||S.tab!=="iot") return clearInterval(IOT_TK);
     (DATA.devices||[]).forEach(x=>{ const el=$("#iob")&&$("#iob").querySelector(`[data-d="${CSS.escape(x.code)}"] [data-st]`); if(!el) return; const on=isOn(x);
