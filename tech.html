@@ -1433,7 +1433,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261229131059";
+const APP_VERSION = "20261229141530";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -11371,7 +11371,7 @@ async function soLineDecider(o,l,box,mode){
     catch(e){ m.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; btn.disabled=false; } };
 }
 /* ===== ✍️ مستني قراري (قسم الملاك): كل اللي مستني قرار الملاك في مكان واحد ===== */
-const OD_K={rate:["💲","زيادة سعر تشغيل خارجي"],pay:["💰","طلب دفع"],po:["📄","أمر شراء"],agr:["🤝","اتفاق توريد"],imp:["🌍","ملف استيراد"],rfq:["⚖️","مقارنة عروض"],so:["🧾","اعتماد طلبية"]};
+const OD_K={rate:["💲","زيادة سعر تشغيل خارجي"],pay:["💰","طلب دفع"],po:["📄","أمر شراء"],agr:["🤝","اتفاق توريد"],imp:["🌍","ملف استيراد"],implate:["➕","مصروف بعد القفل المالي"],rfq:["⚖️","مقارنة عروض"],so:["🧾","اعتماد طلبية"]};
 async function viewOwnDesk(){ navRecord(); const v=$("#view"); const F=S.odF||(S.odF={k:null,t:"all"});
   v.innerHTML=header("✍️ مستني قراري",refreshBtn())+`<div class="sub">كل اللي مستني قرارك أنت والأستاذ عمرو من كل الأقسام: الدفعات، والشراء، والاستيراد، ومقارنات العروض، واعتماد الطلبيات. قرار واحد منكم يكفي.</div><div id="od_k"></div><div id="od_t" class="od-ch"></div><div id="od_b"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); $("#rf").onclick=()=>viewOwnDesk();
@@ -11403,12 +11403,13 @@ async function viewOwnDesk(){ navRecord(); const v=$("#view"); const F=S.odF||(S
   v.onclick=async e=>{ const t=e.target;
     const k=t.closest("[data-odk]"); if(k){ F.k=F.k===k.dataset.odk?null:k.dataset.odk; return draw(); }
     const tt=t.closest("[data-odt]"); if(tt){ F.t=tt.dataset.odt; return draw(); }
-    const ok=t.closest("[data-odok]"); if(ok){ const [kk,id]=ok.dataset.odok.split(":"); busyBtn(ok,true); try{ if(kk==="rate") await rpc("fx_rate_act",{p_data:{id:+id,act:"own_ok"}}); else await rpc("fx_yb_quick",{p_kind:kk,p_id:+id,p_ok:true,p_note:null}); after(kk,id,"اتوافق ✅"); }catch(x){ busyBtn(ok,false); toast(errText(x),true); } return; }
-    const no=t.closest("[data-odno]"); if(no){ const [kk,id]=no.dataset.odno.split(":"); const n=(v.querySelector(`[data-odn="${kk}:${id}"]`)||{}).value||""; if(!n.trim()) return toast("اكتب سبب الرفض",true); busyBtn(no,true); try{ if(kk==="rate") await rpc("fx_rate_act",{p_data:{id:+id,act:"own_no",note:n}}); else await rpc("fx_yb_quick",{p_kind:kk,p_id:+id,p_ok:false,p_note:n}); after(kk,id,"اترفض"); }catch(x){ busyBtn(no,false); toast(errText(x),true); } return; }
+    const ok=t.closest("[data-odok]"); if(ok){ const [kk,id]=ok.dataset.odok.split(":"); busyBtn(ok,true); try{ if(kk==="rate") await rpc("fx_rate_act",{p_data:{id:+id,act:"own_ok"}}); else if(kk==="implate") await rpc("fx_impg_late_act",{p_data:{id:+id,act:"ok"}}); else await rpc("fx_yb_quick",{p_kind:kk,p_id:+id,p_ok:true,p_note:null}); after(kk,id,"اتوافق ✅"); }catch(x){ busyBtn(ok,false); toast(errText(x),true); } return; }
+    const no=t.closest("[data-odno]"); if(no){ const [kk,id]=no.dataset.odno.split(":"); const n=(v.querySelector(`[data-odn="${kk}:${id}"]`)||{}).value||""; if(!n.trim()) return toast("اكتب سبب الرفض",true); busyBtn(no,true); try{ if(kk==="rate") await rpc("fx_rate_act",{p_data:{id:+id,act:"own_no",note:n}}); else if(kk==="implate") await rpc("fx_impg_late_act",{p_data:{id:+id,act:"no",note:n}}); else await rpc("fx_yb_quick",{p_kind:kk,p_id:+id,p_ok:false,p_note:n}); after(kk,id,"اترفض"); }catch(x){ busyBtn(no,false); toast(errText(x),true); } return; }
     const op=t.closest("[data-odopen]"); if(op){ const [kk,id]=op.dataset.odopen.split(":"); const x=I.find(y=>y.k===kk&&String(y.id)===id)||{};
       if(kk==="rfq") return rfqSheet(+id);
       if(kk==="rate"){ S.rateFocus=id; return goTab("extrates"); }
       if(kk==="imp") return impgSheet(+id);
+      if(kk==="implate"){ try{ const oid=await rpc("fx_impg_late_oid",{p_id:+id}); return impgSheet(+oid); }catch(e){ return toast(errText(e),true); } }
       if(kk==="so"){ S.planMode=""; S.planTab="so"; S.soId=+id; return goTab("plan"); }
       if(kk==="pay"){ try{ const L=await rpc("fx_pay_reqs",{p_route:x.rt||"yarn"}); const r=(L||[]).find(y=>y.id==id); if(!r) return toast("الطلب مش لاقيه",true); supPayDecide(r,()=>after("pay",id,"اتحفظ القرار")); }catch(er){ toast(errText(er),true); } return; }
       S.ybK="appr"; S.secOf="ypur"; return goTab("ybcase"); } };
@@ -12573,7 +12574,7 @@ async function impgSheet(id,selShip){
       :`<div class="sub">⏳ البروفورما مستنية موافقة الملاك.</div>${D.own?`<button class="btn primary" data-isave="pf_ok">✅ موافقة الملاك على البروفورما</button>`:""}`; }
   else if(st===3) cur_html=`<div class="ex-frm">${fld("رقم ACID","v",g.acid_no)}${fld("التاريخ","date",g.acid_date||impgToday(),"date")}</div><div class="sub">المورد بيطلبه علشان يشحن. من غيره ما ينفعش تسجّلي شحنات.</div><button class="btn primary" data-isave="acid">احفظ رقم ACID ›</button>`;
   else if(st===10){ const fr=c.fin_rows||[]; cur_html=`<div class="impg-chk">${[[Math.abs(+c.sup_bal)<=1,`رصيد المورد صفر (${fmt2(c.sup_bal)} ${esc(cur)})`],[!(D.pays||[]).some(p=>["draft","pending","postponed","approved","partial"].includes(p.status)),"مفيش طلبات دفع مفتوحة"],[fr.every(r=>r.repaid),"التسهيل اتسدد بفوايده"]].map(([ok,t])=>`<div>${ok?"✅":"⬜"} ${esc(t)}</div>`).join("")}</div><button class="btn primary" data-isave="close">🔒 اقفلي الملف ماليًا</button>`; }
-  else if(st>=11) cur_html=`<div class="ok-bar">✅ الملف اتقفل تشغيليًا وماليًا</div>`;
+  else if(st>=11) cur_html=`<div class="ok-bar">✅ الملف اتقفل تشغيليًا وماليًا</div><div id="impg_late"></div>`;
   /* الشحنات */
   let shipH="";
   if(st>=4){ const open=SH.find(s=>s.step<10), pick=selShip==="new"?null:(SH.find(s=>s.id==selShip)||open||(st===4&&!SH.length?null:SH[SH.length-1]));
@@ -12603,7 +12604,7 @@ async function impgSheet(id,selShip){
     shipH=`<h3 class="ex-sec">🚢 الشحنات</h3>${tabs}${body}`; }
   const fr=c.fin_rows||[];
   const finH=fr.length?`<div class="ex-tb"><table><tr><th>السحب</th><th>التسهيل</th><th>المبلغ ج</th><th>الفايدة</th><th>الأيام</th><th>ميعاد السداد</th><th>الفايدة ج</th><th></th></tr>${fr.map(r=>`<tr><td>${r.which==="adv"?"المقدمة":"شحنة "+r.seq} · ${impgD(r.d)}</td><td>${esc(r.fac||"")}</td><td class="num">${fmt(r.egp)}</td><td class="num">${fmt2(r.rate*100)}%</td><td class="num">${r.days}</td><td>${impgD(r.due)}</td><td class="num">${fmt(r.int)}${r.repaid?"":" <small>(متوقعة)</small>"}</td><td>${r.repaid?`✅ ${impgD(r.repaid)}`:`<button class="btn sm" data-irep="${r.which}" ${r.which==="fin"?`data-ship="${(SH.find(s=>s.seq===r.seq)||{}).id||""}"`:""}>سجّلي السداد</button>`}</td></tr>`).join("")}</table></div><div class="sub">الفايدة على 360 يوم من أول يوم سحب. لما تسجّلي السداد، الفايدة الفعلية بتتسجل حركة على التسهيل والبنك.</div>`:`<div class="sub">مفيش سحب على تسهيل لسه.</div>`;
-  const costH=`<div class="ex-tb"><table>${[["قيمة البضاعة (بأسعار الدفع الفعلية)",c.goods_egp],["مصاريف البنك",c.fees_egp],["الشحن والتأمين والتخليص والعتالة والنقل",c.costs_egp],["تكلفة التمويل",c.fin_egp],[`تخزين وأرضيات تقديري (${fmt2(c.store_pct)}%) · مش مدفوع`,c.store_egp]].map(([l,v])=>`<tr><td>${esc(l)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}<tr><th>الإجمالي</th><th class="num">${fmt(c.total_egp)}</th></tr><tr><td>الكمية كجم</td><td class="num">${fmt(c.kg)}</td></tr><tr><th>تكلفة الكيلو الواصل</th><th class="num">${c.kg_egp?fmt2(c.kg_egp)+" ج · "+fmt2(c.kg_fc)+" "+esc(cur):"—"}</th></tr></table></div><div class="sub">التكلفة دي بتتكتب على لوطات الغزل في المخزن، وبتتحدّث مع أي مصروف جديد.</div>`;
+  const costH=`<div class="ex-tb"><table>${[["قيمة البضاعة (بأسعار الدفع الفعلية)",c.goods_egp],["مصاريف البنك",c.fees_egp],["الشحن والتأمين والتخليص والعتالة والنقل",c.costs_egp],["تكلفة التمويل",c.fin_egp]].map(([l,v])=>`<tr><td>${esc(l)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}<tr><th>الإجمالي</th><th class="num">${fmt(c.total_egp)}</th></tr><tr><td>الكمية كجم</td><td class="num">${fmt(c.kg)}</td></tr><tr><th>تكلفة الكيلو الواصل</th><th class="num">${c.kg_egp?fmt2(c.kg_egp)+" ج · "+fmt2(c.kg_fc)+" "+esc(cur):"—"}</th></tr></table></div><div class="sub">التكلفة دي بتتكتب على لوطات الغزل في المخزن، وبتتحدّث مع أي مصروف جديد.</div>`;
   const P=D.payments||[], FI=(D.fac_int||[]);
   const fxH=`<div class="ex-tb"><table><tr><th>اللحظة</th><th>سعر الصرف</th></tr><tr><td>البروفورما</td><td class="num">${g.pf_fx?fmt2(g.pf_fx):"—"}</td></tr>${P.map(p=>`<tr><td>دفع ${impgD(p.d)} · ${fmt2(p.amount)} ${esc(p.cur)}</td><td class="num">${fmt2(p.fx)}</td></tr>`).join("")}<tr><td>النهارده</td><td class="num">${tfx?fmt2(tfx):"—"}</td></tr></table></div>
     <div class="ybc-ks">${ybK(c.pf_egp?fmt(c.pf_egp):"—","بسعر البروفورما ج")}${ybK(fmt(c.book_egp),"الدفترية (اللي اندفع) ج")}${ybK(fmt(c.market_egp),"السوقية بسعر النهارده ج")}${ybK(fmt((+c.market_egp||0)-(+c.book_egp||0)),"فرق العملة ج",(+c.market_egp||0)<(+c.book_egp||0))}</div>`;
@@ -12658,6 +12659,7 @@ async function impgSheet(id,selShip){
   sh.querySelectorAll("[data-ieta]").forEach(b=>b.onclick=()=>{ const s=SH.find(x=>x.id==b.dataset.ieta); const inp=document.createElement("input"); inp.type="date"; inp.value=(s&&s.eta)||""; const ok=document.createElement("button"); ok.className="btn sm primary"; ok.textContent="حفظ وبلّغ التخطيط"; b.replaceWith(inp); inp.after(ok);
     ok.onclick=()=>run(ok,()=>rpc("fx_impg_save",{p_id:id,p_gate:"eta",p_data:{ship:s.id,date:inp.value}}),"الميعاد اتغير والتخطيط اتبلّغ",()=>again(s.id)); });
   sh.querySelectorAll("[data-clr]").forEach(el=>{ const s=SH.find(x=>String(x.id)===el.dataset.clr); if(s) impgClr(el,{id,no:o.no},s,()=>again(s.id)); });
+  { const le=sh.querySelector("#impg_late"); if(le) impgLate(le,{id,no:o.no},()=>impgSheet(id)); }
   sh.querySelectorAll("[data-icost]").forEach(b=>b.onclick=async()=>{ const sid=b.dataset.ship?+b.dataset.ship:null; const cc={t:"imp",id,no:o.no,origin:"import",raw:{},ref_t:sid?"ship":"",ref_id:sid||""}; let K; try{ K=await rpc("fx_yb_costs",{p_t:"imp",p_id:id}); }catch(e){ return toast(errText(e),true); } ybCostForm(cc,b.dataset.icost,K,()=>again(sid||selShip)); });
   if($("#impg_nb")) $("#impg_nb").onclick=e=>{ const t=$("#impg_nt").value.trim(); if(!t) return toast("اكتبي الملاحظة",true); run(e.target,async()=>{ await rpc("fx_impg_save",{p_id:id,p_gate:"pf",p_data:val()}); return rpc("fx_impg_save",{p_id:id,p_gate:"note",p_data:{v:t}}); },"اتضافت للسجل"); };
   if($("#impg_cxb")) $("#impg_cxb").onclick=e=>{ const t=$("#impg_cx").value.trim(); if(!t) return toast("اكتبي سبب الإلغاء",true); if(!e.target.dataset.ok){ e.target.dataset.ok=1; e.target.textContent="متأكدة؟ دوسي تاني"; return; }
@@ -12769,6 +12771,38 @@ async function impgClr(el,cc,s,after){ piCss(); el.innerHTML=`<div class="sub">�
   el.querySelectorAll("[data-cl]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.cl; if(k==="misc_done"){ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent="متأكدة؟ دوسي تاني"; return; } busyBtn(b,true); try{ await rpc("fx_yb_cost_add",{p_data:{case_t:"imp",case_id:cc.id,kind:"other",payer:"bank",part:"misc_done",ship_id:s.id}}); toast("اتقفلت المصاريف المتنوعة"); after(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } return; }
     clrForm(cc,s,k,null,K,after); });
   el.querySelectorAll("[data-clm]").forEach(b=>b.onclick=()=>clrForm(cc,s,"misc",b.dataset.clm,K,after)); }
+const fmtDT=d=>{ try{ return d?new Date(d).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):""; }catch(e){ return ""; } };
+const LATE_K=[["fin","💰","مصروف مالي"],["facility","🏦","تسهيلات وفوايد"],["review","🔍","ملاحظة مراجعة"],["late","⏰","مصروف جه بعد القفل"]];
+async function impgLate(el,cc,after){ piCss(); let L,K; try{ [L,K]=await Promise.all([rpc("fx_impg_late_list",{p_order:cc.id}),rpc("fx_yb_costs",{p_t:"imp",p_id:cc.id}).catch(()=>({}))]); }catch(e){ el.innerHTML=""; return; }
+  L=L||[]; const own=ownerX(), stc={owners:["⏳ مستني الملاك","#854F0B","#FAEEDA"],approved:["✅ اتوافق واتضاف","#0F6E56","#E1F5EE"],rejected:["⛔ اترفض","#A32D2D","#FCEBEB"]};
+  el.innerHTML=`<div class="impg-cur" style="margin-top:10px"><div class="impg-ch">➕ مصاريف بعد القفل المالي</div>
+   <div class="sub">أي مصروف جه بعد القفل أو اتكشف في المراجعة بيتسجل هنا، ومايتضافش على تكلفة الكيلو غير بموافقة الملاك.</div>
+   ${L.map(x=>{ const S=stc[x.st]||stc.owners; return `<div class="pi-hero" style="background-color:${S[2]};background-image:none;color:${S[1]};margin-top:8px;border:2px solid ${S[1]}">
+     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:1.15rem">${esc(x.kname)}</b><span class="chip" style="background-color:#fff;color:${S[1]};font-weight:800">${S[0]}</span></div>
+     <div class="pi-g" style="margin-top:6px">${piT("💵 المبلغ",`<span class="num">${fmt2(x.egp)}</span> ج${x.cur!=="EGP"?` <small>(${fmt2(x.amount)} ${esc(x.cur)} × ${fmt2(x.fx)})</small>`:""}`,"#185FA5","#E6F1FB")}${piT("🏦 اتدفع من",esc(x.acc||({custody:"العهدة",provider:"على المستخلص",supplier:"على المورد"})[x.payer]||"—"),"#534AB7","#EEEDFE")}${x.st==="approved"?piT("⚖️ تكلفة الكيلو",`<span class="num">${fmt2(x.kg_before)}</span> ← <span class="num">${fmt2(x.kg_after)}</span> ج`,"#0F6E56","#E1F5EE"):""}${x.st==="approved"&&+x.issued>0?piT("📤 فرق تكلفة على اللي اتصرف",`<span class="num">${fmt2(x.issued_egp)}</span> ج · ${fmt(x.issued)} كجم`,"#854F0B","#FAEEDA"):""}</div>
+     <div style="margin-top:6px;font-size:1rem"><b>السبب:</b> ${esc(x.reason)}${x.doc_ref?` · مستند <span class="num" dir="ltr">${esc(x.doc_ref)}</span>`:""}</div>
+     <div class="sub" style="color:${S[1]}">طلبه ${esc(x.req_by||"")} · ${fmtDT(x.req_at)}${x.dec_by?` · القرار: ${esc(x.dec_by)} ${fmtDT(x.dec_at)}`:""}${x.dec_note?` · ${esc(x.dec_note)}`:""}</div>
+     ${own&&x.st==="owners"?`<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn primary" data-lok="${x.id}">✅ موافقة وإضافة على التكلفة</button><input data-lnn="${x.id}" placeholder="سبب الرفض" style="flex:1;min-width:140px"><button class="btn danger" data-lno="${x.id}">⛔ رفض</button></div>`:""}</div>`; }).join("")}
+   <div class="row" style="margin-top:10px"><button class="btn primary" id="il_new">➕ طلب إضافة مصروف بعد القفل</button></div></div>`;
+  el.querySelectorAll("[data-lok]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ const r=await rpc("fx_impg_late_act",{p_data:{id:+b.dataset.lok,act:"ok"}}); toast(`اتضاف · تكلفة الكيلو بقت ${fmt2(r.kg_after)} ج`); after(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } });
+  el.querySelectorAll("[data-lno]").forEach(b=>b.onclick=async()=>{ const n=(el.querySelector(`[data-lnn="${b.dataset.lno}"]`)||{}).value||""; if(!n.trim()) return toast("اكتب سبب الرفض",true); busyBtn(b,true); try{ await rpc("fx_impg_late_act",{p_data:{id:+b.dataset.lno,act:"no",note:n}}); toast("اترفض"); after(); }catch(x){ busyBtn(b,false); toast(errText(x),true); } });
+  el.querySelector("#il_new").onclick=()=>impgLateForm(cc,K||{},after); }
+function impgLateForm(cc,K,after){ piCss(); const LK=K.pay_acc&&K.pay_acc.id?K.pay_acc:null; let kind="late";
+  const provSel=`<label style="grid-column:1/-1">المستخلص<select id="il_p"><option value="">اختار</option>${(K.providers||[]).map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join("")}</select></label>`;
+  sheet(`<h2 style="margin:0 0 6px">➕ مصروف بعد القفل المالي · ${esc(cc.no)}</h2>
+   <div class="msg warn">المصروف ده مش هيتضاف على تكلفة الكيلو غير لما واحد من الملاك يوافق.</div>
+   <div class="pi-src" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${LATE_K.map(([k,i,t])=>`<button type="button" class="btn ${k===kind?"primary":""}" data-ilk="${k}" style="font-size:1.05rem;padding:14px 8px;font-weight:800">${i} ${t}</button>`).join("")}</div>
+   <div class="ex-frm"><label style="grid-column:1/-1">اتدفع منين<select id="il_w"><option value="bank">${LK?"🏦 بنك المستند · "+esc(LK.name)+" 🔒":"حساب بنك"}</option><option value="custody">العهدة</option><option value="provider">على المستخلص</option><option value="supplier">على المورد</option></select></label>
+    <label>المبلغ <span id="il_cur">${LK&&LK.cur!=="EGP"?esc(LK.cur):"ج"}</span><input id="il_a" type="number" step="0.01"></label>
+    <span id="il_xw" style="display:contents">${LK&&LK.cur!=="EGP"?`<label>سعر الصرف<input id="il_x" type="number" step="0.0001" value="${esc(LK.fx||"")}"></label>`:""}</span>
+    <label>رقم المستند (لو فيه)<input id="il_d" dir="ltr"></label>
+    <span id="il_pw" style="display:none">${provSel}</span>
+    <label style="grid-column:1/-1">السبب (إجباري)<input id="il_r" placeholder="مثلاً: فوايد تسهيل اتخصمت بعد القفل · ملاحظة المراجعة رقم …"></label></div>
+   <div class="row" style="margin-top:8px"><button class="btn primary" id="il_go">📨 ابعت للملاك</button></div>`);
+  document.querySelectorAll("[data-ilk]").forEach(b=>b.onclick=()=>{ kind=b.dataset.ilk; document.querySelectorAll("[data-ilk]").forEach(x=>x.classList.toggle("primary",x===b)); });
+  const w=$("#il_w"), sy=()=>{ const bank=w.value==="bank"&&LK&&LK.cur!=="EGP"; $("#il_cur").textContent=bank?LK.cur:"ج"; $("#il_xw").style.display=bank?"contents":"none"; $("#il_pw").style.display=w.value==="provider"?"contents":"none"; }; w.onchange=sy; sy();
+  $("#il_go").onclick=async e=>{ const v=id=>($(id)||{}).value||""; busyBtn(e.target,true);
+    try{ await rpc("fx_impg_late_new",{p_data:{order_id:cc.id,kind,payer:w.value,amount:v("#il_a"),fx:w.value==="bank"?v("#il_x"):"",doc_ref:v("#il_d"),party:v("#il_p"),reason:v("#il_r")}}); toast("اتبعت للملاك ✍️"); closeSheet(); after(); }catch(x){ busyBtn(e.target,false); toast(errText(x),true); } }; }
 function clrForm(cc,s,part,sub,K,after){ piCss(); const B=(K.banks||[]).filter(b=>b.cur==="EGP"), SB=CLR_SUB.find(x=>x[0]===sub)||[], LK=part==="misc"&&sub==="bank"&&K.pay_acc&&K.pay_acc.id?K.pay_acc:null;
   const ttl=part==="nafeza"?"💻 مدفوعة نافذة":part==="agent"?"🧾 المصاريف الأخرى للمستخلص":`${SB[1]} ${SB[2]}`;
   const bankSel=`<label style="grid-column:1/-1">اتدفعت من حساب<select id="cf_b"><option value="">اختار البنك والحساب</option>${B.slice().sort((a,b)=>(+b.bal||0)-(+a.bal||0)).map(b=>`<option value="${b.id}">${esc(b.name)} · رصيد ${fmt(b.bal)} ج</option>`).join("")}</select></label>`;
