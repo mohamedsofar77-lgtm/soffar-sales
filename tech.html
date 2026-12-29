@@ -1432,7 +1432,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261229120634";
+const APP_VERSION = "20261229125405";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -1539,7 +1539,7 @@ async function rpc(name, args){
       await new Promise(r=>setTimeout(r,i?3000:1000)); } } }
 async function rpc1(name, args){
   permCheck(name); const XD=permDept();
-  if (SIM && /^fx_/.test(name) && !["fx_train_as","fx_train_emps"].includes(name)) name="fxs_"+name.slice(3);
+  if (SIM && /^fx_/.test(name) && !["fx_train_as","fx_train_emps","fx_train_prep"].includes(name)) name="fxs_"+name.slice(3);
   if (MCP){
     if (!/^(fxs?|simx)_[a-z_]+$/.test(name)) throw new Error("bad_call");
     const a = Object.entries(args||{}).map(([k,v])=>{ if(!/^p_[a-z_]+$/.test(k)) throw new Error("bad_call"); return `${k} => ${PG_ARR.has(name.replace(/^fxs_/,"fx_")+"."+k)?pgArr(v):sqlLit(v)}`; }).join(", ");
@@ -7133,7 +7133,8 @@ async function viewTrainAs(){ navRecord(); piCss(); const v=$("#view");
   bindHeader(); $("#rf").onclick=viewTrainAs;
   let L; try{ L=await rpc("fx_train_emps"); }catch(e){ $("#tn_l").innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; return; }
   const draw=()=>{ const q=norm($("#tn_q").value||""), F=L.filter(x=>!q||norm(`${x.name} ${x.dname||""} ${x.code}`).includes(q)).slice(0,60);
-    $("#tn_l").innerHTML=`<div class="pi-g">${F.map(x=>`<div class="pi-t" style="--c:#534AB7;--b:#EEEDFE"><small>${esc(x.dname||x.dept||"")} · ${x.np} صلاحية</small><b>${esc(x.name)}</b><button class="btn sm primary" style="margin-top:8px" data-tn="${esc(x.code)}">🎓 ادخل كـ ${esc(String(x.name).split(" ")[0])}</button></div>`).join("")||`<div class="sub">مفيش موظف بالاسم ده</div>`}</div>`;
+    $("#tn_l").innerHTML=`<div class="pi-g">${F.map(x=>`<div class="pi-t" style="--c:#534AB7;--b:#EEEDFE"><small>${esc(x.dname||x.dept||"")} · ${x.np} صلاحية</small><b>${esc(x.name)}</b><div class="row wrapbtns" style="gap:6px;margin-top:8px"><button class="btn sm primary" data-tn="${esc(x.code)}">🎓 ادخل كـ ${esc(String(x.name).split(" ")[0])}</button><button class="btn sm" data-tp="${esc(x.code)}">📲 جهّز نسخة تدريب باسمه</button></div></div>`).join("")||`<div class="sub">مفيش موظف بالاسم ده</div>`}</div>`;
+    $("#tn_l").querySelectorAll("[data-tp]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true); try{ const r=await rpc("fx_train_prep",{p_emp:b.dataset.tp}); busyBtn(b,false); b.textContent="✅ اتجهّزت ووصله تنبيه"; toast(`نسخة التدريب جاهزة باسم ${r.name}: يدخل «نسخة المحاكاة» بكوده وكلمة السر بتاعته`); }catch(x){ busyBtn(b,false); toast(errText(x),true); } });
     $("#tn_l").querySelectorAll("[data-tn]").forEach(b=>b.onclick=async()=>{ busyBtn(b,true);
       try{ const r=await rpc("fx_train_as",{p_emp:b.dataset.tn}); let prev="0"; try{ prev=localStorage.getItem("soffar_sim")||"0"; localStorage.setItem("soffar_train",JSON.stringify({code:b.dataset.tn,name:r.name,prevSim:prev})); localStorage.setItem("soffar_sess_sim",r.token); localStorage.removeItem("soffar_as_sim"); localStorage.setItem("soffar_sim","1"); }catch(e){}
         toast(`داخل كـ ${r.name} في المحاكاة…`); setTimeout(()=>location.reload(),400); }catch(x){ busyBtn(b,false); toast(errText(x),true); } }); };
