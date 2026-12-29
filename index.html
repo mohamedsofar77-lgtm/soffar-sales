@@ -482,11 +482,12 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 .fgrp{margin-top:-4px}
 .bsubs button[aria-pressed="true"]{background:var(--indigo);color:#fff}
 .shnav{position:sticky;top:-18px;z-index:3;margin:-18px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:10px max(12px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px;background:var(--surface);border-bottom:1px solid var(--line);border-radius:18px 18px 0 0}
-.shnav .shb{display:inline-flex;align-items:center;gap:4px;min-height:36px;max-width:42%;border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 10px;background:transparent;color:inherit;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
-.shnav .shb svg{width:16px;height:16px;flex:none}
+.shnav .shb{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:44%;border:2px solid var(--line);border-radius:99px;padding:6px 16px 6px 12px;background:transparent;color:inherit;font:inherit;font-size:.98rem;font-weight:800;cursor:pointer}
+.shnav .shb svg{width:20px;height:20px;flex:none}
 .shnav .shb .shl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .shnav .shb:disabled{opacity:.35;cursor:default}
-.shnav .shb:not(:disabled){border-color:var(--indigo);color:var(--indigo);background:var(--indigo-soft)}
+.shnav .shb:not(:disabled){border-color:var(--indigo);color:#fff;background:var(--indigo);box-shadow:0 3px 10px rgba(83,74,183,.3)}
+.shnav .shb.home:not(:disabled){background:#0F6E56;border-color:#0F6E56;box-shadow:0 3px 10px rgba(15,110,86,.3)}
 .shnav .shstep{flex:1;text-align:center;font-size:.75rem;color:var(--muted)}
 .shnav .shx{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--indigo-soft);color:var(--ink);font-size:1rem;cursor:pointer}
 .ccard .tsw{width:100%;aspect-ratio:4/3;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;color:#fff;font-size:.72rem;text-shadow:0 1px 2px rgba(0,0,0,.55)}
@@ -575,8 +576,8 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);background:var(--s
 .canmake .row-i{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;text-align:right;color:var(--ink)}
 .c-nums .hl{color:var(--indigo);font-weight:600}
 .hnav{display:flex;gap:6px;margin-bottom:8px}
-.hnav button{display:inline-flex;align-items:center;gap:2px;border:0;border-radius:99px;padding:4px 10px 4px 8px;background:var(--hero-glass);color:var(--hero-ink);font-size:.78rem;font-weight:600}
-.hnav button svg{width:15px;height:15px}
+.hnav button{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:99px;padding:8px 16px 8px 12px;background:var(--indigo);color:#fff;font-size:.95rem;font-weight:800;box-shadow:0 3px 10px rgba(83,74,183,.25);cursor:pointer}
+.hnav button svg{width:19px;height:19px}
 .hnav button:disabled{opacity:.35;cursor:default}
 /* plan report */
 .plan-k{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1432,7 +1433,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261229125405";
+const APP_VERSION = "20261229130101";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -6266,10 +6267,13 @@ const NAV={stack:[],i:-1,restoring:false};
 function navSnap(){ const f=S.f||{}; return {tab:S.tab, pc:S.tab==="plan"?(S.planCard||""):"", so:S.tab==="plan"?(S.soId||""):"", ac:S.tab==="ar"?(S.arCust||""):"", fam:f.fam||"", mat:f.mat||"", spec:f.spec||"", bTab:S.tab==="basics"?(S.bTab||""):"", whTab:S.tab==="warehouse"?(S.whTab||""):"", yt:S.tab==="yarn"?(S.yTab||""):"", dt:S.tab==="dye"?(S.dTab||""):""}; }
 function navRecord(){ if(NAV.restoring) return; const s=navSnap(), k=JSON.stringify(s), cur=NAV.stack[NAV.i];
   if(cur&&JSON.stringify(cur)===k) return;
+  if(typeof SH!=="undefined") SH.reopen=null;
   NAV.stack=NAV.stack.slice(0,NAV.i+1); NAV.stack.push(s); if(NAV.stack.length>80) NAV.stack.shift(); NAV.i=NAV.stack.length-1;
   try{ if(!IN_CLAUDE()&&NAV.stack.length>1) history.pushState({soffarNav:NAV.i},""); }catch(e){} updNav(); }
-function updNav(){ const b=$("#navb"), f=$("#navf"); if(b) b.disabled=NAV.i<=0; if(f) f.disabled=NAV.i>=NAV.stack.length-1; }
-function navGo(d){ const j=NAV.i+d; if(j<0||j>=NAV.stack.length) return; NAV.i=j; const s=NAV.stack[j];
+function updNav(){ const b=$("#navb"), f=$("#navf"); if(b) b.disabled=NAV.i<=0; if(f){ const ro=!!(SH&&SH.reopen); f.disabled=NAV.i>=NAV.stack.length-1&&!ro; if(ro&&NAV.i>=NAV.stack.length-1){ const t=shTitle(SH.reopen); f.title=t?"قدّام لـ: "+t:"قدّام"; } } }
+function navGo(d){ const j=NAV.i+d;
+  if(d>0&&j>=NAV.stack.length&&SH&&SH.reopen){ const host=$("#sheet"), n=SH.reopen; SH.reopen=null; SH.fwd=SH.reFwd||[]; SH.reFwd=null; if(host){ host.innerHTML=""; host.appendChild(n); shBar(); } updNav(); return; }
+  if(j<0||j>=NAV.stack.length) return; NAV.i=j; const s=NAV.stack[j];
   NAV.restoring=true;
   try{ S.f.fam=s.fam; S.f.mat=s.mat; S.f.spec=s.spec; if(s.bTab) S.bTab=s.bTab; if(s.whTab) S.whTab=s.whTab; if(s.yt) S.yTab=s.yt; if(s.dt) S.dTab=s.dt; S.f.limit=40; if(s.tab==="plan"){ S.planCard=s.pc||""; S.soId=s.so||null; } if(s.tab==="ar") S.arCust=s.ac||null; closeAllSheets(); goTab(s.tab,true); }
   finally{ NAV.restoring=false; } updNav(); }
@@ -11745,23 +11749,24 @@ function picker(container, items, label, placeholder, onPick, recent, initial){
   draw();
 }
 /* sheet history: back / forward between side pages (DOM nodes kept with their handlers) */
-const SH={back:[],fwd:[],pend:null};
+var SH={back:[],fwd:[],pend:null,reopen:null};
 const shTitle=n=>{ if(!n) return ""; const h=n.querySelector(".sheet-h h3")||n.querySelector(".dhead h2")||n.querySelector(".sheet h2, .sheet h3"); return h?h.textContent.replace(/\s+/g," ").trim():""; };
 const shLoading=n=>{ const st=n&&n.querySelector(".sheet > .state"); return !!(st&&/^بيحمّل/.test(st.textContent.trim())); };
 function shBar(){ const host=$("#sheet"); if(!host) return; const bar=host.querySelector(".shnav"); if(!bar) return;
   const b=bar.querySelector("[data-shnav=b]"), f=bar.querySelector("[data-shnav=f]");
   const pt=SH.back.length?shTitle(SH.back[SH.back.length-1]):"", nt=SH.fwd.length?shTitle(SH.fwd[SH.fwd.length-1]):"";
-  b.disabled=!SH.back.length; f.disabled=!SH.fwd.length;
-  b.title=pt?"رجوع لـ: "+pt:"مفيش صفحة قبلها"; f.title=nt?"قدّام لـ: "+nt:"مفيش صفحة بعدها";
-  b.querySelector(".shl").textContent=pt||"رجوع"; f.querySelector(".shl").textContent=nt||"قدّام";
+  b.disabled=false; f.disabled=!SH.fwd.length; b.classList.toggle("home",!SH.back.length);
+  b.title=pt?"رجوع لـ: "+pt:"رجوع للصفحة الأساسية"; f.title=nt?"قدّام لـ: "+nt:"مفيش صفحة بعدها";
+  b.querySelector(".shl").textContent=pt||"الصفحة الأساسية"; f.querySelector(".shl").textContent=nt||"قدّام";
   const st=bar.querySelector(".shstep"); const tot=SH.back.length+1+SH.fwd.length; st.textContent=tot>1?`${SH.back.length+1} / ${tot}`:""; }
 function shSwap(from,to){ const host=$("#sheet"), cur=host&&host.querySelector(".sheet-bg"); if(!cur||!from.length) return;
   cur.remove(); to.push(cur); host.appendChild(from.pop()); shBar(); const sh=host.querySelector(".sheet"); if(sh) sh.scrollTop=0; }
 const shBack=()=>shSwap(SH.back,SH.fwd), shFwd=()=>shSwap(SH.fwd,SH.back);
 function shReset(){ if(SH.pend){ clearTimeout(SH.pend.t); SH.pend=null; } SH.back=[]; SH.fwd=[]; }
 function closeAllSheets(){ shReset(); const h=$("#sheet"); if(h) h.innerHTML=""; }
-function sheet(html){ const host=$("#sheet"), cur=host.querySelector(".sheet-bg");
-  if(cur){ cur.remove(); if(!shLoading(cur)) SH.back.push(cur); }
+function sheet(html){ const host=$("#sheet"), cur=host.querySelector(".sheet-bg"); SH.reopen=null;
+  let same=false; if(cur){ try{ const tmp=document.createElement("div"); tmp.innerHTML=`<div class="sheet">${html}</div>`; const a=shTitle(cur), b=shTitle(tmp); same=!!a&&a===b; }catch(e){} }
+  if(cur){ cur.remove(); if(!shLoading(cur)&&!same) SH.back.push(cur); }
   else if(SH.pend){ clearTimeout(SH.pend.t); SH.back.push(SH.pend.node); }
   SH.pend=null; SH.fwd=[]; if(SH.back.length>30) SH.back.shift();
   host.innerHTML=`<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true"><div class="shnav">
@@ -11789,7 +11794,8 @@ function shGuard(go){ const g=SH.guard, sh=$("#sheet .sheet");
     const b=e.target.closest("[data-gs]"); if(!b) return; b.disabled=true;
     try{ await g.save(); SH.guard=null; go(); }catch(er){ b.disabled=false; bar.querySelector("span").textContent="الحفظ ماتمش: "+errText(er); } }; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-shnav]"); if(!b||!b.closest("#sheet")) return;
-  e.preventDefault(); const k=b.dataset.shnav; if(k==="b") shGuard(shBack); else if(k==="f") shGuard(shFwd); else shGuard(closeAllSheets); });
+  e.preventDefault(); const k=b.dataset.shnav; const toHome=()=>{ const cur=$("#sheet .sheet-bg"), fw=SH.fwd.slice(); closeAllSheets(); if(cur){ SH.reopen=cur; SH.reFwd=fw; updNav(); } };
+  if(k==="b") shGuard(SH.back.length?shBack:toHome); else if(k==="f") shGuard(shFwd); else shGuard(toHome); });
 document.addEventListener("keydown",e=>{ const h=$("#sheet"); if(!h||!h.querySelector(".sheet-bg")||document.querySelector(".lightbox")) return;
   if(e.key==="Escape"){ shGuard(closeAllSheets); return; }
   if(e.altKey&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){ e.preventDefault(); (e.key==="ArrowRight")?shBack():shFwd(); } });
