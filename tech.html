@@ -1433,7 +1433,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261229154003";
+const APP_VERSION = "20261230115644";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -9554,22 +9554,22 @@ async function purPoNewYb(st){
     <h3 class="ex-sec">البنود <small style="font-weight:400">· الصنف من ${st.ptype==="yarn"?"دليل أكواد الغزل":"دليل أكواد القماش"}</small></h3>
     <datalist id="yp_dir">${D.map(x=>`<option value="${esc(x.c)}">${esc(x.n)}</option>`).join("")}</datalist>
     ${st.L.map((l,i)=>`<div class="yp-ln"><div class="ex-frm">
-      <label style="grid-column:span 2">الصنف (اكتب الكود أو الاسم)${l.newc?`<input data-yp="code" data-i="${i}" value="" disabled placeholder="صنف جديد · هيتكوّد بعدين">`:`<input data-yp="code" data-i="${i}" list="yp_dir" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:15px;width:100%;box-sizing:border-box" value="${esc(l.code)}" placeholder="${st.ptype==="yarn"?"مثلاً 30/1 قطن":"كود أو اسم القماش"}" autocomplete="off">`}</label>
+      <label style="grid-column:span 2">${l.lk?"الصنف 🔒 من طلب الاحتياج":"الصنف (اكتب الكود أو الاسم)"}${l.lk?`<input data-yp="code" data-i="${i}" value="${esc(l.code)}" readonly style="padding:10px 12px;border-radius:10px;border:1px solid #9FCB86;background:#EEF6E8;font-size:15px;width:100%;box-sizing:border-box;font-weight:700" placeholder="صنف مش متكوّد">`:l.newc?`<input data-yp="code" data-i="${i}" value="" disabled placeholder="صنف جديد · هيتكوّد بعدين">`:`<input data-yp="code" data-i="${i}" list="yp_dir" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:15px;width:100%;box-sizing:border-box" value="${esc(l.code)}" placeholder="${st.ptype==="yarn"?"مثلاً 30/1 قطن":"كود أو اسم القماش"}" autocomplete="off">`}</label>
       ${st.ptype==="fabric"?`<label>الوحدة<select data-yp="unit" data-i="${i}">${["كجم","متر"].map(u=>`<option ${l.unit===u?"selected":""}>${u}</option>`).join("")}</select></label><label>القماش<select data-yp="grade" data-i="${i}"><option value="raw" ${l.grade!=="finished"?"selected":""}>خام</option><option value="finished" ${l.grade==="finished"?"selected":""}>مجهز</option></select></label>`:""}
       <label>الكمية (${st.ptype==="fabric"?esc(l.unit):"كجم"})<input data-yp="qty" data-i="${i}" type="number" value="${esc(l.qty)}"></label>
       <label>السعر (${esc(cu)})<input data-yp="price" data-i="${i}" type="number" step="0.01" value="${esc(l.price)}"></label></div>
-      <div class="yp-sub">${l.newc?`<label class="field" style="flex:1"><span>اسم الصنف الجديد ووصفه</span><input data-yp="nname" data-i="${i}" value="${esc(l.name)}" placeholder="${st.ptype==="yarn"?"مثلاً 40/1 بولي فيسكوز 65/35 أبيض":"مثلاً جيرسيه ليكرا 180 جم"}"></label><button type="button" class="linkbtn" data-ypx="${i}">رجوع للدليل</button>`
+      <div class="yp-sub">${l.lk?`<span class="yp-nm" data-ypnm="${i}" style="color:#3B6D11;font-weight:700">🔒 ${esc(l.code?((D.find(x=>x.c===l.code)||{}).n||l.name):l.name)} · الصنف ثابت زي ما جه في طلب الاحتياج</span>${l.newc?`<input type="hidden" data-yp="nname" data-i="${i}" value="${esc(l.name)}">`:""}`:l.newc?`<label class="field" style="flex:1"><span>اسم الصنف الجديد ووصفه</span><input data-yp="nname" data-i="${i}" value="${esc(l.name)}" placeholder="${st.ptype==="yarn"?"مثلاً 40/1 بولي فيسكوز 65/35 أبيض":"مثلاً جيرسيه ليكرا 180 جم"}"></label><button type="button" class="linkbtn" data-ypx="${i}">رجوع للدليل</button>`
         :`<span class="yp-nm" data-ypnm="${i}">${l.code?(D.find(x=>x.c===l.code)?"✓ "+esc((D.find(x=>x.c===l.code)||{}).n):"⚠️ الكود ده مش في الدليل"):""}</span>
         ${st.ptype==="yarn"?`<button type="button" class="linkbtn" data-ypy="${i}">＋ كوّد صنف غزل جديد</button>`:""}<button type="button" class="linkbtn" data-ypn="${i}">صنف جديد مش متكوّد${st.ptype==="fabric"?" (يتبعت للمكتب الفني يكوّده)":""}</button>`}
-        ${st.L.length>1?`<button type="button" class="linkbtn" style="color:#a32d2d" data-ypd="${i}">شيل البند</button>`:""}</div></div>`).join("")}
+        ${st.L.length>1&&!l.lk?`<button type="button" class="linkbtn" style="color:#a32d2d" data-ypd="${i}">شيل البند</button>`:""}</div></div>`).join("")}
     <button type="button" class="btn sm" id="yp_add">+ بند تاني</button>
     <div class="ex-rec in" id="yp_t"></div>
     <div class="ex-frm"><label style="grid-column:span 3">ملاحظة<input id="yp_n" value="${esc(st.note)}"></label><button class="btn primary" id="yp_sv">${YBX&&imp()?"افتح ملف الاستيراد ›":"اعتمد أمر الشراء"}</button></div>
     <div class="ex-note">أول ما الأمر يتعمل، ${st.ptype==="yarn"?"الغزل اللي فيه بيظهر «في الطريق» للتخطيط والمبيعات بميعاد التوريد":"القماش اللي فيه بيظهر للاستلام بميعاد التوريد"}.${imp()?" الأسعار بالعملة اللي اخترتها، والبرنامج بيحسبها بالجنيه بسعر الصرف.":""}</div>`);
     const tot=()=>{ sync(); const t=total(), fx=+st.fx||0; $("#yp_t").innerHTML=`إجمالي الأمر <b class="num">${fmt2(t)}</b> ${imp()?esc(st.cur)+(st.cur!=="EGP"&&fx?` ≈ <b class="num">${fmt(t*fx)}</b> ج`:""):"ج"}`;
-      st.L.forEach((l,i)=>{ const n=document.querySelector(`[data-ypnm="${i}"]`); if(n) n.textContent=l.code?(l.dname?"✓ "+l.dname:"⚠️ الكود ده مش في الدليل"):""; }); };
+      st.L.forEach((l,i)=>{ const n=document.querySelector(`[data-ypnm="${i}"]`); if(n&&!l.lk) n.textContent=l.code?(l.dname?"✓ "+l.dname:"⚠️ الكود ده مش في الدليل"):""; }); };
     const sh=document.querySelector(".sheet"); sh.addEventListener("input",tot); sh.addEventListener("change",tot); tot();
-    sh.querySelectorAll("[data-ypt]").forEach(b=>b.onclick=()=>{ sync(); if(st.ptype===b.dataset.ypt) return; st.ptype=b.dataset.ypt; st.sup=""; st.L=st.L.map(l=>({...l,code:"",name:"",newc:false,unit:"كجم"})); paint(); });
+    sh.querySelectorAll("[data-ypt]").forEach(b=>b.onclick=()=>{ sync(); if(st.ptype===b.dataset.ypt) return; if(st.L.some(l=>l.lk)) return toast("نوع الأمر ثابت من طلب الاحتياج",true); st.ptype=b.dataset.ypt; st.sup=""; st.L=st.L.map(l=>({...l,code:"",name:"",newc:false,unit:"كجم"})); paint(); });
     sh.querySelectorAll("[data-ypo]").forEach(b=>b.onclick=()=>{ sync(); if(st.origin===b.dataset.ypo) return; st.origin=b.dataset.ypo; st.sup=""; paint(); });
     sh.querySelectorAll("[data-ypn]").forEach(b=>b.onclick=()=>{ sync(); const l=st.L[+b.dataset.ypn]; l.newc=true; l.code=""; paint(); });
     sh.querySelectorAll("[data-ypx]").forEach(b=>b.onclick=()=>{ sync(); st.L[+b.dataset.ypx].newc=false; paint(); });
@@ -12440,7 +12440,7 @@ async function rfqSheet(id){ let R; try{ R=await rpc("fx_rfq_get",{p_id:+id}); }
   sh.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{ const o=O.find(x=>x.id==b.dataset.cv), it=(R.items||[]).find(i=>(i.code||i.name)===keyOf(o))||{}; const imp=o.origin==="import";
     closeAllSheets(); purPoNewYb({ptype:R.ptype||"yarn",origin:imp?"import":"local",cur:imp?o.currency:"USD",fx:imp&&o.rate?String(o.rate):"",sup:o.supplier,due:o.eta||"",note:`من مقارنة ${R.no}${R.req_no?" · طلب "+R.req_no:""}`,
       link:imp&&it.rl?[it.rl]:[],reqNo:R.req_no||"",rfqOffer:o.id,
-      L:[{code:o.item_code||"",name:o.item_name||"",qty:String(o.chosen_qty||o.qty||it.qty||""),unit:"كجم",grade:"raw",price:String(o.price),newc:!o.item_code,rl:it.rl||""}]}); });
+      L:[{code:o.item_code||"",name:o.item_name||"",qty:String(o.chosen_qty||o.qty||it.qty||""),unit:"كجم",grade:"raw",price:String(o.price),newc:!o.item_code,rl:it.rl||"",lk:!!R.req_no}]}); });
 }
 async function rfqOffer(R,o){ o=o||{origin:"local",currency:"EGP"}; const d=S.purD||await rpc("fx_pur_board").catch(()=>({})); S.purD=d; const SP=d.suppliers||[];
   const st={...o}; const its=R.items||[];
@@ -12557,10 +12557,10 @@ const YB_LEGEND=`<div class="yb-leg"><span class="chip r">أحمر = متأخر 
 /* ===== ملف الاستيراد بالبوابات (المحاكاة) ===== */
 const impgToday=()=>{ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
 const IMPG_ST=["البروفورما","المقدمة","رقم ACID","الفاتورة التجارية","البوليصة","السداد النهائي","المستندات الأصلية","الوصول والتخليص","الاستلام والجودة","القفل المالي","مقفول"];
-const IMPG_E={impg_nocode:"الصنف ده لسه ما اتكودش في دليل الغزل. كوّديه الأول علشان اللوط يدخل المخزن",impg_has_pay:"الملف فيه دفعات أو شحنات، ما ينفعش يتلغى",impg_gate:"لازم تكمّلي البوابة اللي قبلها الأول",impg_locked:"البيانات دي اتقفلت لأن طلب الدفع اتبعت. لو محتاجة تعديل، اطلبي من الملاك يرفضوا الطلب الأول",impg_closed:"الملف ده اتقفل ماليًا",impg_balance:"رصيد المورد مش صفر. لازم يتدفع حسب الفاتورة النهائية بالظبط",impg_open_pays:"فيه طلبات دفع لسه مفتوحة على الملف",impg_fac_open:"فيه سحب على التسهيل لسه ما اتسددش. سجّلي سداده الأول",already_done:"اتعمل قبل كده",not_facility:"الدفعة دي مش من تسهيل",reason_required:"اكتبي سبب الرفض",qty_required:"اكتبي الكمية والسعر",bad_data:"راجعي البيانات",bad_state:"الحالة اتغيرت. حدّثي الشاشة",sim_only:"ملف الاستيراد في نسخة المحاكاة بس دلوقتي"};
+const IMPG_E={req_item_locked:"الصنف لازم يفضل زي ما جه في طلب الاحتياج. ما ينفعش يتغير",impg_nocode:"الصنف ده لسه ما اتكودش في دليل الغزل. كوّديه الأول علشان اللوط يدخل المخزن",impg_has_pay:"الملف فيه دفعات أو شحنات، ما ينفعش يتلغى",impg_gate:"لازم تكمّلي البوابة اللي قبلها الأول",impg_locked:"البيانات دي اتقفلت لأن طلب الدفع اتبعت. لو محتاجة تعديل، اطلبي من الملاك يرفضوا الطلب الأول",impg_closed:"الملف ده اتقفل ماليًا",impg_balance:"رصيد المورد مش صفر. لازم يتدفع حسب الفاتورة النهائية بالظبط",impg_open_pays:"فيه طلبات دفع لسه مفتوحة على الملف",impg_fac_open:"فيه سحب على التسهيل لسه ما اتسددش. سجّلي سداده الأول",already_done:"اتعمل قبل كده",not_facility:"الدفعة دي مش من تسهيل",reason_required:"اكتبي سبب الرفض",qty_required:"اكتبي الكمية والسعر",bad_data:"راجعي البيانات",bad_state:"الحالة اتغيرت. حدّثي الشاشة",sim_only:"ملف الاستيراد في نسخة المحاكاة بس دلوقتي"};
 const impgErr=e=>{ const m=(e&&(e.message||""))||String(e); for(const k in IMPG_E) if(m.includes(k)) return IMPG_E[k]; return errText(e); };
 const impgD=v=>v?extD(v):"—";
-function impgFromReq(lines,ids,reqNo){ closeAllSheets(); purPoNewYb({ptype:"yarn",origin:"import",cur:"USD",fx:"",sup:"",due:"",note:reqNo?"من طلب "+reqNo:"",link:ids,reqNo,L:lines.map(l=>({code:l.code||"",name:l.name||"",qty:String(l.qty||""),unit:"كجم",grade:"raw",price:"",newc:!l.code}))}); }
+function impgFromReq(lines,ids,reqNo){ closeAllSheets(); purPoNewYb({ptype:"yarn",origin:"import",cur:"USD",fx:"",sup:"",due:"",note:reqNo?"من طلب "+reqNo:"",link:ids,reqNo,L:lines.map(l=>({code:l.code||"",name:l.name||"",qty:String(l.qty||""),unit:"كجم",grade:"raw",price:"",newc:!l.code,lk:true}))}); }
 function ybfTabs(){ const cur=S.tab==="ybifl"?"ybifl":S.tab==="ybfloc"?"ybfloc":"ybfiles"; return `<div class="ybf-tabs">${[["ybfiles","📋 الكل"],["ybfloc","🇪🇬 المحلي"],["ybifl","🌍 الاستيراد"]].map(([k,l])=>`<button type="button" class="${cur===k?"on":""}" data-ybft="${k}">${l}</button>`).join("")}</div>`; }
 function ybfTabsBind(v){ v.querySelectorAll("[data-ybft]").forEach(b=>b.onclick=()=>{ if(S.tab!==b.dataset.ybft){ S.secOf="ypur"; goTab(b.dataset.ybft); } }); }
 async function viewYbImpFiles(){ navRecord(); extCss(); const v=$("#view"); if(YBX) v.dataset.yb="1"; const F=S.yifF||(S.yifF={f:"neg",q:""});
