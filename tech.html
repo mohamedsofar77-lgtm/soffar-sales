@@ -1433,7 +1433,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = true;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261230122548";
+const APP_VERSION = "20261230134853";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -11178,6 +11178,9 @@ async function openSoCost(o){
   sheet(`<div class="state">بيحسب التكلفة…</div>`);
   let d; try{ d=await rpc("fx_sorder_cost_get",{p_id:o.id}); }catch(e){ sheet(`<div class="msg err">${esc(errText(e))}</div>`+sheetClose); return; }
   const C=await loadCoding().catch(()=>null); const YI=(C&&C.yitems)||[];
+  const TX=(d.lines||[]).some(l=>l.color_tcx)?await loadTCX().catch(()=>[]):[];
+  const clrTag=l=>{ if(!l.color_tcx&&!l.color) return ""; const x=l.color_tcx?(TX||[]).find(t=>t[0]===l.color_tcx):null;
+    return `<span style="display:inline-flex;align-items:center;gap:6px;margin-inline-start:6px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(127,127,127,.35);font-weight:700">${x?`<i style="width:16px;height:16px;border-radius:5px;background:${esc(x[2])};border:1px solid rgba(0,0,0,.25);display:inline-block"></i>`:"🎨"}اللون: ${esc(l.color||(x?x[1]:""))}${l.color_tcx?` <span class="num">${esc(l.color_tcx)}</span>`:""}</span>`; };
   const editC=d.status==="costing"&&d.can_cost&&!S.me.preview, editP=d.status==="pricing"&&d.can_price&&!S.me.preview;
   const L=d.lines||[]; let sumV=0,sumC=0,anyEst=false,anyMiss=false;
   L.forEach(l=>{ const pr=+l.price||0; sumV+=pr*l.qty; sumC+=(+l.total_kg||0)*l.qty; anyEst=anyEst||l.est; anyMiss=anyMiss||l.missing; });
@@ -11187,7 +11190,7 @@ async function openSoCost(o){
   const tot=(v,cs)=>v?`<bdi dir="ltr">${v-cs<0?"−":""}${money(Math.abs(v-cs))}</bdi> ج · <bdi dir="ltr">${v-cs<0?"−":""}${Math.abs((v-cs)/v*100).toFixed(1)}%</bdi>`:"—";
   sheet(`<h2>تحليل التكلفة · ${esc(o.no)}</h2>
    <div class="sub">${esc(o.cust_name)} · أسعار الغزل: لستة ${d.list?dday(d.list.date)+" (+"+fmt2(d.list.markup)+"%)":"—"} · ${SOS[d.status]||d.status}</div>
-   ${L.map(l=>`<div class="ln-card ${SK[l.kind].c}"><div class="ln-h"><b>${SK[l.kind].l}</b> ${esc(l.kind==="yarn"?(l.item_name||l.item):(l.spec_name||""))} ${l.spec?cd(l.spec):""}${l.kind!=="yarn"?sdesc(l):""}<span class="grow"></span><b class="num">${fmt(l.qty)}</b> كجم</div><div class="ln-b">
+   ${L.map(l=>`<div class="ln-card ${SK[l.kind].c}"><div class="ln-h"><b>${SK[l.kind].l}</b> ${esc(l.kind==="yarn"?(l.item_name||l.item):(l.spec_name||""))} ${l.spec?cd(l.spec):""}${l.kind!=="yarn"?sdesc(l):""}${clrTag(l)}<span class="grow"></span><b class="num">${fmt(l.qty)}</b> كجم</div><div class="ln-b">
      <div class="tbl"><table><thead><tr><th>%</th><th>الغزل</th><th>السعر</th><th>هالك</th><th>تكلفة/كجم</th></tr></thead><tbody>
      ${(l.detail||[]).map(y=>{ const cost=y.price!=null?(+y.pct/100*y.price*(1+(+y.waste||0)/100)):null;
        const sel=editC&&y.choose?`<select data-ch="${l.id}" data-i="${y.i}"><option value="">${y.item?"":"اختار النسبة…"}</option>${YI.filter(x=>x.code.startsWith((y.type||"")+"-")&&x.cnt===(y.cnt||"").replace(/\s/g,"")).map(x=>`<option value="${esc(x.code)}" ${x.code===y.item?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`:"";
