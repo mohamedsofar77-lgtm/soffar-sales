@@ -1434,7 +1434,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261231070517";
+const APP_VERSION = "20261231085049";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -1866,6 +1866,7 @@ function allSections(role){
   if(S.fix&&S.fix.open) L.push(["fix","تصحيح البيانات (مفتوح مؤقتًا)",ICONS.note,"المتابعة"]);
   if(SIM) L.push(["simx","ملاحظات التجويد ومؤشرات المحاكاة",ICONS.flask,"المحاكاة"]);
   L.push(["reports","التقارير",ICONS.chart,"المتابعة"],["inbox","التنبيهات والتحويلات",ICONS.bell,"المتابعة"],["basics","الأساسيات والتكويد",ICONS.grid,"الإعدادات"],["guide","دليل التشغيل",ICONS.book,"الإعدادات"]);
+  if(fstOK()) L.push(["fstock","📦 تجربة رفع رصيد المجهز",ICONS.box,"المخازن"]);
   if(NEWUI&&!L.some(x=>x[0]==="perms")&&S.me&&(S.me.acct_admin||role==="admin"||(S.me.perms&&S.me.perms.sys))) L.push(["perms","🔐 الصلاحيات",ICONS.users,"الموارد البشرية"]);
   return ybNav(NEWUI?simRegroup(L):L);
 }
@@ -6610,7 +6611,11 @@ async function viewIReq(){
   d=d||{}; S.irq=d; const _st=k=>(IRQ_K[k]||[k,"yarn"])[1], _PL=["ext_knit","ext_twist","ext_dye","flat_yarn","yjob_fix"];
   const IRK={yreq:k=>_st(k)==="yarn",yprod:()=>false,yplan:k=>_PL.includes(k),ysale:k=>k==="yarn_sale",freq:k=>_st(k)==="fabric",fplan:k=>k==="fab_dye",fsale:k=>k==="fab_sale",ffreq:k=>k==="fab_sale"};
   const IRF={yreq:x=>_st(x.kind)==="yarn",yprod:()=>false,yplan:x=>_PL.includes(x.kind),ysale:x=>x.kind==="yarn_sale",freq:x=>_st(x.kind)==="fabric"&&!x.fin,fplan:x=>x.kind==="fab_dye",fsale:x=>x.kind==="fab_sale"&&!x.fin,ffreq:x=>x.kind==="fab_sale"&&x.fin};
-  const R=(d.reqs||[]).filter(x=>!KF||IRF[KF](x)), can=d.can||{}, mk=Object.keys(can.make||{}).filter(k=>can.make[k]&&(!KF||IRK[KF](k)));
+  /* كل قسم يشوف ويعمل طلبات الصرف بتاعته بس: التخطيط المجهز ← صباغة القماش، التخطيط الخام ← التشغيل الخارجي، المبيعات ← البيع. المخازن والصفحات العامة بتشوف الكل */
+  const _cd=(()=>{ try{ return curDept(); }catch(_){ return null; } })(), _DO={finp:"تخطيط المجهز",rawp:"تخطيط الخام",sales:"المبيعات"}, _MD={dyeing:"تخطيط المجهز",planning:"تخطيط الخام",sales:"المبيعات",sales_rep:"المبيعات"};
+  const OWN=KF?null:(_cd&&_cd.id?(_DO[_cd.id]||null):(_MD[(S.me&&S.me.department)||""]||null)), _own=k=>!OWN||(IRQ_K[k]||[])[2]===OWN;
+  const R=(d.reqs||[]).filter(x=>(!KF||IRF[KF](x))&&_own(x.kind)), can=d.can||{}, mk=Object.keys(can.make||{}).filter(k=>can.make[k]&&(!KF||IRK[KF](k))&&_own(k));
+  if(OWN){ const h=v.querySelector("h1,.h-title,h2"); const TT={"تخطيط المجهز":"طلبات صرف الخام للصباغة","تخطيط الخام":"طلبات صرف الغزل للتشغيل الخارجي","المبيعات":"طلبات الصرف للبيع"}; if(h&&TT[OWN]) h.textContent=TT[OWN]; }
   let YQ=[]; try{ if(!S.ym) S.ym=await rpc("fx_yarn_master"); if(yCan("store")&&!S.me.preview){ YQ=(await rpc("fx_yarn_reqs",{p_status:"open"}))||[]; S.yReqs=YQ; } }catch(_){}
   const T=[["appr","مستنية اعتمادي",R.filter(x=>x.to_approve)],["iss","مستنية صرف",R.filter(x=>x.to_issue)],...(yCan("store")&&(!KF||KF==="yreq"||KF==="yprod")?[["prod","طلبات الإنتاج (غزل للماكينات)",YQ]]:[]),["mine","طلباتي",R.filter(x=>x.mine)],["all","كل الطلبات",R]];
   let t=S.irqT; if(!t||!T.find(x=>x[0]===t)) t=(T.find(x=>x[0]!=="all"&&x[2].length)||T[3]||T[0])[0]; if(KF==="yprod") t="prod";
@@ -9832,7 +9837,7 @@ function show(){ if(TECH_APP&&!TAPP_TABS.has(S.tab)) S.tab="tdash";
   yrpo:()=>viewPurX("rcv"), fext:viewStoreExt, yrdye:()=>viewStoreYj("dye"), yrtw:()=>viewStoreYj("twist"), ymv:viewSrep, ymvd:viewSrep, fmv:viewSrep, ffmv:viewSrep,
   yrcv:async()=>{ S.tab="yarn"; await viewYarn(); if(yCan("store")&&!S.me.preview) yReceive(); }, fgs:()=>{ S.f={...FDEF,...S.f,wh:"greige"}; return viewStock(); }, ffs:()=>{ S.f={...FDEF,...S.f,wh:"finished"}; return viewStock(); },
   ffreq:viewIReq, ffrcv:()=>{ S.whTab="in"; return viewWarehouse(); }, trmv:()=>{ S.trTab="card"; return viewTransit(); }, flat:viewFlat, sup:viewSup, ybuy:viewYbuy, preq:viewPreq, coding:viewCoding, studio:viewStudio, acchq:viewAccOffice, fin:viewFin, bankx:viewBankX, ctree:viewCTree, stree:viewSTree, costing:()=>{ S.soTab="costing"; S.tab="sorders"; show(); }, pur:viewPur, pcat:viewPcat, mnt:viewMnt, mntr:viewMntReport, qc:viewQC, shift:()=>{ S.shDept="prod"; viewShift(); }, wrep:viewWRep,
-  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, owndesk:viewOwnDesk, cotoday:viewCoToday, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, transit:viewTransit, srep:viewSrep, plyarn:viewPlYarn, ygap:()=>{ S.trTab="gap"; S.tab="transit"; return viewTransit(); }, agr:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, owners:viewOwners, pappr:()=>viewPurX("appr"), prcv:()=>viewPurX("rcv"), pqc:()=>viewPurX("qc"), payx:viewPayX, pdesk:viewPDesk, ybdesk:viewYbDesk, qcvoid:viewQcVoid, ybcase:viewYbCases, ybstmt:viewYbStmt, ybnew:viewYbNew, ybfiles:()=>{ S.ybfOrg="all"; return viewYbFiles(); }, ybfloc:()=>{ S.ybfOrg="local"; return viewYbFiles(); }, ybmoney:viewYbMoney, ybifl:viewYbImpFiles, whimp:viewWhImp, ...Object.fromEntries([["ybreq","req"],["ybappr","appr"],["ybpo","po"],["ybimp","imp"],["ybqc","qc"],["ybsupl","sup"],["ybpay","pay"]].map(([k,t])=>[k,()=>{ S.ybTab=t; S.tab=k; return viewYbuy(); }])), ybcode:()=>{ S.cdTab="sup"; return viewCoding(); }, pcode:()=>{ S.cdTab="sup"; return viewCoding(); }, ybtr:()=>{ S.trTab="in"; S.tab="ybtr"; return viewTransit(); }, ybgap:()=>{ S.trTab="gap"; S.tab="ybgap"; return viewTransit(); }, agrw:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, edgek:()=>{ navRecord(); const v=$("#view"); v.innerHTML=header("🖥️ سيرفر الشركة",refreshBtn())+`<div class="sub">مفتاح المزامنة بتاع سيرفر الشركة. بيظهر مرة واحدة، ومهندس الـ IT بيكتبه في برنامج التركيب. ممنوع يتبعت واتساب أو إيميل أو صورة.</div><div id="edgeK" class="stack"></div>`; bindHeader(); $("#rf").onclick=()=>show(); edgeKeyCard(); }, trainas:viewTrainAs, pext:viewExtAppr, pextr:viewExtAppr, pextf:viewExtAppr, extrates:viewExtRates, extcons:viewExtConsAcc, labdip:viewLabdip, finplan:viewFinPlan, finraw:viewFinRaw, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
+  plate:()=>{ S.pk="late"; return viewProd(); }, splan:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard=""; S.soId=null; return viewPlan(); }, sell:()=>{ S.planMode="sales"; S.planTab="sell"; S.planCard="sell"; S.soId=null; return viewPlan(); }, soappr:()=>{ S.planMode=""; S.planTab="so"; S.planCard=""; return viewPlan(); }, owndesk:viewOwnDesk, cotoday:viewCoToday, soop:viewSOop, stuck:viewStuck, hremp:viewHREmp, hrorg:viewHROrg, perms:viewPerms, hrreq:viewHRReq, hratt:viewHRAtt, transit:viewTransit, srep:viewSrep, plyarn:viewPlYarn, ygap:()=>{ S.trTab="gap"; S.tab="transit"; return viewTransit(); }, agr:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, owners:viewOwners, pappr:()=>viewPurX("appr"), prcv:()=>viewPurX("rcv"), pqc:()=>viewPurX("qc"), payx:viewPayX, pdesk:viewPDesk, ybdesk:viewYbDesk, qcvoid:viewQcVoid, ybcase:viewYbCases, ybstmt:viewYbStmt, ybnew:viewYbNew, ybfiles:()=>{ S.ybfOrg="all"; return viewYbFiles(); }, ybfloc:()=>{ S.ybfOrg="local"; return viewYbFiles(); }, ybmoney:viewYbMoney, ybifl:viewYbImpFiles, whimp:viewWhImp, ...Object.fromEntries([["ybreq","req"],["ybappr","appr"],["ybpo","po"],["ybimp","imp"],["ybqc","qc"],["ybsupl","sup"],["ybpay","pay"]].map(([k,t])=>[k,()=>{ S.ybTab=t; S.tab=k; return viewYbuy(); }])), ybcode:()=>{ S.cdTab="sup"; return viewCoding(); }, pcode:()=>{ S.cdTab="sup"; return viewCoding(); }, ybtr:()=>{ S.trTab="in"; S.tab="ybtr"; return viewTransit(); }, ybgap:()=>{ S.trTab="gap"; S.tab="ybgap"; return viewTransit(); }, agrw:()=>{ S.trTab="agr"; S.tab="transit"; return viewTransit(); }, edgek:()=>{ navRecord(); const v=$("#view"); v.innerHTML=header("🖥️ سيرفر الشركة",refreshBtn())+`<div class="sub">مفتاح المزامنة بتاع سيرفر الشركة. بيظهر مرة واحدة، ومهندس الـ IT بيكتبه في برنامج التركيب. ممنوع يتبعت واتساب أو إيميل أو صورة.</div><div id="edgeK" class="stack"></div>`; bindHeader(); $("#rf").onclick=()=>show(); edgeKeyCard(); }, trainas:viewTrainAs, pext:viewExtAppr, pextr:viewExtAppr, pextf:viewExtAppr, extrates:viewExtRates, extcons:viewExtConsAcc, fstock:viewFstock, labdip:viewLabdip, finplan:viewFinPlan, finraw:viewFinRaw, accbal:viewAccBal, accchq:viewAccChq, accret:viewAccRet, accsupp:viewAccSupp, qcshift:()=>{ S.shDept="qc"; viewShift(); }, stores:viewStores, fabstore:viewFabStore, waste:viewWaste, atqc:()=>{ S.woLoc="at_quality"; S.woOpen=true; S.woAllSt=false; return viewWO(); }, rawstock:()=>{ S.f={...FDEF,wh:"greige",own:"all"}; return viewStock(); }, woret:()=>{ S.woLoc="partial_return"; return viewWO(); }, wofin:()=>{ S.woTgt="finished"; S.woLoc=""; return viewWO(); }, tdash:viewTDash, tdes:viewTDes, tmach:viewTMach, tguide:viewTGuide}[S.tab]||viewStock)(); window.scrollTo(0,0); }
 
 /* ============ home ============ */
 async function viewHome(){
@@ -12625,6 +12630,183 @@ const ldSales=()=>!!(S.me&&(isAdmin()||S.me.role==="sales"||ownerX()))&&!S.me.pr
 const ldCan=()=>!!(S.me&&(isAdmin()||S.me.role==="dyeing"))&&!S.me.preview;
 async function ldClr(tcx,name,TX){ const x=tcx?(TX||[]).find(t=>t[0]===tcx):null;
   return `<span style="display:inline-flex;align-items:center;gap:8px;font-weight:800">${x?`<i style="width:22px;height:22px;border-radius:7px;background:${esc(x[2])};border:1px solid rgba(0,0,0,.25);display:inline-block"></i>`:"🎨"}${esc(name||(x?x[1]:"")||"")}${tcx?` <bdi dir="ltr" class="num">${esc(tcx)}</bdi>`:""}</span>`; }
+/* ===== تجربة رفع رصيد المجهز (أكسس × موسى سوفت) · للمالك والأستاذ العتريس بس ===== */
+const FST=(()=>{ let ROOT=null; const $=s=>ROOT.querySelector(s); const F=(op,a)=>rpc("fx_fst",{p_op:op,p_a:a||{}});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(+n||0).toLocaleString("en-US",{maximumFractionDigits:1});
+const wkey=v=>String(v??"").trim().toUpperCase().replace(/[\s\-_/]/g,"");
+const cnorm=t=>{ t=String(t??""); if(t.includes(" - ")) t=t.split(" - ").slice(1).join(" - "); return t.replace(/[ى]/g,"ي").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/\s/g,"").toLowerCase(); };
+const cdiff=(a,b)=>{ const x=cnorm(a), y=cnorm(b); return !!(x&&y&&!x.includes(y)&&!y.includes(x)); };
+const lit=v=>v==null||v===""?"null":"'"+String(v).replace(/\u0000/g,"").replace(/'/g,"''")+"'";
+const num=v=>{ const n=parseFloat(String(v??"").replace(/,/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))); return isFinite(n)?n:null; };
+let who=""; try{ who=localStorage.getItem("fst_who")||""; }catch(e){}
+function tag(s){ let t; do{ t="j"+Math.random().toString(36).slice(2,8); }while(s.includes("$"+t+"$")); return t; }
+const S={tab:"load",spec:null,wo:null,m:"A",q:""};
+const TABS=[["load","📥 رفع الملفات"],["A","🅰️ الطريقة الأولى · أكسس + باركود"],["B","🅱️ الطريقة التانية · موسى سوفت بالتوب"],["cmp","📊 المقارنة والتوصية"]];
+function tabs(){ $("#fstt").innerHTML=TABS.map(([k,l])=>`<button class="tab" aria-pressed="${S.tab===k}" data-t="${k}">${l}</button>`).join(""); $("#fstt").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; S.spec=null; S.wo=null; go(); }); }
+async function go(){ tabs(); const v=$("#fstv"); try{ if(S.tab==="load") await vLoad(v); else if(S.tab==="cmp") await vCmp(v); else if(S.wo) await vWo(v,S.tab); else if(S.spec) await vSpec(v,S.tab); else await vSpecs(v,S.tab); }catch(e){ v.innerHTML=`<div class="msg er">${esc(e.message||e)}</div>`; } }
+/* ---------- الرفع ---------- */
+const GUESS={wo:/لوط|امر|أمر|wo|order|batch|باتش|تشغيل/i,dyehouse:/مصبغ|شركة|dye/i,grade:/درج|grade/i,color_code:/كود اللون|color code/i,spec:/كود الصنف|كود|صنف|خامة|خامه|item|spec|code/i,spec_name:/اسم|name|وصف|desc/i,color:/لون|color|colour/i,kg:/وزن|كجم|كيلو|kg|weight|wt/i,rolls:/توب|اتواب|أتواب|roll|pcs|عدد/i,barcode:/باركود|barcode|bar|سيريال|serial|رقم التوب/i};
+async function vLoad(v){ const c=await F("sum");
+  v.innerHTML=`<div class="card"><h2 style="margin-top:0">الملفين</h2><div class="sub">لو الملفين في ملف Excel واحد بشيتين (Access وMousa soft) ارفعه في الخانتين، والبرنامج بيختار الشيت المناسب لوحده. الربط بين الملفين برقم اللوط (أمر شغل المصبغة)، من غير مسافات أو شرط. ارفع ملف الأكسس (سطر لكل أمر شغل: الصنف واللون وإجمالي الكجم والأتواب) وملف موسى سوفت (سطر لكل توب: الباركود وأمر الشغل والوزن). Excel أو CSV. بعد ما تختار الملف هتختار كل عمود بيمثل إيه.</div>
+   <div class="stats"><div class="st"><small>أكسس · أوامر شغل</small><b class="num">${fmt(c.a)}</b><small>${fmt(c.asp)} صنف · ${fmt(c.akg)} كجم · ${fmt(c.ar)} توب</small></div><div class="st"><small>موسى سوفت · أتواب</small><b class="num">${fmt(c.m)}</b><small>${fmt(c.mwo)} أمر شغل · ${fmt(c.mkg)} كجم</small></div><div class="st"><small>اتضرب باركود</small><b class="num">${fmt(c.sc)}</b><small>في الطريقتين</small></div></div>
+   <div class="grid"><div class="card" style="margin:0"><b>📗 ملف الأكسس (توتال)</b><input type="file" id="fa" accept=".xlsx,.xls,.csv" style="width:100%;margin-top:8px"><div id="ma"></div></div>
+   <div class="card" style="margin:0"><b>📘 ملف موسى سوفت (بالتوب)</b><input type="file" id="fm" accept=".xlsx,.xls,.csv" style="width:100%;margin-top:8px"><div id="mm"></div></div></div></div>
+   <div class="card"><b>مسح بيانات التجربة</b><div class="row" style="margin-top:8px"><button class="btn" data-clr="access_wo">امسح الأكسس</button><button class="btn" data-clr="moussa_rolls">امسح موسى</button><button class="btn r" data-clr="scans">امسح كل اللي اتضرب</button></div><div class="sub">المسح هنا بيمسح جداول التجربة بس، مش بيلمس تطبيق صفار جروب.</div></div>`;
+  const pick=(inp,box,kind)=>{ inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; box.innerHTML=`<div class="sub">بيقرا الملف…</div>`;
+    try{ const XLSX=await hrXLSX(); const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}); const want=kind==="a"?/access|اكسس|أكسس/i:/mous|موسى|موسي/i;
+      let sn=wb.SheetNames.find(n=>want.test(n))||wb.SheetNames[0];
+      const go2=async()=>{ const data=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:"",raw:false}); if(!data.length) throw new Error("الشيت فاضي");
+      const H=Object.keys(data[0]); const F=kind==="a"?[["wo","رقم اللوط / أمر شغل المصبغة *"],["spec","كود الصنف *"],["spec_name","اسم الصنف"],["color","اللون"],["dyehouse","المصبغة"],["kg","إجمالي الكجم *"],["rolls","عدد الأتواب *"]]:[["barcode","رقم التوب (الباركود) *"],["wo","أمر شغل المصبغة *"],["spec","كود الصنف"],["spec_name","اسم الخامة"],["color","اللون"],["color_code","كود اللون"],["grade","الدرجة"],["dyehouse","المصبغة"],["kg","وزن التوب *"]];
+      const g={}; ["barcode","color_code","spec","spec_name","dyehouse","grade","wo","color","kg","rolls"].filter(k=>F.some(f=>f[0]===k)).forEach(k=>{ g[k]=H.find(h=>GUESS[k].test(h)&&!Object.values(g).includes(h))||""; });
+      box.innerHTML=`${wb.SheetNames.length>1?`<label class="sub" style="display:block;margin-top:8px">الشيت <select id="sn_${kind}">${wb.SheetNames.map(n=>`<option ${n===sn?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`:""}<div class="sub" style="margin:8px 0">${fmt(data.length)} سطر · اختار الأعمدة:</div><div class="map">${F.map(([k,l])=>`<label>${l}<select data-k="${k}"><option value="">—</option>${H.map(h=>`<option ${g[k]===h?"selected":""}>${esc(h)}</option>`).join("")}</select></label>`).join("")}</div><button class="btn p" style="margin-top:10px">⬆️ ارفع ${fmt(data.length)} سطر</button><div class="pr sub"></div>`;
+      box.querySelector(".btn").onclick=async e=>{ const m={}; box.querySelectorAll("[data-k]").forEach(s=>m[s.dataset.k]=s.value); const req=F.filter(([k,l])=>l.includes("*")&&!m[k]); if(req.length) return alertBox(box,"اختار: "+req.map(x=>x[1]).join("، "));
+        e.target.disabled=true; const out=data.map(r=>{ const o={}; F.forEach(([k])=>{ o[k]=m[k]?String(r[m[k]]??"").trim():null; }); o.kg=num(o.kg); if(kind==="a") o.rolls=Math.round(num(o.rolls)||0); o.wo_raw=o.wo; o.wo=wkey(o.wo); return o; }).filter(o=>kind==="a"?o.wo:o.barcode);
+        const pr=box.querySelector(".pr"); try{ for(let i=0;i<out.length;i+=400){ const ch=JSON.stringify(out.slice(i,i+400)), t=tag(ch);
+          if(kind==="a") await F("load_a",{rows:out.slice(i,i+400)});
+          else await F("load_m",{rows:out.slice(i,i+400)});
+          pr.textContent=`اترفع ${fmt(Math.min(i+400,out.length))} من ${fmt(out.length)}`; }
+          await F("fix_spec");
+          go(); }catch(er){ e.target.disabled=false; alertBox(box,er.message); } };
+      const sel=box.querySelector(`#sn_${kind}`); if(sel) sel.onchange=()=>{ sn=sel.value; go2().catch(er=>alertBox(box,er.message)); }; };
+      await go2(); }catch(er){ alertBox(box,er.message); } }; };
+  pick($("#fa"),$("#ma"),"a"); pick($("#fm"),$("#mm"),"m");
+  v.querySelectorAll("[data-clr]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟ دوس تاني"; return; } await F("clear",{what:b.dataset.clr}); go(); });
+}
+const alertBox=(box,t)=>box.insertAdjacentHTML("beforeend",`<div class="msg er">${esc(t)}</div>`);
+/* ---------- الأصناف ---------- */
+async function vSpecs(v,m){ const L=await F("specs",{m});
+  const q=S.q.toLowerCase(), R=L.filter(x=>!q||`${x.spec} ${x.name}`.toLowerCase().includes(q));
+  v.innerHTML=`<div class="card"><div class="sub">${m==="A"?"<b>الطريقة الأولى:</b> الرصيد من الأكسس كتوتال لكل أمر شغل. تفتح الأمر، وتضرب باركود كل توب من على الستاند وتكتب وزنه المطبوع على التيكت، والبرنامج يقارن بعدد الأتواب والكجم في الأكسس. أو «اعتمد الأمر كتوتال» من غير باركود.":"<b>الطريقة التانية:</b> أتواب موسى سوفت مرفوعة في جدول مؤقت. تفتح الأمر، تأكد اللون من الأكسس، وتضرب الباركود: البرنامج يجيب التوب ووزنه المتسجل، تدوس Enter لو الوزن المطبوع زيه، أو تكتب الوزن المطبوع لو مختلف. التوب بيتعلم عليه إنه اتضرب."}</div>
+   <input id="q" placeholder="دوّر بكود أو اسم الصنف" value="${esc(S.q)}" style="width:100%;margin-top:10px;box-sizing:border-box"></div>
+   ${R.length?`<div class="grid">${R.map(x=>{ const done=+x.sc+(+x.bk||0); return `<button class="k" data-s="${esc(x.spec)}"><b>${esc(x.name||x.spec)}</b><span class="num" style="color:var(--mut)">${esc(x.spec)}</span><div class="n"><span class="pill in">${fmt(x.wos)} أمر</span><span class="pill in">${fmt(x.kg)} كجم</span><span class="pill in">${fmt(x.rolls)} توب</span>${done?`<span class="pill ok">اتضرب ${fmt(x.sc)}${+x.bk?` · ${fmt(x.bk)} أمر كلي`:""}</span>`:""}</div></button>`; }).join("")}</div>`:`<div class="card">${L.length?"مفيش نتيجة":"ارفع الملفات الأول من «رفع الملفات»."}</div>`}`;
+  $("#q").oninput=e=>{ S.q=e.target.value; const p=e.target.selectionStart; vSpecs(v,m).then(()=>{ const n=$("#q"); n.focus(); n.setSelectionRange(p,p); }); };
+  v.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ S.spec=b.dataset.s; go(); }); }
+async function vSpec(v,m){ const SP=await F("spec",{m,spec:S.spec}); const L=SP.list||[];
+  const nm=SP.name||"";
+  const T=L.reduce((a,x)=>({kg:a.kg+(+x.kg||0),r:a.r+(+x.rolls||0),sc:a.sc+(+x.sc||0),skg:a.skg+(+x.skg||0)}),{kg:0,r:0,sc:0,skg:0});
+  v.innerHTML=`<button class="back" id="bk">‹ رجوع للأصناف</button><h2>${esc(nm||S.spec)} <span class="num" style="color:var(--mut);font-size:16px">${esc(S.spec)}</span></h2>
+   <div class="stats"><div class="st"><small>${m==="A"?"الأكسس":"موسى سوفت"}</small><b class="num">${fmt(T.kg)}</b><small>${fmt(T.r)} توب · ${L.length} أمر</small></div><div class="st" style="background:var(--okb);color:var(--ok)"><small>اتضرب</small><b class="num">${fmt(T.skg)}</b><small>${fmt(T.sc)} توب</small></div><div class="st" style="background:var(--wab);color:var(--wa)"><small>الفرق</small><b class="num">${fmt(T.skg-T.kg)}</b><small>${fmt(T.sc-T.r)} توب</small></div></div>
+   <div class="grid">${L.map(x=>{ const exp=m==="A"?+x.rolls:+x.rolls, st=x.bk?["ok","✅ اتعتمد كتوتال"]:!+x.sc?["in","لسه"]:+x.sc===exp?["ok","✅ كامل"]:+x.sc<exp?["wa",`ناقص ${exp-x.sc} توب`]:["er",`زيادة ${x.sc-exp} توب`];
+     const cm=m==="B"&&cdiff(x.mcolor,x.color);
+     return `<button class="k" data-w="${esc(x.wo)}"><b class="num" style="text-align:right">${esc(x.wr||x.wo)}</b><span>${esc(x.color||x.mcolor||"")}</span>${x.dh?`<div class="sub">${esc(x.dh)}</div>`:""}${cm?` <span class="pill er">موسى: ${esc(x.mcolor)}</span>`:""}<div class="n"><span class="pill in">${fmt(x.kg)} كجم · ${fmt(x.rolls)} توب</span>${m==="B"&&x.akg!=null&&Math.abs(+x.akg-+x.kg)>0.5?`<span class="pill wa">أكسس ${fmt(x.akg)}</span>`:""}<span class="pill ${st[0]}">${st[1]}</span>${+x.sc?`<span class="pill ok">${fmt(x.sc)} توب · ${fmt(x.skg)} كجم</span>`:""}</div></button>`; }).join("")}</div>`;
+  $("#bk").onclick=()=>{ S.spec=null; go(); }; v.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ S.wo=b.dataset.w; go(); }); }
+/* ---------- شاشة الأمر: ضرب الباركود ---------- */
+async function vWo(v,m){ const W=await F("wo",{m,wo:S.wo}); const A=W.A||{}, M=W.M||[], SC=W.SC||[], BK=W.BK||null;
+  const exp=m==="A"?(+A.rolls||0):M.length, expKg=m==="A"?(+A.kg||0):M.reduce((a,x)=>a+(+x.kg||0),0), skg=SC.reduce((a,x)=>a+(+x.kg||0),0);
+  const mcol=m==="B"?[...new Set(M.map(x=>x.color).filter(Boolean))].join("، "):"", cm=m==="B"&&A.color&&mcol&&cdiff(mcol,A.color);
+  const ck=()=>{ try{ return localStorage.getItem("fst_col_"+S.wo)==="1"; }catch(e){ return !!S["col_"+S.wo]; } };
+  v.innerHTML=`<button class="back" id="bk">‹ رجوع للأوامر</button>
+   <div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">لوط <span class="num">${esc(A.wr||(M[0]||{}).wr||S.wo)}</span></h2><div class="sub">${esc(A.spec_name||S.spec||"")} · <span class="num">${esc(A.spec||S.spec||"")}</span>${A.dh?` · ${esc(A.dh)}`:""}</div>${m==="B"&&!A.wo?`<div class="msg wa" style="margin-top:6px">اللوط ده مش موجود في الأكسس: مفيش لون ولا إجمالي مرجعي له. راجعوا رقم اللوط.</div>`:""}</div>
+    <div style="text-align:left"><div class="sub">اللون المعتمد (من الأكسس)</div><div class="big" style="font-size:26px">${esc(A.color||"—")}</div></div></div>
+    ${m==="B"&&A.color?`<div class="msg ${cm?"er":"ok"}" style="margin-top:10px">${cm?`⚠️ اللون في موسى «${esc(mcol)}» مختلف عن الأكسس «${esc(A.color)}». المعتمد الأكسس. بُص على الأتواب اللي قدامك واتأكد إن لونها «${esc(A.color)}».`:`اللون في موسى زي الأكسس: ${esc(A.color)}`}
+      <label class="row" style="margin-top:8px;font-size:17px"><input type="checkbox" id="colok" ${ck()?"checked":""} style="width:24px;height:24px"> اتأكدت إن لون الأتواب اللي قدامي «${esc(A.color)}»</label></div>`:""}
+    <div class="stats"><div class="st"><small>المتوقع ${m==="A"?"(أكسس)":"(موسى)"}</small><b class="num">${fmt(exp)} توب</b><small class="num">${fmt(expKg)} كجم</small></div>
+     <div class="st" style="background:var(--okb);color:var(--ok)"><small>اتضرب</small><b class="num">${fmt(SC.length)} توب</b><small class="num">${fmt(skg)} كجم</small></div>
+     <div class="st" style="background:${SC.length===exp?"var(--okb)":SC.length<exp?"var(--wab)":"var(--erb)"};color:${SC.length===exp?"var(--ok)":SC.length<exp?"var(--wa)":"var(--er)"}"><small>${SC.length===exp?"كامل":SC.length<exp?"ناقص":"زيادة"}</small><b class="num">${fmt(Math.abs(exp-SC.length))} توب</b><small class="num">${fmt(skg-expKg)} كجم</small></div></div>
+    ${BK?`<div class="msg ok">✅ الأمر ده اتعتمد كتوتال (إدخال كلي): ${fmt(BK.kg)} كجم · ${fmt(BK.rolls)} توب · ${esc(BK.by||"")}</div>`:""}
+    <div id="m" aria-live="polite"></div>
+    <input id="bc" class="scan" placeholder="اضرب الباركود هنا" autocomplete="off" inputmode="text">
+    <div class="row" style="margin-top:8px"><input id="kg" class="scan" style="font-size:26px;flex:1" placeholder="${m==="A"?"الوزن المطبوع على التوب":"الوزن (Enter = زي المتسجل)"}" inputmode="decimal"><button class="btn p" id="sv" style="font-size:20px;padding:16px 24px">سجّل</button></div>
+    ${m==="A"&&!BK?`<div class="row" style="margin-top:12px"><button class="btn g" id="bulk">✅ اعتمد الأمر كتوتال من غير باركود (${fmt(A.kg)} كجم · ${fmt(A.rolls)} توب)</button></div>`:""}</div>
+   ${m==="B"?`<div class="card"><b>أتواب الأمر في موسى (${M.length})</b><div class="tw"><table><tr><th>الباركود</th><th>الدرجة</th><th>الوزن المتسجل</th><th>اتضرب</th><th>الوزن المطبوع</th><th>الفرق</th></tr>${M.map(x=>`<tr style="${x.at?"":"opacity:.75"}"><td class="num">${esc(x.barcode)}</td><td>${esc(x.grade||"")}</td><td class="num">${fmt(x.kg)}</td><td>${x.at?"✅":"—"}</td><td class="num">${x.skg!=null?fmt(x.skg):""}</td><td class="num" style="color:${x.skg!=null&&Math.abs(x.skg-x.kg)>0.05?"var(--er)":""}">${x.skg!=null&&Math.abs(x.skg-x.kg)>0.05?fmt(x.skg-x.kg):""}</td></tr>`).join("")}</table></div></div>`:""}
+   <div class="card"><b>اللي اتضرب (${SC.length})</b><div class="tw"><table><tr><th>الباركود</th><th>الوزن</th>${m==="B"?"<th>المتسجل</th>":""}<th>ملاحظة</th><th></th></tr>${SC.map(x=>`<tr><td class="num">${esc(x.barcode)}</td><td class="num"><b>${fmt(x.kg)}</b></td>${m==="B"?`<td class="num">${x.kg_sys!=null?fmt(x.kg_sys):""}</td>`:""}<td>${x.flag?`<span class="pill ${x.flag.startsWith("⚠")?"er":"wa"}">${esc(x.flag)}</span>`:""}</td><td><button class="btn" data-del="${esc(x.barcode)}">شيل</button></td></tr>`).join("")}</table></div></div>`;
+  $("#bk").onclick=()=>{ S.wo=null; go(); };
+  if($("#colok")) $("#colok").onchange=e=>{ try{ localStorage.setItem("fst_col_"+S.wo,e.target.checked?"1":"0"); }catch(_){ S["col_"+S.wo]=e.target.checked; } };
+  const bc=$("#bc"), kg=$("#kg"), msg=(t,k)=>{ $("#m").innerHTML=`<div class="msg ${k} flash">${t}</div>`; }; let cur=null; bc.focus();
+  bc.onkeydown=async e=>{ if(e.key!=="Enter") return; e.preventDefault(); const b=bc.value.trim(); if(!b) return;
+    if(m==="B"&&A.color&&$("#colok")&&!$("#colok").checked){ msg("اتأكد من اللون الأول وعلّم على «اتأكدت إن لون الأتواب…»","er"); return; }
+    if(SC.find(x=>x.barcode===b)){ msg(`⚠️ الباركود ${esc(b)} اتضرب قبل كده على الأمر ده`,"er"); bc.select(); return; }
+    const P2=await F("probe",{m,barcode:b}); const other=P2.other?{wo:P2.other}:null; if(other){ msg(`⚠️ الباركود ${esc(b)} اتضرب قبل كده على أمر ${esc(other.wo)}`,"er"); bc.select(); return; }
+    if(m==="B"){ const r=P2.roll; cur=r;
+      if(!r) msg(`الباركود ${esc(b)} مش موجود في موسى. اكتب الوزن المطبوع وسجّله، وهيتعلم «مش في موسى».`,"wa");
+      else if(r.wo!==S.wo) msg(`⚠️ التوب ده في موسى على أمر <b class="num">${esc(r.wo)}</b> مش ${esc(S.wo)}. لو هو فعلاً من الأمر ده اكتب الوزن وسجّل، وهيتعلم.`,"er");
+      else msg(`التوب في موسى: <b class="num">${fmt(r.kg)} كجم</b>. لو الوزن المطبوع زيه دوس Enter، لو مختلف اكتبه.`,"in");
+      kg.value=r?r.kg:""; }
+    kg.focus(); kg.select(); };
+  const save=async()=>{ const b=bc.value.trim(), w=num(kg.value); if(!b){ bc.focus(); return; } if(!w||w<=0||w>200){ msg("اكتب وزن صحيح","er"); kg.focus(); return; }
+    let flag=""; if(m==="B"){ if(!cur) flag="⚠ مش في موسى"; else if(cur.wo!==S.wo) flag=`⚠ في موسى على أمر ${cur.wo}`; else if(Math.abs(w-(+cur.kg||0))>0.05) flag=`الوزن اتعدل من ${fmt(cur.kg)}`; }
+    if(m==="A"&&SC.length+1>exp) flag="⚠ زيادة عن عدد الأكسس";
+    try{ await F("scan",{m,barcode:b,wo:S.wo,spec:A.spec||S.spec,kg:w,kg_sys:m==="B"&&cur?+cur.kg:null,color_sys:m==="B"&&cur?cur.color:null,flag:flag||null,by:who||null});
+      cur=null; await vWo(v,m); const n=SC.length+1; msg(`✅ اتسجل ${esc(b)} · ${fmt(w)} كجم${flag?` · ${esc(flag)}`:""} · ${n} من ${exp}${n===exp?" · الأمر كامل 🎉":n>exp?` · <b>زيادة ${n-exp} توب عن المتوقع</b>`:""}`,flag.startsWith("⚠")||n>exp?"er":"ok"); }
+    catch(e){ msg(esc(e.message),"er"); } };
+  kg.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); save(); } }; $("#sv").onclick=save;
+  v.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟"; return; } await F("unscan",{m,barcode:b.dataset.del}); vWo(v,m); });
+  if($("#bulk")){ const t0=Date.now(); $("#bulk").onclick=async e=>{ if(e.target.dataset.sure!=="1"){ e.target.dataset.sure="1"; e.target.textContent="متأكد؟ دوس تاني"; return; }
+    await F("bulk",{wo:S.wo,spec:A.spec,kg:+A.kg||0,rolls:+A.rolls||0,by:who||null,secs:Math.round((Date.now()-t0)/1000)}); S.wo=null; go(); }; }
+}
+/* ---------- المقارنة والتوصية ---------- */
+function pace(T){ const t=T.map(x=>new Date(x.at).getTime()).sort((a,b)=>a-b), d=[]; for(let i=1;i<t.length;i++){ const s=(t[i]-t[i-1])/1000; if(s>0&&s<180) d.push(s); } d.sort((a,b)=>a-b); return d.length?d[Math.floor(d.length/2)]:null; }
+async function vCmp(v){ const D=await F("cmp");
+  const SA=D.scans.filter(x=>x.method==="A"), SB=D.scans.filter(x=>x.method==="B"), pa=pace(SA), pb=pace(SB), N=+D.mrolls||+D.arolls||0;
+  const hrs=s=>s&&N?(s*N/3600):null, hA=hrs(pa), hB=hrs(pb), hBulk=D.bn?(+D.bsec*(+D.awo||0)/3600):null, wfixPct=+D.bscan?Math.round(100*D.wfix/D.bscan):null;
+  const H=h=>h==null?"—":h<1?`${Math.round(h*60)} دقيقة`:`${(Math.round(h*10)/10).toLocaleString("en-US")} ساعة`;
+  const best=pa&&pb?(pb<pa?"B":"A"):null;
+  v.innerHTML=`<div class="card"><h2 style="margin-top:0">الوقت المستغرق (من التجربة الفعلية)</h2><div class="sub">الوقت = متوسط الثواني بين كل توب والتاني وانت بتضرب (الوقفات أكتر من ٣ دقايق مش بتتحسب)، مضروب في عدد الأتواب كلها (${fmt(N)} توب). كل ما تضربوا أتواب أكتر في الطريقتين، الرقم بيبقى أدق.</div>
+   <div class="stats"><div class="st"><small>🅰️ أكسس + باركود ووزن يدوي</small><b>${pa?Math.round(pa)+" ث/توب":"—"}</b><small>${SA.length} توب اتجرب · الإجمالي المتوقع ${H(hA)}</small></div>
+    <div class="st"><small>🅱️ موسى بالتوب + تأكيد الوزن</small><b>${pb?Math.round(pb)+" ث/توب":"—"}</b><small>${SB.length} توب اتجرب · الإجمالي المتوقع ${H(hB)}</small></div>
+    <div class="st"><small>⚡ إدخال كلي للأمر (توتال)</small><b>${D.bn?Math.round(D.bsec)+" ث/أمر":"—"}</b><small>${fmt(D.bn)} أمر اتجرب · الإجمالي ${H(hBulk)} لـ${fmt(D.awo)} أمر</small></div></div>
+   ${!pa||!pb?`<div class="msg wa">علشان المقارنة تبقى عادلة: اضربوا على الأقل ٣٠ توب بكل طريقة، ويفضل نفس الشخص ونفس الصنف.</div>`:`<div class="msg ok">الأسرع في التجربة: ${best==="B"?"🅱️ الطريقة التانية":"🅰️ الطريقة الأولى"} بفرق ${H(Math.abs((hA||0)-(hB||0)))} على الرصيد كله.</div>`}</div>
+   <div class="card"><h2 style="margin-top:0">الملفين قدام بعض</h2><div class="stats"><div class="st"><small>أكسس</small><b class="num">${fmt(D.akg)}</b><small>${fmt(D.arolls)} توب · ${fmt(D.awo)} أمر</small></div><div class="st"><small>موسى</small><b class="num">${fmt(D.mkg)}</b><small>${fmt(D.mrolls)} توب · ${fmt(D.mwo)} أمر</small></div>
+    <div class="st" style="background:var(--wab);color:var(--wa)"><small>الفرق (موسى − أكسس)</small><b class="num">${fmt(D.mkg-D.akg)}</b><small>${fmt(D.mrolls-D.arolls)} توب</small></div><div class="st" style="background:var(--erb);color:var(--er)"><small>أوامر لونها مختلف</small><b class="num">${fmt(D.colbad)}</b><small>المعتمد لون الأكسس</small></div>
+    <div class="st"><small>في الأكسس بس</small><b class="num">${fmt(D.a_only)}</b><small>أمر مالوش أتواب في موسى</small></div><div class="st"><small>في موسى بس</small><b class="num">${fmt(D.m_only)}</b><small>أمر مش في الأكسس</small></div>
+    <div class="st"><small>أتواب وزنها اتعدل (🅱️)</small><b class="num">${wfixPct==null?"—":wfixPct+"%"}</b><small>${fmt(D.wfix)} من ${fmt(D.bscan)}</small></div><div class="st"><small>تنبيهات</small><b class="num">${fmt(D.warn)}</b><small>زيادة أو مش في موسى أو أمر تاني</small></div></div>
+   ${D.typo.length?`<div class="msg wa">🔎 غالباً غلط في رقم اللوط: ${D.typo.map(t=>`الأكسس <b class="num">${esc(t.a)}</b> = موسى <b class="num">${esc(t.m)}</b> (نفس ${fmt(t.kg)} كجم و${fmt(t.r)} توب)`).join(" · ")}. صحّحوا الرقم في الملف الغلط.</div>`:""}
+   ${D.diffs.length?`<b>أكبر الاختلافات بين الملفين (أول ٤٠)</b><div class="tw"><table><tr><th>أمر الشغل</th><th>الصنف</th><th>اللون أكسس</th><th>اللون موسى</th><th>كجم أكسس</th><th>كجم موسى</th><th>توب أكسس</th><th>توب موسى</th></tr>${D.diffs.map(x=>`<tr><td class="num">${esc(x.wo)}</td><td class="num">${esc(x.spec)}</td><td>${esc(x.color||"")}</td><td style="color:${cdiff(x.mcol,x.color)?"var(--er)":""}">${esc(x.mcol||"")}</td><td class="num">${fmt(x.akg)}</td><td class="num">${fmt(x.mkg)}</td><td class="num">${fmt(x.ar)}</td><td class="num">${fmt(x.mr)}</td></tr>`).join("")}</table></div>`:""}</div>
+   <div class="card"><h2 style="margin-top:0">التوصية</h2>
+    <div class="grid"><div class="card" style="margin:0"><b>🅰️ الطريقة الأولى</b><ul class="sub"><li>الرصيد والألوان صح ١٠٠٪ من الأكسس.</li><li>كل توب محتاج ضربة باركود + كتابة الوزن: خطوتين.</li><li>غلط الكتابة في الوزن وارد.</li><li>مفيش قايمة باركودات نتأكد منها: الباركود الغلط مش بيتكشف.</li></ul></div>
+     <div class="card" style="margin:0"><b>🅱️ الطريقة التانية</b><ul class="sub"><li>الباركود موجود جاهز: ضربة + Enter لو الوزن زي المطبوع.</li><li>بيكشف التوب الناقص (في موسى ومااتضربش) والتوب اللي على أمر تاني.</li><li>اللون بيتصلح من الأكسس، والوزن بيتصلح من التيكت.</li><li>محتاج ملف موسى نضيف بالباركود.</li></ul></div></div>
+    <div class="msg ok" style="font-size:17px;line-height:1.8">✅ <b>المقترح: الطريقة التانية (موسى بالتوب) مع الأكسس كمرجع.</b><br>
+     ١) ارفعوا الملفين. ٢) لكل أمر: اللون المعتمد من الأكسس، والأمين يأكد لون الأتواب مرة واحدة للأمر. ٣) اضرب الباركود: لو الوزن المطبوع زي موسى Enter، ولو مختلف اكتبه. ٤) الأتواب اللي في موسى وماتضربتش = مش موجودة على الستاند. ٥) لو إجمالي الأمر اللي اتضرب قريب من الأكسس (±١٪) يتعتمد، ولو بعيد يتراجع.<br>
+     ${wfixPct!=null&&wfixPct>40?"⚠️ نسبة تعديل الأوزان عالية في التجربة. لو فضلت كده، الطريقة الأولى ممكن تبقى بنفس السرعة.":""}
+     والأوامر اللي مالهاش أتواب في موسى (${fmt(D.a_only)} أمر) تتعمل بالإدخال الكلي من الأكسس.</div>
+    <div class="row"><button class="btn p" id="ex">⬇️ نزّل الرصيد المقترح (Excel)</button></div></div>`;
+  $("#ex").onclick=async()=>{ const R=await F("export"); const XLSX=await hrXLSX();
+    const ws=XLSX.utils.json_to_sheet(R.map(x=>({"أمر الشغل":x.wo,"الصنف":x.spec,"اللون (أكسس)":x.color,"الباركود":x.barcode,"الوزن":+x.kg,"ملاحظة":x.flag||"","المصدر":x.src}))); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"الرصيد");
+    const blob=new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    await saveBlob(blob,"رصيد-المجهز-المقترح.xlsx"); };
+}
+
+async function mount(root){ ROOT=root; S.tab="load"; S.spec=null; S.wo=null;
+  ROOT.innerHTML=`<div class="fst"><div class="top"><div><h1>📦 تجربة رفع رصيد المخزن المجهز</h1><div class="sub">الطريقتين: أكسس توتال × موسى سوفت بالتوب. البيانات هنا في جداول تجربة لوحدها، مش بتلمس المخزن.</div></div><div class="row"><input id="who" placeholder="اسمك" style="max-width:170px"></div></div><div class="tabs" id="fstt"></div><div id="fstv"><div class="card">بيحمّل…</div></div></div>`;
+  $("#who").value=who; $("#who").oninput=e=>{ who=e.target.value.trim(); try{ localStorage.setItem("fst_who",who); }catch(_){} };
+  await go(); }
+return {mount};
+})();
+const fstOK=()=>!!(S.me&&!S.me.preview&&((S.me.person&&String(S.me.person.code)==="1")||ownerX()));
+async function viewFstock(){ navRecord(); const v=$("#view"); if(!fstOK()){ v.innerHTML=`<div class="card">الصفحة دي مش متاحة.</div>`; return; } FST_CSS(); await FST.mount(v); }
+function FST_CSS(){ if(document.getElementById("fst_css")) return; const st=document.createElement("style"); st.id="fst_css"; st.textContent=`.fst{--bg:#f3f7f9;--card:#fff;--fg:#0b2a3a;--mut:#56717f;--line:#dbe6eb;--pet:#0c3d52;--tq:#1aa6c4;--ok:#3B6D11;--okb:#EAF3DE;--wa:#8a5a00;--wab:#FFF3DC;--er:#A32D2D;--erb:#FCEBEB;--inb:#E6F1FB;--in:#0C447C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fst{--bg:#0e1a20;--card:#15252d;--fg:#e6f1f5;--mut:#9ab3bf;--line:#26414d;--pet:#2c8fb3;--tq:#3cc6e0;--ok:#8fd16a;--okb:#1d3317;--wa:#f2c26b;--wab:#3a2c10;--er:#ff8a8a;--erb:#3a1717;--inb:#132b40;--in:#8cc4f2;color-scheme:dark}}
+:root[data-theme="dark"] .fst{--bg:#0e1a20;--card:#15252d;--fg:#e6f1f5;--mut:#9ab3bf;--line:#26414d;--pet:#2c8fb3;--tq:#3cc6e0;--ok:#8fd16a;--okb:#1d3317;--wa:#f2c26b;--wab:#3a2c10;--er:#ff8a8a;--erb:#3a1717;--inb:#132b40;--in:#8cc4f2;color-scheme:dark}
+.fst{color:var(--fg);font-family:inherit;direction:rtl;font-size:16px}
+.fst h1{font-size:28px;font-weight:900;margin:0}.fst h2{font-size:21px;font-weight:900;margin:18px 0 8px}
+.fst .sub{color:var(--mut);font-size:15px;line-height:1.6}
+.fst .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--pet);color:#fff;border-radius:20px;padding:16px 20px;margin-bottom:14px}
+.fst .top .sub{color:#cfe9f1}
+.fst .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.fst .tab{border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.fst .tab[aria-pressed="true"]{background:var(--pet);color:#fff;border-color:var(--pet)}
+.fst .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.fst .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.fst .k{border-radius:16px;padding:12px 14px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:start;font:inherit;color:inherit}
+.fst .k:hover{border-color:var(--tq)}.fst .k b{font-size:19px;font-weight:900;display:block}.fst .k .n{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.fst .pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13.5px;font-weight:800}
+.fst .ok{background:var(--okb);color:var(--ok)}.fst .wa{background:var(--wab);color:var(--wa)}.fst .er{background:var(--erb);color:var(--er)}.fst .in{background:var(--inb);color:var(--in)}
+.fst .btn{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--line);color:var(--fg)}
+.fst .btn.p{background:var(--pet);color:#fff}.fst .btn.g{background:var(--ok);color:#fff}.fst .btn.r{background:var(--er);color:#fff}.fst .btn:disabled{opacity:.5;cursor:default}
+.fst input,.fst select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);min-width:0}
+.fst .scan{font-size:30px;font-weight:900;padding:14px 16px;border:3px solid var(--tq);width:100%;box-sizing:border-box;direction:ltr;text-align:center}
+.fst .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fst .big{font-size:34px;font-weight:900}
+.fst .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.fst .st{border-radius:16px;padding:12px;background:var(--inb);color:var(--in)}.fst .st small{display:block;font-weight:700;font-size:13px}.fst .st b{font-size:26px;font-weight:900}
+.fst .tw{overflow-x:auto}.fst table{width:100%;border-collapse:collapse;font-size:15px}.fst th,.fst td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.fst th{color:var(--mut);font-size:13.5px}
+.fst .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.fst .msg{border-radius:14px;padding:12px 14px;font-weight:800;margin:8px 0}
+.fst .flash{animation:fl .6s}@keyframes fl{0%{transform:scale(1.02)}.fst 100%{transform:none}}
+.fst .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.fst .map label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.fst .back{background:none;border:0;color:var(--tq);font:inherit;font-weight:800;cursor:pointer;padding:0}`; document.head.appendChild(st); }
+
 async function viewLabdip(){ navRecord(); extCss(); const v=$("#view"); const F=S.ldF||(S.ldF={f:"open",q:""});
   v.innerHTML=header("🧪 اللاب ديب من المصابغ",refreshBtn())+`<div class="sub">اللاب ديب بيتعمل <b>مرة واحدة</b> لكل خامة ولون TCX في نفس المصبغة، والمعتمد بيتربط لوحده بأي أمر بيع بنفس الخامة واللون. لو الخامة أو المصبغة اتغيرت، بيتطلب لاب ديب جديد.</div><div id="ldb"><div class="state">بيحمّل…</div></div>`;
   bindHeader(); const rf=$("#rf"); if(rf) rf.onclick=viewLabdip;
