@@ -1434,7 +1434,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261231154628";
+const APP_VERSION = "20261231155721";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -9691,7 +9691,7 @@ async function viewPcat(){
 const PAY_M={transfer:"تحويل بنكي",cheque:"شيك",cash:"نقدي من الخزنة",instapay:"إنستاباي",wallet:"محفظة إلكترونية",lc:"اعتماد مستندي",offset:"مقاصة / خصم من رصيده",petty:"من عهدة المشتريات",...(PURX?{owner:"يحددها الشركاء",swift:"🔒 تحويل للخارج (سويفت)",docs:"🔒 مستندات برسم التحصيل",bank_draft:"🔒 شيك مصرفي",offset_c:"🔒 مقاصة مع حساب عميل"}:{})};
 const PAY_NEW=new Set(["swift","docs","bank_draft","offset_c"]);
 const PAY_ST={draft:["مستحقة · مستنية مراجعة نسمة","#BA7517","#FAEEDA","#633806"],pending:["مستني اعتماد الإدارة","#534AB7","#EEEDFE","#3C3489"],postponed:["مؤجل","#888780","#F1EFE8","#444441"],approved:["معتمد · جاهز للتنفيذ","#185FA5","#E6F1FB","#0C447C"],partial:["معتمد جزئي · جاهز للتنفيذ","#185FA5","#E6F1FB","#0C447C"],executed:["اتنفذ · مستني المراجعة","#BA7517","#FAEEDA","#633806"],reviewed:["اتراجع واتقفل","#3B6D11","#EAF3DE","#27500A"],issue:["فيه ملاحظة من الإدارة","#A32D2D","#FCEBEB","#791F1F"],rejected:["مرفوض","#A32D2D","#FCEBEB","#791F1F"]};
-function payErr(e){ const m=String((e&&e.message)||e||""); { if(m.includes("method_owner_only")) return "الطريقة دي والدفعات المقدمة وجداول الدفع للشركاء بس"; if(m.includes("plan_bad")) return "كل قسط محتاج تاريخ ومبلغ"; if(m.includes("advance_needs_po")) return "الدفعة المقدمة لازم تبقى على أمر شراء"; const mm=m.match(/pay_over_received\s*([\d.]+)/); if(mm) return `المبلغ أكبر من قيمة المستلم اللي لسه ما اتطلبش دفعه. المتاح ${fmt2(+mm[1])} ج`; if(m.includes("pay_needs_po")) return "مفيش دفع لمورد من غير أمر شراء واستلام، إلا بموافقة المالك"; } const M={supplier_not_coded:"المورد ده لسه بكود مؤقت. لازم يتكوّد من صفحة «تكويد جديد» قبل أي دفع",proof_required:"لازم ترفق صورة أو PDF مستند السداد الأول",ref_required:"اكتب رقم العملية",cheque_required:"اكتب رقم الشيك وتاريخ استحقاقه",wallet_required:"اكتب رقم المحفظة اللي اتحول لها",bad_amount:"المبلغ أكبر من المعتمد",bad_source:"المصدر مش مناسب للطريقة دي",bad_method:"اختار الطريقة",bad_state:"الطلب مش في الحالة دي",note_required:"اكتب السبب",not_allowed:"الصلاحية دي مش ليك",qty_required:"اكتب المبلغ"}; for(const k in M) if(m.includes(k)) return M[k]; return purErr(e); }
+function payErr(e){ const m=String((e&&e.message)||e||""); if(m.includes("amount_frozen")) return "المبلغ لازم يبقى زي اللي الإدارة اعتمدته بالظبط، لا أكتر ولا أقل"; { if(m.includes("method_owner_only")) return "الطريقة دي والدفعات المقدمة وجداول الدفع للشركاء بس"; if(m.includes("plan_bad")) return "كل قسط محتاج تاريخ ومبلغ"; if(m.includes("advance_needs_po")) return "الدفعة المقدمة لازم تبقى على أمر شراء"; const mm=m.match(/pay_over_received\s*([\d.]+)/); if(mm) return `المبلغ أكبر من قيمة المستلم اللي لسه ما اتطلبش دفعه. المتاح ${fmt2(+mm[1])} ج`; if(m.includes("pay_needs_po")) return "مفيش دفع لمورد من غير أمر شراء واستلام، إلا بموافقة المالك"; } const M={supplier_not_coded:"المورد ده لسه بكود مؤقت. لازم يتكوّد من صفحة «تكويد جديد» قبل أي دفع",proof_required:"لازم ترفق صورة أو PDF مستند السداد الأول",ref_required:"اكتب رقم العملية",cheque_required:"اكتب رقم الشيك وتاريخ استحقاقه",wallet_required:"اكتب رقم المحفظة اللي اتحول لها",bad_amount:"المبلغ أكبر من المعتمد",bad_source:"المصدر مش مناسب للطريقة دي",bad_method:"اختار الطريقة",bad_state:"الطلب مش في الحالة دي",note_required:"اكتب السبب",not_allowed:"الصلاحية دي مش ليك",qty_required:"اكتب المبلغ"}; for(const k in M) if(m.includes(k)) return M[k]; return purErr(e); }
 function payTk(r){ const st=PAY_ST[r.status]||PAY_ST.pending, late=r.due&&["pending","approved","partial"].includes(r.status)&&r.due<new Date().toISOString().slice(0,10);
   return tkt({pal:late?["#A32D2D","#FCEBEB","#791F1F"]:[st[1],st[2],st[3]],no:esc(r.no||""),st:st[0],title:esc(r.sname||r.supplier),
     chips:[[esc(PAY_M[r.ap_method||r.method]||""),"#F1EFE8","#444441"],...(r.ap_src?[[esc(r.ap_src),"#E6F1FB","#0C447C"]]:[]),...(r.po||r.pi||r.inv?[[esc(r.po||r.pi||r.inv),"#EEEDFE","#3C3489"]]:[]),...(late?[["عدّى ميعاده","#F7C1C1","#791F1F"]]:[])],
@@ -9769,7 +9769,7 @@ function payReqSheet(r,route,after){
   const st=PAY_ST[r.status]||PAY_ST.pending, canEx=["approved","partial"].includes(r.status), m=r.ap_method;
   sheet(`<h2 style="margin:0 0 4px">${esc(r.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${st[0]}</span></h2>${payInfo(r)}
    ${canEx?`<h3 class="ex-sec">التنفيذ · ${esc(PAY_M[m]||"")}</h3><div class="ex-note">نفّذ بنفس الطريقة والمصدر اللي الإدارة حددتهم، وبمبلغ لحد <b class="num">${fmt2(r.ap_amount)}</b> ${esc(r.cur)}. لو محتاج تغيير، اكتب ملاحظة وابعت طلب جديد.</div>
-    <div class="ex-frm"><label>${m==="cheque"?"رقم إيصال تسليم الشيك":m==="cash"||m==="petty"?"رقم إيصال الاستلام":m==="offset"?"رقم إشعار الخصم":"رقم العملية / المرجع"}<input id="ex_r"></label><label>التاريخ<input id="ex_d" type="date"></label><label>المبلغ المدفوع<input id="ex_a" type="number" step="0.01" value="${r.ap_amount}"></label>
+    <div class="ex-frm"><label>${m==="cheque"?"رقم إيصال تسليم الشيك":m==="cash"||m==="petty"?"رقم إيصال الاستلام":m==="offset"?"رقم إشعار الخصم":"رقم العملية / المرجع"}<input id="ex_r"></label><label>التاريخ<input id="ex_d" type="date"></label><label>المبلغ المدفوع${r.route==="yarn"?" 🔒 (زي قرار الإدارة)":""}<input id="ex_a" type="number" step="0.01" value="${r.ap_amount}" ${r.route==="yarn"?'readonly tabindex="-1" style="background:var(--soft,#f1f5f9);font-weight:800;pointer-events:none"':""}></label>
      ${r.cur!=="EGP"?`<label>سعر الصرف<input id="ex_fx" type="number" step="0.01"></label>`:""}
      ${m==="cheque"?`<label>رقم الشيك<input id="ex_cn"></label><label>تاريخ الاستحقاق<input id="ex_cd" type="date"></label><label>اسم المستلم<input id="ex_p"></label>`:""}
      ${m==="wallet"?`<label>رقم المحفظة المحوَّل لها<input id="ex_w" inputmode="tel"></label>`:""}
@@ -11883,10 +11883,21 @@ function sheet(html){ const host=$("#sheet"), cur=host.querySelector(".sheet-bg"
     <button type="button" data-shnav="b" class="shb">${ICONS.back}<span class="shl" dir="auto">رجوع</span></button>
     <span class="shstep num"></span>
     <button type="button" data-shnav="f" class="shb"><span class="shl" dir="auto">قدّام</span>${ICONS.fwd}</button>
+    <button type="button" data-shref class="shb" title="حدّث الصفحة دي" aria-label="تحديث" style="font-weight:800">↻ <span class="shl">تحديث</span></button>
     <button type="button" data-shnav="x" class="shx" aria-label="قفل" title="قفل">✕</button></div>${html}</div></div>`;
+  SH.cur=SH._cand||((SH.cur&&SH.cur.t&&SH.cur.t===(SH.clickT||0))?SH.cur:null); SH._cand=null; const rb=host.querySelector("[data-shref]"); if(rb&&!SH.cur) rb.hidden=true;
   shBar(); }
 /* redraw the open side page in place (no new history step) */
 function sheetRe(html){ const sh=$("#sheet .sheet"); if(!sh){ sheet(html); return; } const nav=sh.querySelector(".shnav"); sh.innerHTML=""; if(nav) sh.appendChild(nav); sh.insertAdjacentHTML("beforeend",html); }
+/* زرار التحديث في أي صفحة فرعية: البرنامج بيفتكر الدالة اللي فتحت الصفحة وبيشغلها تاني علشان البيانات تتجاب من جديد */
+document.addEventListener("click",()=>{ SH.clickT=Date.now(); },true);
+setTimeout(()=>{ try{ const skip=new Set(["sheet","sheetRe","closeSheet","closeAllSheets","shGuard","shBar","shTitle","shLoading","toast","busyBtn","gallery","rpc"]);
+  Object.getOwnPropertyNames(window).forEach(k=>{ if(skip.has(k)||!/^[a-zA-Z_$][\w$]*$/.test(k)) return; let f; try{ f=window[k]; }catch(_){ return; } if(typeof f!=="function"||f.__shw||/^[A-Z]/.test(k)) return;
+    let src=""; try{ src=Function.prototype.toString.call(f); }catch(_){ return; } if(src.includes("[native code]")||!/\bsheet\(|[a-z](Sheet|Open|Decide)\(/.test(src)) return;
+    const g=function(...args){ const t=SH.clickT||0; if((!SH._cand||SH._cand.t!==t)&&!(SH.cur&&SH.cur.t===t&&t)) SH._cand={fn:g,args,t}; return f.apply(this,args); }; g.__shw=1;
+    try{ window[k]=g; }catch(_){} }); }catch(e){} },0);
+document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.closest("[data-shref]"); if(!b||!b.closest("#sheet")) return; e.preventDefault(); const c=SH.cur; if(!c) return;
+  b.disabled=true; const keepBack=SH.back.slice(), keepFwd=SH.fwd.slice(); try{ SH._cand={fn:c.fn,args:c.args,t:-1}; await c.fn.apply(null,c.args); SH.back=keepBack; SH.fwd=keepFwd; shBar(); toast("اتحدثت"); }catch(x){ toast(errText(x),true); } finally{ b.disabled=false; } });
 /* programmatic close: if another side page opens right after, keep it in the history */
 function closeSheet(){ const host=$("#sheet"), cur=host&&host.querySelector(".sheet-bg"); if(host) host.innerHTML="";
   if(SH.pend) clearTimeout(SH.pend.t);
