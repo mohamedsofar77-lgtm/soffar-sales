@@ -1434,7 +1434,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261231090904";
+const APP_VERSION = "20261231091917";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -12631,7 +12631,7 @@ const ldCan=()=>!!(S.me&&(isAdmin()||S.me.role==="dyeing"))&&!S.me.preview;
 async function ldClr(tcx,name,TX){ const x=tcx?(TX||[]).find(t=>t[0]===tcx):null;
   return `<span style="display:inline-flex;align-items:center;gap:8px;font-weight:800">${x?`<i style="width:22px;height:22px;border-radius:7px;background:${esc(x[2])};border:1px solid rgba(0,0,0,.25);display:inline-block"></i>`:"🎨"}${esc(name||(x?x[1]:"")||"")}${tcx?` <bdi dir="ltr" class="num">${esc(tcx)}</bdi>`:""}</span>`; }
 /* ===== تجربة رفع رصيد المجهز (أكسس × موسى سوفت) · للمالك والأستاذ العتريس بس ===== */
-const FST=(()=>{ let ROOT=null; const $=s=>ROOT.querySelector(s); const F=(op,a)=>rpc("fx_fst",{p_op:op,p_a:a||{}});
+const FST=(()=>{ let ROOT=null; const $=s=>ROOT.querySelector(s); const FQ=(op,a)=>rpc("fx_fst",{p_op:op,p_a:a||{}});
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(+n||0).toLocaleString("en-US",{maximumFractionDigits:1});
 const wkey=v=>String(v??"").trim().toUpperCase().replace(/[\s\-_/]/g,"");
@@ -12647,7 +12647,7 @@ function tabs(){ $("#fstt").innerHTML=TABS.map(([k,l])=>`<button class="tab" ari
 async function go(){ tabs(); const v=$("#fstv"); try{ if(S.tab==="load") await vLoad(v); else if(S.tab==="cmp") await vCmp(v); else if(S.wo) await vWo(v,S.tab); else if(S.spec) await vSpec(v,S.tab); else await vSpecs(v,S.tab); }catch(e){ v.innerHTML=`<div class="msg er">${esc(e.message||e)}</div>`; } }
 /* ---------- الرفع ---------- */
 const GUESS={wo:/لوط|امر|أمر|wo|order|batch|باتش|تشغيل/i,dyehouse:/مصبغ|شركة|dye/i,grade:/درج|grade/i,color_code:/كود اللون|color code/i,spec:/كود الصنف|كود|صنف|خامة|خامه|item|spec|code/i,spec_name:/اسم|name|وصف|desc/i,color:/لون|color|colour/i,kg:/وزن|كجم|كيلو|kg|weight|wt/i,rolls:/توب|اتواب|أتواب|roll|pcs|عدد/i,barcode:/باركود|barcode|bar|سيريال|serial|رقم التوب/i};
-async function vLoad(v){ const c=await F("sum");
+async function vLoad(v){ const c=await FQ("sum");
   v.innerHTML=`<div class="card"><h2 style="margin-top:0">الملفين</h2><div class="sub">لو الملفين في ملف Excel واحد بشيتين (Access وMousa soft) ارفعه في الخانتين، والبرنامج بيختار الشيت المناسب لوحده. الربط بين الملفين برقم اللوط (أمر شغل المصبغة)، من غير مسافات أو شرط. ارفع ملف الأكسس (سطر لكل أمر شغل: الصنف واللون وإجمالي الكجم والأتواب) وملف موسى سوفت (سطر لكل توب: الباركود وأمر الشغل والوزن). Excel أو CSV. بعد ما تختار الملف هتختار كل عمود بيمثل إيه.</div>
    <div class="stats"><div class="st"><small>أكسس · أوامر شغل</small><b class="num">${fmt(c.a)}</b><small>${fmt(c.asp)} صنف · ${fmt(c.akg)} كجم · ${fmt(c.ar)} توب</small></div><div class="st"><small>موسى سوفت · أتواب</small><b class="num">${fmt(c.m)}</b><small>${fmt(c.mwo)} أمر شغل · ${fmt(c.mkg)} كجم</small></div><div class="st"><small>اتضرب باركود</small><b class="num">${fmt(c.sc)}</b><small>في الطريقتين</small></div></div>
    <div class="grid"><div class="card" style="margin:0"><b>📗 ملف الأكسس (توتال)</b><input type="file" id="fa" accept=".xlsx,.xls,.csv" style="width:100%;margin-top:8px"><div id="ma"></div></div>
@@ -12658,31 +12658,31 @@ async function vLoad(v){ const c=await F("sum");
       let sn=wb.SheetNames.find(n=>want.test(n))||wb.SheetNames[0];
       const go2=async()=>{ const data=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:"",raw:false}); if(!data.length) throw new Error("الشيت فاضي");
       const H=Object.keys(data[0]); const F=kind==="a"?[["wo","رقم اللوط / أمر شغل المصبغة *"],["spec","كود الصنف *"],["spec_name","اسم الصنف"],["color","اللون"],["dyehouse","المصبغة"],["kg","إجمالي الكجم *"],["rolls","عدد الأتواب *"]]:[["barcode","رقم التوب (الباركود) *"],["wo","أمر شغل المصبغة *"],["spec","كود الصنف"],["spec_name","اسم الخامة"],["color","اللون"],["color_code","كود اللون"],["grade","الدرجة"],["dyehouse","المصبغة"],["kg","وزن التوب *"]];
-      const g={}; ["barcode","color_code","spec","spec_name","dyehouse","grade","wo","color","kg","rolls"].filter(k=>F.some(f=>f[0]===k)).forEach(k=>{ g[k]=H.find(h=>GUESS[k].test(h)&&!Object.values(g).includes(h))||""; });
+      const g={}; ["barcode","wo","color_code","spec","spec_name","dyehouse","grade","color","kg","rolls"].filter(k=>F.some(f=>f[0]===k)).forEach(k=>{ g[k]=H.find(h=>GUESS[k].test(h)&&!Object.values(g).includes(h))||""; });
       box.innerHTML=`${wb.SheetNames.length>1?`<label class="sub" style="display:block;margin-top:8px">الشيت <select id="sn_${kind}">${wb.SheetNames.map(n=>`<option ${n===sn?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`:""}<div class="sub" style="margin:8px 0">${fmt(data.length)} سطر · اختار الأعمدة:</div><div class="map">${F.map(([k,l])=>`<label>${l}<select data-k="${k}"><option value="">—</option>${H.map(h=>`<option ${g[k]===h?"selected":""}>${esc(h)}</option>`).join("")}</select></label>`).join("")}</div><button class="btn p" style="margin-top:10px">⬆️ ارفع ${fmt(data.length)} سطر</button><div class="pr sub"></div>`;
       box.querySelector(".btn").onclick=async e=>{ const m={}; box.querySelectorAll("[data-k]").forEach(s=>m[s.dataset.k]=s.value); const req=F.filter(([k,l])=>l.includes("*")&&!m[k]); if(req.length) return alertBox(box,"اختار: "+req.map(x=>x[1]).join("، "));
         e.target.disabled=true; const out=data.map(r=>{ const o={}; F.forEach(([k])=>{ o[k]=m[k]?String(r[m[k]]??"").trim():null; }); o.kg=num(o.kg); if(kind==="a") o.rolls=Math.round(num(o.rolls)||0); o.wo_raw=o.wo; o.wo=wkey(o.wo); return o; }).filter(o=>kind==="a"?o.wo:o.barcode);
         const pr=box.querySelector(".pr"); try{ for(let i=0;i<out.length;i+=400){ const ch=JSON.stringify(out.slice(i,i+400)), t=tag(ch);
-          if(kind==="a") await F("load_a",{rows:out.slice(i,i+400)});
-          else await F("load_m",{rows:out.slice(i,i+400)});
+          if(kind==="a") await FQ("load_a",{rows:out.slice(i,i+400)});
+          else await FQ("load_m",{rows:out.slice(i,i+400)});
           pr.textContent=`اترفع ${fmt(Math.min(i+400,out.length))} من ${fmt(out.length)}`; }
-          await F("fix_spec");
+          await FQ("fix_spec");
           go(); }catch(er){ e.target.disabled=false; alertBox(box,er.message); } };
       const sel=box.querySelector(`#sn_${kind}`); if(sel) sel.onchange=()=>{ sn=sel.value; go2().catch(er=>alertBox(box,er.message)); }; };
       await go2(); }catch(er){ alertBox(box,er.message); } }; };
   pick($("#fa"),$("#ma"),"a"); pick($("#fm"),$("#mm"),"m");
-  v.querySelectorAll("[data-clr]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟ دوس تاني"; return; } await F("clear",{what:b.dataset.clr}); go(); });
+  v.querySelectorAll("[data-clr]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟ دوس تاني"; return; } await FQ("clear",{what:b.dataset.clr}); go(); });
 }
 const alertBox=(box,t)=>box.insertAdjacentHTML("beforeend",`<div class="msg er">${esc(t)}</div>`);
 /* ---------- الأصناف ---------- */
-async function vSpecs(v,m){ const L=await F("specs",{m});
+async function vSpecs(v,m){ const L=await FQ("specs",{m});
   const q=S.q.toLowerCase(), R=L.filter(x=>!q||`${x.spec} ${x.name}`.toLowerCase().includes(q));
   v.innerHTML=`<div class="card"><div class="sub">${m==="A"?"<b>الطريقة الأولى:</b> الرصيد من الأكسس كتوتال لكل أمر شغل. تفتح الأمر، وتضرب باركود كل توب من على الستاند وتكتب وزنه المطبوع على التيكت، والبرنامج يقارن بعدد الأتواب والكجم في الأكسس. أو «اعتمد الأمر كتوتال» من غير باركود.":"<b>الطريقة التانية:</b> أتواب موسى سوفت مرفوعة في جدول مؤقت. تفتح الأمر، تأكد اللون من الأكسس، وتضرب الباركود: البرنامج يجيب التوب ووزنه المتسجل، تدوس Enter لو الوزن المطبوع زيه، أو تكتب الوزن المطبوع لو مختلف. التوب بيتعلم عليه إنه اتضرب."}</div>
    <input id="q" placeholder="دوّر بكود أو اسم الصنف" value="${esc(S.q)}" style="width:100%;margin-top:10px;box-sizing:border-box"></div>
    ${R.length?`<div class="grid">${R.map(x=>{ const done=+x.sc+(+x.bk||0); return `<button class="k" data-s="${esc(x.spec)}"><b>${esc(x.name||x.spec)}</b><span class="num" style="color:var(--mut)">${esc(x.spec)}</span><div class="n"><span class="pill in">${fmt(x.wos)} أمر</span><span class="pill in">${fmt(x.kg)} كجم</span><span class="pill in">${fmt(x.rolls)} توب</span>${done?`<span class="pill ok">اتضرب ${fmt(x.sc)}${+x.bk?` · ${fmt(x.bk)} أمر كلي`:""}</span>`:""}</div></button>`; }).join("")}</div>`:`<div class="card">${L.length?"مفيش نتيجة":"ارفع الملفات الأول من «رفع الملفات»."}</div>`}`;
   $("#q").oninput=e=>{ S.q=e.target.value; const p=e.target.selectionStart; vSpecs(v,m).then(()=>{ const n=$("#q"); n.focus(); n.setSelectionRange(p,p); }); };
   v.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ S.spec=b.dataset.s; go(); }); }
-async function vSpec(v,m){ const SP=await F("spec",{m,spec:S.spec}); const L=SP.list||[];
+async function vSpec(v,m){ const SP=await FQ("spec",{m,spec:S.spec}); const L=SP.list||[];
   const nm=SP.name||"";
   const T=L.reduce((a,x)=>({kg:a.kg+(+x.kg||0),r:a.r+(+x.rolls||0),sc:a.sc+(+x.sc||0),skg:a.skg+(+x.skg||0)}),{kg:0,r:0,sc:0,skg:0});
   v.innerHTML=`<button class="back" id="bk">‹ رجوع للأصناف</button><h2>${esc(nm||S.spec)} <span class="num" style="color:var(--mut);font-size:16px">${esc(S.spec)}</span></h2>
@@ -12692,7 +12692,7 @@ async function vSpec(v,m){ const SP=await F("spec",{m,spec:S.spec}); const L=SP.
      return `<button class="k" data-w="${esc(x.wo)}"><b class="num" style="text-align:right">${esc(x.wr||x.wo)}</b><span>${esc(x.color||x.mcolor||"")}</span>${x.dh?`<div class="sub">${esc(x.dh)}</div>`:""}${cm?` <span class="pill er">موسى: ${esc(x.mcolor)}</span>`:""}<div class="n"><span class="pill in">${fmt(x.kg)} كجم · ${fmt(x.rolls)} توب</span>${m==="B"&&x.akg!=null&&Math.abs(+x.akg-+x.kg)>0.5?`<span class="pill wa">أكسس ${fmt(x.akg)}</span>`:""}<span class="pill ${st[0]}">${st[1]}</span>${+x.sc?`<span class="pill ok">${fmt(x.sc)} توب · ${fmt(x.skg)} كجم</span>`:""}</div></button>`; }).join("")}</div>`;
   $("#bk").onclick=()=>{ S.spec=null; go(); }; v.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ S.wo=b.dataset.w; go(); }); }
 /* ---------- شاشة الأمر: ضرب الباركود ---------- */
-async function vWo(v,m){ const W=await F("wo",{m,wo:S.wo}); const A=W.A||{}, M=W.M||[], SC=W.SC||[], BK=W.BK||null;
+async function vWo(v,m){ const W=await FQ("wo",{m,wo:S.wo}); const A=W.A||{}, M=W.M||[], SC=W.SC||[], BK=W.BK||null;
   const exp=m==="A"?(+A.rolls||0):M.length, expKg=m==="A"?(+A.kg||0):M.reduce((a,x)=>a+(+x.kg||0),0), skg=SC.reduce((a,x)=>a+(+x.kg||0),0);
   const mcol=m==="B"?[...new Set(M.map(x=>x.color).filter(Boolean))].join("، "):"", cm=m==="B"&&A.color&&mcol&&cdiff(mcol,A.color);
   const ck=()=>{ try{ return localStorage.getItem("fst_col_"+S.wo)==="1"; }catch(e){ return !!S["col_"+S.wo]; } };
@@ -12717,7 +12717,7 @@ async function vWo(v,m){ const W=await F("wo",{m,wo:S.wo}); const A=W.A||{}, M=W
   bc.onkeydown=async e=>{ if(e.key!=="Enter") return; e.preventDefault(); const b=bc.value.trim(); if(!b) return;
     if(m==="B"&&A.color&&$("#colok")&&!$("#colok").checked){ msg("اتأكد من اللون الأول وعلّم على «اتأكدت إن لون الأتواب…»","er"); return; }
     if(SC.find(x=>x.barcode===b)){ msg(`⚠️ الباركود ${esc(b)} اتضرب قبل كده على الأمر ده`,"er"); bc.select(); return; }
-    const P2=await F("probe",{m,barcode:b}); const other=P2.other?{wo:P2.other}:null; if(other){ msg(`⚠️ الباركود ${esc(b)} اتضرب قبل كده على أمر ${esc(other.wo)}`,"er"); bc.select(); return; }
+    const P2=await FQ("probe",{m,barcode:b}); const other=P2.other?{wo:P2.other}:null; if(other){ msg(`⚠️ الباركود ${esc(b)} اتضرب قبل كده على أمر ${esc(other.wo)}`,"er"); bc.select(); return; }
     if(m==="B"){ const r=P2.roll; cur=r;
       if(!r) msg(`الباركود ${esc(b)} مش موجود في موسى. اكتب الوزن المطبوع وسجّله، وهيتعلم «مش في موسى».`,"wa");
       else if(r.wo!==S.wo) msg(`⚠️ التوب ده في موسى على أمر <b class="num">${esc(r.wo)}</b> مش ${esc(S.wo)}. لو هو فعلاً من الأمر ده اكتب الوزن وسجّل، وهيتعلم.`,"er");
@@ -12727,17 +12727,17 @@ async function vWo(v,m){ const W=await F("wo",{m,wo:S.wo}); const A=W.A||{}, M=W
   const save=async()=>{ const b=bc.value.trim(), w=num(kg.value); if(!b){ bc.focus(); return; } if(!w||w<=0||w>200){ msg("اكتب وزن صحيح","er"); kg.focus(); return; }
     let flag=""; if(m==="B"){ if(!cur) flag="⚠ مش في موسى"; else if(cur.wo!==S.wo) flag=`⚠ في موسى على أمر ${cur.wo}`; else if(Math.abs(w-(+cur.kg||0))>0.05) flag=`الوزن اتعدل من ${fmt(cur.kg)}`; }
     if(m==="A"&&SC.length+1>exp) flag="⚠ زيادة عن عدد الأكسس";
-    try{ await F("scan",{m,barcode:b,wo:S.wo,spec:A.spec||S.spec,kg:w,kg_sys:m==="B"&&cur?+cur.kg:null,color_sys:m==="B"&&cur?cur.color:null,flag:flag||null,by:who||null});
+    try{ await FQ("scan",{m,barcode:b,wo:S.wo,spec:A.spec||S.spec,kg:w,kg_sys:m==="B"&&cur?+cur.kg:null,color_sys:m==="B"&&cur?cur.color:null,flag:flag||null,by:who||null});
       cur=null; await vWo(v,m); const n=SC.length+1; msg(`✅ اتسجل ${esc(b)} · ${fmt(w)} كجم${flag?` · ${esc(flag)}`:""} · ${n} من ${exp}${n===exp?" · الأمر كامل 🎉":n>exp?` · <b>زيادة ${n-exp} توب عن المتوقع</b>`:""}`,flag.startsWith("⚠")||n>exp?"er":"ok"); }
     catch(e){ msg(esc(e.message),"er"); } };
   kg.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); save(); } }; $("#sv").onclick=save;
-  v.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟"; return; } await F("unscan",{m,barcode:b.dataset.del}); vWo(v,m); });
+  v.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟"; return; } await FQ("unscan",{m,barcode:b.dataset.del}); vWo(v,m); });
   if($("#bulk")){ const t0=Date.now(); $("#bulk").onclick=async e=>{ if(e.target.dataset.sure!=="1"){ e.target.dataset.sure="1"; e.target.textContent="متأكد؟ دوس تاني"; return; }
-    await F("bulk",{wo:S.wo,spec:A.spec,kg:+A.kg||0,rolls:+A.rolls||0,by:who||null,secs:Math.round((Date.now()-t0)/1000)}); S.wo=null; go(); }; }
+    await FQ("bulk",{wo:S.wo,spec:A.spec,kg:+A.kg||0,rolls:+A.rolls||0,by:who||null,secs:Math.round((Date.now()-t0)/1000)}); S.wo=null; go(); }; }
 }
 /* ---------- المقارنة والتوصية ---------- */
 function pace(T){ const t=T.map(x=>new Date(x.at).getTime()).sort((a,b)=>a-b), d=[]; for(let i=1;i<t.length;i++){ const s=(t[i]-t[i-1])/1000; if(s>0&&s<180) d.push(s); } d.sort((a,b)=>a-b); return d.length?d[Math.floor(d.length/2)]:null; }
-async function vCmp(v){ const D=await F("cmp");
+async function vCmp(v){ const D=await FQ("cmp");
   const SA=D.scans.filter(x=>x.method==="A"), SB=D.scans.filter(x=>x.method==="B"), pa=pace(SA), pb=pace(SB), N=+D.mrolls||+D.arolls||0;
   const hrs=s=>s&&N?(s*N/3600):null, hA=hrs(pa), hB=hrs(pb), hBulk=D.bn?(+D.bsec*(+D.awo||0)/3600):null, wfixPct=+D.bscan?Math.round(100*D.wfix/D.bscan):null;
   const H=h=>h==null?"—":h<1?`${Math.round(h*60)} دقيقة`:`${(Math.round(h*10)/10).toLocaleString("en-US")} ساعة`;
@@ -12761,7 +12761,7 @@ async function vCmp(v){ const D=await F("cmp");
      ${wfixPct!=null&&wfixPct>40?"⚠️ نسبة تعديل الأوزان عالية في التجربة. لو فضلت كده، الطريقة الأولى ممكن تبقى بنفس السرعة.":""}
      والأوامر اللي مالهاش أتواب في موسى (${fmt(D.a_only)} أمر) تتعمل بالإدخال الكلي من الأكسس.</div>
     <div class="row"><button class="btn p" id="ex">⬇️ نزّل الرصيد المقترح (Excel)</button></div></div>`;
-  $("#ex").onclick=async()=>{ const R=await F("export"); const XLSX=await hrXLSX();
+  $("#ex").onclick=async()=>{ const R=await FQ("export"); const XLSX=await hrXLSX();
     const ws=XLSX.utils.json_to_sheet(R.map(x=>({"أمر الشغل":x.wo,"الصنف":x.spec,"اللون (أكسس)":x.color,"الباركود":x.barcode,"الوزن":+x.kg,"ملاحظة":x.flag||"","المصدر":x.src}))); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"الرصيد");
     const blob=new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
     await saveBlob(blob,"رصيد-المجهز-المقترح.xlsx"); };
