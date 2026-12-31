@@ -1434,7 +1434,7 @@ const APP_URL = "https://mohamedsofar77-lgtm.github.io/soffar-sales/";
 const TECH_APP = false;
 // نسخة التدريب: لو حد فتح التطبيق من غير رابط، بيدخل على وضع المراجعة والتدريب (قراءة بس)
 const PREVIEW_KEY = "";
-const APP_VERSION = "20261230202237";
+const APP_VERSION = "20261231064611";
 // رابط الدخول: الموظف بيفتح الرابط اللي فيه #k=... مرة واحدة، والتطبيق بيفتكره على الموبايل
 const SIM_EARLY=(()=>{ try{ if(location.hash==="#sim") return true; if(location.hash==="#nosim") return false; return localStorage.getItem(TECH_APP?"soffar_sim_tech":"soffar_sim")==="1"; }catch(e){ return false; } })();
 /* تدريب موظف بصلاحياته: المالك بيدخل كالموظف في نسخة المحاكاة، من غير مفتاح المالك */
@@ -12750,7 +12750,7 @@ async function fnSheet(x,TX,keep){ if(!x) return; keep=keep||{}; const can=fnCan
   const procBtn=p=>`<button type="button" class="btn sm ${sel.has(p.id)?"primary":""}" data-pp="${p.id}" style="flex-direction:column;line-height:1.25">${esc(p.name)}${p.dh_name?`<small style="font-weight:600;opacity:.85">${esc(p.dh_name)}</small>`:""}</button>`;
   sheet(`<h2 style="margin:0 0 6px">🧵 ${esc(x.no)} <span class="ex-chip" style="background:${st[2]};color:${st[3]}">${esc(st[1])}</span></h2>
    <div class="ex-rec in" style="font-size:1.05rem">${x.job==="dye"?await ldClr(x.tcx,x.color,TX):FN_JOB[x.job]} · ${esc(x.spec_name||"")} <small class="num">${esc(x.spec||"")}</small><br><small>أمر البيع <button class="linkbtn num" id="fn_so">${esc(x.so)}</button> · ${esc(x.cust||"")} · <b class="num">${fmt(x.qty)}</b> كجم · تسليم العميل ${x.due?extD(x.due):"—"}</small></div>
-   ${x.status==="at_dye"?`<div class="impg-cur" style="margin-top:8px"><div class="impg-ch">🏭 عند المصبغة · ${esc(x.dye_no||"")}</div><div class="sub">${esc(x.dh_name||"")} · المرحلة: ${esc(x.dye_stage||"")}. المتابعة من «الصباغة والتجهيز».</div><div class="row wrapbtns" style="gap:6px;margin-top:6px"><button class="btn sm" id="fn_pdf2">📄 PDF أمر التشكيل</button><button class="btn sm" id="fn_wa2">🟢 واتساب</button></div></div>`:""}
+   ${x.status==="at_dye"?`<div class="impg-cur" style="margin-top:8px"><div class="impg-ch">🏭 عند المصبغة · ${esc(x.dye_no||"")}</div><div class="sub">${esc(x.dh_name||"")} · المرحلة: ${esc(x.dye_stage||"")}. المتابعة من «الصباغة والتجهيز».</div>${(()=>{ const sh=fnShip({ireqs:x.ireqs}); return sh.no?`<div class="sub" style="font-weight:800">رقم الإرسالية (إذن صرف الخام): <span class="num">${esc(sh.no)}</span>${sh.ok?"":` <span style="color:#BA7517">· طلب صرف، الإذن لسه ماطلعش من المخزن</span>`}</div>`:""; })()}<div class="row wrapbtns" style="gap:6px;margin-top:6px"><button class="btn sm" id="fn_pdf2">📄 PDF أمر التشكيل</button><button class="btn sm" id="fn_wa2">🟢 واتساب</button></div></div>`:""}
    <h3 class="ex-sec">١ · اللاب ديب</h3>
    ${x.job!=="dye"?`<div class="sub">${FN_JOB[x.job]} مش محتاج لاب ديب.</div>`:OK.length?`<div class="row wrapbtns" style="gap:6px">${OK.map(l=>`<button type="button" class="btn ${pick&&pick.id===l.id?"primary":""}" data-ldp="${l.id}" style="flex-direction:column;align-items:flex-start;line-height:1.35">✅ ${esc(l.dh_name||l.dh)} · ${esc(l.no)}<small>كود المصبغة <b class="num">${esc(l.dh_code||"")}</b> · ${ldLab(LD_SH,l.shade)} · ${ldLab(LD_DK,l.dye_kind)}${l.card_no?` · كارتلة ${esc(l.card_no)}/${esc(l.card_color||"")}`:""}</small></button>`).join("")}</div><div class="sub">المصبغة بتتحدد من اللاب ديب المعتمد.</div>`
      :`<div class="sub">${(ld.open||[]).length?`فيه لاب ديب شغال: ${(ld.open||[]).map(o=>`${esc(o.no)} (${esc(o.dh_name||"")} · ${esc((LD_ST[o.st]||[""])[0])})`).join("، ")}`:"مفيش لاب ديب معتمد للخامة واللون دول."}</div>${can?`<button class="btn sm primary" id="fn_ld" style="margin-top:6px">🧪 اطلب لاب ديب</button>`:""}`}
@@ -12782,31 +12782,76 @@ async function fnSheet(x,TX,keep){ if(!x) return; keep=keep||{}; const can=fnCan
     const L=lots.filter(l=>+lq[l.wo]>0).map(l=>({wo:l.wo,qty:+lq[l.wo],rolls:+lq[l.wo]>=+(l.stock!=null?l.stock:l.kg)-0.05&&!+l.dye_res?l.rolls:""})); if(!L.length) return toast(FN_E.finreq_no_lots,true); if(!sel.size) return toast("اختار المراحل",true);
     const b=e.target; if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟ دوس تاني"; return; } busyBtn(b,true); const pl=plan();
     try{ const r=await rpc("fx_finreq_send",{p_id:x.id,p_data:{dh,labdip:pick?pick.id:"",procs:[...sel],lots:L,expected:pl.ex||"",note:pl.nt||""}});
-      closeAllSheets(); fnDone(x,{...pl,dye_no:r.dye_no},r.no_ireq||[]); }catch(er){ busyBtn(b,false); toast(fnErr(er),true); } };
-  const pl0=()=>{ const p=x.plan||{}; return {dh_name:x.dh_name,ld:OK.find(l=>l.id==p.labdip)||pick,procs:P.filter(q=>(p.procs||[]).map(Number).includes(q.id)),lots:(p.lots||[]).map(l=>({...l,qty:+l.qty})),ex:p.expected,nt:p.note,dye_no:x.dye_no}; };
+      closeAllSheets(); fnDone(x,{...pl,dye_no:r.dye_no,ireqs:r.ireqs||[]},r.no_ireq||[]); }catch(er){ busyBtn(b,false); toast(fnErr(er),true); } };
+  const pl0=()=>{ const p=x.plan||{}; return {ireqs:x.ireqs||[],dh_name:x.dh_name,ld:OK.find(l=>l.id==p.labdip)||pick,procs:P.filter(q=>(p.procs||[]).map(Number).includes(q.id)),lots:(p.lots||[]).map(l=>({...l,qty:+l.qty,machine:(lots.find(z=>z.wo===l.wo)||{}).machine})),ex:p.expected,nt:p.note,dye_no:x.dye_no}; };
   if($("#fn_pdf2")) $("#fn_pdf2").onclick=()=>fnPdf(x,pl0()); if($("#fn_wa2")) $("#fn_wa2").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(fnWaText(x,pl0())),"_blank");
 }
 const fnCName=x=>x.color||((S.tcxList||[]).find(t=>t[0]===x.tcx)||[])[1]||"";
-function fnWaText(x,p){ return [`أمر تشكيل ${p.dye_no||""} · صفار جروب`,`المرجع: ${x.no} · ${x.so}`,`الخامة: ${x.spec_name||""} (${x.spec||""})`,x.job==="dye"?`اللون: ${x.tcx||""} ${fnCName(x)} · كود المصبغة: ${(p.ld&&p.ld.dh_code)||""}${p.ld?` · لاب ديب ${p.ld.no}`:""}`:`الشغل: ${FN_JOB[x.job]}`,
+function fnWaText(x,p){ const sh=fnShip(p); return [`أمر تشكيل ${p.dye_no||""} · صفار جروب`,sh.no?`رقم الإرسالية (إذن صرف الخام): ${sh.no}${sh.ok?"":" (طلب صرف · الإذن لسه ماطلعش)"}`:"",`المرجع: ${x.no} · ${x.so}`,`الخامة: ${x.spec_name||""} (${x.spec||""})`,x.job==="dye"?`اللون: ${x.tcx||""} ${fnCName(x)} · كود المصبغة: ${(p.ld&&p.ld.dh_code)||""}${p.ld?` · لاب ديب ${p.ld.no}`:""}`:`الشغل: ${FN_JOB[x.job]}`,
   `الكمية: ${fmt((p.lots||[]).reduce((a,l)=>a+(+l.qty||0),0))} كجم`,...(p.lots||[]).map(l=>`• لوط ${l.wo}: ${fmt(l.qty)} كجم${l.rolls?` (${l.rolls} توب)`:""}`),`المراحل: ${(p.procs||[]).map(q=>q.dh_name||q.name).join(" · ")}`,p.ex?`الاستلام المتوقع: ${p.ex}`:"",p.nt?`ملاحظة: ${p.nt}`:""].filter(Boolean).join("\n"); }
 function fnDone(x,p,noIreq){ sheet(`<h2 style="margin:0 0 8px">✅ أمر التشكيل ${esc(p.dye_no||"")} اتعمل</h2><div class="sub">اتبعت لـ <b>${esc(p.dh_name||"")}</b> في «الصباغة والتجهيز»، والمبيعات اتبلغت. طلب صرف الخام اتبعت للمخزن${noIreq.length?`، ما عدا اللوطات دي لأن مالهاش أمر شغل: <b class="num">${noIreq.map(esc).join("، ")}</b> (اصرفها من المخزن يدوي)`:""}.</div>
    <div class="ex-tb" style="margin-top:8px"><pre style="white-space:pre-wrap;font:inherit;margin:0;padding:10px">${esc(fnWaText(x,p))}</pre></div>
    <div class="row wrapbtns" style="gap:6px;margin-top:8px"><button class="btn primary" id="fd_pdf">📄 نزّل PDF</button><a class="btn" style="background:#25D366;color:#fff" href="https://wa.me/?text=${encodeURIComponent(fnWaText(x,p))}" target="_blank" rel="noopener">🟢 ابعته واتساب</a><button class="btn" id="fd_cl">قفل</button></div><div class="sub">على الواتساب: ابعت الرسالة، وبعدها ابعت ملف الـ PDF في نفس الشات.</div>`);
   $("#fd_pdf").onclick=()=>fnPdf(x,p); $("#fd_cl").onclick=()=>{ closeAllSheets(); viewFinPlan(); }; }
-async function fnPdf(x,p){ try{ const J=await cwJsPDF(); const W=2480,H=3508,M=150,F="system-ui,'Segoe UI',Tahoma,Arial,sans-serif"; const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
-  g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.direction="rtl"; g.textAlign="right"; let y=M+40;
-  g.fillStyle="#0c3d52"; g.fillRect(0,0,W,40); g.font=`900 96px ${F}`; g.fillText("أمر تشكيل للمصبغة",W-M,y+60); g.font=`700 52px ${F}`; g.fillStyle="#3cc6e0"; g.textAlign="left"; g.fillText("SOFFAR GROUP",M,y+40); g.textAlign="right";
-  y+=150; g.fillStyle="#555"; g.font=`600 44px ${F}`; g.fillText(`${p.dye_no||""} · ${x.no} · ${x.so} · ${new Date().toLocaleDateString("ar-EG")}`,W-M,y); y+=110;
-  const row=(k,v,big)=>{ g.fillStyle="#777"; g.font=`700 44px ${F}`; g.fillText(k,W-M,y); g.fillStyle="#111"; g.font=`${big?900:800} ${big?62:54}px ${F}`; g.fillText(String(v||"—"),W-M-520,y); y+=big?110:96; g.fillStyle="#eee"; g.fillRect(M,y-62,W-2*M,3); };
-  row("المصبغة",p.dh_name,1); row("الخامة",`${x.spec_name||""} · ${x.spec||""}`);
-  if(x.job==="dye"){ row("اللون",`${x.tcx||""} ${fnCName(x)}`,1); row("كود اللون في المصبغة",p.ld&&p.ld.dh_code,1); row("اللاب ديب",p.ld?`${p.ld.no} · ${ldLab(LD_SH,p.ld.shade)} · ${ldLab(LD_DK,p.ld.dye_kind)}${p.ld.card_no?` · كارتلة ${p.ld.card_no} لون ${p.ld.card_color||""}`:""}`:""); } else row("الشغل",FN_JOB[x.job]);
-  const tot=(p.lots||[]).reduce((a,l)=>a+(+l.qty||0),0); row("الكمية",`${fmt(tot)} كجم`,1);
-  y+=20; g.fillStyle="#0c3d52"; g.font=`900 56px ${F}`; g.fillText("اللوطات",W-M,y); y+=90; (p.lots||[]).forEach(l=>{ g.fillStyle="#111"; g.font=`700 50px ${F}`; g.fillText(`• لوط ${l.wo}${l.machine?` · ماكينة ${l.machine}`:""} : ${fmt(l.qty)} كجم${l.rolls?` · ${l.rolls} توب`:""}`,W-M,y); y+=80; });
-  y+=40; g.fillStyle="#0c3d52"; g.font=`900 56px ${F}`; g.fillText("المراحل",W-M,y); y+=90; (p.procs||[]).forEach((q,i)=>{ g.fillStyle="#111"; g.font=`700 50px ${F}`; g.fillText(`${i+1}. ${q.dh_name||q.name}${q.dh_name&&q.dh_name!==q.name?`  (${q.name})`:""}`,W-M,y); y+=80; });
-  y+=40; if(p.ex) row("الاستلام المتوقع",p.ex); if(p.nt) row("ملاحظات",p.nt);
-  g.fillStyle="#888"; g.font=`600 40px ${F}`; g.fillText("توقيع المستلم في المصبغة: ________________          التاريخ: ____________",W-M,H-M);
+function fnShip(p){ const I=p.ireqs||[]; const docs=I.flatMap(q=>(q.docs||[]).map(d=>d.doc)).filter(Boolean);
+  return docs.length?{no:docs.join(" · "),ok:true}:I.length?{no:I.map(q=>q.no).join(" · "),ok:false}:{no:"",ok:false}; }
+async function fnPdf(x,p){ try{ const J=await cwJsPDF(); const W=2480,H=3508,M=140,F="system-ui,'Segoe UI',Tahoma,Arial,sans-serif";
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.direction="rtl";
+  const RR=(x0,y0,w,h,r,fill,stroke,lw)=>{ g.beginPath(); g.roundRect(x0,y0,w,h,r); if(fill){ g.fillStyle=fill; g.fill(); } if(stroke){ g.strokeStyle=stroke; g.lineWidth=lw||4; g.stroke(); } };
+  const T=(t,xx,yy,sz,wt,col,al)=>{ g.font=`${wt||700} ${sz}px ${F}`; g.fillStyle=col||"#0b2a3a"; g.textAlign=al||"right"; g.fillText(String(t==null?"":t),xx,yy); };
+  const fit=(t,max,sz,wt)=>{ let s=sz; g.font=`${wt} ${s}px ${F}`; while(g.measureText(t).width>max&&s>30){ s-=2; g.font=`${wt} ${s}px ${F}`; } return s; };
+  const PET="#0c3d52", TQ="#3cc6e0", ICE="#eef6f9", OR="#E8890C";
+  g.fillStyle="#fff"; g.fillRect(0,0,W,H);
+  /* الهيدر */
+  const gr=g.createLinearGradient(0,0,W,520); gr.addColorStop(0,"#0a3346"); gr.addColorStop(1,"#14607f"); g.fillStyle=gr; g.fillRect(0,0,W,520);
+  g.globalAlpha=.08; for(let i=0;i<9;i++){ g.beginPath(); g.arc(320,260,90+i*70,0,Math.PI*2); g.strokeStyle="#fff"; g.lineWidth=10; g.stroke(); } g.globalAlpha=1;
+  RR(170,150,220,220,60,TQ); T("ص",280,318,150,900,"#0a3346","center");
+  T("SOFFAR GROUP",440,250,64,900,"#fff","left"); T("صفار جروب للتجارة والصناعة",440,330,46,700,"#bfeaf3","left");
+  T("أمر تشكيل",W-M,250,140,900,"#fff"); T("للمصبغة",W-M,350,70,800,TQ);
+  T(`${x.no||""} · ${x.so||""} · ${x.cust||""}`,W-M,440,40,600,"#cfe9f1");
+  /* ٣ كروت الأرقام */
+  const sh=fnShip(p), kx=[[`رقم أمر التشكيل`,p.dye_no||"—",PET,"#fff"],[`رقم الإرسالية · إذن صرف الخام`,sh.no||"—",OR,"#fff"],[`التاريخ`,new Date().toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"}),ICE,PET]];
+  const kw=(W-2*M-2*40)/3; let y=600;
+  kx.forEach(([k,v,bg,fg],i)=>{ const x0=W-M-(i+1)*kw-i*40; RR(x0,y,kw,250,40,bg); T(k,x0+kw-50,y+80,38,700,fg==="#fff"?"rgba(255,255,255,.85)":"#4d6b7a"); const s=fit(String(v),kw-100,78,900); T(v,x0+kw-50,y+190,s,900,fg); });
+  if(!sh.ok&&sh.no){ T("⚠️ الإذن لسه ماطلعش · المكتوب رقم طلب الصرف، والإذن بيتكتب أول ما المخزن يصرف",W-M,y+300,36,700,"#a35c00"); }
+  y+=370;
+  /* المصبغة */
+  RR(M,y,W-2*M,190,40,ICE); T("المصبغة",W-M-60,y+75,40,700,"#4d6b7a"); T(p.dh_name||"—",W-M-60,y+150,fit(p.dh_name||"—",1500,74,900),900,PET);
+  T("الاستلام المتوقع",M+60,y+75,40,700,"#4d6b7a","left"); T(p.ex?new Date(p.ex).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"}):"—",M+60,y+150,62,900,PET,"left"); y+=240;
+  /* اللون */
+  const tc=x.tcx?((S.tcxList||[]).find(t=>t[0]===x.tcx)||[]):[], hex=tc[2]||"#cccccc", cname=x.color||tc[1]||"";
+  if(x.job==="dye"){ RR(M,y,W-2*M,470,40,"#fff","#dfe8ec",5); RR(W-M-50-370,y+50,370,370,40,hex,"rgba(0,0,0,.15)",4);
+    const cx=W-M-50-370-60; T("اللون",cx,y+100,40,700,"#4d6b7a"); T(cname||"—",cx,y+190,fit(cname||"—",1100,80,900),900,"#0b2a3a");
+    g.save(); g.direction="ltr"; T(x.tcx?`Pantone TCX ${x.tcx}`:"",cx,y+260,48,700,"#4d6b7a"); g.restore();
+    RR(M+50,y+300,cx-M-50,130,30,"#FFF4E5"); T("كود اللون في المصبغة",cx-30,y+352,36,700,"#a35c00"); g.save(); g.direction="ltr"; T((p.ld&&p.ld.dh_code)||"—",M+90,y+395,70,900,"#7a3f00","left"); g.restore();
+    const chips=p.ld?[p.ld.no,ldLab(LD_SH,p.ld.shade),ldLab(LD_DK,p.ld.dye_kind),p.ld.card_no?`كارتلة ${p.ld.card_no} · لون ${p.ld.card_color||""}`:""].filter(Boolean):[];
+    let chx=M+50; g.font=`800 38px ${F}`; chips.slice().reverse().forEach(c=>{ const w=g.measureText(c).width+70; RR(chx,y+60,w,80,40,"#E1F5EE"); T(c,chx+w/2,y+113,38,800,"#085041","center"); chx+=w+20; });
+    y+=520; }
+  else { RR(M,y,W-2*M,190,40,"#F1EFE8"); T("الشغل",W-M-60,y+75,40,700,"#5f5e5a"); T(FN_JOB[x.job]||"",W-M-60,y+150,74,900,"#2c2c2a"); y+=240; }
+  /* الخامة والكمية */
+  const tot=(p.lots||[]).reduce((a,l)=>a+(+l.qty||0),0);
+  RR(M,y,W-2*M,200,40,PET); T("الخامة",W-M-60,y+80,40,700,"#bfeaf3"); T(`${x.spec_name||""}`,W-M-60,y+155,fit(x.spec_name||"",1200,64,900),900,"#fff");
+  g.save(); g.direction="ltr"; T(x.spec||"",W-M-60-g.measureText(x.spec_name||"").width-80,y+155,44,700,TQ,"right"); g.restore();
+  T("الكمية",M+60,y+80,40,700,"#bfeaf3","left"); T(`${fmt(tot)} كجم`,M+60,y+160,84,900,"#fff","left"); y+=240;
+  /* اللوطات */
+  T("اللوطات",W-M,y+50,52,900,PET); y+=80;
+  (p.lots||[]).forEach((l,i)=>{ RR(M,y,W-2*M,110,28,i%2?"#fff":ICE,"#e3edf1",3); T(`لوط ${l.wo}`,W-M-50,y+72,48,800,"#0b2a3a"); if(l.machine) T(`ماكينة ${l.machine}`,W-M-700,y+72,42,700,"#4d6b7a");
+    T(`${fmt(l.qty)} كجم${l.rolls?` · ${l.rolls} توب`:""}`,M+50,y+72,48,900,PET,"left"); y+=128; });
+  y+=30;
+  /* المراحل */
+  T("المراحل المطلوبة",W-M,y+50,52,900,PET); y+=90; const P=p.procs||[], cw=(W-2*M-40)/2;
+  P.forEach((q,i)=>{ const col=i%2, row=Math.floor(i/2), x0=W-M-(col+1)*cw-col*40, y0=y+row*130; RR(x0,y0,cw,110,30,"#fff","#cfe3ea",4);
+    RR(x0+cw-100,y0+18,74,74,37,TQ); T(i+1,x0+cw-63,y0+72,40,900,"#0a3346","center"); T(q.dh_name||q.name,x0+cw-130,y0+72,fit(q.dh_name||q.name,cw-200,46,800),800,"#0b2a3a");
+    if(q.dh_name&&q.dh_name!==q.name) T(`(${q.name})`,x0+40,y0+72,34,600,"#7c95a3","left"); });
+  y+=Math.ceil(P.length/2)*130+30;
+  if(p.nt){ RR(M,y,W-2*M,130,30,"#FFF8E8"); T(`ملاحظات: ${p.nt}`,W-M-50,y+82,fit(`ملاحظات: ${p.nt}`,W-2*M-100,44,700),700,"#6b4a00"); y+=170; }
+  /* التوقيعات */
+  const sy=Math.max(y+40,H-520), sw=(W-2*M-60)/3;
+  [["التخطيط المجهز"],["المخزن (الصرف)"],["المستلم في المصبغة"]].forEach(([k],i)=>{ const x0=W-M-(i+1)*sw-i*30; RR(x0,sy,sw,260,30,"#fff","#cfd8dc",4); T(k,x0+sw-40,sy+70,40,800,"#4d6b7a"); g.fillStyle="#cfd8dc"; g.fillRect(x0+40,sy+190,sw-80,3); T("التوقيع والتاريخ",x0+sw/2,sy+235,30,600,"#9aa9b0","center"); });
+  g.fillStyle=PET; g.fillRect(0,H-110,W,110); T("صفار جروب · الإسكندرية والقاهرة · 01009655305",W/2,H-45,38,700,"#cfe9f1","center");
   const pdf=new J({orientation:"p",unit:"mm",format:"a4",compress:true}); pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);
   await saveBlob(pdf.output("blob"),`${p.dye_no||x.no}.pdf`); }catch(e){ toast(errText(e),true); } }
+
 async function fnProcNames(dh0,after){ let DH=[], dh=dh0||"", P=[];
   const load=async()=>{ try{ const d=await rpc("fx_dye_procnames",{p_dh:dh}); DH=d.dh||[]; if(!dh&&DH.length){ dh=DH[0].code; return load(); } P=d.procs||[]; }catch(e){ toast(fnErr(e),true); } };
   await load();
